@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>StampFlow - Sticker Studio</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --surface: #131926;
+    --surface-2: #1c2436;
+    --surface-3: #253047;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --secondary: #06b6d4;
+    --accent: #8b5cf6;
+    --danger: #ef4444;
+    --success: #10b981;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #263148;
+    --border-light: #334155;
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --nav-h: 60px;
+    --header-h: 56px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(11, 15, 25, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    height: var(--header-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+    width: 100%;
+    max-width: 100vw;
+  }
+  .header-left {
+    display: flex; align-items: center; min-width: 0; flex-shrink: 1;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 7px;
+    font-weight: 800; font-size: 1.02rem; letter-spacing: 0.02em;
+    color: var(--text); white-space: nowrap;
+  }
+  .brand-icon {
+    width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; box-shadow: 0 0 14px rgba(59, 130, 246, 0.4);
+  }
+  .brand-icon svg { width: 17px; height: 17px; }
+
+  .header-controls {
+    display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .desktop-nav {
+    display: none; gap: 4px; margin-left: 18px;
+  }
+  .desktop-nav button {
+    border: none; background: transparent; padding: 7px 13px;
+    border-radius: var(--radius-sm); font-weight: 600; font-size: 0.86rem;
+    color: var(--text-muted); cursor: pointer; transition: 0.18s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .desktop-nav button.active {
+    background: var(--primary-soft); color: #60a5fa;
+  }
+  .desktop-nav button:hover:not(.active) { background: var(--surface-2); color: var(--text); }
+
+  /* Output Mode Pill (Compact for mobile fit) */
+  .mode-pill {
+    display: flex; align-items: center; background: var(--surface-2);
+    border-radius: 7px; padding: 2px; border: 1px solid var(--border);
+  }
+  .mode-pill button {
+    border: none; background: transparent; padding: 4px 7px;
+    border-radius: 5px; font-size: 0.72rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    white-space: nowrap;
+  }
+  .mode-pill button.active {
+    background: var(--primary); color: #fff;
+  }
+  .mode-pill .full-lbl { display: none; }
+  .size-select {
+    border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 7px; padding: 4px 6px; font-size: 0.72rem;
+    font-weight: 700; color: var(--text); cursor: pointer; outline: none;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1200px; margin: 0 auto;
+    padding: 14px 12px calc(var(--nav-h) + 22px);
+  }
+  .view { display: none; animation: fadeIn 0.18s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Hint Banner */
+  .hint-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.25); color: #bfdbfe;
+    padding: 8px 12px; border-radius: var(--radius-sm);
+    font-size: 0.76rem; line-height: 1.45; margin-bottom: 12px;
+  }
+  .hint-bar button {
+    border: none; background: transparent; color: #93c5fd;
+    font-weight: 700; cursor: pointer; font-size: 1rem; padding: 0 4px;
+  }
+
+  /* Toolbar / Filter */
+  .toolbar {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 14px;
+    background: var(--surface); padding: 12px;
+    border-radius: var(--radius); border: 1px solid var(--border);
+  }
+  .tab-group {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .tab-group::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    border: 1px solid var(--border); background: var(--surface-2);
+    padding: 6px 12px; border-radius: 7px; font-size: 0.78rem;
+    font-weight: 700; color: var(--text-muted); cursor: pointer;
+    white-space: nowrap; transition: 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--border-light); color: var(--text); }
+  .tab-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+  .filter-right {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%;
+  }
+  .search-box {
+    flex: 1; min-width: 140px; position: relative;
+  }
+  .search-box input {
+    width: 100%; padding: 7px 11px 7px 30px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--bg);
+    font-size: 0.84rem; color: var(--text); outline: none;
+  }
+  .search-box input:focus { border-color: var(--primary); }
+  .search-box::before {
+    content: "⌕"; position: absolute; left: 10px; top: 50%;
+    transform: translateY(-52%); font-size: 1rem; color: var(--text-muted);
+  }
+  .lang-switch {
+    display: flex; background: var(--bg); border-radius: 7px; padding: 2px;
+    border: 1px solid var(--border);
+  }
+  .lang-switch button {
+    border: none; background: transparent; padding: 5px 9px;
+    border-radius: 5px; font-size: 0.74rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer; transition: 0.15s;
+  }
+  .lang-switch button.active { background: var(--secondary); color: #0b0f19; }
+  .sort-select {
+    border: 1px solid var(--border); background: var(--bg);
+    border-radius: 7px; padding: 6px 9px; font-size: 0.78rem;
+    font-weight: 600; color: var(--text); outline: none;
+  }
+
+  /* Sticker Grid */
+  .sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .sticker-card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 9px;
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    cursor: pointer; user-select: none;
+  }
+  .sticker-card:hover {
+    transform: translateY(-2px); box-shadow: var(--shadow);
+    border-color: #3b82f6;
+  }
+  .sticker-card:active { transform: scale(0.97); }
+  .sticker-thumb-wrap {
+    width: 100%; aspect-ratio: 1 / 1;
+    border-radius: 8px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    background-image:
+      linear-gradient(45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(-45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b2234 75%),
+      linear-gradient(-45deg, transparent 75%, #1b2234 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    background-color: #131926;
+  }
+  .sticker-thumb-wrap.bg-white { background: #ffffff; }
+  .sticker-thumb-wrap img {
+    width: 92%; height: 92%; object-fit: contain;
+    pointer-events: none;
+  }
+  .sticker-label {
+    margin-top: 7px; font-size: 0.78rem; font-weight: 700;
+    color: var(--text); text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    width: 100%;
+  }
+  .sticker-meta {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; margin-top: 6px;
+  }
+  .card-actions {
+    display: flex; gap: 5px; width: 100%;
+  }
+  .mini-btn {
+    flex: 1; border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 6px; padding: 5px 4px; font-size: 0.7rem; font-weight: 600;
+    cursor: pointer; color: var(--text-muted); transition: 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border-light); }
+  .fav-badge {
+    position: absolute; top: 7px; right: 7px; z-index: 2;
+    width: 26px; height: 26px; border-radius: 6px;
+    border: 1px solid var(--border); background: rgba(15, 23, 42, 0.82);
+    color: var(--text-muted);
+    cursor: pointer; font-size: 0.85rem; display: flex;
+    align-items: center; justify-content: center;
+  }
+  .fav-badge.is-fav { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+  .count-badge {
+    position: absolute; top: 7px; left: 7px; z-index: 2;
+    background: rgba(6, 182, 212, 0.85); color: #0b0f19;
+    font-size: 0.64rem; font-weight: 800; padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .type-tag {
+    position: absolute; bottom: 5px; right: 5px;
+    font-size: 0.6rem; font-weight: 800; padding: 2px 5px;
+    border-radius: 4px; background: rgba(139, 92, 246, 0.9); color: #fff;
+    letter-spacing: 0.03em;
+  }
+  .copy-flash {
+    position: absolute; inset: 0; border-radius: var(--radius);
+    background: rgba(6, 182, 212, 0.22); border: 2px solid var(--secondary);
+    pointer-events: none; animation: flashOut 0.5s ease forwards;
+  }
+  @keyframes flashOut { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* AI Studio Layout */
+  .studio-grid {
+    display: grid; grid-template-columns: 1fr; gap: 14px;
+  }
+  .panel {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 16px; border: 1px solid var(--border);
+  }
+  .panel h2 {
+    margin: 0 0 12px; font-size: 1rem; font-weight: 700; display: flex;
+    align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .panel h3 {
+    margin: 14px 0 8px; font-size: 0.8rem; color: var(--text-muted);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .chip-list {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface-2);
+    padding: 5px 10px; border-radius: 6px; font-size: 0.77rem;
+    font-weight: 600; color: var(--text-muted); cursor: pointer; transition: 0.14s;
+  }
+  .chip:hover { border-color: var(--border-light); color: var(--text); }
+  .chip.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+  textarea, input[type="text"], input[type="password"], select {
+    font-family: inherit;
+  }
+  .form-input, .form-textarea {
+    width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg);
+    font-size: 0.88rem; color: var(--text); outline: none;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: var(--primary);
+  }
+  .form-textarea { resize: vertical; min-height: 74px; }
+
+  .btn {
+    border: none; border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; transition: 0.15s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    background: var(--secondary); color: #0b0f19;
+  }
+  .btn-secondary:hover { filter: brightness(1.08); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-outline {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .btn-outline:hover { background: var(--surface-3); border-color: var(--border-light); }
+  .btn-danger { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+  .btn-full { width: 100%; }
+
+  /* Preview Stage */
+  .preview-stage {
+    width: 100%; max-width: 320px; aspect-ratio: 1 / 1;
+    margin: 0 auto 12px; border-radius: var(--radius);
+    border: 1px solid var(--border-light); overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .bg-checker {
+    background-image:
+      linear-gradient(45deg, #1e2638 25%, transparent 25%),
+      linear-gradient(-45deg, #1e2638 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1e2638 75%),
+      linear-gradient(-45deg, transparent 75%, #1e2638 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #131926;
+  }
+  .bg-wechat { background: #ededed; }
+  .bg-line { background: #7494c0; }
+  .bg-dark { background: #090c14; }
+
+  .preview-stage canvas {
+    max-width: 94%; max-height: 94%; object-fit: contain;
+  }
+  .preview-empty {
+    text-align: center; color: var(--text-muted); padding: 20px;
+    font-size: 0.82rem; line-height: 1.6;
+  }
+  .bg-switcher {
+    display: flex; justify-content: center; gap: 6px; margin-bottom: 12px;
+  }
+  .bg-dot {
+    padding: 4px 10px; border-radius: 6px; font-size: 0.72rem;
+    font-weight: 700; border: 1px solid var(--border); cursor: pointer;
+    background: var(--surface-2); color: var(--text-muted);
+  }
+  .bg-dot.active { border-color: var(--primary); color: #60a5fa; background: var(--primary-soft); }
+
+  .control-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 10px; font-size: 0.82rem;
+  }
+  .control-row label { font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .control-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+  .val-pill {
+    min-width: 40px; text-align: right; font-weight: 700;
+    color: var(--secondary); font-size: 0.8rem; font-variant-numeric: tabular-nums;
+  }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 0.82rem; font-weight: 600; gap: 10px;
+  }
+  .switch {
+    position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background-color: var(--surface-3); transition: .2s; border-radius: 22px;
+  }
+  .slider:before {
+    position: absolute; content: ""; height: 16px; width: 16px;
+    left: 3px; bottom: 3px; background-color: #cbd5e1;
+    transition: .2s; border-radius: 50%;
+  }
+  input:checked + .slider { background-color: var(--primary); }
+  input:checked + .slider:before { transform: translateX(18px); background-color: #fff; }
+
+  /* Model Card in Settings */
+  .model-item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); margin-bottom: 8px;
+    background: var(--bg); cursor: pointer; transition: 0.15s;
+  }
+  .model-item:hover { border-color: var(--border-light); }
+  .model-item.selected {
+    border-color: var(--primary); background: var(--primary-soft);
+  }
+  .model-info { flex: 1; min-width: 0; }
+  .model-name { font-weight: 700; font-size: 0.86rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .model-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; color: var(--secondary); margin-top: 2px; }
+  .model-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+  .rec-badge {
+    font-size: 0.64rem; background: rgba(6, 182, 212, 0.2); color: #22d3ee;
+    border: 1px solid rgba(6, 182, 212, 0.35);
+    padding: 1px 6px; border-radius: 4px; font-weight: 700;
+  }
+
+  /* Bottom Nav (Mobile) */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-h); background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(14px); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; align-items: center;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-nav button {
+    border: none; background: transparent; flex: 1; height: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; color: var(--text-muted);
+    font-size: 0.7rem; font-weight: 700; cursor: pointer;
+  }
+  .bottom-nav button svg { width: 20px; height: 20px; }
+  .bottom-nav button.active { color: #60a5fa; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px); z-index: 200;
+    display: none; align-items: center; justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--border-light);
+    border-radius: 16px; width: 100%; max-width: 420px; max-height: 90vh;
+    overflow-y: auto; padding: 18px; box-shadow: var(--shadow-lg);
+    animation: popIn 0.16s ease;
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-header h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+  .close-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 1rem;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--nav-h) + 14px);
+    transform: translateX(-50%) translateY(20px);
+    background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+    padding: 9px 16px; border-radius: 8px; font-size: 0.82rem;
+    font-weight: 700; z-index: 300; opacity: 0; pointer-events: none;
+    transition: 0.22s; white-space: nowrap; max-width: 92vw;
+    overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Spinner */
+  .spinner {
+    width: 26px; height: 26px; border: 3px solid var(--surface-3);
+    border-top-color: var(--secondary); border-radius: 50%;
+    animation: spin 0.75s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-overlay {
+    position: absolute; inset: 0; background: rgba(11, 15, 25, 0.85);
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; font-weight: 700;
+    font-size: 0.84rem; color: var(--secondary); z-index: 10;
+  }
+  .loading-overlay.active { display: flex; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 10px 6px; border-radius: var(--radius-sm); text-align: center;
+  }
+  .stat-num { font-size: 1.15rem; font-weight: 800; color: var(--secondary); font-variant-numeric: tabular-nums; }
+  .stat-lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+  .file-info-badge {
+    font-size: 0.74rem; font-weight: 600; color: var(--text-muted);
+    text-align: center; margin-bottom: 10px;
+  }
+  .file-info-badge.ok { color: var(--success); }
+  .file-info-badge.warn { color: #fbbf24; }
+
+  /* Desktop Responsive */
+  @media (min-width: 820px) {
+    header { padding: 0 20px; }
+    .desktop-nav { display: flex; }
+    .bottom-nav { display: none; }
+    .mode-pill .full-lbl { display: inline; }
+    .mode-pill .short-lbl { display: none; }
+    .mode-pill button { padding: 5px 10px; }
+    .size-select { padding: 5px 10px; }
+    main { padding-bottom: 40px; }
+    .toast { bottom: 26px; }
+    .toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
+    .filter-right { width: auto; }
+    .studio-grid { grid-template-columns: 1.12fr 0.88fr; align-items: start; }
+    .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L15 8.5L22 9.3L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.3L9 8.5L12 2Z"/>
+        </svg>
+      </div>
+      <span>StampFlow</span>
+    </div>
+    <nav class="desktop-nav">
+      <button class="active" data-view="palette" onclick="switchView('palette')">スタンプ帳</button>
+      <button data-view="studio" onclick="switchView('studio')">AIスタンプ生成</button>
+      <button data-view="settings" onclick="switchView('settings')">設定・バックアップ</button>
+    </nav>
+  </div>
+  <div class="header-controls">
+    <div class="mode-pill" title="コピー時の背景設定">
+      <button id="modeTransBtn" class="active" onclick="setOutputBg('transparent')">
+        <span class="short-lbl">透過</span><span class="full-lbl">透過 (WeChat)</span>
+      </button>
+      <button id="modeWhiteBtn" onclick="setOutputBg('white')">
+        <span class="short-lbl">白背景</span><span class="full-lbl">白背景 (LINE)</span>
+      </button>
+    </div>
+    <select id="outputSizeSelect" class="size-select" onchange="setOutputSize(this.value)" title="出力サイズ">
+      <option value="512">512px</option>
+      <option value="300" selected>300px</option>
+      <option value="240">240px</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== VIEW 1: PALETTE ==================== -->
+  <section id="view-palette" class="view active">
+    <div id="hintBar" class="hint-bar">
+      <span>スタンプを<b>1タップ</b>でクリップボードへ即コピー。WeChatは送信後に長押し→「スタンプに追加」で本物の透過スタンプになります。</span>
+      <button onclick="document.getElementById('hintBar').style.display='none'">×</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="tab-group">
+        <button class="tab-btn active" data-tab="all" onclick="setPaletteTab('all')">すべて</button>
+        <button class="tab-btn" data-tab="fav" onclick="setPaletteTab('fav')">★ お気に入り</button>
+        <button class="tab-btn" data-tab="free" onclick="setPaletteTab('free')">自由シルエット (12)</button>
+        <button class="tab-btn" data-tab="typo" onclick="setPaletteTab('typo')">吹き出し・文字 (12)</button>
+        <button class="tab-btn" data-tab="circle" onclick="setPaletteTab('circle')">丸ゆるキャラ (30)</button>
+        <button class="tab-btn" data-tab="custom" onclick="setPaletteTab('custom')">マイスタンプ <span id="customCountBadge"></span></button>
+      </div>
+      <div class="filter-right">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="検索（了解、ありがとう等）" oninput="renderPalette()">
+        </div>
+        <div class="lang-switch" title="標準スタンプの言語切替">
+          <button class="active" data-lang="ja" onclick="setPresetLang('ja')">日本語</button>
+          <button data-lang="zh" onclick="setPresetLang('zh')">中文</button>
+          <button data-lang="en" onclick="setPresetLang('en')">EN</button>
+        </div>
+        <select id="sortSelect" class="sort-select" onchange="renderPalette()">
+          <option value="default">標準順</option>
+          <option value="used">よく使う順</option>
+          <option value="newest">新しい順</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="stickerGrid" class="sticker-grid"></div>
+  </section>
+
+  <!-- ==================== VIEW 2: AI STUDIO ==================== -->
+  <section id="view-studio" class="view">
+    <div class="studio-grid">
+      <!-- Left: Prompt Builder -->
+      <div class="panel">
+        <h2>
+          <span>Gemini AI スタンプ生成</span>
+          <span id="activeModelPill" style="font-size:0.72rem; background:var(--surface-2); border:1px solid var(--border); padding:4px 9px; border-radius:6px; color:var(--secondary); cursor:pointer;" onclick="switchView('settings')"></span>
+        </h2>
+
+        <h3>1. テイスト</h3>
+        <div class="chip-list" id="styleChips"></div>
+
+        <h3>2. キャラクター / モチーフ</h3>
+        <div class="chip-list" id="charChips"></div>
+
+        <h3>3. 感情 / ポーズ</h3>
+        <div class="chip-list" id="poseChips"></div>
+
+        <h3>4. 追加の指示・自由プロンプト（日本語OK）</h3>
+        <textarea id="aiPromptInput" class="form-textarea" placeholder="例：赤いマグカップを持ってほっと一息ついている、頭にみかんを乗せている など"></textarea>
+
+        <div class="toggle-row" style="margin-top:8px;">
+          <span>スタンプ化用プロンプトを自動付与（純白背景・太線・余白）</span>
+          <label class="switch">
+            <input type="checkbox" id="autoStickerPrompt" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <span>AI画像内に文字を描かせない（後から綺麗に載せる推奨）</span>
+          <label class="switch">
+            <input type="checkbox" id="noTextInAi" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button id="generateBtn" class="btn btn-primary btn-full" onclick="generateAiSticker()">
+            Geminiでスタンプを生成
+          </button>
+        </div>
+        <div id="apiKeyWarn" style="display:none; margin-top:10px; padding:10px; border-radius:8px; background:rgba(251, 191, 36, 0.12); border:1px solid rgba(251, 191, 36, 0.35); color:#fde68a; font-size:0.78rem; font-weight:600;">
+          Gemini APIキーが未設定です。<a href="#" onclick="switchView('settings'); return false;" style="color:#38bdf8; font-weight:700;">設定画面</a>から登録してください。
+        </div>
+      </div>
+
+      <!-- Right: Post-processing & Preview -->
+      <div class="panel">
+        <h2>仕上げ・透過・ダイカット加工</h2>
+
+        <div class="bg-switcher">
+          <button class="bg-dot active" onclick="setStudioPreviewBg('bg-checker', this)">透過</button>
+          <button class="bg-dot" onclick="setStudioPreviewBg('bg-wechat', this)">WeChat</button>
+          <button class="bg-dot" onclick="setStudioPreviewBg('bg-line', this)">LINE</button>
+          <button class="bg-dot" onclick="setStudioPreviewBg('bg-dark', this)">ダーク</button>
+        </div>
+
+        <div id="studioPreviewStage" class="preview-stage bg-checker">
+          <div id="studioLoading" class="loading-overlay">
+            <div class="spinner"></div>
+            <span id="studioLoadingText">Geminiで生成中…</span>
+          </div>
+          <canvas id="studioCanvas" width="512" height="512" style="display:none;"></canvas>
+          <div id="studioEmpty" class="preview-empty">
+            左のビルダーから条件を選んで<br>「Geminiでスタンプを生成」を押してください
+          </div>
+        </div>
+
+        <div id="studioFileInfo" class="file-info-badge">出力プレビュー待機中</div>
+
+        <div class="toggle-row">
+          <span>自動白背景透過（外周フラッドフィル）</span>
+          <label class="switch">
+            <input type="checkbox" id="bgRemoveToggle" checked onchange="renderStudioPostProcess()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-row" style="margin-top:8px;">
+          <label>透過許容値</label>
+          <input type="range" id="bgTolerance" min="5" max="95" value="38" oninput="updateRangeVal('bgToleranceVal', this.value); renderStudioPostProcess()">
+          <span class="val-pill" id="bgToleranceVal">38</span>
+        </div>
+
+        <div class="control-row">
+          <label>ダイカット白フチ</label>
+          <input type="range" id="outlineWidth" min="0" max="24" value="10" oninput="updateRangeVal('outlineWidthVal', this.value + 'px'); renderStudioPostProcess()">
+          <span class="val-pill" id="outlineWidthVal">10px</span>
+        </div>
+
+        <div class="toggle-row" style="margin-bottom:10px;">
+          <span>ドロップシャドウ</span>
+          <label class="switch">
+            <input type="checkbox" id="shadowToggle" checked onchange="renderStudioPostProcess()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <h3>文字オーバーレイ（任意）</h3>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="text" id="studioOverlayText" class="form-input" placeholder="例：了解！ / ありがとう / 收到！" oninput="renderStudioPostProcess()">
+          <select id="studioTextPos" class="size-select" onchange="renderStudioPostProcess()">
+            <option value="bottom">下</option>
+            <option value="top">上</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <label>文字サイズ</label>
+          <input type="range" id="studioTextSize" min="32" max="96" value="62" oninput="updateRangeVal('studioTextSizeVal', this.value); renderStudioPostProcess()">
+          <span class="val-pill" id="studioTextSizeVal">62</span>
+          <input type="color" id="studioTextColor" value="#ef4444" onchange="renderStudioPostProcess()" title="文字色" style="width:30px;height:26px;border:none;background:none;cursor:pointer;">
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+          <button class="btn btn-primary" onclick="copyStudioSticker()">即コピー</button>
+          <button class="btn btn-secondary" onclick="saveStudioSticker()">マイ保存</button>
+          <button class="btn btn-outline" onclick="shareStudioSticker()">共有 (スマホ)</button>
+          <button class="btn btn-outline" onclick="downloadStudioSticker()">PNG保存</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: SETTINGS ==================== -->
+  <section id="view-settings" class="view">
+    <div class="studio-grid">
+      <!-- Left: API & Models -->
+      <div class="panel">
+        <h2>Gemini API 設定</h2>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0;">
+          APIキーはブラウザ内（localStorage）のみに保存され、GoogleのAPIサーバー以外には送信されません。
+        </p>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="password" id="apiKeyInput" class="form-input" placeholder="AIzaSy...（Gemini APIキーを入力）">
+          <button class="btn btn-outline" onclick="toggleApiKeyVisibility()" style="white-space:nowrap;">表示</button>
+        </div>
+        <button class="btn btn-primary" onclick="saveApiKey()">APIキーを保存</button>
+
+        <h3 style="margin-top:22px;">画像生成モデル（複数登録・切替）</h3>
+        <p style="font-size:0.76rem; color:var(--text-muted); margin-top:0;">
+          ※テキスト用の <code>gemini-3.5-flash-lite</code> とは異なり、画像生成には下記の画像対応モデルを使用します。
+        </p>
+        <div id="modelListContainer"></div>
+
+        <h3>＋ カスタムモデルを追加</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="customModelId" class="form-input" style="flex:1; min-width:160px;" placeholder="モデルID（例：gemini-3.1-flash-lite-image）">
+          <input type="text" id="customModelLabel" class="form-input" style="flex:1; min-width:120px;" placeholder="表示名">
+          <button class="btn btn-accent" onclick="addCustomModel()">追加</button>
+        </div>
+      </div>
+
+      <!-- Right: Stats & Backup -->
+      <div class="panel">
+        <h2>利用状況 & バックアップ</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-num" id="statCustomCount">0</div>
+            <div class="stat-lbl">マイスタンプ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statGenCount">0</div>
+            <div class="stat-lbl">AI生成回数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="statEstCost">$0.00</div>
+            <div class="stat-lbl">概算コスト</div>
+          </div>
+        </div>
+        <div style="text-align:right; margin-bottom:14px;">
+          <button class="btn btn-outline" style="padding:5px 10px; font-size:0.74rem;" onclick="resetGenStats()">カウントリセット</button>
+        </div>
+
+        <h3>JSONバックアップ / 復元</h3>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0;">
+          マイスタンプ・お気に入り・コピー回数・モデル設定をJSONで書き出し／復元できます。（APIキーは含まれません）
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+          <button class="btn btn-secondary" onclick="exportBackupJson()">JSONバックアップ</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            JSONから復元
+            <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)">
+          </label>
+        </div>
+
+        <h3>データ管理</h3>
+        <button class="btn btn-danger" onclick="clearAllMyStickers()">マイスタンプをすべて削除</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Navigation (Mobile) -->
+<nav class="bottom-nav">
+  <button class="active" data-view="palette" onclick="switchView('palette')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>スタンプ帳</span>
+  </button>
+  <button data-view="studio" onclick="switchView('studio')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z"/></svg>
+    <span>AI生成</span>
+  </button>
+  <button data-view="settings" onclick="switchView('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    <span>設定</span>
+  </button>
+</nav>
+
+<!-- ==================== MODAL: QUICK TEXT EDIT (PRESET) ==================== -->
+<div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeEditModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>文字書き換え・カスタム保存</h3>
+      <button class="close-btn" onclick="closeEditModal()">×</button>
+    </div>
+    <div class="preview-stage bg-checker" style="max-width:240px; margin-bottom:12px;">
+      <canvas id="editCanvas" width="512" height="512"></canvas>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">スタンプの文字</label>
+      <input type="text" id="editTextInput" class="form-input" placeholder="文字を入力（空欄で文字なし）" oninput="renderEditModalCanvas()">
+    </div>
+    <div class="control-row">
+      <label>位置</label>
+      <select id="editTextPos" class="size-select" onchange="renderEditModalCanvas()">
+        <option value="bottom">下</option>
+        <option value="top">上</option>
+        <option value="center">中央</option>
+      </select>
+      <label>文字色</label>
+      <input type="color" id="editTextColor" value="#1e293b" onchange="renderEditModalCanvas()" style="width:34px;height:26px;border:none;background:none;cursor:pointer;">
+    </div>
+    <div class="control-row">
+      <label>サイズ</label>
+      <input type="range" id="editTextSize" min="32" max="96" value="62" oninput="renderEditModalCanvas()">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+      <button class="btn btn-primary" onclick="copyFromEditModal()">即コピー</button>
+      <button class="btn btn-secondary" onclick="saveFromEditModal()">マイ保存</button>
+      <button class="btn btn-outline" onclick="shareFromEditModal()">共有</button>
+      <button class="btn btn-outline" onclick="downloadFromEditModal()">PNG保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: LONG-PRESS / SHARE FALLBACK ==================== -->
+<div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="detailTitle">スタンプ詳細</h3>
+      <button class="close-btn" onclick="closeDetailModal()">×</button>
+    </div>
+    <div class="preview-stage bg-checker" style="max-width:250px; margin-bottom:10px;">
+      <img id="detailImg" src="" alt="sticker" style="max-width:92%; max-height:92%; object-fit:contain;">
+    </div>
+    <p style="font-size:0.75rem; color:var(--text-muted); text-align:center; margin:0 0 10px;">
+      直接コピーできない端末では、画像を<b>長押し保存</b>するか「共有」からWeChat/LINEへ送信してください。
+    </p>
+    <div id="detailSizeInfo" class="file-info-badge"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <button class="btn btn-primary" onclick="detailAction('copy')">コピー</button>
+      <button class="btn btn-secondary" onclick="detailAction('share')">共有 (WeChat/LINE)</button>
+      <button class="btn btn-outline" onclick="detailAction('download')">PNG保存</button>
+      <button id="detailDeleteBtn" class="btn btn-danger" style="display:none;" onclick="detailAction('delete')">削除</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ==========================================================================
+   1. STATE & CONSTANTS
+   ========================================================================== */
+const DEFAULT_MODELS = [
+  {
+    id: 'gemini-3.1-flash-lite-image',
+    name: 'Nano Banana 2 Lite',
+    desc: '超高速・低コスト（スタンプ量産におすすめ）',
+    estCost: 0.025,
+    recommended: true
+  },
+  {
+    id: 'gemini-nano-banana-2.1',
+    name: 'Nano Banana 2.1',
+    desc: '最新世代・画質とテキスト描画のバランスが優秀',
+    estCost: 0.039,
+    recommended: true
+  },
+  {
+    id: 'gemini-3.1-flash-image',
+    name: 'Nano Banana 2',
+    desc: '高効率・高品質な標準画像生成モデル',
+    estCost: 0.034,
+    recommended: false
+  },
+  {
+    id: 'gemini-3-pro-image',
+    name: 'Nano Banana Pro',
+    desc: '最高品質・繊細な描き込みや複雑な構図向け',
+    estCost: 0.067,
+    recommended: false
+  },
+  {
+    id: 'gemini-2.5-flash-image',
+    name: 'Nano Banana (2.5)',
+    desc: '従来の高速画像生成モデル（互換用）',
+    estCost: 0.039,
+    recommended: false
+  }
+];
+
+const AI_STYLES = [
+  { label: 'ゆるかわ手描き', prompt: 'cute kawaii Japanese LINE sticker style, soft hand-drawn pastel illustration, chubby round proportions, warm gentle vibe' },
+  { label: 'もちもちパステル', prompt: 'ultra cute squishy mochi character style, pastel colors, thick rounded dark brown outlines, minimalist adorable face' },
+  { label: 'アニメ調', prompt: 'vibrant anime chibi sticker style, clean cel shading, expressive big sparkling eyes' },
+  { label: '3Dクレイ', prompt: 'cute 3D claymation chibi figure style, soft matte plasticine texture, studio lighting' },
+  { label: 'ドット絵', prompt: 'cute 16-bit retro pixel art sticker, crisp pixel edges, pastel game sprite style' },
+  { label: '水墨画ゆる', prompt: 'cute humorous sumi-e ink wash brush painting style with subtle pastel watercolor wash' },
+  { label: 'シュール劇画', prompt: 'funny expressive Japanese manga reaction sticker, bold comic ink lines, dramatic comedic vibe' }
+];
+
+const AI_CHARS = [
+  { label: 'もちもち白猫', prompt: 'chubby round white cat' },
+  { label: 'ゆるうさぎ', prompt: 'fluffy round pastel pink bunny with floppy ears' },
+  { label: 'ゆるパンダ', prompt: 'chubby adorable baby panda' },
+  { label: '柴犬', prompt: 'round fluffy shiba inu dog' },
+  { label: 'ペンギン', prompt: 'chubby baby blue penguin' },
+  { label: 'しろくま', prompt: 'squishy round white polar bear' },
+  { label: 'ビジネスゆるキャラ', prompt: 'cute chibi office worker wearing a tiny necktie' }
+];
+
+const AI_POSES = [
+  { label: '笑顔でOK', prompt: 'smiling happily and making an OK hand sign with sparkles' },
+  { label: 'ペコリお辞儀', prompt: 'bowing politely with grateful gentle smile' },
+  { label: 'ガッツポーズ', prompt: 'doing an energetic fist pump, cheering enthusiastically' },
+  { label: '爆笑', prompt: 'laughing out loud with tears of joy, holding belly' },
+  { label: 'うるうる泣き', prompt: 'crying cutely with big watery eyes and trembling lip' },
+  { label: '焦り・汗', prompt: 'panicking slightly with sweat drops and flustered expression' },
+  { label: 'ハートを抱える', prompt: 'hugging a big glowing pink heart affectionately' },
+  { label: 'バタンキュー', prompt: 'lying flat on the floor exhausted with soul floating out' },
+  { label: 'サムズアップ', prompt: 'giving a cool thumbs up with winking eye' },
+  { label: 'コーヒーで一息', prompt: 'relaxing while holding a steaming warm coffee mug' }
+];
+
+/* --- SERIES 2: FREE-FORM DIE-CUT YURU-CHARA (NO CIRCLE FRAME, 12 STICKERS) --- */
+const FREE_STICKERS = [
+  { id: 'f01', series: 'free', pose: 'peek',     char: 'cat',     accent: '#f97316', ja: 'チラッ…',     zh: '偷偷看…',   en: 'Peeking...',  tags: '自由 覗く チラッ 猫' },
+  { id: 'f02', series: 'free', pose: 'jump',     char: 'bunny',   accent: '#ec4899', ja: 'やったー！',   zh: '太好了！',  en: 'Woohoo!!',    tags: '自由 ジャンプ 喜び うさぎ' },
+  { id: 'f03', series: 'free', pose: 'bow_full', char: 'shiba',   accent: '#0ea5e9', ja: 'ぺこり',      zh: '鞠躬感谢',  en: 'Thank you!',  tags: '自由 お辞儀 感謝 柴犬 ビジネス' },
+  { id: 'f04', series: 'free', pose: 'hug_heart',char: 'bear',    accent: '#f43f5e', ja: 'ぎゅっ♡',     zh: '抱抱♡',     en: 'Big Hug!',    tags: '自由 ハート ハグ しろくま' },
+  { id: 'f05', series: 'free', pose: 'run',      char: 'penguin', accent: '#06b6d4', ja: '今行くよ！',   zh: '马上到！',  en: 'Coming!!',    tags: '自由 走る 急ぐ ペンギン' },
+  { id: 'f06', series: 'free', pose: 'melt',     char: 'panda',   accent: '#8b5cf6', ja: '溶けそう…',   zh: '融化了…',   en: 'Melting...',  tags: '自由 疲れ 暑い パンダ' },
+  { id: 'f07', series: 'free', pose: 'coffee',   char: 'cat',     accent: '#d97706', ja: 'ひと息☕',    zh: '休息一下',  en: 'Break time',  tags: '自由 コーヒー 休憩 猫' },
+  { id: 'f08', series: 'free', pose: 'cheer',    char: 'shiba',   accent: '#ef4444', ja: 'ファイト！',   zh: '加油！！',  en: 'Go for it!',  tags: '自由 応援 ポンポン 柴犬' },
+  { id: 'f09', series: 'free', pose: 'pc_work',  char: 'bear',    accent: '#3b82f6', ja: '仕事中…',     zh: '搬砖中…',   en: 'Working...',  tags: '自由 仕事 PC ビジネス しろくま' },
+  { id: 'f10', series: 'free', pose: 'sleep_flat',char: 'bunny',  accent: '#6366f1', ja: 'ぐーすか…',   zh: '呼呼大睡',  en: 'Zzz...',      tags: '自由 寝る うさぎ 睡眠' },
+  { id: 'f11', series: 'free', pose: 'salute',   char: 'penguin', accent: '#10b981', ja: '了解です！',   zh: '收到！',    en: 'Roger that!', tags: '自由 敬礼 了解 ビジネス ペンギン' },
+  { id: 'f12', series: 'free', pose: 'shock_fly',char: 'panda',   accent: '#f59e0b', ja: 'まじで！？',   zh: '真的假的！？', en: 'No way?!',  tags: '自由 驚き びっくり パンダ' }
+];
+
+/* --- SERIES 3: FREE-SHAPE TYPO & COMIC REACTIONS (NO CIRCLE, 12 STICKERS) --- */
+const TYPO_STICKERS = [
+  { id: 't01', series: 'typo', shape: 'burst',  bg: '#ef4444', fg: '#ffffff', ja: '了解！！',     zh: '收到！！',   en: 'GOT IT!!',    tags: '吹き出し 了解 ビジネス' },
+  { id: 't02', series: 'typo', shape: 'ribbon', bg: '#2563eb', fg: '#ffffff', ja: 'ありがとう！', zh: '非常感谢！', en: 'THANK YOU!',  tags: 'リボン 感謝 お礼' },
+  { id: 't03', series: 'typo', shape: 'stamp',  bg: '#dc2626', fg: '#dc2626', ja: '承認済',       zh: '已批准',     en: 'APPROVED',    tags: 'ハンコ 承認 OK ビジネス' },
+  { id: 't04', series: 'typo', shape: 'cloud',  bg: '#0ea5e9', fg: '#ffffff', ja: 'ちょっと待って',zh: '稍等一下',   en: 'HOLD ON!',    tags: '雲 待つ ビジネス' },
+  { id: 't05', series: 'typo', shape: 'bolt',   bg: '#eab308', fg: '#1e293b', ja: '神対応！！',   zh: '太神了！！', en: 'LEGEND!!',    tags: '稲妻 すごい 最高' },
+  { id: 't06', series: 'typo', shape: 'heart',  bg: '#ec4899', fg: '#ffffff', ja: '感謝♡',       zh: '爱你♡',     en: 'LOVE IT!',    tags: 'ハート 感謝 好き' },
+  { id: 't07', series: 'typo', shape: 'speech', bg: '#10b981', fg: '#ffffff', ja: '問題なし！',   zh: '没问题！',   en: 'NO PROBLEM',  tags: '吹き出し OK 承知' },
+  { id: 't08', series: 'typo', shape: 'burst',  bg: '#f97316', fg: '#ffffff', ja: 'ナイス！！',   zh: '太棒了！！', en: 'NICE ONE!',   tags: '爆発 いいね ナイス' },
+  { id: 't09', series: 'typo', shape: 'ticket', bg: '#8b5cf6', fg: '#ffffff', ja: 'お疲れ様！',   zh: '辛苦啦！',   en: 'GREAT JOB!',  tags: 'チケット お疲れ様 仕事' },
+  { id: 't10', series: 'typo', shape: 'speech', bg: '#334155', fg: '#ffffff', ja: '確認します',   zh: '我确认一下', en: 'CHECKING...', tags: '吹き出し 確認 ビジネス' },
+  { id: 't11', series: 'typo', shape: 'cloud',  bg: '#64748b', fg: '#ffffff', ja: 'すみません…',  zh: '不好意思…',  en: 'SO SORRY...', tags: '雲 謝罪 すみません' },
+  { id: 't12', series: 'typo', shape: 'ribbon', bg: '#f59e0b', fg: '#1e293b', ja: '乾杯🍻',      zh: '干杯🍻',    en: 'CHEERS!🍻',   tags: 'リボン 乾杯 飲み会' }
+];
+
+/* --- SERIES 1: ORIGINAL 30 CIRCLE YURU-CHARA STICKERS --- */
+const CIRCLE_STICKERS = [
+  { id: 'p01', series: 'circle', char: 'bear', expr: 'wink', prop: 'ok', bg: '#fff3e6', accent: '#ff7a59', ja: '了解！', zh: '收到！', en: 'Got it!', tags: '返事 ビジネス OK 了解' },
+  { id: 'p02', series: 'circle', char: 'cat', expr: 'happy', prop: 'sparkle', bg: '#e8faf8', accent: '#20b2aa', ja: 'OK!', zh: '好的！', en: 'OK!', tags: '返事 了解 はい' },
+  { id: 'p03', series: 'circle', char: 'bunny', expr: 'love', prop: 'heart', bg: '#fff0f5', accent: '#ff5e8e', ja: 'ありがとう', zh: '谢谢你！', en: 'Thanks!', tags: 'お礼 感謝 ありがとう' },
+  { id: 'p04', series: 'circle', char: 'shiba', expr: 'smile', prop: 'tea', bg: '#fff8e1', accent: '#e67e22', ja: 'お疲れ様！', zh: '辛苦啦！', en: 'Good job!', tags: '挨拶 仕事 お疲れ様' },
+  { id: 'p05', series: 'circle', char: 'penguin', expr: 'happy', prop: 'sun', bg: '#e6f7ff', accent: '#0099e6', ja: 'おはよう！', zh: '早安！', en: 'Morning!', tags: '挨拶 朝 おはよう' },
+  { id: 'p06', series: 'circle', char: 'panda', expr: 'sleep', prop: 'zzz', bg: '#eef0ff', accent: '#5c6bc0', ja: 'おやすみ…', zh: '晚安…', en: 'Good night', tags: '挨拶 夜 睡眠' },
+  { id: 'p07', series: 'circle', char: 'bear', expr: 'bow', prop: 'sparkle', bg: '#f4f6fb', accent: '#546e7a', ja: 'よろしくね', zh: '请多关照', en: 'Please!', tags: '挨拶 ペコリ お願い' },
+  { id: 'p08', series: 'circle', char: 'cat', expr: 'sorry', prop: 'sweat', bg: '#f3f0ff', accent: '#7e57c2', ja: 'ごめんね…', zh: '对不起…', en: 'Sorry...', tags: '謝罪 ごめん すみません' },
+  { id: 'p09', series: 'circle', char: 'shiba', expr: 'smile', prop: 'clock', bg: '#e8f5e9', accent: '#43a047', ja: '少々お待ちを', zh: '请稍等一下', en: 'Just a sec', tags: 'ビジネス 待つ 少々' },
+  { id: 'p10', series: 'circle', char: 'panda', expr: 'wink', prop: 'thumb', bg: '#fff3e0', accent: '#fb8c00', ja: 'いいね！', zh: '太赞了！', en: 'Nice!!', tags: '褒める グッド いいね' },
+  { id: 'p11', series: 'circle', char: 'bunny', expr: 'star', prop: 'sparkle', bg: '#fffde7', accent: '#f9a825', ja: '最高！！', zh: '太棒了！', en: 'Awesome!', tags: '喜び 最高 すごい' },
+  { id: 'p12', series: 'circle', char: 'cat', expr: 'laugh', prop: 'tears', bg: '#fff0eb', accent: '#ff7043', ja: '爆笑www', zh: '哈哈哈哈', en: 'LOL!!', tags: '笑い 爆笑 ウケる' },
+  { id: 'p13', series: 'circle', char: 'penguin', expr: 'happy', prop: 'handsup', bg: '#e0f7fa', accent: '#00acc1', ja: 'わーい！', zh: '耶！！', en: 'Yay!!', tags: '喜び バンザイ 嬉しい' },
+  { id: 'p14', series: 'circle', char: 'bear', expr: 'love', prop: 'bigheart', bg: '#fce4ec', accent: '#ec407a', ja: 'だいすき', zh: '爱你哦', en: 'Love it!', tags: '愛 ハート 好き' },
+  { id: 'p15', series: 'circle', char: 'shiba', expr: 'happy', prop: 'clap', bg: '#fff8e1', accent: '#ff8f00', ja: 'パチパチ', zh: '鼓掌！！', en: 'Bravo!', tags: '拍手 おめでとう すごい' },
+  { id: 'p16', series: 'circle', char: 'bunny', expr: 'fire', prop: 'flag', bg: '#ffebee', accent: '#e53935', ja: '応援してる！', zh: '加油哦！', en: 'You got this!', tags: '応援 ファイト 頑張れ' },
+  { id: 'p17', series: 'circle', char: 'cat', expr: 'cry', prop: 'tears', bg: '#e3f2fd', accent: '#1e88e5', ja: 'ぴえん…', zh: '呜呜呜…', en: 'So sad...', tags: '泣き 悲しい ぴえん' },
+  { id: 'p18', series: 'circle', char: 'panda', expr: 'shock', prop: 'excl', bg: '#fff3e0', accent: '#f4511e', ja: 'えっ！？', zh: '啊！？', en: 'WHAT?!', tags: '驚き びっくり えっ' },
+  { id: 'p19', series: 'circle', char: 'penguin', expr: 'panic', prop: 'sweat', bg: '#ede7f6', accent: '#5e35b1', ja: 'やばい…', zh: '完蛋了…', en: 'Uh oh...', tags: '焦り 汗 やばい' },
+  { id: 'p20', series: 'circle', char: 'bear', expr: 'tired', prop: 'soul', bg: '#eceff1', accent: '#607d8b', ja: 'つかれた…', zh: '累瘫了…', en: 'Exhausted', tags: '疲労 疲れ バタンキュー' },
+  { id: 'p21', series: 'circle', char: 'cat', expr: 'question', prop: 'qmark', bg: '#f3e5f5', accent: '#8e24aa', ja: '？？？', zh: '？？？', en: '???', tags: '疑問 はてな わからない' },
+  { id: 'p22', series: 'circle', char: 'shiba', expr: 'idea', prop: 'bulb', bg: '#fffde7', accent: '#fbc02d', ja: 'なるほど！', zh: '原来如此！', en: 'I see!', tags: '納得 ひらめき なるほど' },
+  { id: 'p23', series: 'circle', char: 'penguin', expr: 'happy', prop: 'wave', bg: '#e1f5fe', accent: '#039be5', ja: 'いってきます', zh: '我出门啦', en: 'Heading out!', tags: '挨拶 出発 いってきます' },
+  { id: 'p24', series: 'circle', char: 'bunny', expr: 'smile', prop: 'home', bg: '#f1f8e9', accent: '#7cb342', ja: 'ただいま！', zh: '我回来啦！', en: "I'm home!", tags: '挨拶 帰宅 ただいま' },
+  { id: 'p25', series: 'circle', char: 'shiba', expr: 'fire', prop: 'dash', bg: '#fff3e0', accent: '#fb8c00', ja: '向かってます', zh: '在路上了！', en: 'On my way!', tags: '移動 待ち合わせ 向かう' },
+  { id: 'p26', series: 'circle', char: 'bear', expr: 'happy', prop: 'beer', bg: '#fff8e1', accent: '#f57f17', ja: 'かんぱーい！', zh: '干杯！！', en: 'Cheers!', tags: '乾杯 ビール お酒 飲み会' },
+  { id: 'p27', series: 'circle', char: 'panda', expr: 'yum', prop: 'food', bg: '#fce4ec', accent: '#d81b60', ja: 'もぐもぐ', zh: '干饭中…', en: 'Yummy!', tags: '食事 ごはん おいしい' },
+  { id: 'p28', series: 'circle', char: 'cat', expr: 'smile', prop: 'wave', bg: '#e8f5e9', accent: '#4caf50', ja: 'またね〜！', zh: '拜拜〜！', en: 'Bye bye!', tags: '挨拶 バイバイ またね' },
+  { id: 'p29', series: 'circle', char: 'penguin', expr: 'fire', prop: 'sparkle', bg: '#ffebee', accent: '#d32f2f', ja: 'がんばるぞ！', zh: '冲鸭！！', en: "Let's go!", tags: '気合 頑張る ファイト' },
+  { id: 'p30', series: 'circle', char: 'bunny', expr: 'star', prop: 'bigheart', bg: '#f3e5f5', accent: '#ab47bc', ja: '尊い…✨', zh: '太神仙了…', en: 'Precious✨', tags: '推し 感動 キラキラ' }
+];
+
+const ALL_PRESETS = [...FREE_STICKERS, ...TYPO_STICKERS, ...CIRCLE_STICKERS];
+
+let appState = {
+  view: 'palette',
+  paletteTab: 'all',
+  presetLang: 'ja',
+  outputBg: 'transparent',
+  outputSize: 300,
+  apiKey: '',
+  models: [],
+  selectedModelId: 'gemini-3.1-flash-lite-image',
+  favorites: {},
+  useCounts: {},
+  genCount: 0,
+  estCost: 0,
+  customStickers: [],
+  selectedStyleIdx: 0,
+  selectedCharIdx: 0,
+  selectedPoseIdx: 0,
+  rawAiImage: null,
+  editingPreset: null,
+  detailItem: null
+};
+
+const presetThumbCache = {};
+
+/* ==========================================================================
+   2. INDEXEDDB WRAPPER
+   ========================================================================== */
+const DB_NAME = 'StampFlowDB';
+const DB_VER = 1;
+const STORE_NAME = 'stickers';
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE_NAME)) {
+        d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbGetAll() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbPut(item) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function dbDelete(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function dbClear() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/* ==========================================================================
+   3. LOCAL STORAGE PERSISTENCE
+   ========================================================================== */
+function loadSettings() {
+  try {
+    appState.apiKey = localStorage.getItem('sf_apiKey') || '';
+    appState.outputBg = localStorage.getItem('sf_outputBg') || 'transparent';
+    appState.outputSize = parseInt(localStorage.getItem('sf_outputSize') || '300', 10);
+    appState.presetLang = localStorage.getItem('sf_presetLang') || 'ja';
+    appState.selectedModelId = localStorage.getItem('sf_modelId') || DEFAULT_MODELS[0].id;
+    appState.favorites = JSON.parse(localStorage.getItem('sf_favorites') || '{}');
+    appState.useCounts = JSON.parse(localStorage.getItem('sf_useCounts') || '{}');
+    appState.genCount = parseInt(localStorage.getItem('sf_genCount') || '0', 10);
+    appState.estCost = parseFloat(localStorage.getItem('sf_estCost') || '0');
+    const customModels = JSON.parse(localStorage.getItem('sf_customModels') || '[]');
+    appState.models = [...DEFAULT_MODELS, ...customModels];
+  } catch (e) {
+    appState.models = [...DEFAULT_MODELS];
+  }
+}
+
+function saveMeta() {
+  localStorage.setItem('sf_outputBg', appState.outputBg);
+  localStorage.setItem('sf_outputSize', String(appState.outputSize));
+  localStorage.setItem('sf_presetLang', appState.presetLang);
+  localStorage.setItem('sf_modelId', appState.selectedModelId);
+  localStorage.setItem('sf_favorites', JSON.stringify(appState.favorites));
+  localStorage.setItem('sf_useCounts', JSON.stringify(appState.useCounts));
+  localStorage.setItem('sf_genCount', String(appState.genCount));
+  localStorage.setItem('sf_estCost', String(appState.estCost.toFixed(4)));
+}
+
+/* ==========================================================================
+   4. STICKER RENDERING ENGINE (CIRCLE + FREE DIE-CUT + TYPO SHAPES)
+   ========================================================================== */
+function applyDieCutOutline(targetCtx, artCanvas, outlinePx = 12) {
+  const W = artCanvas.width, H = artCanvas.height;
+  const sil = document.createElement('canvas');
+  sil.width = W; sil.height = H;
+  const sctx = sil.getContext('2d');
+  sctx.drawImage(artCanvas, 0, 0);
+  sctx.globalCompositeOperation = 'source-in';
+  sctx.fillStyle = '#ffffff';
+  sctx.fillRect(0, 0, W, H);
+
+  const outLayer = document.createElement('canvas');
+  outLayer.width = W; outLayer.height = H;
+  const octx = outLayer.getContext('2d');
+  const steps = 20;
+  for (let i = 0; i < steps; i++) {
+    const a = (Math.PI * 2 * i) / steps;
+    octx.drawImage(sil, Math.cos(a) * outlinePx, Math.sin(a) * outlinePx);
+  }
+  for (let i = 0; i < 10; i++) {
+    const a = (Math.PI * 2 * i) / 10;
+    octx.drawImage(sil, Math.cos(a) * (outlinePx * 0.5), Math.sin(a) * (outlinePx * 0.5));
+  }
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+  targetCtx.shadowBlur = 12;
+  targetCtx.shadowOffsetY = 5;
+  targetCtx.drawImage(outLayer, 0, 0);
+  targetCtx.restore();
+  targetCtx.drawImage(artCanvas, 0, 0);
+}
+
+function drawPresetStickerToCanvas(canvas, preset, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (opts.whiteBg) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  if (preset.series === 'free') {
+    drawFreeFormYuruSticker(ctx, W, H, preset, opts);
+  } else if (preset.series === 'typo') {
+    drawTypoShapeSticker(ctx, W, H, preset, opts);
+  } else {
+    drawCircleYuruSticker(ctx, W, H, preset, opts);
+  }
+}
+
+/* --- SERIES 2 RENDERER: FREE-FORM DIE-CUT YURU-CHARA (NO CIRCLE) --- */
+function drawFreeFormYuruSticker(ctx, W, H, preset, opts = {}) {
+  const text = opts.text !== undefined ? opts.text : preset[appState.presetLang];
+  const textPos = opts.textPos || 'bottom';
+  const textColor = opts.textColor || preset.accent || '#1e293b';
+  const textSize = opts.textSize || 62;
+
+  const art = document.createElement('canvas');
+  art.width = W; art.height = H;
+  const actx = art.getContext('2d');
+
+  const cx = W / 2;
+  const cy = text ? (textPos === 'bottom' ? H * 0.44 : H * 0.56) : H * 0.5;
+  const p = preset.pose;
+
+  const palMap = {
+    bear:    { body: '#ffffff', ear: '#ffffff', inner: '#ffd6d6', cheek: '#ffb3ba' },
+    cat:     { body: '#fffaf0', ear: '#fffaf0', inner: '#ffc4c4', cheek: '#ff9aa2' },
+    bunny:   { body: '#fff5f8', ear: '#fff5f8', inner: '#ffb8cc', cheek: '#ff8fab' },
+    panda:   { body: '#ffffff', ear: '#2d2628', inner: '#2d2628', cheek: '#ffa6b6' },
+    shiba:   { body: '#f6c27b', ear: '#e6a756', inner: '#fff3df', cheek: '#ff968a' },
+    penguin: { body: '#7dd3fc', ear: '#7dd3fc', inner: '#ffffff', cheek: '#ff9ebb' }
+  };
+  const pal = palMap[preset.char] || palMap.cat;
+  const stroke = '#2d2628';
+
+  actx.save();
+  actx.lineWidth = 10;
+  actx.lineJoin = 'round';
+  actx.lineCap = 'round';
+  actx.strokeStyle = stroke;
+
+  if (p === 'peek') {
+    // Peeking from behind a tilted ledge (no circle!)
+    actx.save();
+    actx.translate(cx, cy + 16);
+    drawYuruCharacter(actx, 0, -18, preset.char, 'smile', preset.accent);
+    // Ledge / Wall bar
+    actx.fillStyle = '#334155';
+    actx.beginPath();
+    actx.roundRect(-175, 42, 350, 56, 16);
+    actx.fill(); actx.stroke();
+    // Tiny paws gripping the ledge
+    actx.fillStyle = pal.body;
+    actx.beginPath(); actx.ellipse(-74, 46, 26, 18, 0, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    actx.beginPath(); actx.ellipse(74, 46, 26, 18, 0, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    actx.restore();
+  } else if (p === 'jump') {
+    // Dynamic tilted jumping pose with star burst (free silhouette)
+    actx.save();
+    actx.translate(cx, cy - 6);
+    actx.rotate(-0.1);
+    // Little bouncing legs
+    actx.fillStyle = pal.body;
+    actx.beginPath(); actx.ellipse(-44, 106, 22, 30, 0.35, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    actx.beginPath(); actx.ellipse(44, 106, 22, 30, -0.35, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    drawYuruCharacter(actx, 0, 0, preset.char, 'star', preset.accent);
+    drawMiniStar(actx, -135, -75, 28, '#fbbf24', stroke);
+    drawMiniStar(actx, 140, -55, 22, '#ec4899', stroke);
+    drawMiniStar(actx, 120, 68, 18, '#38bdf8', stroke);
+    actx.restore();
+  } else if (p === 'bow_full') {
+    // Deep polite bow with sparkle motion lines
+    actx.save();
+    actx.translate(cx, cy + 28);
+    // Back/torso
+    actx.fillStyle = pal.body;
+    actx.beginPath(); actx.ellipse(0, 48, 108, 62, 0, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    actx.save();
+    actx.scale(1.04, 0.88);
+    drawYuruCharacter(actx, 0, -14, preset.char, 'bow', preset.accent);
+    actx.restore();
+    // Motion arcs
+    actx.strokeStyle = '#38bdf8'; actx.lineWidth = 8;
+    actx.beginPath(); actx.arc(-132, -30, 26, Math.PI * 0.7, Math.PI * 1.3); actx.stroke();
+    actx.beginPath(); actx.arc(132, -30, 26, -Math.PI * 0.3, Math.PI * 0.3); actx.stroke();
+    actx.restore();
+  } else if (p === 'hug_heart') {
+    // Character hugging a giant floating heart
+    actx.save();
+    actx.translate(cx, cy + 6);
+    drawYuruCharacter(actx, 0, -10, preset.char, 'love', preset.accent);
+    actx.fillStyle = '#f43f5e';
+    drawMiniHeart(actx, 0, 62, 68, true);
+    // Paws hugging the heart
+    actx.fillStyle = pal.body; actx.strokeStyle = stroke; actx.lineWidth = 9;
+    actx.beginPath(); actx.ellipse(-54, 58, 24, 18, 0.4, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    actx.beginPath(); actx.ellipse(54, 58, 24, 18, -0.4, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    drawMiniHeart(actx, -126, -74, 22, true);
+    drawMiniHeart(actx, 128, -56, 18, true);
+    actx.restore();
+  } else if (p === 'run') {
+    // Leaning forward dashing with speed lines
+    actx.save();
+    actx.translate(cx + 18, cy + 6);
+    actx.rotate(0.16);
+    drawYuruCharacter(actx, 0, 0, preset.char, 'fire', preset.accent);
+    actx.restore();
+    // Speed lines on left
+    actx.strokeStyle = '#06b6d4'; actx.lineWidth = 10;
+    [[-168, -42, -110], [-182, 4, -120], [-164, 50, -106]].forEach(([x1, y, x2]) => {
+      actx.beginPath(); actx.moveTo(cx + x1, cy + y); actx.lineTo(cx + x2, cy + y); actx.stroke();
+    });
+  } else if (p === 'melt') {
+    // Melted puddle character
+    actx.save();
+    actx.translate(cx, cy + 44);
+    actx.fillStyle = pal.body;
+    actx.beginPath();
+    actx.moveTo(-165, 36);
+    actx.bezierCurveTo(-175, -24, -100, -78, 0, -78);
+    actx.bezierCurveTo(100, -78, 175, -24, 165, 36);
+    actx.bezierCurveTo(155, 76, 80, 74, 0, 72);
+    actx.bezierCurveTo(-80, 74, -155, 76, -165, 36);
+    actx.closePath();
+    actx.fill(); actx.stroke();
+    // Panda ears melted
+    actx.fillStyle = pal.ear;
+    actx.beginPath(); actx.ellipse(-86, -54, 30, 22, -0.3, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    actx.beginPath(); actx.ellipse(86, -54, 30, 22, 0.3, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    // Melted face
+    actx.fillStyle = '#2d2628';
+    actx.beginPath(); actx.ellipse(-44, -6, 22, 16, -0.2, 0, Math.PI * 2); actx.fill();
+    actx.beginPath(); actx.ellipse(44, -6, 22, 16, 0.2, 0, Math.PI * 2); actx.fill();
+    actx.strokeStyle = '#ffffff'; actx.lineWidth = 6;
+    actx.beginPath(); actx.moveTo(-54, -6); actx.lineTo(-34, -6); actx.stroke();
+    actx.beginPath(); actx.moveTo(34, -6); actx.lineTo(54, -6); actx.stroke();
+    actx.strokeStyle = stroke;
+    actx.beginPath(); actx.moveTo(-18, 28); actx.quadraticCurveTo(0, 14, 18, 28); actx.stroke();
+    // Soul floating up
+    actx.fillStyle = '#e0f2fe';
+    actx.beginPath(); actx.ellipse(115, -96, 22, 34, 0.2, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    actx.restore();
+  } else if (p === 'coffee') {
+    actx.save();
+    actx.translate(cx - 12, cy + 8);
+    drawYuruCharacter(actx, 0, 0, preset.char, 'happy', preset.accent);
+    // Big warm mug
+    actx.fillStyle = '#ea580c';
+    actx.beginPath(); actx.roundRect(54, 24, 72, 68, 12); actx.fill(); actx.stroke();
+    actx.beginPath(); actx.arc(126, 58, 18, -Math.PI * 0.5, Math.PI * 0.5); actx.stroke();
+    // Steam
+    actx.strokeStyle = '#fb923c'; actx.lineWidth = 7;
+    actx.beginPath(); actx.moveTo(76, 8); actx.quadraticCurveTo(64, -14, 78, -32); actx.stroke();
+    actx.beginPath(); actx.moveTo(104, 8); actx.quadraticCurveTo(92, -14, 106, -32); actx.stroke();
+    actx.restore();
+  } else if (p === 'cheer') {
+    actx.save();
+    actx.translate(cx, cy + 8);
+    drawYuruCharacter(actx, 0, 0, preset.char, 'fire', preset.accent);
+    // Pom-poms
+    [[-122, -14, '#ef4444'], [122, -14, '#3b82f6']].forEach(([px, py, col]) => {
+      actx.fillStyle = col;
+      actx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const r = i % 2 === 0 ? 40 : 24;
+        const a = (Math.PI * 2 * i) / 16;
+        const x = px + Math.cos(a) * r, y = py + Math.sin(a) * r;
+        if (i === 0) actx.moveTo(x, y); else actx.lineTo(x, y);
+      }
+      actx.closePath(); actx.fill(); actx.stroke();
+    });
+    actx.restore();
+  } else if (p === 'pc_work') {
+    actx.save();
+    actx.translate(cx, cy + 4);
+    drawYuruCharacter(actx, 0, -10, preset.char, 'fire', preset.accent);
+    // Laptop in front
+    actx.fillStyle = '#475569';
+    actx.beginPath(); actx.roundRect(-92, 34, 184, 86, 12); actx.fill(); actx.stroke();
+    actx.fillStyle = '#38bdf8';
+    actx.beginPath(); actx.arc(0, 77, 14, 0, Math.PI * 2); actx.fill();
+    actx.restore();
+  } else if (p === 'sleep_flat') {
+    actx.save();
+    actx.translate(cx, cy + 22);
+    // Blanket
+    actx.fillStyle = '#818cf8';
+    actx.beginPath(); actx.roundRect(-146, 22, 292, 74, 28); actx.fill(); actx.stroke();
+    drawYuruCharacter(actx, 0, -18, preset.char, 'sleep', preset.accent);
+    // Zzz
+    actx.font = '900 44px sans-serif'; actx.fillStyle = '#6366f1';
+    actx.strokeStyle = '#ffffff'; actx.lineWidth = 9;
+    actx.strokeText('Z', 98, -78); actx.fillText('Z', 98, -78);
+    actx.font = '900 32px sans-serif';
+    actx.strokeText('z', 132, -108); actx.fillText('z', 132, -108);
+    actx.restore();
+  } else if (p === 'salute') {
+    actx.save();
+    actx.translate(cx, cy + 10);
+    drawYuruCharacter(actx, 0, 0, preset.char, 'wink', preset.accent);
+    // Salute flipper/paw near brow
+    actx.fillStyle = pal.body;
+    actx.beginPath(); actx.ellipse(84, -46, 36, 18, -0.45, 0, Math.PI * 2); actx.fill(); actx.stroke();
+    drawMiniStar(actx, -118, -72, 22, '#10b981', stroke);
+    actx.restore();
+  } else if (p === 'shock_fly') {
+    actx.save();
+    actx.translate(cx, cy + 6);
+    drawYuruCharacter(actx, 0, 0, preset.char, 'shock', preset.accent);
+    // Lightning shock lines
+    actx.strokeStyle = '#f59e0b'; actx.lineWidth = 9;
+    actx.beginPath(); actx.moveTo(-142, -96); actx.lineTo(-108, -62); actx.lineTo(-132, -46); actx.lineTo(-96, -18); actx.stroke();
+    actx.beginPath(); actx.moveTo(142, -96); actx.lineTo(108, -62); actx.lineTo(132, -46); actx.lineTo(96, -18); actx.stroke();
+    actx.restore();
+  }
+
+  actx.restore();
+
+  // Apply real free-form die-cut white outline around character silhouette!
+  applyDieCutOutline(ctx, art, 13);
+
+  // Draw crisp outlined text
+  if (text && text.trim()) {
+    drawStickerText(ctx, text.trim(), W, H, textPos, textSize, textColor);
+  }
+}
+
+/* --- SERIES 3 RENDERER: FREE-SHAPE TYPO & COMIC REACTIONS (NO CIRCLE) --- */
+function drawTypoShapeSticker(ctx, W, H, preset, opts = {}) {
+  const text = opts.text !== undefined ? opts.text : preset[appState.presetLang];
+  const textColor = opts.textColor || preset.fg;
+  const textSize = opts.textSize || 66;
+  const shape = preset.shape;
+
+  const art = document.createElement('canvas');
+  art.width = W; art.height = H;
+  const actx = art.getContext('2d');
+  const cx = W / 2, cy = H / 2;
+
+  actx.save();
+  actx.lineWidth = 10;
+  actx.lineJoin = 'round';
+  actx.lineCap = 'round';
+  actx.strokeStyle = '#1e293b';
+
+  if (shape === 'burst') {
+    // Spiky comic explosion shape
+    actx.beginPath();
+    const spikes = 16;
+    for (let i = 0; i < spikes * 2; i++) {
+      const a = (Math.PI * i) / spikes;
+      const rx = i % 2 === 0 ? 216 : 158;
+      const ry = i % 2 === 0 ? 156 : 108;
+      const x = cx + Math.cos(a) * rx;
+      const y = cy + Math.sin(a) * ry;
+      if (i === 0) actx.moveTo(x, y); else actx.lineTo(x, y);
+    }
+    actx.closePath();
+    actx.fillStyle = preset.bg;
+    actx.fill(); actx.stroke();
+  } else if (shape === 'ribbon') {
+    // Diagonal cool banner ribbon
+    actx.save();
+    actx.translate(cx, cy);
+    actx.rotate(-0.07);
+    // Ribbon tails
+    actx.fillStyle = '#1e293b';
+    actx.beginPath();
+    actx.moveTo(-175, 22); actx.lineTo(-215, 62); actx.lineTo(-165, 66); actx.lineTo(-140, 32); actx.closePath();
+    actx.fill();
+    actx.beginPath();
+    actx.moveTo(175, 22); actx.lineTo(215, 62); actx.lineTo(165, 66); actx.lineTo(140, 32); actx.closePath();
+    actx.fill();
+    // Main banner
+    actx.fillStyle = preset.bg;
+    actx.beginPath();
+    actx.roundRect(-195, -66, 390, 132, 18);
+    actx.fill(); actx.stroke();
+    // Inner accent stitch
+    actx.strokeStyle = 'rgba(255,255,255,0.45)';
+    actx.lineWidth = 4;
+    actx.setLineDash([10, 8]);
+    actx.beginPath(); actx.roundRect(-180, -52, 360, 104, 12); actx.stroke();
+    actx.restore();
+  } else if (shape === 'stamp') {
+    // Tilted rectangular hanko/rubber stamp
+    actx.save();
+    actx.translate(cx, cy);
+    actx.rotate(-0.14);
+    actx.fillStyle = '#fff5f5';
+    actx.strokeStyle = preset.bg;
+    actx.lineWidth = 14;
+    actx.beginPath(); actx.roundRect(-185, -86, 370, 172, 18); actx.fill(); actx.stroke();
+    actx.lineWidth = 5;
+    actx.beginPath(); actx.roundRect(-166, -68, 332, 136, 10); actx.stroke();
+    actx.restore();
+  } else if (shape === 'cloud') {
+    // Fluffy speech cloud
+    actx.fillStyle = preset.bg;
+    actx.beginPath();
+    actx.arc(cx - 105, cy + 10, 74, 0, Math.PI * 2);
+    actx.arc(cx - 38, cy - 42, 82, 0, Math.PI * 2);
+    actx.arc(cx + 52, cy - 36, 78, 0, Math.PI * 2);
+    actx.arc(cx + 112, cy + 16, 68, 0, Math.PI * 2);
+    actx.arc(cx + 38, cy + 56, 70, 0, Math.PI * 2);
+    actx.arc(cx - 46, cy + 56, 72, 0, Math.PI * 2);
+    actx.fill();
+    // Outer cloud border via clean rounded shape
+    actx.strokeStyle = '#ffffff'; actx.lineWidth = 6;
+    actx.beginPath(); actx.arc(cx - 125, cy + 115, 22, 0, Math.PI * 2); actx.fill();
+    actx.beginPath(); actx.arc(cx - 160, cy + 145, 13, 0, Math.PI * 2); actx.fill();
+  } else if (shape === 'bolt') {
+    // Angled parallelogram speed badge
+    actx.save();
+    actx.translate(cx, cy);
+    actx.transform(1, -0.06, -0.22, 1, 0, 0);
+    actx.fillStyle = preset.bg;
+    actx.beginPath(); actx.roundRect(-185, -74, 370, 148, 16); actx.fill(); actx.stroke();
+    actx.restore();
+    // Decorative lightning bolts
+    actx.fillStyle = '#38bdf8';
+    drawMiniStar(actx, cx - 168, cy - 92, 26, '#38bdf8', '#1e293b');
+    drawMiniStar(actx, cx + 172, cy + 88, 22, '#f43f5e', '#1e293b');
+  } else if (shape === 'heart') {
+    // Giant stylized heart badge
+    actx.fillStyle = preset.bg;
+    drawMiniHeart(actx, cx, cy + 12, 195, true);
+  } else if (shape === 'speech') {
+    // Sharp comic speech bubble with tail
+    actx.fillStyle = preset.bg;
+    actx.beginPath();
+    actx.roundRect(cx - 196, cy - 94, 392, 164, 32);
+    actx.fill(); actx.stroke();
+    // Tail
+    actx.beginPath();
+    actx.moveTo(cx - 88, cy + 66);
+    actx.lineTo(cx - 134, cy + 124);
+    actx.lineTo(cx - 32, cy + 66);
+    actx.closePath();
+    actx.fill(); actx.stroke();
+    // Hide seam
+    actx.fillRect(cx - 94, cy + 54, 68, 20);
+  } else if (shape === 'ticket') {
+    // Cool notched ticket tag
+    actx.save();
+    actx.translate(cx, cy);
+    actx.rotate(0.04);
+    actx.fillStyle = preset.bg;
+    actx.beginPath();
+    actx.roundRect(-195, -76, 390, 152, 18);
+    actx.fill(); actx.stroke();
+    actx.globalCompositeOperation = 'destination-out';
+    actx.beginPath(); actx.arc(-195, 0, 26, 0, Math.PI * 2); actx.fill();
+    actx.beginPath(); actx.arc(195, 0, 26, 0, Math.PI * 2); actx.fill();
+    actx.restore();
+  }
+  actx.restore();
+
+  applyDieCutOutline(ctx, art, 12);
+
+  // Center text inside the free shape
+  if (text && text.trim()) {
+    ctx.save();
+    if (shape === 'stamp') { ctx.translate(cx, cy); ctx.rotate(-0.14); ctx.translate(-cx, -cy); }
+    else if (shape === 'ribbon') { ctx.translate(cx, cy); ctx.rotate(-0.07); ctx.translate(-cx, -cy); }
+    else if (shape === 'ticket') { ctx.translate(cx, cy); ctx.rotate(0.04); ctx.translate(-cx, -cy); }
+
+    let size = textSize;
+    ctx.font = `900 ${size}px -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif`;
+    while (ctx.measureText(text.trim()).width > 325 && size > 26) {
+      size -= 3;
+      ctx.font = `900 ${size}px -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif`;
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const ty = shape === 'speech' ? cy - 10 : cy + 2;
+    if (shape !== 'stamp') {
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+      ctx.strokeText(text.trim(), cx, ty);
+    }
+    ctx.fillStyle = textColor;
+    ctx.fillText(text.trim(), cx, ty);
+    ctx.restore();
+  }
+}
+
+/* --- SERIES 1 RENDERER: ORIGINAL 30 CIRCLE YURU-CHARA --- */
+function drawCircleYuruSticker(ctx, W, H, preset, opts = {}) {
+  const text = opts.text !== undefined ? opts.text : preset[appState.presetLang];
+  const textPos = opts.textPos || 'bottom';
+  const textColor = opts.textColor || '#3d2c2e';
+  const textSize = opts.textSize || 62;
+
+  ctx.save();
+  const cx = W / 2;
+  const cy = text ? (textPos === 'bottom' ? H * 0.45 : H * 0.56) : H * 0.5;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 178, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 162, 0, Math.PI * 2);
+  ctx.fillStyle = preset.bg;
+  ctx.fill();
+
+  ctx.fillStyle = preset.accent + '26';
+  ctx.beginPath(); ctx.arc(cx - 115, cy - 95, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 120, cy - 80, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 105, cy + 90, 14, 0, Math.PI * 2); ctx.fill();
+
+  drawYuruCharacter(ctx, cx, cy + 12, preset.char, preset.expr, preset.accent);
+  drawYuruProp(ctx, cx, cy, preset.prop, preset.accent);
+
+  if (text && text.trim()) {
+    drawStickerText(ctx, text.trim(), W, H, textPos, textSize, textColor);
+  }
+  ctx.restore();
+}
+
+function drawYuruCharacter(ctx, cx, cy, charType, expr, accent) {
+  const stroke = '#3d2c2e';
+  ctx.lineWidth = 9;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = stroke;
+
+  const palettes = {
+    bear:    { body: '#ffffff', ear: '#ffffff', inner: '#ffd6d6', cheek: '#ffb3ba' },
+    cat:     { body: '#fffaf0', ear: '#fffaf0', inner: '#ffc4c4', cheek: '#ff9aa2' },
+    bunny:   { body: '#fff5f8', ear: '#fff5f8', inner: '#ffb8cc', cheek: '#ff8fab' },
+    panda:   { body: '#ffffff', ear: '#3d2c2e', inner: '#3d2c2e', cheek: '#ffa6b6' },
+    shiba:   { body: '#f6c27b', ear: '#e6a756', inner: '#fff3df', cheek: '#ff968a' },
+    penguin: { body: '#8ecae6', ear: '#8ecae6', inner: '#ffffff', cheek: '#ff9ebb' }
+  };
+  const pal = palettes[charType] || palettes.bear;
+
+  ctx.save();
+  if (expr === 'bow') {
+    ctx.translate(cx, cy + 18);
+    ctx.scale(1.04, 0.92);
+    ctx.translate(-cx, -cy);
+  } else if (expr === 'tired') {
+    ctx.translate(cx, cy + 30);
+    ctx.scale(1.12, 0.78);
+    ctx.translate(-cx, -cy);
+  }
+
+  if (charType === 'bear' || charType === 'panda') {
+    [-76, 76].forEach(dx => {
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy - 82, 34, 0, Math.PI * 2);
+      ctx.fillStyle = pal.ear;
+      ctx.fill(); ctx.stroke();
+      if (charType === 'bear') {
+        ctx.beginPath();
+        ctx.arc(cx + dx, cy - 82, 16, 0, Math.PI * 2);
+        ctx.fillStyle = pal.inner; ctx.fill();
+      }
+    });
+  } else if (charType === 'cat' || charType === 'shiba') {
+    [-1, 1].forEach(side => {
+      ctx.beginPath();
+      ctx.moveTo(cx + side * 34, cy - 88);
+      ctx.quadraticCurveTo(cx + side * 88, cy - 138, cx + side * 98, cy - 42);
+      ctx.closePath();
+      ctx.fillStyle = pal.ear; ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + side * 48, cy - 84);
+      ctx.quadraticCurveTo(cx + side * 78, cy - 110, cx + side * 82, cy - 56);
+      ctx.closePath();
+      ctx.fillStyle = pal.inner; ctx.fill();
+    });
+  } else if (charType === 'bunny') {
+    [-44, 44].forEach((dx, i) => {
+      ctx.save();
+      ctx.translate(cx + dx, cy - 102);
+      ctx.rotate(i === 0 ? -0.18 : 0.18);
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 25, 58, 0, 0, Math.PI * 2);
+      ctx.fillStyle = pal.ear; ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 12, 38, 0, 0, Math.PI * 2);
+      ctx.fillStyle = pal.inner; ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(cx - 108, cy + 16);
+  ctx.bezierCurveTo(cx - 114, cy - 86, cx - 52, cy - 112, cx, cy - 112);
+  ctx.bezierCurveTo(cx + 52, cy - 112, cx + 114, cy - 86, cx + 108, cy + 16);
+  ctx.bezierCurveTo(cx + 104, cy + 92, cx + 56, cy + 102, cx, cy + 102);
+  ctx.bezierCurveTo(cx - 56, cy + 102, cx - 104, cy + 92, cx - 108, cy + 16);
+  ctx.closePath();
+  ctx.fillStyle = pal.body;
+  ctx.fill();
+  ctx.stroke();
+
+  if (charType === 'shiba') {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 28, 76, 56, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff8ec';
+    ctx.fill();
+    ctx.fillStyle = '#fff8ec';
+    ctx.beginPath(); ctx.ellipse(cx - 38, cy - 42, 11, 7, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 38, cy - 42, 11, 7, 0.2, 0, Math.PI * 2); ctx.fill();
+  } else if (charType === 'penguin') {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 18, 76, 68, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  } else if (charType === 'panda') {
+    ctx.fillStyle = '#3d2c2e';
+    ctx.beginPath(); ctx.ellipse(cx - 42, cy - 8, 24, 20, -0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx + 42, cy - 8, 24, 20, 0.25, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = pal.cheek;
+  ctx.globalAlpha = 0.72;
+  ctx.beginPath(); ctx.ellipse(cx - 66, cy + 18, 19, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + 66, cy + 18, 19, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  const eyeColor = charType === 'panda' ? '#ffffff' : stroke;
+  ctx.strokeStyle = eyeColor;
+  ctx.fillStyle = eyeColor;
+  ctx.lineWidth = 7;
+
+  if (expr === 'happy' || expr === 'laugh' || expr === 'yum') {
+    [-40, 40].forEach(dx => {
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy - 2, 16, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+    });
+  } else if (expr === 'wink') {
+    ctx.beginPath(); ctx.arc(cx - 40, cy - 8, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + 40, cy - 2, 16, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+  } else if (expr === 'sleep' || expr === 'bow' || expr === 'tired') {
+    [-40, 40].forEach(dx => {
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy - 12, 15, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+    });
+  } else if (expr === 'love') {
+    ctx.fillStyle = '#ff5e8e';
+    [-40, 40].forEach(dx => drawMiniHeart(ctx, cx + dx, cy - 8, 16));
+  } else if (expr === 'star') {
+    ctx.fillStyle = '#ffb703';
+    [-40, 40].forEach(dx => drawMiniStar(ctx, cx + dx, cy - 8, 17, '#ffb703', stroke));
+  } else if (expr === 'cry' || expr === 'sorry') {
+    [-40, 40].forEach(dx => {
+      ctx.beginPath(); ctx.arc(cx + dx, cy - 8, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cx + dx - 4, cy - 12, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = eyeColor;
+    });
+    if (expr === 'cry') {
+      ctx.fillStyle = '#64b5f6';
+      ctx.fillRect(cx - 48, cy + 4, 16, 48);
+      ctx.fillRect(cx + 32, cy + 4, 16, 48);
+    }
+  } else if (expr === 'shock' || expr === 'panic') {
+    [-40, 40].forEach(dx => {
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = stroke;
+      ctx.beginPath(); ctx.arc(cx + dx, cy - 8, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = stroke;
+      ctx.beginPath(); ctx.arc(cx + dx, cy - 8, 5, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (expr === 'fire') {
+    ctx.strokeStyle = eyeColor;
+    [-40, 40].forEach(dx => {
+      ctx.beginPath(); ctx.arc(cx + dx, cy - 6, 10, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = stroke;
+    ctx.beginPath(); ctx.moveTo(cx - 56, cy - 26); ctx.lineTo(cx - 24, cy - 16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 56, cy - 26); ctx.lineTo(cx + 24, cy - 16); ctx.stroke();
+  } else {
+    [-40, 40].forEach(dx => {
+      ctx.beginPath(); ctx.arc(cx + dx, cy - 8, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cx + dx - 3, cy - 11, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = eyeColor;
+    });
+  }
+
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 6.5;
+  if (charType === 'penguin') {
+    ctx.fillStyle = '#ffb703';
+    ctx.beginPath();
+    ctx.moveTo(cx - 15, cy + 4);
+    ctx.lineTo(cx + 15, cy + 4);
+    ctx.lineTo(cx, cy + 22);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  } else {
+    ctx.fillStyle = stroke;
+    ctx.beginPath(); ctx.ellipse(cx, cy + 6, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+    if (expr === 'laugh' || expr === 'happy' || expr === 'star') {
+      ctx.fillStyle = '#ff7b89';
+      ctx.beginPath(); ctx.arc(cx, cy + 16, 18, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (expr === 'shock' || expr === 'panic' || expr === 'idea') {
+      ctx.fillStyle = '#ff7b89';
+      ctx.beginPath(); ctx.ellipse(cx, cy + 28, 12, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (expr === 'cry' || expr === 'sorry' || expr === 'tired') {
+      ctx.beginPath(); ctx.moveTo(cx - 18, cy + 32); ctx.quadraticCurveTo(cx, cy + 16, cx + 18, cy + 32); ctx.stroke();
+    } else if (expr === 'yum') {
+      ctx.beginPath(); ctx.moveTo(cx - 18, cy + 18); ctx.quadraticCurveTo(cx, cy + 32, cx + 18, cy + 18); ctx.stroke();
+      ctx.fillStyle = '#ff6b81';
+      ctx.beginPath(); ctx.arc(cx + 8, cy + 26, 9, 0, Math.PI); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(cx - 18, cy + 16);
+      ctx.quadraticCurveTo(cx - 9, cy + 28, cx, cy + 16);
+      ctx.quadraticCurveTo(cx + 9, cy + 28, cx + 18, cy + 16);
+      ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = pal.body;
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 8;
+  if (expr === 'happy' || expr === 'star' || expr === 'fire') {
+    [-92, 92].forEach(dx => {
+      ctx.beginPath(); ctx.arc(cx + dx, cy + 26, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+  } else {
+    [-64, 64].forEach(dx => {
+      ctx.beginPath(); ctx.ellipse(cx + dx, cy + 72, 24, 17, dx < 0 ? 0.3 : -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+  }
+  ctx.restore();
+}
+
+function drawYuruProp(ctx, cx, cy, prop, accent) {
+  ctx.save();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#3d2c2e';
+
+  if (prop === 'sparkle' || prop === 'ok') {
+    drawMiniStar(ctx, cx - 122, cy - 82, 22, '#ffd166', '#3d2c2e');
+    drawMiniStar(ctx, cx + 126, cy - 58, 17, '#ff7a59', '#3d2c2e');
+    if (prop === 'ok') {
+      ctx.fillStyle = '#ff7a59';
+      ctx.beginPath(); ctx.arc(cx + 108, cy + 44, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 28px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('OK', cx + 108, cy + 46);
+    }
+  } else if (prop === 'heart' || prop === 'bigheart') {
+    ctx.fillStyle = '#ff5e8e';
+    drawMiniHeart(ctx, cx + 112, cy - 72, prop === 'bigheart' ? 32 : 24, true);
+    drawMiniHeart(ctx, cx - 116, cy - 42, 18, true);
+  } else if (prop === 'sweat') {
+    ctx.fillStyle = '#64b5f6';
+    drawDrop(ctx, cx + 104, cy - 72, 20);
+    drawDrop(ctx, cx + 132, cy - 34, 14);
+  } else if (prop === 'zzz') {
+    ctx.font = '900 42px sans-serif'; ctx.fillStyle = '#5c6bc0';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8;
+    ctx.strokeText('Z', cx + 88, cy - 72); ctx.fillText('Z', cx + 88, cy - 72);
+    ctx.font = '900 30px sans-serif';
+    ctx.strokeText('z', cx + 122, cy - 102); ctx.fillText('z', cx + 122, cy - 102);
+  } else if (prop === 'sun') {
+    ctx.fillStyle = '#ffb703';
+    ctx.beginPath(); ctx.arc(cx + 112, cy - 92, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (prop === 'qmark') {
+    ctx.font = '900 72px sans-serif'; ctx.fillStyle = '#8e24aa';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+    ctx.strokeText('?', cx + 96, cy - 52); ctx.fillText('?', cx + 96, cy - 52);
+  } else if (prop === 'excl') {
+    ctx.font = '900 76px sans-serif'; ctx.fillStyle = '#f4511e';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
+    ctx.strokeText('!', cx + 106, cy - 48); ctx.fillText('!', cx + 106, cy - 48);
+  } else if (prop === 'bulb') {
+    ctx.fillStyle = '#ffe066';
+    ctx.beginPath(); ctx.arc(cx + 110, cy - 86, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#90a4ae';
+    ctx.fillRect(cx + 100, cy - 60, 20, 12); ctx.strokeRect(cx + 100, cy - 60, 20, 12);
+  } else if (prop === 'beer') {
+    ctx.fillStyle = '#ffb703';
+    ctx.fillRect(cx + 88, cy + 4, 42, 54); ctx.strokeRect(cx + 88, cy + 4, 42, 54);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(cx + 98, cy + 4, 14, 0, Math.PI * 2); ctx.arc(cx + 118, cy + 4, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (prop === 'tea') {
+    ctx.fillStyle = '#81c784';
+    ctx.fillRect(cx + 86, cy + 16, 44, 46); ctx.strokeRect(cx + 86, cy + 16, 44, 46);
+    ctx.strokeStyle = '#a5d6a7'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(cx + 100, cy + 6); ctx.quadraticCurveTo(cx + 94, cy - 10, cx + 102, cy - 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + 116, cy + 6); ctx.quadraticCurveTo(cx + 110, cy - 10, cx + 118, cy - 20); ctx.stroke();
+  } else if (prop === 'thumb') {
+    ctx.font = '56px sans-serif'; ctx.fillText('👍', cx + 82, cy + 64);
+  } else if (prop === 'clap') {
+    ctx.font = '54px sans-serif'; ctx.fillText('👏', cx + 82, cy + 64);
+  } else if (prop === 'flag') {
+    ctx.font = '52px sans-serif'; ctx.fillText('🚩', cx + 82, cy - 48);
+  } else if (prop === 'clock') {
+    ctx.font = '52px sans-serif'; ctx.fillText('⏰', cx + 82, cy - 52);
+  } else if (prop === 'food') {
+    ctx.font = '52px sans-serif'; ctx.fillText('🍙', cx + 84, cy + 62);
+  } else if (prop === 'soul') {
+    ctx.fillStyle = '#e0f7fa';
+    ctx.beginPath(); ctx.ellipse(cx + 100, cy - 78, 18, 28, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (prop === 'dash') {
+    ctx.strokeStyle = '#ff9800'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(cx - 140, cy - 10); ctx.lineTo(cx - 105, cy - 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 150, cy + 20); ctx.lineTo(cx - 115, cy + 20); ctx.stroke();
+  } else if (prop === 'wave') {
+    drawMiniStar(ctx, cx + 116, cy - 68, 16, '#ffd166', '#3d2c2e');
+  } else if (prop === 'home') {
+    ctx.font = '50px sans-serif'; ctx.fillText('🏠', cx + 84, cy - 56);
+  }
+  ctx.restore();
+}
+
+function drawMiniHeart(ctx, x, y, size, outlined = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.35);
+  ctx.bezierCurveTo(-size, -size * 0.45, -size * 0.55, -size * 1.15, 0, -size * 0.35);
+  ctx.bezierCurveTo(size * 0.55, -size * 1.15, size, -size * 0.45, 0, size * 0.35);
+  ctx.closePath();
+  ctx.fill();
+  if (outlined) { ctx.strokeStyle = '#3d2c2e'; ctx.lineWidth = 6; ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawMiniStar(ctx, x, y, r, fill, stroke) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const rad = i % 2 === 0 ? r : r * 0.42;
+    const ang = (Math.PI / 4) * i - Math.PI / 2;
+    if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+    else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 5; ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawDrop(ctx, x, y, r) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.quadraticCurveTo(x + r, y + r * 0.3, x, y + r);
+  ctx.quadraticCurveTo(x - r, y + r * 0.3, x, y - r);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+}
+
+function drawStickerText(ctx, text, W, H, pos, fontSize, color) {
+  ctx.save();
+  let size = fontSize;
+  ctx.font = `900 ${size}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+  while (ctx.measureText(text).width > W - 44 && size > 26) {
+    size -= 3;
+    ctx.font = `900 ${size}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const y = pos === 'top' ? 66 : pos === 'center' ? H / 2 : H - 62;
+
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(15, size * 0.28);
+  ctx.strokeStyle = '#ffffff';
+  ctx.shadowColor = 'rgba(0,0,0,0.28)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 3;
+  ctx.strokeText(text, W / 2, y);
+
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = color;
+  ctx.fillText(text, W / 2, y);
+  ctx.restore();
+}
+
+function getPresetDataUrl(preset, lang) {
+  const key = `${preset.id}_${lang}`;
+  if (presetThumbCache[key]) return presetThumbCache[key];
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  drawPresetStickerToCanvas(c, preset, { text: preset[lang] });
+  const url = c.toDataURL('image/png');
+  presetThumbCache[key] = url;
+  return url;
+}
+
+/* ==========================================================================
+   5. CLIPBOARD / SHARE / DOWNLOAD / 500KB OPTIMIZER
+   ========================================================================== */
+async function buildExportBlob(sourceCanvasOrUrl) {
+  const size = appState.outputSize;
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = size;
+  outCanvas.height = size;
+  const ctx = outCanvas.getContext('2d');
+
+  if (appState.outputBg === 'white') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+  } else {
+    ctx.clearRect(0, 0, size, size);
+  }
+
+  if (typeof sourceCanvasOrUrl === 'string') {
+    const img = await loadImage(sourceCanvasOrUrl);
+    ctx.drawImage(img, 0, 0, size, size);
+  } else {
+    ctx.drawImage(sourceCanvasOrUrl, 0, 0, size, size);
+  }
+
+  let blob = await new Promise(res => outCanvas.toBlob(res, 'image/png'));
+
+  if (blob.size > 495 * 1024 && size > 240) {
+    const small = document.createElement('canvas');
+    small.width = 240; small.height = 240;
+    const sctx = small.getContext('2d');
+    if (appState.outputBg === 'white') {
+      sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, 240, 240);
+    }
+    sctx.drawImage(outCanvas, 0, 0, 240, 240);
+    blob = await new Promise(res => small.toBlob(res, 'image/png'));
+  }
+  return blob;
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+async function copyStickerBlob(blob, stickerId = null) {
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      if (stickerId) incrementUseCount(stickerId);
+      const kb = Math.round(blob.size / 1024);
+      const bgLabel = appState.outputBg === 'transparent' ? '透過PNG' : '白背景PNG';
+      showToast(`コピー完了 (${bgLabel} / ${kb}KB)`);
+      return true;
+    } else {
+      throw new Error('Clipboard API unsupported');
+    }
+  } catch (err) {
+    console.warn('Clipboard write failed:', err);
+    showToast('直接コピー非対応の端末です。詳細画面から共有/長押し保存してください');
+    return false;
+  }
+}
+
+async function shareStickerBlob(blob, filename = 'stampflow_sticker.png') {
+  const file = new File([blob], filename, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'StampFlow Sticker' });
+      return true;
+    } catch (e) {
+      if (e.name !== 'AbortError') showToast('共有をキャンセルまたは失敗しました');
+      return false;
+    }
+  } else {
+    showToast('OS共有非対応のため、PNGを保存します');
+    downloadBlob(blob, filename);
+    return false;
+  }
+}
+
+function downloadBlob(blob, filename = 'stampflow_sticker.png') {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast('PNG画像を保存しました');
+}
+
+function incrementUseCount(id) {
+  appState.useCounts[id] = (appState.useCounts[id] || 0) + 1;
+  saveMeta();
+  const el = document.querySelector(`[data-count-id="${id}"]`);
+  if (el) {
+    el.textContent = `${appState.useCounts[id]}回`;
+    el.style.display = 'block';
+  }
+}
+
+/* ==========================================================================
+   6. PALETTE VIEW RENDERING
+   ========================================================================== */
+function renderPalette() {
+  const grid = document.getElementById('stickerGrid');
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+
+  document.getElementById('customCountBadge').textContent =
+    appState.customStickers.length > 0 ? `(${appState.customStickers.length})` : '';
+
+  let items = [];
+  const tab = appState.paletteTab;
+
+  if (tab === 'all' || tab === 'fav' || tab === 'custom') {
+    appState.customStickers.forEach(s => {
+      items.push({
+        id: s.id,
+        type: 'custom',
+        label: s.label || 'マイスタンプ',
+        search: `${s.label || ''} ${s.tags || ''}`.toLowerCase(),
+        dataUrl: s.dataUrl,
+        createdAt: s.createdAt || 0,
+        raw: s
+      });
+    });
+  }
+
+  if (tab === 'all' || tab === 'fav' || tab === 'free' || tab === 'typo' || tab === 'circle') {
+    ALL_PRESETS.forEach((p, idx) => {
+      if (tab === 'free' && p.series !== 'free') return;
+      if (tab === 'typo' && p.series !== 'typo') return;
+      if (tab === 'circle' && p.series !== 'circle') return;
+      items.push({
+        id: p.id,
+        type: 'preset',
+        label: p[appState.presetLang],
+        search: `${p.ja} ${p.zh} ${p.en} ${p.tags}`.toLowerCase(),
+        dataUrl: getPresetDataUrl(p, appState.presetLang),
+        createdAt: idx,
+        raw: p
+      });
+    });
+  }
+
+  if (tab === 'fav') {
+    items = items.filter(it => appState.favorites[it.id]);
+  }
+  if (q) {
+    items = items.filter(it => it.search.includes(q));
+  }
+
+  if (sort === 'used') {
+    items.sort((a, b) => (appState.useCounts[b.id] || 0) - (appState.useCounts[a.id] || 0));
+  } else if (sort === 'newest') {
+    items.sort((a, b) => {
+      if (a.type === 'custom' && b.type !== 'custom') return -1;
+      if (b.type === 'custom' && a.type !== 'custom') return 1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+  }
+
+  if (items.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1; text-align:center; padding:48px 16px; color:var(--text-muted);">
+        該当するスタンプがありません。<br>
+        ${tab === 'custom' ? '<button class="btn btn-primary" style="margin-top:14px;" onclick="switchView(\'studio\')">AIでスタンプを生成</button>' : ''}
+      </div>`;
+    return;
+  }
+
+  const bgClass = appState.outputBg === 'white' ? 'bg-white' : '';
+  grid.innerHTML = items.map(it => {
+    const isFav = !!appState.favorites[it.id];
+    const count = appState.useCounts[it.id] || 0;
+    return `
+      <div class="sticker-card" onclick="handleCardTap(event, '${it.id}', '${it.type}')">
+        <span class="count-badge" data-count-id="${it.id}" style="${count ? '' : 'display:none;'}">${count}回</span>
+        <button class="fav-badge ${isFav ? 'is-fav' : ''}" onclick="toggleFavorite(event, '${it.id}')" title="お気に入り">${isFav ? '★' : '☆'}</button>
+        <div class="sticker-thumb-wrap ${bgClass}">
+          <img src="${it.dataUrl}" alt="${escapeHtml(it.label)}" loading="lazy">
+          ${it.type === 'custom' ? '<span class="type-tag">CUSTOM</span>' : ''}
+        </div>
+        <div class="sticker-label">${escapeHtml(it.label)}</div>
+        <div class="sticker-meta">
+          <div class="card-actions">
+            ${it.type === 'preset' ? `<button class="mini-btn" onclick="openEditModal(event, '${it.id}')" title="文字を書き換える">文字</button>` : ''}
+            <button class="mini-btn" onclick="openDetailModal(event, '${it.id}', '${it.type}')" title="共有・保存・詳細">共有/詳細</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function handleCardTap(e, id, type) {
+  if (e.target.closest('button')) return;
+  const card = e.currentTarget;
+  const flash = document.createElement('div');
+  flash.className = 'copy-flash';
+  card.appendChild(flash);
+  setTimeout(() => flash.remove(), 500);
+
+  const item = findStickerItem(id, type);
+  if (!item) return;
+  const blob = await buildExportBlob(item.dataUrl);
+  const ok = await copyStickerBlob(blob, id);
+  if (!ok) {
+    openDetailModal(null, id, type);
+  }
+}
+
+function findStickerItem(id, type) {
+  if (type === 'custom') {
+    const s = appState.customStickers.find(x => x.id === id);
+    return s ? { id: s.id, type: 'custom', label: s.label, dataUrl: s.dataUrl } : null;
+  } else {
+    const p = ALL_PRESETS.find(x => x.id === id);
+    return p ? { id: p.id, type: 'preset', label: p[appState.presetLang], dataUrl: getPresetDataUrl(p, appState.presetLang), raw: p } : null;
+  }
+}
+
+function toggleFavorite(e, id) {
+  e.stopPropagation();
+  if (appState.favorites[id]) delete appState.favorites[id];
+  else appState.favorites[id] = true;
+  saveMeta();
+  renderPalette();
+}
+
+/* ==========================================================================
+   7. QUICK TEXT EDIT MODAL (FOR ALL PRESET SERIES)
+   ========================================================================== */
+function openEditModal(e, presetId) {
+  if (e) e.stopPropagation();
+  const preset = ALL_PRESETS.find(p => p.id === presetId);
+  if (!preset) return;
+  appState.editingPreset = preset;
+  document.getElementById('editTextInput').value = preset[appState.presetLang];
+  document.getElementById('editTextPos').value = preset.series === 'typo' ? 'center' : 'bottom';
+  document.getElementById('editTextColor').value = preset.series === 'typo' ? preset.fg : (preset.accent || '#1e293b');
+  document.getElementById('editTextSize').value = preset.series === 'typo' ? 66 : 62;
+  renderEditModalCanvas();
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+}
+
+function renderEditModalCanvas() {
+  if (!appState.editingPreset) return;
+  const canvas = document.getElementById('editCanvas');
+  drawPresetStickerToCanvas(canvas, appState.editingPreset, {
+    text: document.getElementById('editTextInput').value,
+    textPos: document.getElementById('editTextPos').value,
+    textColor: document.getElementById('editTextColor').value,
+    textSize: parseInt(document.getElementById('editTextSize').value, 10)
+  });
+}
+
+async function copyFromEditModal() {
+  const blob = await buildExportBlob(document.getElementById('editCanvas'));
+  await copyStickerBlob(blob);
+}
+
+async function shareFromEditModal() {
+  const blob = await buildExportBlob(document.getElementById('editCanvas'));
+  await shareStickerBlob(blob, 'stampflow_custom.png');
+}
+
+async function downloadFromEditModal() {
+  const blob = await buildExportBlob(document.getElementById('editCanvas'));
+  downloadBlob(blob, 'stampflow_custom.png');
+}
+
+async function saveFromEditModal() {
+  const canvas = document.getElementById('editCanvas');
+  const label = document.getElementById('editTextInput').value.trim() || appState.editingPreset.ja;
+  const item = {
+    id: 'c_' + Date.now(),
+    label,
+    tags: '文字カスタム ' + label,
+    dataUrl: canvas.toDataURL('image/png'),
+    createdAt: Date.now()
+  };
+  await dbPut(item);
+  appState.customStickers.unshift(item);
+  updateStatsUI();
+  renderPalette();
+  closeEditModal();
+  showToast('マイスタンプに保存しました');
+}
+
+/* ==========================================================================
+   8. DETAIL / SHARE / LONG-PRESS FALLBACK MODAL
+   ========================================================================== */
+async function openDetailModal(e, id, type) {
+  if (e) e.stopPropagation();
+  const item = findStickerItem(id, type);
+  if (!item) return;
+  appState.detailItem = item;
+  document.getElementById('detailTitle').textContent = item.label;
+  const blob = await buildExportBlob(item.dataUrl);
+  const url = URL.createObjectURL(blob);
+  const imgEl = document.getElementById('detailImg');
+  if (imgEl.dataset.blobUrl) URL.revokeObjectURL(imgEl.dataset.blobUrl);
+  imgEl.src = url;
+  imgEl.dataset.blobUrl = url;
+  const kb = Math.round(blob.size / 1024);
+  const info = document.getElementById('detailSizeInfo');
+  info.textContent = `${appState.outputSize}px / ${appState.outputBg === 'transparent' ? '透過PNG' : '白背景PNG'} / 約 ${kb} KB ${kb <= 500 ? '(WeChat 500KB以内)' : '(自動軽量化)'}`;
+  info.className = 'file-info-badge ' + (kb <= 500 ? 'ok' : 'warn');
+  document.getElementById('detailDeleteBtn').style.display = type === 'custom' ? 'inline-flex' : 'none';
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('open');
+}
+
+async function detailAction(act) {
+  const item = appState.detailItem;
+  if (!item) return;
+  if (act === 'delete') {
+    if (!confirm(`「${item.label}」を削除しますか？`)) return;
+    await dbDelete(item.id);
+    appState.customStickers = appState.customStickers.filter(x => x.id !== item.id);
+    delete appState.favorites[item.id];
+    saveMeta();
+    updateStatsUI();
+    renderPalette();
+    closeDetailModal();
+    showToast('削除しました');
+    return;
+  }
+  const blob = await buildExportBlob(item.dataUrl);
+  if (act === 'copy') await copyStickerBlob(blob, item.id);
+  else if (act === 'share') await shareStickerBlob(blob, `${item.id}.png`);
+  else if (act === 'download') downloadBlob(blob, `${item.id}.png`);
+}
+
+/* ==========================================================================
+   9. GEMINI AI STUDIO & IMAGE POST-PROCESSING
+   ========================================================================== */
+function initStudioChips() {
+  renderChipGroup('styleChips', AI_STYLES, 'selectedStyleIdx');
+  renderChipGroup('charChips', AI_CHARS, 'selectedCharIdx');
+  renderChipGroup('poseChips', AI_POSES, 'selectedPoseIdx');
+}
+
+function renderChipGroup(containerId, list, stateKey) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = list.map((item, idx) => `
+    <button class="chip ${appState[stateKey] === idx ? 'active' : ''}"
+      onclick="selectStudioChip('${containerId}', '${stateKey}', ${idx})">${item.label}</button>
+  `).join('');
+}
+
+function selectStudioChip(containerId, stateKey, idx) {
+  appState[stateKey] = idx;
+  const list = stateKey === 'selectedStyleIdx' ? AI_STYLES : stateKey === 'selectedCharIdx' ? AI_CHARS : AI_POSES;
+  renderChipGroup(containerId, list, stateKey);
+}
+
+function setStudioPreviewBg(bgClass, btn) {
+  const stage = document.getElementById('studioPreviewStage');
+  stage.className = 'preview-stage ' + bgClass;
+  document.querySelectorAll('.bg-dot').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function generateAiSticker() {
+  if (!appState.apiKey) {
+    document.getElementById('apiKeyWarn').style.display = 'block';
+    showToast('先に設定画面でGemini APIキーを登録してください');
+    return;
+  }
+  document.getElementById('apiKeyWarn').style.display = 'none';
+
+  const style = AI_STYLES[appState.selectedStyleIdx];
+  const charObj = AI_CHARS[appState.selectedCharIdx];
+  const pose = AI_POSES[appState.selectedPoseIdx];
+  const userExtra = document.getElementById('aiPromptInput').value.trim();
+  const autoSys = document.getElementById('autoStickerPrompt').checked;
+  const noText = document.getElementById('noTextInAi').checked;
+
+  let promptParts = [
+    `Create a chat sticker illustration of a ${charObj.prompt}, ${pose.prompt}.`,
+    `Art style: ${style.prompt}.`
+  ];
+  if (userExtra) promptParts.push(`Additional user details: ${userExtra}.`);
+  if (autoSys) {
+    promptParts.push(
+      'CRITICAL LAYOUT RULES: Single centered character with generous clean margin around all sides. ' +
+      'Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. ' +
+      'Thick clean dark outline around the character so it can be cleanly cut out as a free-form die-cut sticker.'
+    );
+  }
+  if (noText) {
+    promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
+  }
+
+  const finalPrompt = promptParts.join(' ');
+  const modelId = appState.selectedModelId;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+
+  const btn = document.getElementById('generateBtn');
+  const loading = document.getElementById('studioLoading');
+  const loadingText = document.getElementById('studioLoadingText');
+  btn.disabled = true;
+  loading.classList.add('active');
+  loadingText.textContent = `${modelId} で生成中…`;
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: finalPrompt }] }],
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+      })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || `HTTP ${resp.status}`);
+
+    let imgPart = null;
+    const candidates = data.candidates || [];
+    for (const cand of candidates) {
+      const parts = cand.content?.parts || [];
+      for (const p of parts) {
+        if (p.inlineData && p.inlineData.data) { imgPart = p.inlineData; break; }
+        if (p.inline_data && p.inline_data.data) { imgPart = p.inline_data; break; }
+      }
+      if (imgPart) break;
+    }
+
+    if (!imgPart) {
+      const textMsg = candidates[0]?.content?.parts?.map(p => p.text).filter(Boolean).join(' ') || '';
+      throw new Error('画像が返されませんでした。別のモデルまたはプロンプトをお試しください。' + (textMsg ? ` (${textMsg.slice(0,80)})` : ''));
+    }
+
+    const mime = imgPart.mimeType || imgPart.mime_type || 'image/png';
+    const dataUrl = `data:${mime};base64,${imgPart.data}`;
+    appState.rawAiImage = await loadImage(dataUrl);
+
+    appState.genCount += 1;
+    const modelObj = appState.models.find(m => m.id === modelId);
+    appState.estCost += modelObj?.estCost || 0.035;
+    saveMeta();
+    updateStatsUI();
+
+    document.getElementById('studioEmpty').style.display = 'none';
+    document.getElementById('studioCanvas').style.display = 'block';
+    renderStudioPostProcess();
+    showToast('スタンプを生成しました');
+  } catch (err) {
+    console.error(err);
+    alert('AI生成エラー:\n' + err.message + '\n\n※モデルがAPIキーのプラン/課金設定で利用可能か、設定画面でご確認ください。');
+  } finally {
+    btn.disabled = false;
+    loading.classList.remove('active');
+  }
+}
+
+function renderStudioPostProcess() {
+  if (!appState.rawAiImage) return;
+  const canvas = document.getElementById('studioCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 512, H = 512;
+
+  const removeBg = document.getElementById('bgRemoveToggle').checked;
+  const tol = parseInt(document.getElementById('bgTolerance').value, 10);
+  const outline = parseInt(document.getElementById('outlineWidth').value, 10);
+  const dropShadow = document.getElementById('shadowToggle').checked;
+  const overlayText = document.getElementById('studioOverlayText').value.trim();
+  const textPos = document.getElementById('studioTextPos').value;
+  const textSize = parseInt(document.getElementById('studioTextSize').value, 10);
+  const textColor = document.getElementById('studioTextColor').value;
+
+  const work = document.createElement('canvas');
+  work.width = W; work.height = H;
+  const wctx = work.getContext('2d');
+
+  const pad = Math.max(26, outline + 14);
+  const availW = W - pad * 2;
+  const availH = overlayText ? H - pad * 2 - 46 : H - pad * 2;
+  const img = appState.rawAiImage;
+  const scale = Math.min(availW / img.width, availH / img.height);
+  const dw = Math.round(img.width * scale);
+  const dh = Math.round(img.height * scale);
+  const dx = Math.round((W - dw) / 2);
+  const dy = overlayText
+    ? (textPos === 'bottom' ? Math.round((H - 46 - dh) / 2) : Math.round(46 + (H - 46 - dh) / 2))
+    : Math.round((H - dh) / 2);
+
+  wctx.fillStyle = '#ffffff';
+  wctx.fillRect(0, 0, W, H);
+  wctx.drawImage(img, dx, dy, dw, dh);
+
+  if (removeBg) {
+    const imgData = wctx.getImageData(0, 0, W, H);
+    const d = imgData.data;
+
+    const sx = Math.min(W - 1, Math.max(0, dx + 2));
+    const sy = Math.min(H - 1, Math.max(0, dy + 2));
+    const si = (sy * W + sx) * 4;
+    const bgR = d[si], bgG = d[si + 1], bgB = d[si + 2];
+
+    const visited = new Uint8Array(W * H);
+    const queue = new Int32Array(W * H);
+    let head = 0, tail = 0;
+
+    for (let x = 0; x < W; x++) {
+      queue[tail++] = x; visited[x] = 1;
+      const bIdx = (H - 1) * W + x;
+      queue[tail++] = bIdx; visited[bIdx] = 1;
+    }
+    for (let y = 1; y < H - 1; y++) {
+      const lIdx = y * W;
+      queue[tail++] = lIdx; visited[lIdx] = 1;
+      const rIdx = y * W + (W - 1);
+      queue[tail++] = rIdx; visited[rIdx] = 1;
+    }
+
+    const tolSq = (tol * 1.75) * (tol * 1.75);
+    while (head < tail) {
+      const p = queue[head++];
+      const pi = p * 4;
+      const dr = d[pi] - bgR, dg = d[pi + 1] - bgG, db = d[pi + 2] - bgB;
+      const distSq = dr * dr + dg * dg + db * db;
+      const drW = d[pi] - 255, dgW = d[pi + 1] - 255, dbW = d[pi + 2] - 255;
+      const distWhiteSq = drW * drW + dgW * dgW + dbW * dbW;
+
+      if (distSq <= tolSq || distWhiteSq <= tolSq) {
+        d[pi + 3] = 0;
+        const x = p % W;
+        const y = (p - x) / W;
+        if (x > 0) { const n = p - 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+        if (x < W - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+        if (y > 0) { const n = p - W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+        if (y < H - 1) { const n = p + W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      }
+    }
+
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const p = y * W + x;
+        const pi = p * 4;
+        if (d[pi + 3] > 0) {
+          const nearTrans =
+            d[(p - 1) * 4 + 3] === 0 || d[(p + 1) * 4 + 3] === 0 ||
+            d[(p - W) * 4 + 3] === 0 || d[(p + W) * 4 + 3] === 0;
+          if (nearTrans) {
+            const lum = (d[pi] + d[pi + 1] + d[pi + 2]) / 3;
+            if (lum > 220) d[pi + 3] = Math.min(d[pi + 3], 120);
+          }
+        }
+      }
+    }
+    wctx.putImageData(imgData, 0, 0);
+  }
+
+  ctx.clearRect(0, 0, W, H);
+  if (outline > 0 && removeBg) {
+    const sil = document.createElement('canvas');
+    sil.width = W; sil.height = H;
+    const sctx = sil.getContext('2d');
+    sctx.drawImage(work, 0, 0);
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.fillStyle = '#ffffff';
+    sctx.fillRect(0, 0, W, H);
+
+    const outLayer = document.createElement('canvas');
+    outLayer.width = W; outLayer.height = H;
+    const octx = outLayer.getContext('2d');
+    const steps = 24;
+    for (let i = 0; i < steps; i++) {
+      const ang = (Math.PI * 2 * i) / steps;
+      octx.drawImage(sil, Math.cos(ang) * outline, Math.sin(ang) * outline);
+    }
+    if (outline > 8) {
+      for (let i = 0; i < 12; i++) {
+        const ang = (Math.PI * 2 * i) / 12;
+        octx.drawImage(sil, Math.cos(ang) * (outline * 0.5), Math.sin(ang) * (outline * 0.5));
+      }
+    }
+
+    ctx.save();
+    if (dropShadow) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+    }
+    ctx.drawImage(outLayer, 0, 0);
+    ctx.restore();
+  }
+  ctx.drawImage(work, 0, 0);
+
+  if (overlayText) {
+    drawStickerText(ctx, overlayText, W, H, textPos, textSize, textColor);
+  }
+
+  buildExportBlob(canvas).then(blob => {
+    const kb = Math.round(blob.size / 1024);
+    const info = document.getElementById('studioFileInfo');
+    info.textContent = `出力サイズ: ${appState.outputSize}px / 約 ${kb} KB ${kb <= 500 ? '(WeChat 500KB以内)' : '(自動軽量化)'}`;
+    info.className = 'file-info-badge ' + (kb <= 500 ? 'ok' : 'warn');
+  });
+}
+
+async function copyStudioSticker() {
+  if (!appState.rawAiImage) return showToast('先にスタンプを生成してください');
+  const blob = await buildExportBlob(document.getElementById('studioCanvas'));
+  await copyStickerBlob(blob);
+}
+
+async function shareStudioSticker() {
+  if (!appState.rawAiImage) return showToast('先にスタンプを生成してください');
+  const blob = await buildExportBlob(document.getElementById('studioCanvas'));
+  await shareStickerBlob(blob, 'stampflow_ai.png');
+}
+
+async function downloadStudioSticker() {
+  if (!appState.rawAiImage) return showToast('先にスタンプを生成してください');
+  const blob = await buildExportBlob(document.getElementById('studioCanvas'));
+  downloadBlob(blob, 'stampflow_ai.png');
+}
+
+async function saveStudioSticker() {
+  if (!appState.rawAiImage) return showToast('先にスタンプを生成してください');
+  const canvas = document.getElementById('studioCanvas');
+  const overlayText = document.getElementById('studioOverlayText').value.trim();
+  const poseLabel = AI_POSES[appState.selectedPoseIdx].label;
+  const charLabel = AI_CHARS[appState.selectedCharIdx].label;
+  const label = overlayText || `${charLabel}・${poseLabel}`;
+  const item = {
+    id: 'ai_' + Date.now(),
+    label,
+    tags: `${charLabel} ${poseLabel} ${overlayText} ${document.getElementById('aiPromptInput').value}`,
+    dataUrl: canvas.toDataURL('image/png'),
+    createdAt: Date.now()
+  };
+  await dbPut(item);
+  appState.customStickers.unshift(item);
+  updateStatsUI();
+  renderPalette();
+  showToast('マイスタンプに保存しました');
+}
+
+/* ==========================================================================
+   10. SETTINGS, MODELS & JSON BACKUP
+   ========================================================================== */
+function renderModelList() {
+  const container = document.getElementById('modelListContainer');
+  container.innerHTML = appState.models.map(m => {
+    const isSel = m.id === appState.selectedModelId;
+    const isDefault = DEFAULT_MODELS.some(d => d.id === m.id);
+    return `
+      <div class="model-item ${isSel ? 'selected' : ''}" onclick="selectModel('${m.id}')">
+        <div class="model-info">
+          <div class="model-name">
+            <span>${isSel ? '●' : '○'} ${escapeHtml(m.name)}</span>
+            ${m.recommended ? '<span class="rec-badge">推奨</span>' : ''}
+          </div>
+          <div class="model-id">${escapeHtml(m.id)}</div>
+          <div class="model-desc">${escapeHtml(m.desc || 'カスタム登録モデル')}</div>
+        </div>
+        ${!isDefault ? `<button class="mini-btn" style="flex:0;" onclick="deleteCustomModel(event, '${m.id}')">削除</button>` : ''}
+      </div>`;
+  }).join('');
+
+  const activeM = appState.models.find(m => m.id === appState.selectedModelId);
+  document.getElementById('activeModelPill').textContent = activeM ? activeM.name : appState.selectedModelId;
+}
+
+function selectModel(id) {
+  appState.selectedModelId = id;
+  saveMeta();
+  renderModelList();
+  showToast(`モデルを「${id}」に切り替えました`);
+}
+
+function addCustomModel() {
+  const id = document.getElementById('customModelId').value.trim();
+  const name = document.getElementById('customModelLabel').value.trim() || id;
+  if (!id) return showToast('モデルIDを入力してください');
+  if (appState.models.some(m => m.id === id)) return showToast('すでに登録済みのモデルIDです');
+  const customModels = JSON.parse(localStorage.getItem('sf_customModels') || '[]');
+  customModels.push({ id, name, desc: 'ユーザー追加モデル', estCost: 0.035, recommended: false });
+  localStorage.setItem('sf_customModels', JSON.stringify(customModels));
+  appState.models = [...DEFAULT_MODELS, ...customModels];
+  appState.selectedModelId = id;
+  saveMeta();
+  document.getElementById('customModelId').value = '';
+  document.getElementById('customModelLabel').value = '';
+  renderModelList();
+  showToast(`モデル「${name}」を追加しました`);
+}
+
+function deleteCustomModel(e, id) {
+  e.stopPropagation();
+  const customModels = JSON.parse(localStorage.getItem('sf_customModels') || '[]').filter(m => m.id !== id);
+  localStorage.setItem('sf_customModels', JSON.stringify(customModels));
+  appState.models = [...DEFAULT_MODELS, ...customModels];
+  if (appState.selectedModelId === id) appState.selectedModelId = DEFAULT_MODELS[0].id;
+  saveMeta();
+  renderModelList();
+  showToast('モデルを削除しました');
+}
+
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  appState.apiKey = key;
+  localStorage.setItem('sf_apiKey', key);
+  document.getElementById('apiKeyWarn').style.display = key ? 'none' : 'block';
+  showToast(key ? 'APIキーを保存しました' : 'APIキーをクリアしました');
+}
+
+function toggleApiKeyVisibility() {
+  const inp = document.getElementById('apiKeyInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function updateStatsUI() {
+  document.getElementById('statCustomCount').textContent = appState.customStickers.length;
+  document.getElementById('statGenCount').textContent = appState.genCount;
+  document.getElementById('statEstCost').textContent = '$' + appState.estCost.toFixed(2);
+}
+
+function resetGenStats() {
+  appState.genCount = 0;
+  appState.estCost = 0;
+  saveMeta();
+  updateStatsUI();
+  showToast('カウントをリセットしました');
+}
+
+function exportBackupJson() {
+  const payload = {
+    app: 'StampFlow',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    favorites: appState.favorites,
+    useCounts: appState.useCounts,
+    selectedModelId: appState.selectedModelId,
+    customModels: JSON.parse(localStorage.getItem('sf_customModels') || '[]'),
+    customStickers: appState.customStickers
+  };
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  const dateStr = new Date().toISOString().slice(0, 10);
+  downloadBlob(blob, `StampFlow_backup_${dateStr}.json`);
+}
+
+async function importBackupJson(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (data.app !== 'StampFlow') throw new Error('StampFlowのバックアップファイルではありません');
+
+    if (data.favorites) appState.favorites = { ...appState.favorites, ...data.favorites };
+    if (data.useCounts) appState.useCounts = { ...appState.useCounts, ...data.useCounts };
+    if (Array.isArray(data.customModels)) {
+      localStorage.setItem('sf_customModels', JSON.stringify(data.customModels));
+      appState.models = [...DEFAULT_MODELS, ...data.customModels];
+    }
+    if (data.selectedModelId) appState.selectedModelId = data.selectedModelId;
+
+    let added = 0;
+    if (Array.isArray(data.customStickers)) {
+      for (const s of data.customStickers) {
+        if (s.id && s.dataUrl) {
+          await dbPut(s);
+          added++;
+        }
+      }
+      appState.customStickers = (await dbGetAll()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    saveMeta();
+    renderModelList();
+    updateStatsUI();
+    renderPalette();
+    showToast(`復元完了（マイスタンプ ${added}件）`);
+  } catch (err) {
+    alert('復元エラー: ' + err.message);
+  } finally {
+    event.target.value = '';
+  }
+}
+
+async function clearAllMyStickers() {
+  if (!confirm('マイスタンプをすべて削除しますか？（元に戻せません）')) return;
+  await dbClear();
+  appState.customStickers = [];
+  updateStatsUI();
+  renderPalette();
+  showToast('マイスタンプをすべて削除しました');
+}
+
+/* ==========================================================================
+   11. UI NAVIGATION & HELPERS
+   ========================================================================== */
+function switchView(viewName) {
+  appState.view = viewName;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + viewName).classList.add('active');
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+  if (viewName === 'studio') {
+    document.getElementById('apiKeyWarn').style.display = appState.apiKey ? 'none' : 'block';
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function setPaletteTab(tab) {
+  appState.paletteTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderPalette();
+}
+
+function setPresetLang(lang) {
+  appState.presetLang = lang;
+  saveMeta();
+  document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  renderPalette();
+}
+
+function setOutputBg(mode) {
+  appState.outputBg = mode;
+  saveMeta();
+  document.getElementById('modeTransBtn').classList.toggle('active', mode === 'transparent');
+  document.getElementById('modeWhiteBtn').classList.toggle('active', mode === 'white');
+  renderPalette();
+  showToast(mode === 'transparent' ? '透過PNGモード（WeChat向け）' : '白背景PNGモード（LINE向け）');
+}
+
+function setOutputSize(val) {
+  appState.outputSize = parseInt(val, 10);
+  saveMeta();
+  if (appState.rawAiImage) renderStudioPostProcess();
+}
+
+function updateRangeVal(id, val) {
+  document.getElementById(id).textContent = val;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+
+/* ==========================================================================
+   12. INITIALIZATION
+   ========================================================================== */
+async function initApp() {
+  loadSettings();
+  await openDB();
+  appState.customStickers = (await dbGetAll()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  document.getElementById('apiKeyInput').value = appState.apiKey;
+  document.getElementById('outputSizeSelect').value = String(appState.outputSize);
+  document.getElementById('modeTransBtn').classList.toggle('active', appState.outputBg === 'transparent');
+  document.getElementById('modeWhiteBtn').classList.toggle('active', appState.outputBg === 'white');
+  document.querySelectorAll('.lang-switch button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === appState.presetLang);
+  });
+
+  initStudioChips();
+  renderModelList();
+  updateStatsUI();
+  renderPalette();
+}
+
+window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
