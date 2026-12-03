@@ -418,7 +418,56 @@
     background: var(--primary-soft); border-color: var(--primary); color: #60a5fa;
   }
   .btn-danger { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-  .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+  .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
+  .btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .header-undo-btn {
+    display: inline-flex; align-items: center; gap: 3px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 7px; padding: 5px 8px; font-size: 0.72rem;
+    font-weight: 700; color: var(--text); cursor: pointer; transition: 0.15s;
+    white-space: nowrap;
+  }
+  .header-undo-btn:hover:not(:disabled) { border-color: var(--secondary); background: var(--surface-3); }
+  .header-undo-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+  /* Studio Accordion Cards */
+  .studio-accordion {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 8px; overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .studio-accordion.open { border-color: var(--border-light); }
+  .studio-acc-header {
+    width: 100%; border: none; background: transparent; color: var(--text);
+    padding: 10px 11px; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; cursor: pointer;
+    text-align: left; transition: background 0.14s;
+  }
+  .studio-acc-header:hover { background: rgba(255, 255, 255, 0.03); }
+  .studio-acc-title {
+    font-size: 0.8rem; font-weight: 800; color: var(--text);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .studio-acc-right {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    justify-content: flex-end; flex: 1;
+  }
+  .studio-acc-summary {
+    font-size: 0.69rem; font-weight: 700; color: var(--secondary);
+    background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.24);
+    border-radius: 999px; padding: 2px 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 195px;
+  }
+  .studio-acc-arrow {
+    font-size: 0.78rem; color: var(--text-muted); flex-shrink: 0;
+  }
+  .studio-acc-body {
+    display: none; padding: 6px 10px 10px;
+    border-top: 1px solid var(--border);
+  }
+  .studio-accordion.open .studio-acc-body { display: block; }
   .btn-full { width: 100%; }
 
   /* 2-Column Action Button Grid (Safe for Mobile) */
@@ -1213,6 +1262,7 @@
     </nav>
   </div>
   <div class="header-controls">
+    <button type="button" id="undoStudioBtn" class="header-undo-btn" onclick="undoStudio()" disabled title="1つ前の状態に戻す">↩ 戻す</button>
     <div class="mode-pill" title="コピー時の背景設定">
       <button id="modeTransBtn" class="active" onclick="setOutputBg('transparent')">
         <span class="short-lbl">透過</span><span class="full-lbl">透過 (WeChat)</span>
@@ -1381,6 +1431,7 @@
             </label>
             <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="display:none;" onchange="handlePhotoUpload(event)">
             <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-sm" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
+            <button type="button" id="clearPhotoBtn" class="btn btn-danger btn-sm" onclick="clearStudioImage()" disabled>消去</button>
           </div>
           <div id="photoFileName" class="photo-file-name" role="button" tabindex="0" onclick="openOrigPhotoModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOrigPhotoModal();}" title="タップして元写真をプレビュー確認"></div>
 
@@ -1450,39 +1501,51 @@
         <h2>
           <span>編集・仕上げスタジオ</span>
           <div style="display:flex; gap:5px;">
-            <button id="undoStudioBtn" class="btn btn-outline btn-xs" onclick="undoStudio()" disabled>↩ 戻す</button>
             <button class="btn btn-danger btn-xs" onclick="clearStudioImage()">クリア</button>
           </div>
         </h2>
 
-        <!-- Preview Background Label + Precision Editor Trigger -->
+        <!-- Accordion 1: Background Options (Default: Closed) -->
+        <div id="accBg" class="studio-accordion">
+          <button type="button" class="studio-acc-header" onclick="toggleStudioAccordion('bg')">
+            <span class="studio-acc-title">背景オプション</span>
+            <span class="studio-acc-right">
+              <span id="accSummaryBg" class="studio-acc-summary">透過</span>
+              <span id="accArrowBg" class="studio-acc-arrow">▾</span>
+            </span>
+          </button>
+          <div class="studio-acc-body">
+            <div class="section-mini-label">
+              <span>プレビュー下敷き（確認用）</span>
+            </div>
+            <div class="bg-switcher-row">
+              <button class="bg-dot active" data-bg="transparent" onclick="setStudioBgMode('transparent', this)">透過</button>
+              <button class="bg-dot" data-bg="white" onclick="setStudioBgMode('white', this)">白</button>
+              <button class="bg-dot" data-bg="dark" onclick="setStudioBgMode('dark', this)">ダーク</button>
+              <button class="bg-dot" data-bg="image" onclick="setStudioBgMode('image', this)">画像</button>
+              <label class="btn btn-outline btn-xs" style="cursor:pointer; padding:5px 7px;" title="背景用の画像を選択">
+                ＋背景
+                <input type="file" accept="image/*" style="display:none;" onchange="handleCustomBgUpload(event)">
+              </label>
+            </div>
+            <div id="compositeBgRow" class="toggle-row is-disabled" style="margin-bottom:0; padding:4px 0 4px; border-bottom:none;">
+              <span class="toggle-label-stack">
+                <span>下敷き背景を合成して出力</span>
+                <span id="compositeBgHint" class="toggle-sub-hint">（※白・ダーク・画像選択時のみ有効）</span>
+              </span>
+              <label class="switch">
+                <input type="checkbox" id="compositeBgToggle" disabled onchange="pushStudioHistory(); renderStudioPostProcess()">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Always-Accessible Precision Editor Trigger + 5 Interactive Canvas Tools -->
         <div class="section-mini-label">
-          <span>プレビュー下敷き（確認用）</span>
+          <span>キャンバスツール</span>
           <button type="button" id="openPrecisionEditorBtn" class="btn btn-outline btn-xs" onclick="openPrecisionEditor()" disabled>🔍 拡大して精密編集</button>
         </div>
-        <div class="bg-switcher-row">
-          <button class="bg-dot active" data-bg="transparent" onclick="setStudioBgMode('transparent', this)">透過</button>
-          <button class="bg-dot" data-bg="white" onclick="setStudioBgMode('white', this)">白</button>
-          <button class="bg-dot" data-bg="dark" onclick="setStudioBgMode('dark', this)">ダーク</button>
-          <button class="bg-dot" data-bg="image" onclick="setStudioBgMode('image', this)">画像</button>
-          <label class="btn btn-outline btn-xs" style="cursor:pointer; padding:5px 7px;" title="背景用の画像を選択">
-            ＋背景
-            <input type="file" accept="image/*" style="display:none;" onchange="handleCustomBgUpload(event)">
-          </label>
-        </div>
-
-        <div id="compositeBgRow" class="toggle-row is-disabled" style="margin-bottom:8px; padding:4px 0 7px;">
-          <span class="toggle-label-stack">
-            <span>下敷き背景を合成して出力</span>
-            <span id="compositeBgHint" class="toggle-sub-hint">（※白・ダーク・画像選択時のみ有効）</span>
-          </span>
-          <label class="switch">
-            <input type="checkbox" id="compositeBgToggle" disabled onchange="pushStudioHistory(); renderStudioPostProcess()">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <!-- 5 Interactive Canvas Tools -->
         <div class="canvas-tools">
           <button id="toolImgMoveBtn" class="active" onclick="setCanvasTool('img_move')">画像移動</button>
           <button id="toolMoveBtn" onclick="setCanvasTool('move')">文字移動</button>
@@ -1544,180 +1607,217 @@
 
         <div id="studioFileInfo" class="file-info-badge">出力プレビュー待機中</div>
 
-        <!-- Shape Clip (Die-Cut Mask) -->
-        <div class="shape-clip-bar">
-          <span class="shape-clip-lbl">形抜き</span>
-          <div class="shape-clip-btns" id="clipShapeBtns">
-            <button type="button" data-shape="none" class="active" onclick="setClipShape('none')">なし</button>
-            <button type="button" data-shape="circle" onclick="setClipShape('circle')">● 丸</button>
-            <button type="button" data-shape="rounded" onclick="setClipShape('rounded')">▢ 角丸</button>
-            <button type="button" data-shape="heart" onclick="setClipShape('heart')">♥ ハート</button>
-            <button type="button" data-shape="star" onclick="setClipShape('star')">★ 星</button>
-          </div>
-        </div>
-
-        <!-- Auto Cutout & Die-cut Controls -->
-        <div class="toggle-row">
-          <span>自動背景透過（外周フラッドフィル）</span>
-          <label class="switch">
-            <input type="checkbox" id="bgRemoveToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-row">
-          <span>クロマキー緑を隙間ごと一括透過（デスピル付）</span>
-          <label class="switch">
-            <input type="checkbox" id="chromaGlobalToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="adjust-section-head">
-          <span>透過・フチ調整</span>
-          <button type="button" class="btn btn-outline btn-xs" onclick="resetCutoutAndOutline()">初期値に戻す</button>
-        </div>
-
-        <div class="control-row">
-          <label>透過許容値</label>
-          <input type="range" id="bgTolerance" min="5" max="95" value="38" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('bgToleranceVal', this.value); renderStudioPostProcess()">
-          <span class="val-pill" id="bgToleranceVal">38</span>
-        </div>
-
-        <div class="control-row">
-          <label>エッジ収縮（フリンジ除去）</label>
-          <input type="range" id="edgeShrink" min="0" max="3" step="1" value="0" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('edgeShrinkVal', this.value + 'px'); renderStudioPostProcess()">
-          <span class="val-pill" id="edgeShrinkVal">0px</span>
-        </div>
-
-        <div class="control-row" style="margin-bottom:6px;">
-          <label>ダイカットフチ</label>
-          <input type="range" id="outlineWidth" min="0" max="24" value="10" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('outlineWidthVal', this.value + 'px'); renderStudioPostProcess()">
-          <span class="val-pill" id="outlineWidthVal">10px</span>
-        </div>
-        <button type="button" class="color-pill-trigger" style="width:100%; margin-bottom:9px;" onclick="openColorModal('outline')">
-          <span id="outlineColorDot" class="color-dot-preview" style="background:#ffffff;"></span>
-          <span class="color-pill-info">
-            <span class="color-pill-lbl">フチ色</span>
-            <span id="outlineColorHex" class="color-pill-hex">#FFFFFF</span>
-          </span>
-          <span style="color:var(--secondary); font-size:0.78rem; flex-shrink:0;">▾</span>
-        </button>
-
-        <div class="toggle-row" style="margin-bottom:8px;">
-          <span>ドロップシャドウ</span>
-          <label class="switch">
-            <input type="checkbox" id="shadowToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <!-- Stylish Animation GIF Modal Trigger & Preview Toggle -->
-        <div class="anim-box">
-          <button type="button" id="animPickerTrigger" class="anim-trigger-btn" onclick="openAnimModal()">
-            <span class="anim-trigger-left">
-              <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">アニメ</span>
-              <span id="animTriggerIcon">⏹</span>
-              <span id="animTriggerName" class="anim-trigger-name">なし（静止）</span>
-            </span>
-            <span style="color:var(--secondary); font-size:0.76rem;">▾</span>
-          </button>
-          <button id="animPreviewBtn" class="btn btn-outline btn-xs" onclick="toggleAnimPreview()">▶ 再生</button>
-        </div>
-        <div id="animSubBar" class="anim-sub-bar is-disabled">
-          <div class="anim-speed-group" role="group" aria-label="GIF速度">
-            <span class="anim-sub-lbl">速度</span>
-            <button type="button" data-speed="slow" onclick="setAnimSpeed('slow')">遅い</button>
-            <button type="button" data-speed="normal" class="active" onclick="setAnimSpeed('normal')">標準</button>
-            <button type="button" data-speed="fast" onclick="setAnimSpeed('fast')">速い</button>
-          </div>
-          <div class="anim-toggle-group">
-            <label class="anim-pingpong-toggle" title="1→2→3→4→3→2 の往復ループで再生・書き出し">
-              <input type="checkbox" id="animPingPongToggle" disabled onchange="setAnimPingPong(this.checked)">
-              <span>往復ループ</span>
-            </label>
-            <label id="animLockStaticWrap" class="anim-pingpong-toggle" style="display:none;" title="動いていない顔輪郭・髪・服などを1コマ目に完全固定してボイリングを防止します">
-              <input type="checkbox" id="animLockStaticToggle" checked disabled onchange="setAiMotionLockStatic(this.checked)">
-              <span>静止部を固定</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Single-Row Header: Text Decoration + Style/Position Reset -->
-        <h3>
-          <span>テキスト装飾（2段・自由配置対応）</span>
-          <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button type="button" class="btn btn-outline btn-xs" onclick="resetTextStyle()">スタイルリセット</button>
-            <button type="button" class="btn btn-outline btn-xs" onclick="resetTextTransform()">位置リセット</button>
-          </div>
-        </h3>
-
-        <!-- Text Slot Tabs (Text 1 / Text 2) -->
-        <div class="subtab-bar" style="margin-bottom:8px;">
-          <button id="textTab0" class="active" onclick="switchActiveTextTab(0)">テキスト1</button>
-          <button id="textTab1" onclick="switchActiveTextTab(1)">テキスト2</button>
-        </div>
-
-        <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
-          <input type="text" id="studioOverlayText" class="form-input" placeholder="文字を入力（例：了解！ / AWESOME!）" onfocus="pushStudioHistory()" oninput="onActiveTextFieldInput()">
-          <div id="studioTextDirSeg" class="text-dir-segment" role="group" aria-label="文字方向">
-            <button type="button" data-dir="h" class="active" onclick="setActiveTextDir('h')">横書き</button>
-            <button type="button" data-dir="v" onclick="setActiveTextDir('v')">縦書き</button>
-          </div>
-        </div>
-
-        <!-- Quick Phrase Buttons -->
-        <div id="quickPhraseChips" class="phrase-chips"></div>
-
-        <!-- IronFlow-Style Font Picker Trigger -->
-        <button type="button" class="font-picker-trigger" onclick="openFontModal()">
-          <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">フォント</span>
-          <span id="selectedFontPreview" style="font-size:0.95rem; font-weight:700; flex:1; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">ゴシック極太</span>
-          <span style="color:var(--secondary); font-size:0.8rem;">▾</span>
-        </button>
-
-        <!-- Stylish Compact Color Triggers (Text Color & Stroke Color) -->
-        <div class="color-trigger-row">
-          <button type="button" class="color-pill-trigger" onclick="openColorModal('text')">
-            <span id="textColorDot" class="color-dot-preview" style="background:#ef4444;"></span>
-            <span class="color-pill-info">
-              <span class="color-pill-lbl">文字色</span>
-              <span id="textColorHex" class="color-pill-hex">#EF4444</span>
+        <!-- Accordion 2: Shape Clip, Cutout, Outline & Shadow (Default: Closed) -->
+        <div id="accCutout" class="studio-accordion">
+          <button type="button" class="studio-acc-header" onclick="toggleStudioAccordion('cutout')">
+            <span class="studio-acc-title">形抜き・透過・フチ・影</span>
+            <span class="studio-acc-right">
+              <span id="accSummaryCutout" class="studio-acc-summary">透過ON / フチ10px</span>
+              <span id="accArrowCutout" class="studio-acc-arrow">▾</span>
             </span>
           </button>
-          <button type="button" class="color-pill-trigger" onclick="openColorModal('stroke')">
-            <span id="strokeColorDot" class="color-dot-preview" style="background:#ffffff;"></span>
-            <span class="color-pill-info">
-              <span class="color-pill-lbl">フチ色</span>
-              <span id="strokeColorHex" class="color-pill-hex">#FFFFFF</span>
+          <div class="studio-acc-body">
+            <!-- Shape Clip (Die-Cut Mask) -->
+            <div class="shape-clip-bar">
+              <span class="shape-clip-lbl">形抜き</span>
+              <div class="shape-clip-btns" id="clipShapeBtns">
+                <button type="button" data-shape="none" class="active" onclick="setClipShape('none')">なし</button>
+                <button type="button" data-shape="circle" onclick="setClipShape('circle')">● 丸</button>
+                <button type="button" data-shape="rounded" onclick="setClipShape('rounded')">▢ 角丸</button>
+                <button type="button" data-shape="heart" onclick="setClipShape('heart')">♥ ハート</button>
+                <button type="button" data-shape="star" onclick="setClipShape('star')">★ 星</button>
+              </div>
+            </div>
+
+            <!-- Auto Cutout & Die-cut Controls -->
+            <div class="toggle-row">
+              <span>自動背景透過（外周フラッドフィル）</span>
+              <label class="switch">
+                <input type="checkbox" id="bgRemoveToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <span>クロマキー緑を隙間ごと一括透過（デスピル付）</span>
+              <label class="switch">
+                <input type="checkbox" id="chromaGlobalToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="adjust-section-head">
+              <span>透過・フチ調整</span>
+              <button type="button" class="btn btn-outline btn-xs" onclick="resetCutoutAndOutline()">初期値に戻す</button>
+            </div>
+
+            <div class="control-row">
+              <label>透過許容値</label>
+              <input type="range" id="bgTolerance" min="5" max="95" value="38" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('bgToleranceVal', this.value); renderStudioPostProcess()">
+              <span class="val-pill" id="bgToleranceVal">38</span>
+            </div>
+
+            <div class="control-row">
+              <label>エッジ収縮（フリンジ除去）</label>
+              <input type="range" id="edgeShrink" min="0" max="3" step="1" value="0" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('edgeShrinkVal', this.value + 'px'); renderStudioPostProcess()">
+              <span class="val-pill" id="edgeShrinkVal">0px</span>
+            </div>
+
+            <div class="control-row" style="margin-bottom:6px;">
+              <label>ダイカットフチ</label>
+              <input type="range" id="outlineWidth" min="0" max="24" value="10" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('outlineWidthVal', this.value + 'px'); renderStudioPostProcess()">
+              <span class="val-pill" id="outlineWidthVal">10px</span>
+            </div>
+            <button type="button" class="color-pill-trigger" style="width:100%; margin-bottom:9px;" onclick="openColorModal('outline')">
+              <span id="outlineColorDot" class="color-dot-preview" style="background:#ffffff;"></span>
+              <span class="color-pill-info">
+                <span class="color-pill-lbl">フチ色</span>
+                <span id="outlineColorHex" class="color-pill-hex">#FFFFFF</span>
+              </span>
+              <span style="color:var(--secondary); font-size:0.78rem; flex-shrink:0;">▾</span>
+            </button>
+
+            <div class="toggle-row" style="margin-bottom:0; border-bottom:none;">
+              <span>ドロップシャドウ</span>
+              <label class="switch">
+                <input type="checkbox" id="shadowToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accordion 3: Animation (Default: Closed) -->
+        <div id="accAnim" class="studio-accordion">
+          <button type="button" class="studio-acc-header" onclick="toggleStudioAccordion('anim')">
+            <span class="studio-acc-title">アニメーション</span>
+            <span class="studio-acc-right">
+              <span id="accSummaryAnim" class="studio-acc-summary">なし</span>
+              <span id="accArrowAnim" class="studio-acc-arrow">▾</span>
             </span>
           </button>
+          <div class="studio-acc-body">
+            <!-- Stylish Animation GIF Modal Trigger & Preview/Clear Buttons -->
+            <div class="anim-box" style="margin-top:2px;">
+              <button type="button" id="animPickerTrigger" class="anim-trigger-btn" onclick="openAnimModal()">
+                <span class="anim-trigger-left">
+                  <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">アニメ</span>
+                  <span id="animTriggerIcon">⏹</span>
+                  <span id="animTriggerName" class="anim-trigger-name">なし（静止）</span>
+                </span>
+                <span style="color:var(--secondary); font-size:0.76rem;">▾</span>
+              </button>
+              <button type="button" id="animPreviewBtn" class="btn btn-outline btn-xs" onclick="toggleAnimPreview()">▶ 再生</button>
+              <button type="button" id="animClearBtn" class="btn btn-outline btn-xs" onclick="onAnimTypeChange('none')" disabled title="アニメーションを解除して静止画に戻す">✕ なし</button>
+            </div>
+            <div id="animSubBar" class="anim-sub-bar is-disabled" style="margin-bottom:0;">
+              <div class="anim-speed-group" role="group" aria-label="GIF速度">
+                <span class="anim-sub-lbl">速度</span>
+                <button type="button" data-speed="slow" onclick="setAnimSpeed('slow')">遅い</button>
+                <button type="button" data-speed="normal" class="active" onclick="setAnimSpeed('normal')">標準</button>
+                <button type="button" data-speed="fast" onclick="setAnimSpeed('fast')">速い</button>
+              </div>
+              <div class="anim-toggle-group">
+                <label class="anim-pingpong-toggle" title="1→2→3→4→3→2 の往復ループで再生・書き出し">
+                  <input type="checkbox" id="animPingPongToggle" disabled onchange="setAnimPingPong(this.checked)">
+                  <span>往復ループ</span>
+                </label>
+                <label id="animLockStaticWrap" class="anim-pingpong-toggle" style="display:none;" title="動いていない顔輪郭・髪・服などを1コマ目に完全固定してボイリングを防止します">
+                  <input type="checkbox" id="animLockStaticToggle" checked disabled onchange="setAiMotionLockStatic(this.checked)">
+                  <span>静止部を固定</span>
+                </label>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Recommended 1-Row Color Pair Presets -->
-        <div class="color-preset-bar">
-          <span class="color-preset-lbl">おすすめ配色</span>
-          <div id="colorPresetPairs" style="display:flex; gap:5px; align-items:center;"></div>
-        </div>
+        <!-- Accordion 4: Text Decoration (Default: Closed) -->
+        <div id="accText" class="studio-accordion">
+          <button type="button" class="studio-acc-header" onclick="toggleStudioAccordion('text')">
+            <span class="studio-acc-title">テキスト装飾</span>
+            <span class="studio-acc-right">
+              <span id="accSummaryText" class="studio-acc-summary">未入力</span>
+              <span id="accArrowText" class="studio-acc-arrow">▾</span>
+            </span>
+          </button>
+          <div class="studio-acc-body">
+            <!-- Single-Row Header: Style/Position Reset -->
+            <div class="adjust-section-head" style="margin-top:2px;">
+              <span>2段・自由配置対応</span>
+              <div style="display:flex; gap:5px; flex-shrink:0;">
+                <button type="button" class="btn btn-outline btn-xs" onclick="resetTextStyle()">スタイルリセット</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="resetTextTransform()">位置リセット</button>
+              </div>
+            </div>
 
-        <div class="control-row">
-          <label>サイズ</label>
-          <input type="range" id="studioTextSize" min="24" max="110" value="62" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
-          <span class="val-pill" id="studioTextSizeVal">62</span>
+            <!-- Text Slot Tabs (Text 1 / Text 2) -->
+            <div class="subtab-bar" style="margin-bottom:8px;">
+              <button id="textTab0" class="active" onclick="switchActiveTextTab(0)">テキスト1</button>
+              <button id="textTab1" onclick="switchActiveTextTab(1)">テキスト2</button>
+            </div>
+
+            <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+              <input type="text" id="studioOverlayText" class="form-input" placeholder="文字を入力（例：了解！ / AWESOME!）" onfocus="pushStudioHistory()" oninput="onActiveTextFieldInput()">
+              <div id="studioTextDirSeg" class="text-dir-segment" role="group" aria-label="文字方向">
+                <button type="button" data-dir="h" class="active" onclick="setActiveTextDir('h')">横書き</button>
+                <button type="button" data-dir="v" onclick="setActiveTextDir('v')">縦書き</button>
+              </div>
+            </div>
+
+            <!-- Quick Phrase Buttons -->
+            <div id="quickPhraseChips" class="phrase-chips"></div>
+
+            <!-- IronFlow-Style Font Picker Trigger -->
+            <button type="button" class="font-picker-trigger" onclick="openFontModal()">
+              <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">フォント</span>
+              <span id="selectedFontPreview" style="font-size:0.95rem; font-weight:700; flex:1; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">ゴシック極太</span>
+              <span style="color:var(--secondary); font-size:0.8rem;">▾</span>
+            </button>
+
+            <!-- Stylish Compact Color Triggers (Text Color & Stroke Color) -->
+            <div class="color-trigger-row">
+              <button type="button" class="color-pill-trigger" onclick="openColorModal('text')">
+                <span id="textColorDot" class="color-dot-preview" style="background:#ef4444;"></span>
+                <span class="color-pill-info">
+                  <span class="color-pill-lbl">文字色</span>
+                  <span id="textColorHex" class="color-pill-hex">#EF4444</span>
+                </span>
+              </button>
+              <button type="button" class="color-pill-trigger" onclick="openColorModal('stroke')">
+                <span id="strokeColorDot" class="color-dot-preview" style="background:#ffffff;"></span>
+                <span class="color-pill-info">
+                  <span class="color-pill-lbl">フチ色</span>
+                  <span id="strokeColorHex" class="color-pill-hex">#FFFFFF</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Recommended 1-Row Color Pair Presets -->
+            <div class="color-preset-bar">
+              <span class="color-preset-lbl">おすすめ配色</span>
+              <div id="colorPresetPairs" style="display:flex; gap:5px; align-items:center;"></div>
+            </div>
+
+            <div class="control-row">
+              <label>サイズ</label>
+              <input type="range" id="studioTextSize" min="24" max="110" value="62" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
+              <span class="val-pill" id="studioTextSizeVal">62</span>
+            </div>
+            <div class="control-row">
+              <label>回転</label>
+              <input type="range" id="studioTextRot" min="-45" max="45" value="0" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
+              <span class="val-pill" id="studioTextRotVal">0°</span>
+            </div>
+            <div class="control-row">
+              <label>太さ</label>
+              <input type="range" id="studioTextBold" min="0" max="6" step="1" value="0" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
+              <span class="val-pill" id="studioTextBoldVal">0</span>
+            </div>
+            <button type="button" id="freeMoveTextBtn" class="btn btn-outline btn-full btn-sm" style="margin-bottom:2px;" onclick="startFreeMoveText()">
+              ✥ キャンバスで文字を自由に動かす
+            </button>
+          </div>
         </div>
-        <div class="control-row">
-          <label>回転</label>
-          <input type="range" id="studioTextRot" min="-45" max="45" value="0" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
-          <span class="val-pill" id="studioTextRotVal">0°</span>
-        </div>
-        <div class="control-row">
-          <label>太さ</label>
-          <input type="range" id="studioTextBold" min="0" max="6" step="1" value="0" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
-          <span class="val-pill" id="studioTextBoldVal">0</span>
-        </div>
-        <button type="button" id="freeMoveTextBtn" class="btn btn-outline btn-full btn-sm" style="margin-bottom:8px;" onclick="startFreeMoveText()">
-          ✥ キャンバスで文字を自由に動かす
-        </button>
 
         <div class="control-row" style="margin-top:6px;">
           <label>保存先グループ</label>
@@ -1970,6 +2070,9 @@
       <h3>マイキャラ登録</h3>
       <button class="close-btn" onclick="closeMyCharModal()">×</button>
     </div>
+    <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 10px; line-height:1.45; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+      キャラの見た目画像と特徴プロンプトをセット保存し、別ポーズ量産時にワンタップで呼び出せます。
+    </p>
     <div style="margin-bottom:10px;">
       <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">キャラ名</label>
       <input type="text" id="mcNameInput" class="form-input" placeholder="例：うちのもち猫">
@@ -1977,6 +2080,22 @@
     <div style="margin-bottom:10px;">
       <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">外見の特徴プロンプト（日本語/英語OK）</label>
       <textarea id="mcPromptInput" class="form-textarea" placeholder="例：丸くて白いもちもち猫、赤いバンダナを巻いている"></textarea>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted); display:block; margin-bottom:5px;">紐づけるキャラ画像（任意）</label>
+      <div class="ref-box">
+        <img id="mcCustomImgThumb" class="ref-thumb" src="" alt="" style="display:none;">
+        <div style="flex:1; min-width:0;">
+          <div id="mcCustomImgStatus" style="font-size:0.73rem; color:var(--text-muted);">画像ファイル未選択</div>
+          <div style="display:flex; gap:5px; margin-top:5px; flex-wrap:wrap;">
+            <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+              画像ファイルを選択
+              <input type="file" id="mcCustomImgInput" accept="image/*,.heic,.heif" style="display:none;" onchange="handleMyCharImgUpload(event)">
+            </label>
+            <button type="button" id="mcClearCustomImgBtn" class="btn btn-danger btn-xs" style="display:none;" onclick="clearMyCharCustomImg()">選択解除</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="toggle-row" style="margin-bottom:12px;">
       <span>現在のスタジオ画像を参照画像として紐づける</span>
@@ -2515,6 +2634,8 @@ let appState = {
   customStickers: [],
   myChars: [],
   activeMyCharId: null,
+  mcPendingThumbUrl: null,
+  studioAccordions: { bg: false, cutout: false, anim: false, text: false },
   aiStyles: [],
   aiChars: [],
   aiPoses: [],
@@ -3671,12 +3792,15 @@ function updateAnimTriggerUI() {
     if (nameEl) nameEl.textContent = opt.name;
   }
   updateAnimSubBarUI();
+  updateAccordionSummaries();
 }
 function updateAnimSubBarUI() {
   const enabled = !!(appState.animType && appState.animType !== 'none');
   const isAiMotion = appState.animType === 'ai_motion' && appState.aiMotionFrames.length === 4;
   const bar = document.getElementById('animSubBar');
   if (bar) bar.classList.toggle('is-disabled', !enabled);
+  const clearBtn = document.getElementById('animClearBtn');
+  if (clearBtn) clearBtn.disabled = !enabled;
   document.querySelectorAll('#animSubBar .anim-speed-group button').forEach(b => {
     b.classList.toggle('active', b.dataset.speed === (appState.animSpeed || 'normal'));
     b.disabled = !enabled;
@@ -5237,6 +5361,7 @@ async function undoStudio() {
     document.getElementById('studioCanvas').style.display = 'none';
     document.getElementById('studioFileInfo').textContent = '出力プレビュー待機中';
   }
+  updateAccordionSummaries();
   showToast('1つ前の状態に戻しました');
 }
 
@@ -5289,19 +5414,22 @@ function scrollToStudioPreviewOnMobile() {
 function updateStudioImageDependentButtons() {
   const busy = !!appState.isAiBusy;
   const hasImg = !!appState.rawStudioImage;
+  const hasAnyPhotoOrImg = !!(appState.originalPhotoImage || appState.rawStudioImage);
   const regenBtn = document.getElementById('regenSameTasteBtn');
   if (regenBtn) regenBtn.disabled = busy || !hasImg;
   const photoRegenBtn = document.getElementById('photoRegenSameTasteBtn');
   if (photoRegenBtn) photoRegenBtn.disabled = busy || !hasImg;
   const restoreBtn = document.getElementById('restoreOrigPhotoBtn');
   if (restoreBtn) restoreBtn.disabled = !appState.originalPhotoImage;
+  const clearPhotoBtn = document.getElementById('clearPhotoBtn');
+  if (clearPhotoBtn) clearPhotoBtn.disabled = !hasAnyPhotoOrImg;
   const precBtn = document.getElementById('openPrecisionEditorBtn');
   if (precBtn) precBtn.disabled = !hasImg;
   updateCanvasLockUI();
 }
 
 function clearStudioImage() {
-  if (!appState.rawStudioImage) return showToast('クリアする画像がありません');
+  if (!appState.rawStudioImage && !appState.originalPhotoImage) return showToast('クリアする画像がありません');
   stopAnimPreview();
   pushStudioHistory();
   appState.originalPhotoImage = null;
@@ -5731,15 +5859,48 @@ function renderMyChars() {
 function openMyCharModal() {
   document.getElementById('mcNameInput').value = '';
   document.getElementById('mcPromptInput').value = document.getElementById('aiPromptInput').value.trim();
+  clearMyCharCustomImg();
   document.getElementById('mcAttachCurrentImg').checked = !!appState.rawStudioImage;
   document.getElementById('myCharModal').classList.add('open');
 }
 function closeMyCharModal() { document.getElementById('myCharModal').classList.remove('open'); }
+async function handleMyCharImgUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const img = await loadAndResizeFile(file, 384);
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    c.getContext('2d').drawImage(img, 0, 0);
+    appState.mcPendingThumbUrl = c.toDataURL('image/png');
+    const thumb = document.getElementById('mcCustomImgThumb');
+    if (thumb) { thumb.src = appState.mcPendingThumbUrl; thumb.style.display = 'block'; }
+    const st = document.getElementById('mcCustomImgStatus');
+    if (st) st.textContent = `選択済: ${file.name}`;
+    const clr = document.getElementById('mcClearCustomImgBtn');
+    if (clr) clr.style.display = 'inline-flex';
+    document.getElementById('mcAttachCurrentImg').checked = false;
+  } catch (err) {
+    showToast('キャラ画像の読み込みに失敗しました');
+  } finally {
+    e.target.value = '';
+  }
+}
+function clearMyCharCustomImg() {
+  appState.mcPendingThumbUrl = null;
+  const thumb = document.getElementById('mcCustomImgThumb');
+  if (thumb) { thumb.src = ''; thumb.style.display = 'none'; }
+  const st = document.getElementById('mcCustomImgStatus');
+  if (st) st.textContent = '画像ファイル未選択';
+  const clr = document.getElementById('mcClearCustomImgBtn');
+  if (clr) clr.style.display = 'none';
+}
 function saveMyCharacter() {
   const name = document.getElementById('mcNameInput').value.trim(), promptTxt = document.getElementById('mcPromptInput').value.trim();
   if (!name) return showToast('キャラ名を入力してください');
   let thumbUrl = null;
-  if (document.getElementById('mcAttachCurrentImg').checked && appState.rawStudioImage) {
+  if (appState.mcPendingThumbUrl) {
+    thumbUrl = appState.mcPendingThumbUrl;
+  } else if (document.getElementById('mcAttachCurrentImg').checked && appState.rawStudioImage) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     c.getContext('2d').drawImage(document.getElementById('studioCanvas'), 0, 0, 256, 256);
     thumbUrl = c.toDataURL('image/png');
@@ -5747,14 +5908,31 @@ function saveMyCharacter() {
   const ch = { id: 'mc_' + Date.now(), name, prompt: promptTxt, thumbUrl };
   appState.myChars.unshift(ch); appState.activeMyCharId = ch.id;
   if (thumbUrl) setRefImage(thumbUrl, `マイキャラ: ${name}`);
+  else clearRefImage();
+  clearMyCharCustomImg();
   saveMeta(); renderMyChars(); closeMyCharModal(); showToast(`マイキャラ「${name}」を登録しました`);
 }
 function toggleMyChar(id) {
-  if (appState.activeMyCharId === id) { appState.activeMyCharId = null; clearRefImage(); }
-  else { appState.activeMyCharId = id; const ch = appState.myChars.find(x => x.id === id); if (ch?.thumbUrl) setRefImage(ch.thumbUrl, `マイキャラ: ${ch.name}`); }
+  if (appState.activeMyCharId === id) {
+    appState.activeMyCharId = null;
+    clearRefImage();
+  } else {
+    appState.activeMyCharId = id;
+    const ch = appState.myChars.find(x => x.id === id);
+    if (ch?.thumbUrl) setRefImage(ch.thumbUrl, `マイキャラ: ${ch.name}`);
+    else clearRefImage();
+  }
   renderMyChars();
 }
-function deleteMyChar(e, id) { e.stopPropagation(); appState.myChars = appState.myChars.filter(x => x.id !== id); if (appState.activeMyCharId === id) appState.activeMyCharId = null; saveMeta(); renderMyChars(); }
+function deleteMyChar(e, id) {
+  e.stopPropagation();
+  appState.myChars = appState.myChars.filter(x => x.id !== id);
+  if (appState.activeMyCharId === id) {
+    appState.activeMyCharId = null;
+    clearRefImage();
+  }
+  saveMeta(); renderMyChars();
+}
 
 function setRefImage(dataUrl, label = '参照画像セット済み') {
   appState.refImageDataUrl = dataUrl;
@@ -6043,6 +6221,7 @@ function applyStageBgClass(mode) {
   }
   updateCanvasLockUI();
   updateCompositeBgToggleState();
+  updateAccordionSummaries();
 }
 
 function setStudioBgMode(mode, btn) {
@@ -6247,6 +6426,7 @@ function syncTextControlsFromState() {
   updateRangeVal('studioTextBoldVal', boldVal > 0 ? `+${boldVal}` : '0');
   updateSelectedFontPreview();
   updateColorTriggerUI();
+  updateAccordionSummaries();
 }
 
 function setActiveTextDir(dir) {
@@ -6262,6 +6442,7 @@ function setActiveTextDir(dir) {
 function onActiveTextFieldInput() {
   const t = getActiveTextObj();
   t.text = document.getElementById('studioOverlayText').value;
+  updateAccordionSummaries();
   renderStudioPostProcess();
 }
 function onActiveTextSliderInput() {
@@ -6944,6 +7125,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   }
 
   if (isLivePreview && !animPhase) {
+    updateAccordionSummaries();
     buildExportBlob(canvas).then(blob => {
       const kb = Math.round(blob.size / 1024);
       const sizeLbl = appState.outputSize === 'line' ? '370×320px (LINE)' : `${appState.outputSize}px`;
@@ -7198,12 +7380,76 @@ async function initApp() {
   renderModelList();
   updateStatsUI();
   renderPalette();
+  applyStudioAccordionState();
+  updateAccordionSummaries();
   initCanvasPointerEvents();
   initSliderScrollGuards();
   initPrecisionEditorEvents();
   updateUndoBtnState();
 }
 
+
+
+function toggleStudioAccordion(key) {
+  if (!appState.studioAccordions || !(key in appState.studioAccordions)) return;
+  appState.studioAccordions[key] = !appState.studioAccordions[key];
+  applyStudioAccordionState();
+}
+
+function applyStudioAccordionState() {
+  const map = [
+    ['bg',     'accBg',     'accArrowBg'],
+    ['cutout', 'accCutout', 'accArrowCutout'],
+    ['anim',   'accAnim',   'accArrowAnim'],
+    ['text',   'accText',   'accArrowText']
+  ];
+  map.forEach(([key, cardId, arrowId]) => {
+    const isOpen = !!(appState.studioAccordions && appState.studioAccordions[key]);
+    const card = document.getElementById(cardId);
+    if (card) card.classList.toggle('open', isOpen);
+    const arrow = document.getElementById(arrowId);
+    if (arrow) arrow.textContent = isOpen ? '▴' : '▾';
+  });
+}
+
+function updateAccordionSummaries() {
+  // 1. Background summary
+  const bgNames = { transparent: '透過', white: '白', dark: 'ダーク', image: '画像' };
+  const bgLbl = bgNames[appState.studioBgMode] || '透過';
+  const compOn = !!(document.getElementById('compositeBgToggle')?.checked && appState.studioBgMode !== 'transparent');
+  const sumBg = document.getElementById('accSummaryBg');
+  if (sumBg) sumBg.textContent = compOn ? `${bgLbl}・合成ON` : bgLbl;
+
+  // 2. Cutout / shape / outline / shadow summary
+  const shapeNames = { none: '', circle: '丸 / ', rounded: '角丸 / ', heart: 'ハート / ', star: '星 / ' };
+  const shapePart = shapeNames[appState.clipShape || 'none'] || '';
+  const bgRemOn = document.getElementById('bgRemoveToggle')?.checked;
+  const outW = parseInt(document.getElementById('outlineWidth')?.value || '0', 10);
+  const sumCut = document.getElementById('accSummaryCutout');
+  if (sumCut) sumCut.textContent = `${shapePart}${bgRemOn ? '透過ON' : '透過OFF'} / フチ${outW}px`;
+
+  // 3. Animation summary
+  const sumAnim = document.getElementById('accSummaryAnim');
+  if (sumAnim) {
+    if (appState.animType === 'ai_motion' && appState.aiMotionFrames.length === 4) {
+      sumAnim.textContent = 'AIモーション';
+    } else if (!appState.animType || appState.animType === 'none') {
+      sumAnim.textContent = 'なし';
+    } else {
+      const aOpt = ANIM_OPTIONS.find(a => a.id === appState.animType);
+      sumAnim.textContent = aOpt ? aOpt.name : 'なし';
+    }
+  }
+
+  // 4. Text summary
+  const sumText = document.getElementById('accSummaryText');
+  if (sumText) {
+    const t0 = (appState.texts?.[0]?.text || '').trim();
+    const t1 = (appState.texts?.[1]?.text || '').trim();
+    const joined = [t0, t1].filter(Boolean).join(' / ');
+    sumText.textContent = joined ? (joined.length > 14 ? joined.slice(0, 14) + '…' : joined) : '未入力';
+  }
+}
 
 function initSliderScrollGuards() {
   const editor = document.getElementById('studioEditorPanel');
