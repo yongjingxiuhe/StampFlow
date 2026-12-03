@@ -844,6 +844,110 @@
   }
   .loading-overlay.active { display: flex; }
 
+  /* Inline Button Spinner & AI Busy State */
+  .btn-mini-spinner {
+    width: 13px; height: 13px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block; flex-shrink: 0;
+  }
+  .btn.is-busy {
+    opacity: 0.88 !important;
+    cursor: wait !important;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.45);
+  }
+
+  /* Fullscreen Precision Editor Modal */
+  .precision-modal {
+    position: fixed; inset: 0; z-index: 250;
+    background: #070a12;
+    display: none; flex-direction: column;
+    width: 100vw; height: 100dvh; overflow: hidden;
+  }
+  .precision-modal.open { display: flex; }
+  .precision-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 12px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; z-index: 5;
+  }
+  .precision-title {
+    font-size: 0.9rem; font-weight: 800; color: var(--text); white-space: nowrap;
+  }
+  .precision-bg-pills {
+    display: flex; gap: 3px; background: var(--bg);
+    padding: 2px; border-radius: 7px; border: 1px solid var(--border);
+  }
+  .precision-bg-pills button {
+    border: none; background: transparent; padding: 4px 8px;
+    border-radius: 5px; font-size: 0.7rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer;
+  }
+  .precision-bg-pills button.active {
+    background: var(--primary); color: #fff;
+  }
+  .precision-viewport {
+    flex: 1; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: #05080f; touch-action: none; user-select: none;
+    -webkit-user-select: none;
+  }
+  .precision-stage-wrap {
+    width: min(82vw, 56dvh, 460px);
+    height: min(82vw, 56dvh, 460px);
+    border-radius: 10px; overflow: hidden;
+    border: 1.5px solid var(--border-light);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.65);
+    transform-origin: center center;
+    will-change: transform;
+    flex-shrink: 0;
+  }
+  .precision-stage-wrap canvas {
+    width: 100%; height: 100%; display: block; object-fit: contain;
+    image-rendering: auto;
+  }
+  .precision-zoom-badge {
+    position: absolute; top: 10px; right: 12px; z-index: 4;
+    background: rgba(15, 23, 42, 0.82); border: 1px solid var(--border-light);
+    color: var(--secondary); font-size: 0.74rem; font-weight: 800;
+    padding: 4px 9px; border-radius: 999px; pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .precision-bottombar {
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 9px 12px calc(10px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 7px;
+    flex-shrink: 0; z-index: 5;
+  }
+  .precision-tool-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    background: var(--bg); padding: 4px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .precision-tool-grid button {
+    border: none; background: transparent; padding: 7px 3px; min-width: 0;
+    border-radius: 6px; font-size: 0.71rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .precision-tool-grid button.active {
+    background: var(--secondary); color: #0b0f19;
+  }
+  .precision-zoom-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .precision-slider-row {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+  }
+  .precision-slider-row label {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;
+  }
+  .precision-slider-row input[type="range"] {
+    flex: 1; min-width: 45px; accent-color: var(--primary);
+  }
+
   .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .stat-card {
     background: var(--bg); border: 1px solid var(--border);
@@ -1150,10 +1254,10 @@
           </div>
         </h2>
 
-        <!-- Preview Background Label + Single-Row Switcher -->
+        <!-- Preview Background Label + Precision Editor Trigger -->
         <div class="section-mini-label">
           <span>プレビュー下敷き（確認用）</span>
-          <span style="font-weight:500; font-size:0.67rem;">※透過の仕上がり確認用</span>
+          <button type="button" id="openPrecisionEditorBtn" class="btn btn-outline btn-xs" onclick="openPrecisionEditor()" disabled>🔍 拡大して精密編集</button>
         </div>
         <div class="bg-switcher-row">
           <button class="bg-dot active" data-bg="transparent" onclick="setStudioBgMode('transparent', this)">透過</button>
@@ -1195,6 +1299,7 @@
             <button class="btn btn-outline btn-xs" onclick="resetImgTransform()">リセット</button>
           </div>
           <div class="img-adjust-row">
+            <button type="button" id="imgCenterBtn" class="btn btn-outline btn-xs" style="flex:1;" onclick="centerStudioSubject()">⌖ 中央に揃える</button>
             <button id="imgFlipBtn" class="btn btn-outline btn-xs" style="flex:1;" onclick="toggleImgFlip()">⇄ 左右反転</button>
             <button id="imgRotateBtn" class="btn btn-outline btn-xs" style="flex:1;" onclick="rotateImg90()">↻ 90°回転 (0°)</button>
           </div>
@@ -1653,6 +1758,55 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: FULLSCREEN PRECISION EDITOR ==================== -->
+<div id="precisionEditorModal" class="precision-modal">
+  <div class="precision-topbar">
+    <span class="precision-title">🔍 精密編集</span>
+    <div class="precision-bg-pills">
+      <button type="button" data-pbg="transparent" class="active" onclick="setPrecisionBg('transparent')">透過</button>
+      <button type="button" data-pbg="white" onclick="setPrecisionBg('white')">白</button>
+      <button type="button" data-pbg="dark" onclick="setPrecisionBg('dark')">ダーク</button>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" id="precisionUndoBtn" class="btn btn-outline btn-xs" onclick="undoStudio()" disabled>↩ 戻す</button>
+      <button type="button" class="btn btn-primary btn-xs" onclick="closePrecisionEditor()">完了</button>
+    </div>
+  </div>
+
+  <div id="precisionViewport" class="precision-viewport">
+    <div id="precisionZoomBadge" class="precision-zoom-badge">100%</div>
+    <div id="precisionCanvasStage" class="precision-stage-wrap bg-checker">
+      <canvas id="precisionCanvas" width="512" height="512"></canvas>
+    </div>
+  </div>
+
+  <div class="precision-bottombar">
+    <div class="precision-tool-grid">
+      <button type="button" id="pToolPanBtn" onclick="setPrecisionTool('pan')">✋ 表示移動</button>
+      <button type="button" id="pToolWandBtn" onclick="setPrecisionTool('wand')">🪄 ワンド</button>
+      <button type="button" id="pToolEraseBtn" class="active" onclick="setPrecisionTool('erase')">🧽 消しゴム</button>
+      <button type="button" id="pToolRestoreBtn" onclick="setPrecisionTool('restore')">🖌 復元ブラシ</button>
+    </div>
+    <div class="precision-zoom-row">
+      <div style="display:flex; align-items:center; gap:5px;">
+        <button type="button" class="btn btn-outline btn-xs" onclick="stepPrecisionZoom(-0.5)">－</button>
+        <span id="precisionZoomVal" class="val-pill" style="min-width:44px; text-align:center;">100%</span>
+        <button type="button" class="btn btn-outline btn-xs" onclick="stepPrecisionZoom(0.5)">＋</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="resetPrecisionView()">100%</button>
+      </div>
+      <button type="button" class="btn btn-danger btn-xs" onclick="clearBrushMask()">マスク消去</button>
+    </div>
+    <div class="precision-slider-row">
+      <label>太さ</label>
+      <input type="range" id="precisionBrushSize" min="6" max="80" value="28" oninput="syncBrushSizeFromPrecision(this.value)">
+      <span id="precisionBrushSizeVal" class="val-pill" style="min-width:34px;">28px</span>
+      <label style="margin-left:4px;">許容値</label>
+      <input type="range" id="precisionBgTolerance" min="5" max="95" value="38" onpointerdown="pushStudioHistory()" oninput="syncToleranceFromPrecision(this.value)">
+      <span id="precisionBgToleranceVal" class="val-pill" style="min-width:24px;">38</span>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -2039,6 +2193,13 @@ let appState = {
   activeTextIdx: 0,
   colorModalTarget: 'text',
   fontModalTab: 'ja',
+  isAiBusy: false,
+  precisionOpen: false,
+  precisionTool: 'erase',
+  precisionBg: 'transparent',
+  precisionZoom: 1.0,
+  precisionPanX: 0,
+  precisionPanY: 0,
   studioHistory: [], // Global Undo stack (max 20)
   editingPreset: null,
   detailItem: null
@@ -3028,7 +3189,162 @@ async function splitSpriteSheet2x2(sheetImg) {
   }
   return frames;
 }
+function detectFrameSubjectBBox(img) {
+  const S = 512;
+  const c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  const fit = Math.min(S / img.width, S / img.height);
+  const dw = Math.round(img.width * fit), dh = Math.round(img.height * fit);
+  const dx = Math.round((S - dw) / 2), dy = Math.round((S - dh) / 2);
+
+  // Sample corner background color from source image
+  const sc = document.createElement('canvas');
+  sc.width = img.width; sc.height = img.height;
+  const sctx = sc.getContext('2d', { willReadFrequently: true });
+  sctx.drawImage(img, 0, 0);
+  const sdata = sctx.getImageData(0, 0, img.width, img.height).data;
+  let bgR = 255, bgG = 255, bgB = 255;
+  const corners = [
+    [2, 2], [img.width - 3, 2], [2, img.height - 3], [img.width - 3, img.height - 3]
+  ];
+  for (const [px, py] of corners) {
+    const sx = Math.max(0, Math.min(img.width - 1, px));
+    const sy = Math.max(0, Math.min(img.height - 1, py));
+    const si = (sy * img.width + sx) * 4;
+    if (sdata[si + 3] >= 128) {
+      bgR = sdata[si]; bgG = sdata[si + 1]; bgB = sdata[si + 2];
+      break;
+    }
+  }
+  const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
+  const bgCss = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
+
+  ctx.fillStyle = bgCss;
+  ctx.fillRect(0, 0, S, S);
+  ctx.drawImage(img, dx, dy, dw, dh);
+
+  const d = ctx.getImageData(0, 0, S, S).data;
+  const visited = new Uint8Array(S * S);
+  const isBg = new Uint8Array(S * S);
+  const queue = new Int32Array(S * S);
+  let head = 0, tail = 0;
+  for (let x = 0; x < S; x++) {
+    queue[tail++] = x; visited[x] = 1;
+    const b = (S - 1) * S + x; queue[tail++] = b; visited[b] = 1;
+  }
+  for (let y = 1; y < S - 1; y++) {
+    const l = y * S; queue[tail++] = l; visited[l] = 1;
+    const r = y * S + (S - 1); queue[tail++] = r; visited[r] = 1;
+  }
+  const tol = parseInt(document.getElementById('bgTolerance')?.value || '38', 10) || 38;
+  const tolSq = (tol * 1.75) * (tol * 1.75);
+  while (head < tail) {
+    const p = queue[head++];
+    const pi = p * 4;
+    const dr = d[pi] - bgR, dg = d[pi + 1] - bgG, db = d[pi + 2] - bgB;
+    let match = (dr * dr + dg * dg + db * db <= tolSq);
+    if (!match && !isChromaGreen) {
+      const drW = d[pi] - 255, dgW = d[pi + 1] - 255, dbW = d[pi + 2] - 255;
+      match = (drW * drW + dgW * dgW + dbW * dbW <= tolSq);
+    }
+    if (match) {
+      isBg[p] = 1;
+      const x = p % S, y = (p - x) / S;
+      if (x > 0) { const n = p - 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (x < S - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (y > 0) { const n = p - S; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (y < S - 1) { const n = p + S; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+    }
+  }
+
+  let minX = S, maxX = -1, minY = S, maxY = -1;
+  for (let y = 0; y < S; y++) {
+    const row = y * S;
+    for (let x = 0; x < S; x++) {
+      if (!isBg[row + x]) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  const valid = maxX > minX + 8 && maxY > minY + 8;
+  return {
+    canvas: c,
+    bgCss,
+    valid,
+    minX: valid ? minX : 0,
+    maxX: valid ? maxX : S - 1,
+    minY: valid ? minY : 0,
+    maxY: valid ? maxY : S - 1,
+    w: valid ? (maxX - minX + 1) : S,
+    h: valid ? (maxY - minY + 1) : S,
+    cx: valid ? (minX + maxX) / 2 : S / 2,
+    cy: valid ? (minY + maxY) / 2 : S / 2,
+    bottomY: valid ? maxY : S - 1
+  };
+}
+
+async function alignAiMotionFrames(rawFrames) {
+  if (!Array.isArray(rawFrames) || rawFrames.length !== 4) return rawFrames;
+  const S = 512;
+  const infos = rawFrames.map(img => detectFrameSubjectBBox(img));
+  const ref = infos[0];
+  if (!ref.valid) return rawFrames;
+
+  // Center Frame 0 neatly in 512x512 and align Frames 1..3 to Frame 0's exact anchor & scale
+  const targetCx = S / 2;
+  const targetCy = S / 2;
+  const refShiftY = targetCy - ref.cy;
+  const targetBottomY = ref.bottomY + refShiftY;
+
+  const aligned = [];
+  for (let i = 0; i < infos.length; i++) {
+    const info = infos[i];
+    const out = document.createElement('canvas');
+    out.width = S; out.height = S;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
+    octx.fillStyle = info.bgCss;
+    octx.fillRect(0, 0, S, S);
+
+    if (!info.valid) {
+      octx.drawImage(info.canvas, 0, 0);
+    } else if (i === 0) {
+      const shiftX = targetCx - ref.cx;
+      const shiftY = refShiftY;
+      octx.drawImage(info.canvas, shiftX, shiftY);
+    } else {
+      // Gentle scale compensation clamped to [0.90, 1.12] so limb motion doesn't shrink/grow body
+      const ratioH = ref.h / Math.max(1, info.h);
+      const ratioW = ref.w / Math.max(1, info.w);
+      const rawScale = ratioH * 0.65 + ratioW * 0.35;
+      const scale = Math.max(0.90, Math.min(1.12, rawScale));
+
+      // Anchor X to center and Y to bottom-weighted center so character stays rock-steady
+      const anchorY = info.bottomY * 0.65 + info.cy * 0.35;
+      const targetAnchorY = targetBottomY * 0.65 + targetCy * 0.35;
+
+      octx.save();
+      octx.translate(targetCx, targetAnchorY);
+      octx.scale(scale, scale);
+      octx.translate(-info.cx, -anchorY);
+      octx.drawImage(info.canvas, 0, 0);
+      octx.restore();
+    }
+    aligned.push(await loadImage(out.toDataURL('image/png')));
+  }
+  return aligned;
+}
+
 async function generateAiMotionFrames() {
+  if (appState.isAiBusy) return;
   if (!appState.rawStudioImage) return showToast('先にスタジオへ画像を読み込んでください');
   if (!appState.apiKey) {
     closeAnimModal();
@@ -3058,17 +3374,17 @@ async function generateAiMotionFrames() {
   const prompt = [
     'Create a SINGLE square 2x2 animation sprite sheet (4 equal quadrants arranged in 2 rows x 2 columns: top-left = frame 1, top-right = frame 2, bottom-left = frame 3, bottom-right = frame 4) based strictly on the attached sticker illustration.',
     `ANIMATION ACTION: Animate the subject smoothly in a seamless 4-frame loop performing this motion: ${motionDesc}.`,
+    "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., blinking eye, winking, waving hand, steam).",
     'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping.',
     `CRITICAL SPRITE SHEET LAYOUT RULES: The entire image MUST be divided invisibly into 4 exact equal quadrants with ZERO grid lines, ZERO dividing lines, ZERO borders, ZERO frames, ZERO numbers, ZERO labels, and ZERO text. Fill the entire background uniformly with ${bgSpec} with ZERO shadows or gradients.`
   ].join(' ');
 
-  const genBtn = document.getElementById('generateAiMotionBtn');
+  setAiBusyState(true, 'generateAiMotionBtn', '4コマ生成中…');
+  closeAnimModal();
   const loading = document.getElementById('studioLoading');
   const loadingText = document.getElementById('studioLoadingText');
-  if (genBtn) genBtn.disabled = true;
-  closeAnimModal();
   loading.classList.add('active');
-  loadingText.textContent = 'AIモーション（4コマ）を生成中…';
+  loadingText.textContent = 'AIモーション（4コマ）を生成・位置合わせ中…';
 
   try {
     const modelId = appState.selectedModelId;
@@ -3094,24 +3410,26 @@ async function generateAiMotionFrames() {
     if (!imgPart) throw new Error('アニメーション画像が返されませんでした。別の動きでお試しください。');
     const mime = imgPart.mimeType || imgPart.mime_type || 'image/png';
     const sheetImg = await loadImage(`data:${mime};base64,${imgPart.data}`);
-    const frames = await splitSpriteSheet2x2(sheetImg);
+    const rawFrames = await splitSpriteSheet2x2(sheetImg);
+    const alignedFrames = await alignAiMotionFrames(rawFrames);
 
     appState.genCount += 1;
     appState.estCost += (appState.models.find(m => m.id === modelId)?.estCost || 0.035);
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
-    appState.aiMotionFrames = frames;
+    appState.aiMotionFrames = alignedFrames;
     appState.animType = 'ai_motion';
     updateAnimTriggerUI();
     startAnimPreview();
-    showToast('AIモーション（4コマ）を生成しました！「透過GIF保存」で書き出せます');
+    scrollToStudioPreviewOnMobile();
+    showToast('AIモーション（4コマ・手ブレ補正済）を生成しました！');
   } catch (err) {
     console.error(err);
     showToast('AIモーション生成エラー: ' + err.message);
   } finally {
-    if (genBtn) genBtn.disabled = false;
     loading.classList.remove('active');
+    setAiBusyState(false);
   }
 }
 
@@ -3373,8 +3691,11 @@ function pushStudioHistory() {
 }
 
 function updateUndoBtnState() {
+  const hasHistory = appState.studioHistory.length > 0;
   const btn = document.getElementById('undoStudioBtn');
-  if (btn) btn.disabled = appState.studioHistory.length === 0;
+  if (btn) btn.disabled = !hasHistory;
+  const pBtn = document.getElementById('precisionUndoBtn');
+  if (pBtn) pBtn.disabled = !hasHistory;
 }
 
 async function undoStudio() {
@@ -3437,13 +3758,63 @@ async function undoStudio() {
   showToast('1つ前の状態に戻しました');
 }
 
+const AI_ACTION_BTN_IDS = [
+  'generateBtn',
+  'regenSameTasteBtn',
+  'photoAiConvertBtn',
+  'photoRegenSameTasteBtn',
+  'generateAiMotionBtn'
+];
+
+function setAiBusyState(isBusy, activeBtnId = null, busyText = '処理中…') {
+  appState.isAiBusy = !!isBusy;
+  if (isBusy) {
+    AI_ACTION_BTN_IDS.forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.disabled = true;
+      if (id === activeBtnId) {
+        if (btn.dataset.origHtml === undefined) btn.dataset.origHtml = btn.innerHTML;
+        btn.classList.add('is-busy');
+        btn.innerHTML = `<span class="btn-mini-spinner"></span><span>${escapeHtml(busyText)}</span>`;
+      }
+    });
+    showToast('AI処理を開始しました…');
+  } else {
+    AI_ACTION_BTN_IDS.forEach(id => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.classList.remove('is-busy');
+      if (btn.dataset.origHtml !== undefined) {
+        btn.innerHTML = btn.dataset.origHtml;
+        delete btn.dataset.origHtml;
+      }
+      btn.disabled = false;
+    });
+    updateStudioImageDependentButtons();
+  }
+}
+
+function scrollToStudioPreviewOnMobile() {
+  if (window.innerWidth < 820) {
+    const stage = document.getElementById('studioPreviewStage');
+    if (stage) {
+      setTimeout(() => stage.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    }
+  }
+}
+
 function updateStudioImageDependentButtons() {
+  const busy = !!appState.isAiBusy;
+  const hasImg = !!appState.rawStudioImage;
   const regenBtn = document.getElementById('regenSameTasteBtn');
-  if (regenBtn) regenBtn.disabled = !appState.rawStudioImage;
+  if (regenBtn) regenBtn.disabled = busy || !hasImg;
   const photoRegenBtn = document.getElementById('photoRegenSameTasteBtn');
-  if (photoRegenBtn) photoRegenBtn.disabled = !appState.rawStudioImage;
+  if (photoRegenBtn) photoRegenBtn.disabled = busy || !hasImg;
   const restoreBtn = document.getElementById('restoreOrigPhotoBtn');
   if (restoreBtn) restoreBtn.disabled = !appState.originalPhotoImage;
+  const precBtn = document.getElementById('openPrecisionEditorBtn');
+  if (precBtn) precBtn.disabled = !hasImg;
 }
 
 function clearStudioImage() {
@@ -3568,6 +3939,7 @@ async function extractPhotoIdentityTraits(b64, subjectKey = 'person') {
 }
 
 async function convertPhotoWithAi() {
+  if (appState.isAiBusy) return;
   if (!appState.rawStudioImage) return showToast('先に「＋ 写真・画像を選択」から画像を読み込んでください');
   if (!appState.apiKey) {
     document.getElementById('photoApiKeyWarn').style.display = 'block';
@@ -3600,11 +3972,9 @@ async function convertPhotoWithAi() {
   c.getContext('2d').drawImage(sourceImg, 0, 0, c.width, c.height);
   const b64 = c.toDataURL('image/png').split(',')[1];
 
-  const btn = document.getElementById('photoAiConvertBtn');
-  const regenBtn = document.getElementById('photoRegenSameTasteBtn');
   const loading = document.getElementById('studioLoading');
   const loadingText = document.getElementById('studioLoadingText');
-  btn.disabled = true; if (regenBtn) regenBtn.disabled = true;
+  setAiBusyState(true, 'photoAiConvertBtn', '解析・変換中…');
   loading.classList.add('active');
 
   try {
@@ -3684,16 +4054,19 @@ async function convertPhotoWithAi() {
         || appState.selectedPhotoAiIds.has('anime')
         || appState.selectedPhotoAiIds.has('chibi'));
     await loadImageObjIntoStudio(newImg, shouldAutoBg);
+    scrollToStudioPreviewOnMobile();
     showToast('AI変換が完了しました！（気に入らなければ「戻す」で元に戻せます）');
   } catch (err) {
     console.error(err);
-    alert('AI変換エラー:\n' + err.message);
+    showToast('AI変換エラー: ' + err.message);
   } finally {
-    btn.disabled = false; loading.classList.remove('active'); updateStudioImageDependentButtons();
+    loading.classList.remove('active');
+    setAiBusyState(false);
   }
 }
 
 async function regeneratePhotoSameTaste() {
+  if (appState.isAiBusy) return;
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
   if (!appState.apiKey) {
     document.getElementById('photoApiKeyWarn').style.display = 'block';
@@ -3732,12 +4105,9 @@ async function regeneratePhotoSameTaste() {
   }
   promptSegments.push('Do NOT add random text unless explicitly requested.');
 
-  const convBtn = document.getElementById('photoAiConvertBtn');
-  const regenBtn = document.getElementById('photoRegenSameTasteBtn');
   const loading = document.getElementById('studioLoading');
   const loadingText = document.getElementById('studioLoadingText');
-  if (convBtn) convBtn.disabled = true;
-  if (regenBtn) regenBtn.disabled = true;
+  setAiBusyState(true, 'photoRegenSameTasteBtn', '再生成・微調整中…');
   loading.classList.add('active');
   loadingText.textContent = '同じテイストで再生成・微調整中…';
 
@@ -3773,14 +4143,14 @@ async function regeneratePhotoSameTaste() {
     const prevBgRemove = document.getElementById('bgRemoveToggle').checked;
     const shouldAutoBg = isSceneryNoCutout ? false : prevBgRemove;
     await loadImageObjIntoStudio(newImg, shouldAutoBg);
+    scrollToStudioPreviewOnMobile();
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
   } catch (err) {
     console.error(err);
     showToast('同じテイスト再生成エラー: ' + err.message);
   } finally {
-    if (convBtn) convBtn.disabled = false;
     loading.classList.remove('active');
-    updateStudioImageDependentButtons();
+    setAiBusyState(false);
   }
 }
 
@@ -3950,6 +4320,7 @@ async function handleCustomBgUpload(e) {
 }
 
 async function generateAiSticker() {
+  if (appState.isAiBusy) return;
   if (!appState.apiKey) { document.getElementById('apiKeyWarn').style.display = 'block'; return showToast('先にAPIキーを登録してください'); }
   document.getElementById('apiKeyWarn').style.display = 'none';
 
@@ -3981,8 +4352,9 @@ async function generateAiSticker() {
 
   const modelId = appState.selectedModelId;
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-  const btn = document.getElementById('generateBtn'), loading = document.getElementById('studioLoading');
-  btn.disabled = true; loading.classList.add('active'); document.getElementById('studioLoadingText').textContent = `${modelId} で生成中…`;
+  const loading = document.getElementById('studioLoading');
+  setAiBusyState(true, 'generateBtn', '生成中…');
+  loading.classList.add('active'); document.getElementById('studioLoadingText').textContent = `${modelId} で生成中…`;
 
   try {
     const resp = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } }) });
@@ -4005,12 +4377,14 @@ async function generateAiSticker() {
 
     pushStudioHistory();
     await loadImageObjIntoStudio(img, true);
+    scrollToStudioPreviewOnMobile();
     showToast('スタンプを生成しました');
-  } catch (err) { alert('AI生成エラー:\n' + err.message); }
-  finally { btn.disabled = false; loading.classList.remove('active'); updateStudioImageDependentButtons(); }
+  } catch (err) { showToast('AI生成エラー: ' + err.message); }
+  finally { loading.classList.remove('active'); setAiBusyState(false); }
 }
 
 async function regenerateSameTasteSticker() {
+  if (appState.isAiBusy) return;
   if (!appState.rawStudioImage) return showToast('先にスタンプを生成または読み込んでください');
   if (!appState.apiKey) { document.getElementById('apiKeyWarn').style.display = 'block'; return showToast('先にAPIキーを登録してください'); }
   document.getElementById('apiKeyWarn').style.display = 'none';
@@ -4051,10 +4425,8 @@ async function regenerateSameTasteSticker() {
 
   const modelId = appState.selectedModelId;
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-  const genBtn = document.getElementById('generateBtn');
-  const regenBtn = document.getElementById('regenSameTasteBtn');
   const loading = document.getElementById('studioLoading');
-  genBtn.disabled = true; regenBtn.disabled = true;
+  setAiBusyState(true, 'regenSameTasteBtn', '再生成中…');
   loading.classList.add('active');
   document.getElementById('studioLoadingText').textContent = '同じテイストでバリエーションを生成中…';
 
@@ -4086,13 +4458,13 @@ async function regenerateSameTasteSticker() {
 
     pushStudioHistory();
     await loadImageObjIntoStudio(img, true);
+    scrollToStudioPreviewOnMobile();
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
   } catch (err) {
-    alert('AI再生成エラー:\n' + err.message);
+    showToast('AI再生成エラー: ' + err.message);
   } finally {
-    genBtn.disabled = false;
     loading.classList.remove('active');
-    updateStudioImageDependentButtons();
+    setAiBusyState(false);
   }
 }
 
@@ -4181,13 +4553,115 @@ function onImgToneChange() {
   updateRangeVal('imgContrastVal', appState.imgContrast + '%');
   renderStudioPostProcess();
 }
+function centerStudioSubject() {
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  if (appState.animPlaying) stopAnimPreview();
+  pushStudioHistory();
+
+  const W = 512, H = 512;
+  const removeBg = document.getElementById('bgRemoveToggle').checked;
+  const tol = parseInt(document.getElementById('bgTolerance').value, 10);
+  const shrinkPx = parseInt(document.getElementById('edgeShrink').value, 10) || 0;
+
+  const { octx, rect } = buildTransformedOrigCanvas(appState.rawStudioImage);
+  const origData = octx.getImageData(0, 0, W, H).data;
+
+  let bgR = 255, bgG = 255, bgB = 255;
+  const samplePts = [
+    [rect.dx + 2, rect.dy + 2],
+    [rect.dx + rect.bboxW - 3, rect.dy + 2],
+    [rect.dx + 2, rect.dy + rect.bboxH - 3],
+    [rect.dx + rect.bboxW - 3, rect.dy + rect.bboxH - 3]
+  ];
+  for (const [px, py] of samplePts) {
+    const sx = Math.min(W - 1, Math.max(0, px));
+    const sy = Math.min(H - 1, Math.max(0, py));
+    const si = (sy * W + sx) * 4;
+    if (origData[si + 3] >= 128) {
+      bgR = origData[si]; bgG = origData[si + 1]; bgB = origData[si + 2];
+      break;
+    }
+  }
+  const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
+
+  const work = document.createElement('canvas'); work.width = W; work.height = H;
+  const wctx = work.getContext('2d', { willReadFrequently: true });
+  if (removeBg) {
+    wctx.fillStyle = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
+    wctx.fillRect(0, 0, W, H);
+  }
+  drawTransformedSourceImage(wctx, appState.rawStudioImage, rect);
+  const imgData = wctx.getImageData(0, 0, W, H), d = imgData.data;
+
+  if (removeBg) {
+    const visited = new Uint8Array(W * H), queue = new Int32Array(W * H);
+    let head = 0, tail = 0;
+    for (let x = 0; x < W; x++) { queue[tail++] = x; visited[x] = 1; const b = (H - 1) * W + x; queue[tail++] = b; visited[b] = 1; }
+    for (let y = 1; y < H - 1; y++) { const l = y * W; queue[tail++] = l; visited[l] = 1; const r = y * W + (W - 1); queue[tail++] = r; visited[r] = 1; }
+    const tolSq = (tol * 1.75) * (tol * 1.75);
+    while (head < tail) {
+      const p = queue[head++], pi = p * 4;
+      const dr = d[pi] - bgR, dg = d[pi + 1] - bgG, db = d[pi + 2] - bgB;
+      let match = (dr * dr + dg * dg + db * db <= tolSq);
+      if (!match && !isChromaGreen) {
+        const drW = d[pi] - 255, dgW = d[pi + 1] - 255, dbW = d[pi + 2] - 255;
+        match = (drW * drW + dgW * dgW + dbW * dbW <= tolSq);
+      }
+      if (match) {
+        d[pi + 3] = 0; const x = p % W, y = (p - x) / W;
+        if (x > 0) { const n = p - 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+        if (x < W - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+        if (y > 0) { const n = p - W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+        if (y < H - 1) { const n = p + W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      }
+    }
+  }
+
+  const maskData = brushMaskCtx.getImageData(0, 0, W, H).data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (maskData[i + 3] > 20) {
+      if (maskData[i] > 128) d[i + 3] = 0;
+      else if (maskData[i + 1] > 128) { d[i] = origData[i]; d[i + 1] = origData[i + 1]; d[i + 2] = origData[i + 2]; d[i + 3] = origData[i + 3]; }
+    }
+  }
+  if (shrinkPx > 0) erodeAlphaChannel(d, W, H, shrinkPx);
+
+  let minX = W, maxX = -1, minY = H, maxY = -1;
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      if (d[(row + x) * 4 + 3] >= 20) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  const isFullOpaque = (!removeBg && minX <= 1 && maxX >= W - 2 && minY <= 1 && maxY >= H - 2);
+  if (maxX <= minX || maxY <= minY || isFullOpaque) {
+    appState.imgOffsetX = 0;
+    appState.imgOffsetY = 0;
+  } else {
+    const visCx = (minX + maxX) / 2;
+    const visCy = (minY + maxY) / 2;
+    appState.imgOffsetX = Math.round(appState.imgOffsetX + (256 - visCx));
+    appState.imgOffsetY = Math.round(appState.imgOffsetY + (256 - visCy));
+  }
+  renderStudioPostProcess();
+  showToast('被写体を中央に揃えました');
+}
+
 function resetImgTransform() {
+  if (appState.animPlaying) stopAnimPreview();
   pushStudioHistory();
   appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
   appState.imgFlipX = false; appState.imgRotation = 0;
   appState.imgBrightness = 100; appState.imgContrast = 100;
   syncImgTransformControls();
   renderStudioPostProcess();
+  showToast('位置・サイズ・色調をリセットしました');
 }
 function clearBrushMask() {
   pushStudioHistory();
@@ -4703,6 +5177,10 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
     ctx.restore();
   }
 
+  if (isLivePreview && appState.precisionOpen) {
+    syncPrecisionCanvasFromStudio();
+  }
+
   if (isLivePreview && !animPhase) {
     buildExportBlob(canvas).then(blob => {
       const kb = Math.round(blob.size / 1024);
@@ -4952,7 +5430,289 @@ async function initApp() {
   updateStatsUI();
   renderPalette();
   initCanvasPointerEvents();
+  initPrecisionEditorEvents();
   updateUndoBtnState();
+}
+
+/* ==========================================================================
+   12. FULLSCREEN PRECISION EDITOR (100%–400% VIEW ZOOM, PINCH/PAN, EXACT COORDS)
+   ========================================================================== */
+function openPrecisionEditor() {
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  if (appState.animPlaying) { stopAnimPreview(); renderStudioPostProcess(); }
+  appState.precisionOpen = true;
+  appState.precisionZoom = 1.0;
+  appState.precisionPanX = 0;
+  appState.precisionPanY = 0;
+
+  // Sync current brush size, tolerance, and background
+  const bs = document.getElementById('brushSizeRange').value;
+  document.getElementById('precisionBrushSize').value = bs;
+  document.getElementById('precisionBrushSizeVal').textContent = bs + 'px';
+
+  const tol = document.getElementById('bgTolerance').value;
+  document.getElementById('precisionBgTolerance').value = tol;
+  document.getElementById('precisionBgToleranceVal').textContent = tol;
+
+  const initBg = (appState.studioBgMode === 'white' || appState.studioBgMode === 'dark') ? appState.studioBgMode : 'transparent';
+  setPrecisionBg(initBg);
+
+  const initTool = (appState.canvasTool === 'wand' || appState.canvasTool === 'erase' || appState.canvasTool === 'restore')
+    ? appState.canvasTool : 'erase';
+  setPrecisionTool(initTool);
+
+  applyPrecisionTransform();
+  syncPrecisionCanvasFromStudio();
+  updateUndoBtnState();
+  document.getElementById('precisionEditorModal').classList.add('open');
+}
+
+function closePrecisionEditor() {
+  appState.precisionOpen = false;
+  document.getElementById('precisionEditorModal').classList.remove('open');
+  renderStudioPostProcess();
+}
+
+function syncPrecisionCanvasFromStudio() {
+  const srcCanvas = document.getElementById('studioCanvas');
+  const dstCanvas = document.getElementById('precisionCanvas');
+  if (!srcCanvas || !dstCanvas) return;
+  const dctx = dstCanvas.getContext('2d');
+  dctx.clearRect(0, 0, 512, 512);
+  dctx.drawImage(srcCanvas, 0, 0, 512, 512);
+}
+
+function setPrecisionBg(mode) {
+  appState.precisionBg = mode;
+  document.querySelectorAll('.precision-bg-pills button').forEach(b => {
+    b.classList.toggle('active', b.dataset.pbg === mode);
+  });
+  const stage = document.getElementById('precisionCanvasStage');
+  if (!stage) return;
+  stage.classList.remove('bg-checker', 'bg-white-stage', 'bg-dark');
+  if (mode === 'white') stage.classList.add('bg-white-stage');
+  else if (mode === 'dark') stage.classList.add('bg-dark');
+  else stage.classList.add('bg-checker');
+}
+
+function setPrecisionTool(tool) {
+  appState.precisionTool = tool;
+  document.getElementById('pToolPanBtn').classList.toggle('active', tool === 'pan');
+  document.getElementById('pToolWandBtn').classList.toggle('active', tool === 'wand');
+  document.getElementById('pToolEraseBtn').classList.toggle('active', tool === 'erase');
+  document.getElementById('pToolRestoreBtn').classList.toggle('active', tool === 'restore');
+  const vp = document.getElementById('precisionViewport');
+  if (vp) vp.style.cursor = tool === 'pan' ? 'grab' : 'crosshair';
+}
+
+function clampPrecisionZoom(z) {
+  return Math.max(1.0, Math.min(4.0, Math.round(z * 100) / 100));
+}
+
+function applyPrecisionTransform() {
+  const stage = document.getElementById('precisionCanvasStage');
+  if (stage) {
+    stage.style.transform = `translate(${appState.precisionPanX}px, ${appState.precisionPanY}px) scale(${appState.precisionZoom})`;
+  }
+  const pct = Math.round(appState.precisionZoom * 100) + '%';
+  const zBadge = document.getElementById('precisionZoomBadge');
+  const zVal = document.getElementById('precisionZoomVal');
+  if (zBadge) zBadge.textContent = pct;
+  if (zVal) zVal.textContent = pct;
+}
+
+function stepPrecisionZoom(delta) {
+  const prevZoom = appState.precisionZoom;
+  const nextZoom = clampPrecisionZoom(prevZoom + delta);
+  if (nextZoom === 1.0) {
+    appState.precisionPanX = 0;
+    appState.precisionPanY = 0;
+  } else if (prevZoom > 0) {
+    const ratio = nextZoom / prevZoom;
+    appState.precisionPanX *= ratio;
+    appState.precisionPanY *= ratio;
+  }
+  appState.precisionZoom = nextZoom;
+  applyPrecisionTransform();
+}
+
+function resetPrecisionView() {
+  appState.precisionZoom = 1.0;
+  appState.precisionPanX = 0;
+  appState.precisionPanY = 0;
+  applyPrecisionTransform();
+}
+
+function syncBrushSizeFromPrecision(val) {
+  document.getElementById('precisionBrushSizeVal').textContent = val + 'px';
+  document.getElementById('brushSizeRange').value = val;
+  updateRangeVal('brushSizeVal', val + 'px');
+}
+
+function syncToleranceFromPrecision(val) {
+  document.getElementById('precisionBgToleranceVal').textContent = val;
+  document.getElementById('bgTolerance').value = val;
+  updateRangeVal('bgToleranceVal', val);
+  renderStudioPostProcess();
+}
+
+function initPrecisionEditorEvents() {
+  const viewport = document.getElementById('precisionViewport');
+  const canvas = document.getElementById('precisionCanvas');
+  if (!viewport || !canvas) return;
+
+  const activePointers = new Map();
+  let isDrawing = false;
+  let isPanning = false;
+  let lastDrawPt = null;
+  let lastPanClient = null;
+  let prevPinchDist = 0;
+  let prevPinchMid = null;
+
+  const clientToCanvasPt = (clientX, clientY) => {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - r.left) / r.width) * 512,
+      y: ((clientY - r.top) / r.height) * 512
+    };
+  };
+
+  const paintPrecisionBrush = (p1, p2) => {
+    const size = parseInt(document.getElementById('precisionBrushSize').value, 10) || 28;
+    brushMaskCtx.save();
+    brushMaskCtx.lineCap = 'round';
+    brushMaskCtx.lineJoin = 'round';
+    brushMaskCtx.lineWidth = size;
+    brushMaskCtx.strokeStyle = appState.precisionTool === 'erase' ? '#ff0000' : '#00ff00';
+    brushMaskCtx.beginPath();
+    brushMaskCtx.moveTo(p1.x, p1.y);
+    brushMaskCtx.lineTo(p2.x, p2.y);
+    brushMaskCtx.stroke();
+    brushMaskCtx.restore();
+    renderStudioPostProcess();
+  };
+
+  viewport.addEventListener('pointerdown', (e) => {
+    if (!appState.precisionOpen || !appState.rawStudioImage) return;
+    e.preventDefault();
+    try { viewport.setPointerCapture(e.pointerId); } catch {}
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2) {
+      // Switch immediately to 2-finger pinch zoom & pan
+      isDrawing = false;
+      isPanning = false;
+      lastDrawPt = null;
+      const pts = Array.from(activePointers.values());
+      prevPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      prevPinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      return;
+    }
+
+    if (activePointers.size === 1) {
+      if (appState.precisionTool === 'pan') {
+        isPanning = true;
+        lastPanClient = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      const pt = clientToCanvasPt(e.clientX, e.clientY);
+      if (pt.x < 0 || pt.x > 512 || pt.y < 0 || pt.y > 512) {
+        // Dragging outside the canvas area pans smoothly
+        isPanning = true;
+        lastPanClient = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      pushStudioHistory();
+      if (appState.precisionTool === 'wand') {
+        applyMagicWandAt(pt.x, pt.y);
+        return;
+      }
+      if (appState.precisionTool === 'erase' || appState.precisionTool === 'restore') {
+        isDrawing = true;
+        lastDrawPt = pt;
+        paintPrecisionBrush(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
+      }
+    }
+  });
+
+  viewport.addEventListener('pointermove', (e) => {
+    if (!appState.precisionOpen || !activePointers.has(e.pointerId)) return;
+    e.preventDefault();
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size >= 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (prevPinchDist > 8 && prevPinchMid) {
+        const prevZoom = appState.precisionZoom;
+        const nextZoom = clampPrecisionZoom(prevZoom * (dist / prevPinchDist));
+        const vpRect = viewport.getBoundingClientRect();
+        const vpCx = vpRect.left + vpRect.width / 2;
+        const vpCy = vpRect.top + vpRect.height / 2;
+        const relX = mid.x - vpCx;
+        const relY = mid.y - vpCy;
+        const ratio = nextZoom / prevZoom;
+        appState.precisionPanX = (appState.precisionPanX - relX) * ratio + relX + (mid.x - prevPinchMid.x);
+        appState.precisionPanY = (appState.precisionPanY - relY) * ratio + relY + (mid.y - prevPinchMid.y);
+        appState.precisionZoom = nextZoom;
+        applyPrecisionTransform();
+      }
+      prevPinchDist = dist;
+      prevPinchMid = mid;
+      return;
+    }
+
+    if (isPanning && lastPanClient) {
+      appState.precisionPanX += (e.clientX - lastPanClient.x);
+      appState.precisionPanY += (e.clientY - lastPanClient.y);
+      lastPanClient = { x: e.clientX, y: e.clientY };
+      applyPrecisionTransform();
+    } else if (isDrawing && lastDrawPt) {
+      const pt = clientToCanvasPt(e.clientX, e.clientY);
+      paintPrecisionBrush(lastDrawPt, pt);
+      lastDrawPt = pt;
+    }
+  });
+
+  const endPointer = (e) => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) {
+      prevPinchDist = 0;
+      prevPinchMid = null;
+    }
+    if (activePointers.size === 0) {
+      isDrawing = false;
+      isPanning = false;
+      lastDrawPt = null;
+      lastPanClient = null;
+    }
+  };
+  viewport.addEventListener('pointerup', endPointer);
+  viewport.addEventListener('pointercancel', endPointer);
+
+  // PC Mouse Wheel Zoom (100% - 400%, zoom toward cursor)
+  viewport.addEventListener('wheel', (e) => {
+    if (!appState.precisionOpen) return;
+    e.preventDefault();
+    const prevZoom = appState.precisionZoom;
+    const factor = e.deltaY < 0 ? 1.15 : 0.87;
+    const nextZoom = clampPrecisionZoom(prevZoom * factor);
+    if (nextZoom === prevZoom) return;
+    const vpRect = viewport.getBoundingClientRect();
+    const relX = e.clientX - (vpRect.left + vpRect.width / 2);
+    const relY = e.clientY - (vpRect.top + vpRect.height / 2);
+    const ratio = nextZoom / prevZoom;
+    if (nextZoom === 1.0) {
+      appState.precisionPanX = 0;
+      appState.precisionPanY = 0;
+    } else {
+      appState.precisionPanX = (appState.precisionPanX - relX) * ratio + relX;
+      appState.precisionPanY = (appState.precisionPanY - relY) * ratio + relY;
+    }
+    appState.precisionZoom = nextZoom;
+    applyPrecisionTransform();
+  }, { passive: false });
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
