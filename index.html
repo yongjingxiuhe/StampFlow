@@ -6,7 +6,7 @@
 <title>StampFlow - Sticker Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bebas+Neue&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=M+PLUS+Rounded+1c:wght@800&family=Noto+Sans+JP:wght@900&family=Pacifico&family=Permanent+Marker&family=Press+Start+2P&family=Shippori+Mincho:wght@800&family=Yuji+Syuku&family=Yusei+Magic&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bebas+Neue&family=Bungee&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=Hachi+Maru+Pop&family=Luckiest+Guy&family=M+PLUS+Rounded+1c:wght@800&family=Ma+Shan+Zheng&family=Noto+Sans+JP:wght@900&family=Noto+Sans+SC:wght@900&family=Noto+Serif+SC:wght@900&family=Pacifico&family=Permanent+Marker&family=Press+Start+2P&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Shippori+Mincho:wght@800&family=Yuji+Syuku&family=Yusei+Magic&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0b0f19;
@@ -278,9 +278,10 @@
     background: var(--bg); padding: 4px; border-radius: 9px; border: 1px solid var(--border);
   }
   .subtab-bar button {
-    flex: 1; border: none; background: transparent; padding: 8px 10px;
-    border-radius: 6px; font-size: 0.82rem; font-weight: 700;
+    flex: 1; min-width: 0; border: none; background: transparent; padding: 8px 6px;
+    border-radius: 6px; font-size: 0.8rem; font-weight: 700;
     color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .subtab-bar button.active { background: var(--primary); color: #fff; }
 
@@ -301,6 +302,36 @@
   .chip-del-x { display: none; font-size: 0.8rem; font-weight: 800; color: #f87171; padding: 0 2px; line-height: 1; }
   .edit-chips-mode .chip-del-x { display: inline; }
   .edit-chips-mode .chip { border-color: rgba(239, 68, 68, 0.45); }
+
+  /* Photo AI 2-col uniform grid */
+  #photoAiChips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #photoAiChips .chip {
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    padding: 7px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+
+  /* Quick phrase chips */
+  .phrase-chips {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px;
+  }
+  .phrase-chip {
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text-muted); padding: 4px 8px; border-radius: 6px;
+    font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: 0.14s;
+    white-space: nowrap;
+  }
+  .phrase-chip:hover { border-color: var(--secondary); color: var(--text); background: var(--surface-3); }
 
   textarea, input[type="text"], input[type="password"], select { font-family: inherit; }
   .form-input, .form-textarea {
@@ -332,9 +363,58 @@
   .btn-outline { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
   .btn-outline:hover { background: var(--surface-3); border-color: var(--border-light); }
   .btn-outline:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-outline.active-toggle {
+    background: var(--primary-soft); border-color: var(--primary); color: #60a5fa;
+  }
   .btn-danger { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
   .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
   .btn-full { width: 100%; }
+
+  /* 2-Column Action Button Grid (Safe for Mobile) */
+  .btn-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .btn-grid-2 .btn {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wechat-note {
+    margin-top: 8px;
+    font-size: 0.71rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 9px;
+  }
+
+  .ai-trans-hint {
+    font-size: 0.71rem;
+    line-height: 1.45;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-top: 7px;
+  }
+
+  .section-mini-label {
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
 
   /* Compact Photo Picker Row */
   .photo-pick-row {
@@ -407,28 +487,50 @@
   .preview-stage canvas { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 2; }
   .preview-empty { text-align: center; color: var(--text-muted); padding: 20px; font-size: 0.8rem; line-height: 1.6; z-index: 2; }
 
-  /* Interactive Tool Bar */
+  /* Interactive Tool Bar (5 Equal Columns) */
   .canvas-tools {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px;
     margin-bottom: 8px; background: var(--bg); width: 100%;
     padding: 4px; border-radius: 8px; border: 1px solid var(--border);
   }
   .canvas-tools button {
     border: none; background: transparent; padding: 6px 2px; min-width: 0;
-    border-radius: 6px; font-size: 0.69rem; font-weight: 700;
+    border-radius: 6px; font-size: 0.68rem; font-weight: 700;
     color: var(--text-muted); cursor: pointer; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
   }
   .canvas-tools button.active { background: var(--secondary); color: #0b0f19; }
 
-  /* Compact Bar for Transform / Brush */
+  /* Compact Bar for Transform / Brush / Wand */
   .compact-bar {
     background: var(--bg); padding: 7px 10px; border-radius: 8px;
     border: 1px solid var(--border); margin-bottom: 8px;
-    display: flex; align-items: center; gap: 8px;
+    display: flex; align-items: center; gap: 8px; min-width: 0;
   }
-  .compact-bar label { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
-  .compact-bar input[type="range"] { flex: 1; min-width: 60px; accent-color: var(--primary); }
+  .compact-bar label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .compact-bar input[type="range"] { flex: 1; min-width: 50px; accent-color: var(--primary); }
+
+  .img-adjust-box {
+    background: var(--bg); padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); margin-bottom: 8px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .img-adjust-row {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+  }
+  .img-adjust-row label {
+    font-size: 0.73rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; min-width: 58px;
+  }
+  .img-adjust-row input[type="range"] { flex: 1; min-width: 50px; accent-color: var(--primary); }
+
+  /* Animation Control Bar */
+  .anim-box {
+    background: var(--bg); padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); margin-top: 8px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0;
+  }
+  .anim-box label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .anim-box select { flex: 1; min-width: 0; padding: 5px 7px; font-size: 0.76rem; }
 
   /* IronFlow-style Font Trigger Button & Modal Cards */
   .font-picker-trigger {
@@ -439,13 +541,13 @@
   }
   .font-picker-trigger:hover { border-color: var(--primary); }
   .font-card-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
   }
   .font-card {
     background: var(--bg); border: 1.5px solid var(--border);
     border-radius: 10px; padding: 12px 8px; text-align: center;
     cursor: pointer; transition: 0.15s; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 6px;
+    align-items: center; justify-content: center; gap: 6px; min-width: 0;
   }
   .font-card:hover { border-color: var(--border-light); background: var(--surface-2); }
   .font-card.active {
@@ -469,10 +571,10 @@
 
   .control-row {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; margin-bottom: 8px; font-size: 0.79rem;
+    gap: 8px; margin-bottom: 8px; font-size: 0.79rem; min-width: 0;
   }
   .control-row label { font-weight: 600; color: var(--text-muted); white-space: nowrap; }
-  .control-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+  .control-row input[type="range"] { flex: 1; min-width: 50px; accent-color: var(--primary); }
   .val-pill {
     min-width: 38px; text-align: right; font-weight: 700;
     color: var(--secondary); font-size: 0.76rem; font-variant-numeric: tabular-nums;
@@ -590,6 +692,18 @@
   .file-info-badge { font-size: 0.73rem; font-weight: 600; color: var(--text-muted); text-align: center; margin-bottom: 8px; }
   .file-info-badge.ok { color: var(--success); }
   .file-info-badge.warn { color: #fbbf24; }
+
+  @media (max-width: 480px) {
+    .panel { padding: 11px; }
+    .btn-grid-2 { gap: 6px; }
+    .btn-grid-2 .btn { padding: 8px 6px; font-size: 0.74rem; }
+    .canvas-tools { gap: 2px; padding: 3px; }
+    .canvas-tools button { font-size: 0.64rem; padding: 6px 1px; }
+    #photoAiChips { gap: 5px; }
+    #photoAiChips .chip { font-size: 0.69rem; padding: 6px 4px; }
+    .anim-box { gap: 5px; padding: 7px 8px; }
+    .anim-box .btn { padding: 5px 7px; font-size: 0.69rem; }
+  }
 
   @media (min-width: 820px) {
     header { padding: 0 20px; }
@@ -771,6 +885,10 @@
             </label>
           </div>
 
+          <div class="ai-trans-hint">
+            ※AIは透過PNGを直接出せないため、純白（白い服は純緑）背景で生成してからアプリで透過します。
+          </div>
+
           <div style="margin-top:10px;">
             <button id="generateBtn" class="btn btn-primary btn-full" onclick="generateAiSticker()">
               Geminiでスタンプを生成
@@ -799,17 +917,20 @@
               <span style="font-size:0.77rem; font-weight:700; color:var(--secondary);">AI変換・高解像度化（任意・API使用）</span>
               <button class="btn btn-outline btn-xs" onclick="clearPhotoAiChips()">選択解除</button>
             </div>
-            <div class="chip-list" id="photoAiChips" style="margin-bottom:8px;"></div>
+            <div id="photoAiChips" style="margin-bottom:8px;"></div>
             <textarea id="photoAiPrompt" class="form-textarea" style="min-height:54px; margin-bottom:8px;" placeholder="追加の加工指示（例：背景の人を消して、少し明るく、笑顔にして 等）"></textarea>
             <button id="photoAiConvertBtn" class="btn btn-accent btn-full btn-sm" style="padding:9px;" onclick="convertPhotoWithAi()">
               取り込んだ画像をAIで変換・加工する
             </button>
+            <div class="ai-trans-hint">
+              ※AIは透過PNGを直接出せないため、純白（白い服は純緑）背景で生成してからアプリで透過します。
+            </div>
             <div id="photoApiKeyWarn" style="display:none; margin-top:6px; font-size:0.73rem; color:#fde68a;">
               ※AI変換には設定画面でGemini APIキーの登録が必要です。
             </div>
           </div>
           <div style="font-size:0.71rem; color:var(--text-muted); margin-top:7px;">
-            💡 APIを使わずそのまま加工する場合は、写真を選択後に下の「編集・仕上げスタジオ」で透過・消しゴム・白フチを行ってください。
+            💡 APIを使わずそのまま加工する場合は、写真を選択後に下の「編集・仕上げスタジオ」で透過・ワンド・消しゴム・白フチを行ってください。
           </div>
         </div>
       </div>
@@ -824,7 +945,11 @@
           </div>
         </h2>
 
-        <!-- Compact Single-Row Background Switcher -->
+        <!-- Preview Background Label + Single-Row Switcher -->
+        <div class="section-mini-label">
+          <span>プレビュー下敷き（確認用）</span>
+          <span style="font-weight:500; font-size:0.67rem;">※透過の仕上がり確認用</span>
+        </div>
         <div class="bg-switcher-row">
           <button class="bg-dot active" data-bg="transparent" onclick="setStudioBgMode('transparent', this)">透過</button>
           <button class="bg-dot" data-bg="white" onclick="setStudioBgMode('white', this)">白</button>
@@ -837,27 +962,50 @@
         </div>
 
         <div class="toggle-row" style="margin-bottom:8px; padding:4px 0 7px;">
-          <span>背景を合成して出力</span>
+          <span>下敷き背景を合成して出力</span>
           <label class="switch">
             <input type="checkbox" id="compositeBgToggle" onchange="pushStudioHistory(); renderStudioPostProcess()">
             <span class="slider"></span>
           </label>
         </div>
 
-        <!-- 4 Interactive Canvas Tools -->
+        <!-- 5 Interactive Canvas Tools -->
         <div class="canvas-tools">
           <button id="toolImgMoveBtn" class="active" onclick="setCanvasTool('img_move')">画像移動</button>
           <button id="toolMoveBtn" onclick="setCanvasTool('move')">文字移動</button>
+          <button id="toolWandBtn" onclick="setCanvasTool('wand')">ワンド</button>
           <button id="toolEraseBtn" onclick="setCanvasTool('erase')">消しゴム</button>
           <button id="toolRestoreBtn" onclick="setCanvasTool('restore')">復元ブラシ</button>
         </div>
 
-        <!-- Compact Single-Row Image Scale Bar -->
-        <div id="imgTransformBar" class="compact-bar">
-          <label>サイズ</label>
-          <input type="range" id="imgScaleRange" min="30" max="180" value="100" onpointerdown="pushStudioHistory()" oninput="onImgScaleChange(this.value)">
-          <span class="val-pill" id="imgScaleVal">100%</span>
-          <button class="btn btn-outline btn-xs" onclick="resetImgTransform()">リセット</button>
+        <!-- Image Transform & Tone Adjustment Panel -->
+        <div id="imgTransformBar" class="img-adjust-box">
+          <div class="img-adjust-row">
+            <label>サイズ</label>
+            <input type="range" id="imgScaleRange" min="30" max="180" value="100" onpointerdown="pushStudioHistory()" oninput="onImgScaleChange(this.value)">
+            <span class="val-pill" id="imgScaleVal">100%</span>
+            <button class="btn btn-outline btn-xs" onclick="resetImgTransform()">リセット</button>
+          </div>
+          <div class="img-adjust-row">
+            <button id="imgFlipBtn" class="btn btn-outline btn-xs" style="flex:1;" onclick="toggleImgFlip()">⇄ 左右反転</button>
+            <button id="imgRotateBtn" class="btn btn-outline btn-xs" style="flex:1;" onclick="rotateImg90()">↻ 90°回転 (0°)</button>
+          </div>
+          <div class="img-adjust-row">
+            <label>明るさ</label>
+            <input type="range" id="imgBrightness" min="50" max="150" value="100" onpointerdown="pushStudioHistory()" oninput="onImgToneChange()">
+            <span class="val-pill" id="imgBrightnessVal">100%</span>
+          </div>
+          <div class="img-adjust-row">
+            <label>コントラスト</label>
+            <input type="range" id="imgContrast" min="50" max="150" value="100" onpointerdown="pushStudioHistory()" oninput="onImgToneChange()">
+            <span class="val-pill" id="imgContrastVal">100%</span>
+          </div>
+        </div>
+
+        <!-- Magic Wand Control Bar -->
+        <div id="wandControlBar" class="compact-bar" style="display:none;">
+          <span style="font-size:0.72rem; color:var(--text-muted); flex:1; line-height:1.35;">キャンバスをタップすると同色領域を透過します（下の透過許容値で調整）</span>
+          <button class="btn btn-outline btn-xs" onclick="clearBrushMask()">マスク消去</button>
         </div>
 
         <!-- Compact Brush Bar -->
@@ -897,6 +1045,12 @@
         </div>
 
         <div class="control-row">
+          <label>エッジ収縮（フリンジ除去）</label>
+          <input type="range" id="edgeShrink" min="0" max="3" step="1" value="0" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('edgeShrinkVal', this.value + 'px'); renderStudioPostProcess()">
+          <span class="val-pill" id="edgeShrinkVal">0px</span>
+        </div>
+
+        <div class="control-row">
           <label>ダイカット白フチ</label>
           <input type="range" id="outlineWidth" min="0" max="24" value="10" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('outlineWidthVal', this.value + 'px'); renderStudioPostProcess()">
           <span class="val-pill" id="outlineWidthVal">10px</span>
@@ -910,18 +1064,41 @@
           </label>
         </div>
 
+        <!-- Animation GIF Controls -->
+        <div class="anim-box">
+          <label for="studioAnimSelect">アニメGIF</label>
+          <select id="studioAnimSelect" class="size-select" onchange="onAnimTypeChange(this.value)">
+            <option value="none">なし（静止）</option>
+            <option value="shake">プルプル震える</option>
+            <option value="bounce">ピョコンと跳ねる</option>
+            <option value="sway">左右に揺れる</option>
+            <option value="blink_text">文字が点滅</option>
+          </select>
+          <button id="animPreviewBtn" class="btn btn-outline btn-xs" onclick="toggleAnimPreview()">▶ 再生</button>
+        </div>
+
         <!-- Single-Row Header: Text Decoration + Position Reset -->
         <h3>
-          <span>テキスト装飾</span>
+          <span>テキスト装飾（2段・上下配置対応）</span>
           <button class="btn btn-outline btn-xs" onclick="resetTextTransform()">位置リセット</button>
         </h3>
-        <div style="display:flex; gap:6px; margin-bottom:8px;">
-          <input type="text" id="studioOverlayText" class="form-input" placeholder="文字を入力（例：了解！ / AWESOME!）" onfocus="pushStudioHistory()" oninput="renderStudioPostProcess()">
-          <select id="studioTextDir" class="size-select" onchange="pushStudioHistory(); renderStudioPostProcess()">
+
+        <!-- Text Slot Tabs (Text 1 Bottom / Text 2 Top) -->
+        <div class="subtab-bar" style="margin-bottom:8px;">
+          <button id="textTab0" class="active" onclick="switchActiveTextTab(0)">テキスト1（下）</button>
+          <button id="textTab1" onclick="switchActiveTextTab(1)">テキスト2（上）</button>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input type="text" id="studioOverlayText" class="form-input" placeholder="文字を入力（例：了解！ / AWESOME!）" onfocus="pushStudioHistory()" oninput="onActiveTextFieldInput()">
+          <select id="studioTextDir" class="size-select" onchange="pushStudioHistory(); onActiveTextFieldInput()">
             <option value="h">横書き</option>
             <option value="v">縦書き</option>
           </select>
         </div>
+
+        <!-- Quick Phrase Buttons -->
+        <div id="quickPhraseChips" class="phrase-chips"></div>
 
         <!-- IronFlow-Style Font Picker Trigger -->
         <button type="button" class="font-picker-trigger" onclick="openFontModal()">
@@ -932,24 +1109,24 @@
 
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
           <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">文字色（24色＋自由色）</span>
-          <input type="color" id="studioTextColor" value="#ef4444" onchange="pushStudioHistory(); initColorSwatches(); renderStudioPostProcess()" style="width:28px;height:22px;border:none;background:none;cursor:pointer;">
+          <input type="color" id="studioTextColor" value="#ef4444" onchange="pushStudioHistory(); onActiveTextColorChange()" style="width:28px;height:22px;border:none;background:none;cursor:pointer;">
         </div>
         <div id="textColorSwatches" class="swatch-grid"></div>
 
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
           <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">フチ色（24色＋自由色）</span>
-          <input type="color" id="studioTextStroke" value="#ffffff" onchange="pushStudioHistory(); initColorSwatches(); renderStudioPostProcess()" style="width:28px;height:22px;border:none;background:none;cursor:pointer;">
+          <input type="color" id="studioTextStroke" value="#ffffff" onchange="pushStudioHistory(); onActiveTextColorChange()" style="width:28px;height:22px;border:none;background:none;cursor:pointer;">
         </div>
         <div id="strokeColorSwatches" class="swatch-grid"></div>
 
         <div class="control-row">
           <label>サイズ</label>
-          <input type="range" id="studioTextSize" min="24" max="110" value="62" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('studioTextSizeVal', this.value); renderStudioPostProcess()">
+          <input type="range" id="studioTextSize" min="24" max="110" value="62" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
           <span class="val-pill" id="studioTextSizeVal">62</span>
         </div>
         <div class="control-row">
           <label>回転</label>
-          <input type="range" id="studioTextRot" min="-45" max="45" value="0" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('studioTextRotVal', this.value + '°'); renderStudioPostProcess()">
+          <input type="range" id="studioTextRot" min="-45" max="45" value="0" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
           <span class="val-pill" id="studioTextRotVal">0°</span>
         </div>
 
@@ -958,13 +1135,16 @@
           <select id="studioSaveGroup" class="form-input" style="padding:6px 8px; font-size:0.8rem;"></select>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+        <div class="btn-grid-2" style="margin-top:10px;">
           <button class="btn btn-primary" onclick="copyStudioSticker()">即コピー (PNG)</button>
           <button class="btn btn-secondary" onclick="saveStudioSticker()">マイスタンプ保存</button>
-          <button class="btn btn-success" onclick="exportStudioGif('download')">透過GIF保存 (WeChat)</button>
-          <button class="btn btn-outline" onclick="exportStudioGif('share')">透過GIF共有 (WeChat)</button>
+          <button class="btn btn-success" onclick="exportStudioGif('download')">透過GIF保存</button>
+          <button class="btn btn-outline" onclick="exportStudioGif('share')">透過GIF共有</button>
           <button class="btn btn-outline" onclick="shareStudioSticker()">PNG共有</button>
           <button class="btn btn-outline" onclick="downloadStudioSticker()">PNG保存</button>
+        </div>
+        <div class="wechat-note">
+          ※WeChatへは『透過GIF保存』→ WeChatの☺スタンプ → ♡お気に入り → ＋ から追加すると確実です
         </div>
       </div>
     </div>
@@ -1062,7 +1242,7 @@
   </button>
 </nav>
 
-<!-- ==================== MODAL: IRONFLOW-STYLE FONT PICKER ==================== -->
+<!-- ==================== MODAL: IRONFLOW-STYLE FONT PICKER (3 TABS) ==================== -->
 <div id="fontModal" class="modal-backdrop" onclick="if(event.target===this) closeFontModal()">
   <div class="modal-box">
     <div class="modal-header">
@@ -1070,8 +1250,9 @@
       <button class="close-btn" onclick="closeFontModal()">×</button>
     </div>
     <div class="subtab-bar" style="margin-bottom:12px;">
-      <button id="fontTabJa" class="active" onclick="switchFontModalTab('ja')">日本語フォント (7)</button>
-      <button id="fontTabEn" onclick="switchFontModalTab('en')">英語・欧文フォント (7)</button>
+      <button id="fontTabJa" class="active" onclick="switchFontModalTab('ja')">日本語 (11)</button>
+      <button id="fontTabZh" onclick="switchFontModalTab('zh')">中文 (6)</button>
+      <button id="fontTabEn" onclick="switchFontModalTab('en')">EN (9)</button>
     </div>
     <div id="fontCardGrid" class="font-card-grid"></div>
   </div>
@@ -1154,10 +1335,10 @@
       <label>保存先グループ</label>
       <select id="editSaveGroup" class="form-input" style="padding:5px 8px; font-size:0.78rem;"></select>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+    <div class="btn-grid-2" style="margin-top:12px;">
       <button class="btn btn-primary" onclick="copyFromEditModal()">即コピー</button>
       <button class="btn btn-secondary" onclick="saveFromEditModal()">マイ保存</button>
-      <button class="btn btn-success" onclick="exportEditModalGif()">透過GIF (WeChat)</button>
+      <button class="btn btn-success" onclick="exportEditModalGif()">透過GIF保存</button>
       <button class="btn btn-outline" onclick="downloadFromEditModal()">PNG保存</button>
     </div>
   </div>
@@ -1178,9 +1359,9 @@
       <select id="detailGroupSelect" class="form-input" style="padding:5px 8px; font-size:0.8rem;" onchange="changeDetailStickerGroup(this.value)"></select>
     </div>
     <div id="detailSizeInfo" class="file-info-badge"></div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+    <div class="btn-grid-2">
       <button class="btn btn-primary" onclick="detailAction('copy')">コピー (PNG)</button>
-      <button class="btn btn-success" onclick="detailAction('gif_download')">透過GIF保存 (WeChat)</button>
+      <button class="btn btn-success" onclick="detailAction('gif_download')">透過GIF保存</button>
       <button class="btn btn-outline" onclick="detailAction('gif_share')">透過GIF共有</button>
       <button class="btn btn-outline" onclick="detailAction('download')">PNG保存</button>
       <button class="btn btn-outline" onclick="detailAction('share')">PNG共有</button>
@@ -1238,33 +1419,52 @@ const DEFAULT_AI_POSES = [
   { label: 'コーヒーで一息', prompt: 'relaxing while holding a steaming warm coffee mug' }
 ];
 
-// AI Photo Conversion Presets (Multi-selectable!)
+// AI Photo Conversion Presets (10 items: 2 cols x 5 rows)
 const PHOTO_AI_PRESETS = [
-  { id: 'upscale', label: '高解像度・鮮明化', prompt: 'Upscale and enhance this image to ultra-crisp, sharp, high-resolution clarity, removing noise and blur while keeping the subject faithful.' },
-  { id: 'white_bg', label: '背景を純白化（切り抜き用）', prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid white (#FFFFFF) with zero shadows or clutter so it can be easily cut out as a sticker.' },
-  { id: 'yuru', label: 'ゆるキャラ・イラスト化', prompt: 'Redraw the main subject of this image as a cute Japanese LINE sticker illustration with soft pastel colors and clean thick dark outlines.' },
-  { id: 'anime', label: 'アニメ調スタンプ化', prompt: 'Transform the main subject into a vibrant, expressive anime chibi sticker with clean cel shading.' },
-  { id: 'clay', label: '3Dクレイ風', prompt: 'Convert the main subject into a cute 3D claymation figure with smooth soft studio lighting.' },
-  { id: 'outline', label: '輪郭くっきりスタンプ風', prompt: 'Enhance colors and add a clean bold comic/sticker outline around the main subject so it pops as a chat sticker.' }
+  { id: 'upscale',    label: '高解像度・鮮明化',             prompt: 'Upscale and enhance this image to ultra-crisp, sharp, high-resolution clarity, removing noise and blur while keeping the subject faithful.' },
+  { id: 'white_bg',   label: '背景を純白化（切り抜き用）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid white (#FFFFFF) with zero shadows or clutter so it can be easily cut out as a sticker.' },
+  { id: 'green_bg',   label: '背景を純緑化（白い服向け）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid chroma-key green (#00FF00) with zero shadows, gradients, or clutter so white clothes and bright areas stay intact for cutout.' },
+  { id: 'yuru',       label: 'ゆるキャラ・イラスト化',        prompt: 'Redraw the main subject of this image as a cute Japanese LINE sticker illustration with soft pastel colors and clean thick dark outlines.' },
+  { id: 'anime',      label: 'アニメ調スタンプ化',            prompt: 'Transform the main subject into a vibrant, expressive anime chibi sticker with clean cel shading.' },
+  { id: 'clay',       label: '3Dクレイ風',                    prompt: 'Convert the main subject into a cute 3D claymation figure with smooth soft studio lighting.' },
+  { id: 'chibi',      label: '2頭身ちびキャラ化',             prompt: 'Redraw the main subject as an adorable 2-head-tall super-deformed chibi character sticker with expressive face and clean thick outlines.' },
+  { id: 'watercolor', label: '水彩・パステル風',              prompt: 'Transform the main subject into a soft dreamy pastel watercolor illustration sticker with gentle brushstrokes and warm colors.' },
+  { id: 'beauty',     label: '美肌・明るく補正',              prompt: 'Retouch and brighten the subject naturally with smooth glowing skin, vibrant healthy tones, and balanced studio lighting while keeping likeness faithful.' },
+  { id: 'outline',    label: '輪郭くっきりスタンプ風',        prompt: 'Enhance colors and add a clean bold comic/sticker outline around the main subject so it pops as a chat sticker.' }
 ];
 
+const QUICK_PHRASES = ['了解！', 'ありがとう', 'お疲れ様', 'OK!', '收到！', '谢谢！', '加油！', '承知しました'];
+
 const FONT_OPTIONS = [
-  // Japanese
-  { key: 'noto',    lang: 'ja', name: 'ゴシック極太',   sample: '了解！',    css: '900 {s}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif', family: '"Noto Sans JP", sans-serif' },
-  { key: 'rounded', lang: 'ja', name: '丸ゴシック',     sample: 'ありがとう', css: '800 {s}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif', family: '"M PLUS Rounded 1c", sans-serif' },
-  { key: 'dela',    lang: 'ja', name: '極太ポップ',     sample: '最高！！',  css: '400 {s}px "Dela Gothic One", sans-serif', family: '"Dela Gothic One", sans-serif' },
-  { key: 'yusei',   lang: 'ja', name: '手書きマジック', sample: 'お疲れ様',  css: '400 {s}px "Yusei Magic", sans-serif', family: '"Yusei Magic", sans-serif' },
-  { key: 'mincho',  lang: 'ja', name: '明朝体',         sample: '承知致候',  css: '800 {s}px "Shippori Mincho", serif', family: '"Shippori Mincho", serif' },
-  { key: 'yuji',    lang: 'ja', name: '筆文字・和風',   sample: '感謝感激',  css: '400 {s}px "Yuji Syuku", serif', family: '"Yuji Syuku", serif' },
-  { key: 'dotjp',   lang: 'ja', name: 'ドット絵日本語', sample: 'レベルUP',  css: '400 {s}px "DotGothic16", monospace', family: '"DotGothic16", monospace' },
-  // English
-  { key: 'impact',  lang: 'en', name: 'Impact (極太)',     sample: 'GOT IT!',  css: '900 {s}px Impact, "Arial Black", sans-serif', family: 'Impact, sans-serif' },
-  { key: 'bangers', lang: 'en', name: 'Bangers (アメコミ)', sample: 'AWESOME!', css: '400 {s}px "Bangers", Impact, cursive', family: '"Bangers", cursive' },
-  { key: 'fredoka', lang: 'en', name: 'Fredoka (丸ポップ)', sample: 'Thanks!',  css: '700 {s}px "Fredoka", sans-serif', family: '"Fredoka", sans-serif' },
-  { key: 'bebas',   lang: 'en', name: 'Bebas (クール縦長)', sample: 'NICE ONE', css: '400 {s}px "Bebas Neue", Impact, sans-serif', family: '"Bebas Neue", sans-serif' },
-  { key: 'pacifico',lang: 'en', name: 'Pacifico (筆記体)',  sample: 'Cheers!',  css: '400 {s}px "Pacifico", cursive', family: '"Pacifico", cursive' },
-  { key: 'marker',  lang: 'en', name: 'Marker (手書き)',    sample: 'YEAH!!',   css: '400 {s}px "Permanent Marker", cursive', family: '"Permanent Marker", cursive' },
-  { key: 'pixelen', lang: 'en', name: '8-Bit Retro',        sample: 'GG!',      css: '400 {sp}px "Press Start 2P", monospace', family: '"Press Start 2P", monospace' }
+  // Japanese (11)
+  { key: 'noto',      lang: 'ja', name: 'ゴシック極太',     sample: '了解！',     css: '900 {s}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif', family: '"Noto Sans JP", sans-serif' },
+  { key: 'rounded',   lang: 'ja', name: '丸ゴシック',       sample: 'ありがとう', css: '800 {s}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif', family: '"M PLUS Rounded 1c", sans-serif' },
+  { key: 'dela',      lang: 'ja', name: '極太ポップ',       sample: '最高！！',   css: '400 {s}px "Dela Gothic One", sans-serif', family: '"Dela Gothic One", sans-serif' },
+  { key: 'yusei',     lang: 'ja', name: '手書きマジック',   sample: 'お疲れ様',   css: '400 {s}px "Yusei Magic", sans-serif', family: '"Yusei Magic", sans-serif' },
+  { key: 'mincho',    lang: 'ja', name: '明朝体',           sample: '承知致候',   css: '800 {s}px "Shippori Mincho", serif', family: '"Shippori Mincho", serif' },
+  { key: 'yuji',      lang: 'ja', name: '筆文字・和風',     sample: '感謝感激',   css: '400 {s}px "Yuji Syuku", serif', family: '"Yuji Syuku", serif' },
+  { key: 'dotjp',     lang: 'ja', name: 'ドット絵日本語',   sample: 'レベルUP',   css: '400 {s}px "DotGothic16", monospace', family: '"DotGothic16", monospace' },
+  { key: 'hachimaru', lang: 'ja', name: 'はちまるポップ',   sample: 'おつかれ♪',  css: '400 {s}px "Hachi Maru Pop", cursive', family: '"Hachi Maru Pop", cursive' },
+  { key: 'reggae',    lang: 'ja', name: 'レゲエ太字',       sample: '最高かよ！', css: '400 {s}px "Reggae One", sans-serif', family: '"Reggae One", sans-serif' },
+  { key: 'rampart',   lang: 'ja', name: 'ランパート立体',   sample: '了解！！',   css: '400 {s}px "Rampart One", sans-serif', family: '"Rampart One", sans-serif' },
+  { key: 'rocknroll', lang: 'ja', name: 'ロックンロール',   sample: 'やったぜ！', css: '400 {s}px "RocknRoll One", sans-serif', family: '"RocknRoll One", sans-serif' },
+  // Chinese (6)
+  { key: 'notosc',      lang: 'zh', name: '思源黑体 (极粗)',   sample: '收到！',     css: '900 {s}px "Noto Sans SC", sans-serif', family: '"Noto Sans SC", sans-serif' },
+  { key: 'notoserifsc', lang: 'zh', name: '思源宋体 (极粗)',   sample: '非常感谢',   css: '900 {s}px "Noto Serif SC", serif', family: '"Noto Serif SC", serif' },
+  { key: 'kuaile',      lang: 'zh', name: '站酷快乐体',        sample: '太棒啦！',   css: '400 {s}px "ZCOOL KuaiLe", sans-serif', family: '"ZCOOL KuaiLe", sans-serif' },
+  { key: 'huangyou',    lang: 'zh', name: '站酷庆科黄油体',    sample: '没问题！',   css: '400 {s}px "ZCOOL QingKe HuangYou", sans-serif', family: '"ZCOOL QingKe HuangYou", sans-serif' },
+  { key: 'mashan',      lang: 'zh', name: '马善政毛笔楷书',    sample: '加油！！',   css: '400 {s}px "Ma Shan Zheng", cursive', family: '"Ma Shan Zheng", cursive' },
+  { key: 'zhimang',     lang: 'zh', name: '志莽行书',          sample: '谢谢你！',   css: '400 {s}px "Zhi Mang Xing", cursive', family: '"Zhi Mang Xing", cursive' },
+  // English (9)
+  { key: 'impact',   lang: 'en', name: 'Impact (極太)',      sample: 'GOT IT!',  css: '900 {s}px Impact, "Arial Black", sans-serif', family: 'Impact, sans-serif' },
+  { key: 'bangers',  lang: 'en', name: 'Bangers (アメコミ)', sample: 'AWESOME!', css: '400 {s}px "Bangers", Impact, cursive', family: '"Bangers", cursive' },
+  { key: 'fredoka',  lang: 'en', name: 'Fredoka (丸ポップ)', sample: 'Thanks!',  css: '700 {s}px "Fredoka", sans-serif', family: '"Fredoka", sans-serif' },
+  { key: 'bebas',    lang: 'en', name: 'Bebas (クール縦長)', sample: 'NICE ONE', css: '400 {s}px "Bebas Neue", Impact, sans-serif', family: '"Bebas Neue", sans-serif' },
+  { key: 'pacifico', lang: 'en', name: 'Pacifico (筆記体)',  sample: 'Cheers!',  css: '400 {s}px "Pacifico", cursive', family: '"Pacifico", cursive' },
+  { key: 'marker',   lang: 'en', name: 'Marker (手書き)',    sample: 'YEAH!!',   css: '400 {s}px "Permanent Marker", cursive', family: '"Permanent Marker", cursive' },
+  { key: 'pixelen',  lang: 'en', name: '8-Bit Retro',        sample: 'GG!',      css: '400 {sp}px "Press Start 2P", monospace', family: '"Press Start 2P", monospace' },
+  { key: 'luckiest', lang: 'en', name: 'Luckiest Guy',       sample: 'BOOM!!',   css: '400 {s}px "Luckiest Guy", cursive', family: '"Luckiest Guy", cursive' },
+  { key: 'bungee',   lang: 'en', name: 'Bungee (看板風)',    sample: 'GREAT!',   css: '400 {s}px "Bungee", sans-serif', family: '"Bungee", sans-serif' }
 ];
 
 const COLOR_SWATCHES = [
@@ -1339,6 +1539,13 @@ const CIRCLE_STICKERS = [
 
 const ALL_PRESETS = [...FREE_STICKERS, ...TYPO_STICKERS, ...CIRCLE_STICKERS];
 
+function createDefaultTexts() {
+  return [
+    { text: '', dir: 'h', fontKey: 'noto', color: '#ef4444', stroke: '#ffffff', size: 62, rot: 0, x: 256, y: 448 },
+    { text: '', dir: 'h', fontKey: 'noto', color: '#3b82f6', stroke: '#ffffff', size: 54, rot: 0, x: 256, y: 68 }
+  ];
+}
+
 let appState = {
   view: 'palette',
   paletteTab: 'all',
@@ -1376,10 +1583,17 @@ let appState = {
   imgOffsetX: 0,
   imgOffsetY: 0,
   imgScale: 1.0,
-  textFontKey: 'noto',
+  imgFlipX: false,
+  imgRotation: 0,
+  imgBrightness: 100,
+  imgContrast: 100,
+  animType: 'none',
+  animPlaying: false,
+  animTimerId: null,
+  animFrameIdx: 0,
+  texts: createDefaultTexts(),
+  activeTextIdx: 0,
   fontModalTab: 'ja',
-  textPosX: 256,
-  textPosY: 448,
   studioHistory: [], // Global Undo stack (max 20)
   editingPreset: null,
   detailItem: null
@@ -1392,20 +1606,26 @@ brushMaskCanvas.height = 512;
 const brushMaskCtx = brushMaskCanvas.getContext('2d', { willReadFrequently: true });
 
 /* ==========================================================================
-   2. PURE-JS TRANSPARENT GIF89a ENCODER (FOR WECHAT STICKERS)
+   2. PURE-JS MULTI-FRAME TRANSPARENT GIF89a ENCODER (WECHAT COMPATIBLE)
    ========================================================================== */
-function encodeTransparentGifFromCanvas(srcCanvas) {
-  const w = srcCanvas.width, h = srcCanvas.height;
-  const rgba = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+function encodeAnimatedTransparentGif(canvases, delayCs = 12) {
+  const frames = canvases.length >= 2 ? canvases : [canvases[0], canvases[0]];
+  const w = frames[0].width, h = frames[0].height;
   const totalPx = w * h;
+  const frameRgbas = frames.map(c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data);
+
+  // Build global color histogram across all frames
   const hist = new Map();
-  for (let i = 0; i < totalPx; i++) {
-    if (rgba[i * 4 + 3] < 128) continue;
-    const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
-    const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
-    let e = hist.get(key);
-    if (!e) { e = { rSum: 0, gSum: 0, bSum: 0, count: 0 }; hist.set(key, e); }
-    e.rSum += r; e.gSum += g; e.bSum += b; e.count++;
+  for (let f = 0; f < frameRgbas.length; f++) {
+    const rgba = frameRgbas[f];
+    for (let i = 0; i < totalPx; i++) {
+      if (rgba[i * 4 + 3] < 128) continue;
+      const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
+      const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      let e = hist.get(key);
+      if (!e) { e = { rSum: 0, gSum: 0, bSum: 0, count: 0 }; hist.set(key, e); }
+      e.rSum += r; e.gSum += g; e.bSum += b; e.count++;
+    }
   }
   const sorted = Array.from(hist.values()).sort((a, b) => b.count - a.count);
   const palette = new Uint8Array(256 * 3);
@@ -1416,79 +1636,130 @@ function encodeTransparentGifFromCanvas(srcCanvas) {
     palette[i * 3 + 1] = Math.round(e.gSum / e.count);
     palette[i * 3 + 2] = Math.round(e.bSum / e.count);
   }
+  // Index 255 = Transparent color
   palette[255 * 3] = 255; palette[255 * 3 + 1] = 0; palette[255 * 3 + 2] = 255;
 
-  const indices = new Uint8Array(totalPx);
   const colorCache = new Map();
-  for (let i = 0; i < totalPx; i++) {
-    if (rgba[i * 4 + 3] < 128) { indices[i] = 255; continue; }
-    const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
-    const ck = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
-    let best = colorCache.get(ck);
-    if (best === undefined) {
-      let bestDist = Infinity; best = 0;
-      for (let j = 0; j < palCount; j++) {
-        const dr = r - palette[j * 3], dg = g - palette[j * 3 + 1], db = b - palette[j * 3 + 2];
-        const dist = dr * dr + dg * dg + db * db;
-        if (dist < bestDist) { bestDist = dist; best = j; if (dist === 0) break; }
+  const mapFrameToIndices = (rgba) => {
+    const indices = new Uint8Array(totalPx);
+    for (let i = 0; i < totalPx; i++) {
+      if (rgba[i * 4 + 3] < 128) { indices[i] = 255; continue; }
+      const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
+      const ck = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+      let best = colorCache.get(ck);
+      if (best === undefined) {
+        let bestDist = Infinity; best = 0;
+        for (let j = 0; j < palCount; j++) {
+          const dr = r - palette[j * 3], dg = g - palette[j * 3 + 1], db = b - palette[j * 3 + 2];
+          const dist = dr * dr + dg * dg + db * db;
+          if (dist < bestDist) { bestDist = dist; best = j; if (dist === 0) break; }
+        }
+        colorCache.set(ck, best);
       }
-      colorCache.set(ck, best);
+      indices[i] = best;
     }
-    indices[i] = best;
-  }
+    return indices;
+  };
 
   const out = [];
   const writeStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
   const writeU16 = (v) => { out.push(v & 0xff, (v >> 8) & 0xff); };
+
+  // GIF89a Header & Logical Screen Descriptor
   writeStr('GIF89a'); writeU16(w); writeU16(h);
   out.push(0xf7, 255, 0);
+  // Global Color Table (256 colors)
   for (let i = 0; i < palette.length; i++) out.push(palette[i]);
-  out.push(0x21, 0xf9, 0x04, 0x01, 0x00, 0x00, 255, 0x00);
-  out.push(0x2c); writeU16(0); writeU16(0); writeU16(w); writeU16(h); out.push(0x00);
 
-  const minCodeSize = 8; out.push(minCodeSize);
-  const clearCode = 256, eoiCode = 257;
-  let codeSize = 9, nextCode = 258, dictMap = new Map();
-  let bitBuf = 0, bitCount = 0, subBlock = [];
-  const flushSub = () => {
-    if (subBlock.length) { out.push(subBlock.length); for (let i = 0; i < subBlock.length; i++) out.push(subBlock[i]); subBlock = []; }
-  };
-  const emit = (code) => {
-    bitBuf |= (code << bitCount); bitCount += codeSize;
-    while (bitCount >= 8) {
-      subBlock.push(bitBuf & 0xff); bitBuf >>= 8; bitCount -= 8;
-      if (subBlock.length === 255) flushSub();
+  // NETSCAPE2.0 Application Extension (Infinite Loop)
+  out.push(0x21, 0xff, 0x0b);
+  writeStr('NETSCAPE2.0');
+  out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+  const safeDelay = Math.max(2, Math.round(delayCs));
+
+  // Write each frame
+  for (let f = 0; f < frameRgbas.length; f++) {
+    const indices = mapFrameToIndices(frameRgbas[f]);
+
+    // Graphic Control Extension: Disposal Method = 2 (0x08) | Transparent Flag = 1 (0x01) => 0x09
+    out.push(0x21, 0xf9, 0x04, 0x09);
+    writeU16(safeDelay);
+    out.push(255, 0x00);
+
+    // Image Descriptor
+    out.push(0x2c); writeU16(0); writeU16(0); writeU16(w); writeU16(h); out.push(0x00);
+
+    // LZW Image Data
+    const minCodeSize = 8; out.push(minCodeSize);
+    const clearCode = 256, eoiCode = 257;
+    let codeSize = 9, nextCode = 258, dictMap = new Map();
+    let bitBuf = 0, bitCount = 0, subBlock = [];
+    const flushSub = () => {
+      if (subBlock.length) {
+        out.push(subBlock.length);
+        for (let i = 0; i < subBlock.length; i++) out.push(subBlock[i]);
+        subBlock = [];
+      }
+    };
+    const emit = (code) => {
+      bitBuf |= (code << bitCount); bitCount += codeSize;
+      while (bitCount >= 8) {
+        subBlock.push(bitBuf & 0xff); bitBuf >>= 8; bitCount -= 8;
+        if (subBlock.length === 255) flushSub();
+      }
+    };
+    emit(clearCode);
+    let prefix = indices[0];
+    for (let i = 1; i < totalPx; i++) {
+      const k = indices[i], key = (prefix << 8) | k, found = dictMap.get(key);
+      if (found !== undefined) prefix = found;
+      else {
+        emit(prefix);
+        if (nextCode < 4096) {
+          dictMap.set(key, nextCode++);
+          if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+        } else {
+          emit(clearCode); dictMap.clear(); codeSize = 9; nextCode = 258;
+        }
+        prefix = k;
+      }
     }
-  };
-  emit(clearCode);
-  let prefix = indices[0];
-  for (let i = 1; i < totalPx; i++) {
-    const k = indices[i], key = (prefix << 8) | k, found = dictMap.get(key);
-    if (found !== undefined) prefix = found;
-    else {
-      emit(prefix);
-      if (nextCode < 4096) { dictMap.set(key, nextCode++); if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++; }
-      else { emit(clearCode); dictMap.clear(); codeSize = 9; nextCode = 258; }
-      prefix = k;
-    }
+    emit(prefix); emit(eoiCode);
+    if (bitCount > 0) subBlock.push(bitBuf & 0xff);
+    flushSub();
+    out.push(0x00); // Block terminator
   }
-  emit(prefix); emit(eoiCode);
-  if (bitCount > 0) subBlock.push(bitBuf & 0xff);
-  flushSub(); out.push(0x00, 0x3b);
+
+  out.push(0x3b); // GIF Trailer
   return new Blob([new Uint8Array(out)], { type: 'image/gif' });
 }
 
-async function buildExportGifBlob(sourceCanvasOrUrl) {
+function encodeTransparentGifFromCanvas(srcCanvas) {
+  return encodeAnimatedTransparentGif([srcCanvas, srcCanvas], 50);
+}
+
+function resizeCanvasForGifExport(src) {
   const isLineSpec = appState.outputSize === 'line';
   const outW = isLineSpec ? 370 : Math.min(300, parseInt(appState.outputSize, 10));
   const outH = isLineSpec ? 320 : outW;
   const c = document.createElement('canvas'); c.width = outW; c.height = outH;
   const ctx = c.getContext('2d'); ctx.clearRect(0, 0, outW, outH);
-  const src = typeof sourceCanvasOrUrl === 'string' ? await loadImage(sourceCanvasOrUrl) : sourceCanvasOrUrl;
   const sc = Math.min(outW / src.width, outH / src.height);
   const dw = Math.round(src.width * sc), dh = Math.round(src.height * sc);
   ctx.drawImage(src, Math.round((outW - dw) / 2), Math.round((outH - dh) / 2), dw, dh);
-  return encodeTransparentGifFromCanvas(c);
+  return c;
+}
+
+async function buildExportGifBlob(sourceCanvasOrUrl) {
+  const src = typeof sourceCanvasOrUrl === 'string' ? await loadImage(sourceCanvasOrUrl) : sourceCanvasOrUrl;
+  const c = resizeCanvasForGifExport(src);
+  return encodeAnimatedTransparentGif([c, c], 50);
+}
+
+function buildAnimatedExportGifBlob(sourceCanvases, delayCs = 12) {
+  const resized = sourceCanvases.map(src => resizeCanvasForGifExport(src));
+  return encodeAnimatedTransparentGif(resized, delayCs);
 }
 
 /* ==========================================================================
@@ -1560,20 +1831,22 @@ function loadSettings() {
 }
 
 function saveMeta() {
-  localStorage.setItem('sf_outputBg', appState.outputBg);
-  localStorage.setItem('sf_outputSize', String(appState.outputSize));
-  localStorage.setItem('sf_presetLang', appState.presetLang);
-  localStorage.setItem('sf_showHint', String(appState.showHint));
-  localStorage.setItem('sf_modelId', appState.selectedModelId);
-  localStorage.setItem('sf_favorites', JSON.stringify(appState.favorites));
-  localStorage.setItem('sf_useCounts', JSON.stringify(appState.useCounts));
-  localStorage.setItem('sf_genCount', String(appState.genCount));
-  localStorage.setItem('sf_estCost', String(appState.estCost.toFixed(4)));
-  localStorage.setItem('sf_myChars', JSON.stringify(appState.myChars));
-  localStorage.setItem('sf_customGroups', JSON.stringify(appState.customGroups));
-  localStorage.setItem('sf_aiStyles', JSON.stringify(appState.aiStyles));
-  localStorage.setItem('sf_aiChars', JSON.stringify(appState.aiChars));
-  localStorage.setItem('sf_aiPoses', JSON.stringify(appState.aiPoses));
+  try {
+    localStorage.setItem('sf_outputBg', appState.outputBg);
+    localStorage.setItem('sf_outputSize', String(appState.outputSize));
+    localStorage.setItem('sf_presetLang', appState.presetLang);
+    localStorage.setItem('sf_showHint', String(appState.showHint));
+    localStorage.setItem('sf_modelId', appState.selectedModelId);
+    localStorage.setItem('sf_favorites', JSON.stringify(appState.favorites));
+    localStorage.setItem('sf_useCounts', JSON.stringify(appState.useCounts));
+    localStorage.setItem('sf_genCount', String(appState.genCount));
+    localStorage.setItem('sf_estCost', String(appState.estCost.toFixed(4)));
+    localStorage.setItem('sf_myChars', JSON.stringify(appState.myChars));
+    localStorage.setItem('sf_customGroups', JSON.stringify(appState.customGroups));
+    localStorage.setItem('sf_aiStyles', JSON.stringify(appState.aiStyles));
+    localStorage.setItem('sf_aiChars', JSON.stringify(appState.aiChars));
+    localStorage.setItem('sf_aiPoses', JSON.stringify(appState.aiPoses));
+  } catch (e) {}
 }
 
 /* ==========================================================================
@@ -2149,25 +2422,33 @@ function findStickerItem(id, type) {
 function toggleFavorite(e, id) { e.stopPropagation(); if (appState.favorites[id]) delete appState.favorites[id]; else appState.favorites[id] = true; saveMeta(); renderPalette(); }
 
 /* ==========================================================================
-   7. MODALS (FONT PICKER, EDIT, DETAIL)
+   7. MODALS (FONT PICKER 3-TAB, EDIT, DETAIL)
    ========================================================================== */
+function getActiveTextObj() {
+  return appState.texts[appState.activeTextIdx] || appState.texts[0];
+}
+
 function openFontModal() {
-  renderFontModalCards();
+  const curFont = FONT_OPTIONS.find(x => x.key === getActiveTextObj().fontKey);
+  if (curFont) switchFontModalTab(curFont.lang);
+  else renderFontModalCards();
   document.getElementById('fontModal').classList.add('open');
 }
 function closeFontModal() { document.getElementById('fontModal').classList.remove('open'); }
 function switchFontModalTab(lang) {
   appState.fontModalTab = lang;
   document.getElementById('fontTabJa').classList.toggle('active', lang === 'ja');
+  document.getElementById('fontTabZh').classList.toggle('active', lang === 'zh');
   document.getElementById('fontTabEn').classList.toggle('active', lang === 'en');
   renderFontModalCards();
 }
 function renderFontModalCards() {
   const grid = document.getElementById('fontCardGrid');
-  const userText = document.getElementById('studioOverlayText').value.trim();
+  const activeTxt = getActiveTextObj();
+  const userText = (activeTxt.text || '').trim();
   const list = FONT_OPTIONS.filter(f => f.lang === appState.fontModalTab);
   grid.innerHTML = list.map(f => {
-    const active = f.key === appState.textFontKey;
+    const active = f.key === activeTxt.fontKey;
     const sample = userText ? userText.slice(0, 8) : f.sample;
     const fsize = f.key === 'pixelen' ? '0.95rem' : '1.3rem';
     return `
@@ -2179,13 +2460,13 @@ function renderFontModalCards() {
 }
 function selectStudioFont(key) {
   pushStudioHistory();
-  appState.textFontKey = key;
+  getActiveTextObj().fontKey = key;
   updateSelectedFontPreview();
   closeFontModal();
   renderStudioPostProcess();
 }
 function updateSelectedFontPreview() {
-  const f = FONT_OPTIONS.find(x => x.key === appState.textFontKey) || FONT_OPTIONS[0];
+  const f = FONT_OPTIONS.find(x => x.key === getActiveTextObj().fontKey) || FONT_OPTIONS[0];
   const el = document.getElementById('selectedFontPreview');
   el.textContent = f.name;
   el.style.fontFamily = f.family;
@@ -2286,21 +2567,20 @@ function captureStudioSnapshot() {
     imgOffsetX: appState.imgOffsetX,
     imgOffsetY: appState.imgOffsetY,
     imgScale: appState.imgScale,
+    imgFlipX: appState.imgFlipX,
+    imgRotation: appState.imgRotation,
+    imgBrightness: appState.imgBrightness,
+    imgContrast: appState.imgContrast,
     studioBgMode: appState.studioBgMode,
     compositeBg: document.getElementById('compositeBgToggle').checked,
     bgRemove: document.getElementById('bgRemoveToggle').checked,
     bgTolerance: document.getElementById('bgTolerance').value,
+    edgeShrink: document.getElementById('edgeShrink').value,
     outlineWidth: document.getElementById('outlineWidth').value,
     shadowToggle: document.getElementById('shadowToggle').checked,
-    overlayText: document.getElementById('studioOverlayText').value,
-    textDir: document.getElementById('studioTextDir').value,
-    textFontKey: appState.textFontKey,
-    textColor: document.getElementById('studioTextColor').value,
-    textStroke: document.getElementById('studioTextStroke').value,
-    textSize: document.getElementById('studioTextSize').value,
-    textRot: document.getElementById('studioTextRot').value,
-    textPosX: appState.textPosX,
-    textPosY: appState.textPosY,
+    animType: appState.animType,
+    texts: JSON.parse(JSON.stringify(appState.texts)),
+    activeTextIdx: appState.activeTextIdx,
     maskData: brushMaskCtx.getImageData(0, 0, 512, 512)
   };
 }
@@ -2309,7 +2589,6 @@ function pushStudioHistory() {
   if (appState.studioHistory.length >= 20) appState.studioHistory.shift();
   appState.studioHistory.push(captureStudioSnapshot());
   updateUndoBtnState();
-  applyHintVisibility();
 }
 
 function updateUndoBtnState() {
@@ -2319,6 +2598,7 @@ function updateUndoBtnState() {
 
 async function undoStudio() {
   if (!appState.studioHistory.length) return;
+  stopAnimPreview();
   const snap = appState.studioHistory.pop();
   updateUndoBtnState();
 
@@ -2326,8 +2606,11 @@ async function undoStudio() {
   appState.imgOffsetX = snap.imgOffsetX;
   appState.imgOffsetY = snap.imgOffsetY;
   appState.imgScale = snap.imgScale;
-  document.getElementById('imgScaleRange').value = Math.round(snap.imgScale * 100);
-  updateRangeVal('imgScaleVal', Math.round(snap.imgScale * 100) + '%');
+  appState.imgFlipX = !!snap.imgFlipX;
+  appState.imgRotation = snap.imgRotation || 0;
+  appState.imgBrightness = snap.imgBrightness !== undefined ? snap.imgBrightness : 100;
+  appState.imgContrast = snap.imgContrast !== undefined ? snap.imgContrast : 100;
+  syncImgTransformControls();
 
   appState.studioBgMode = snap.studioBgMode;
   document.querySelectorAll('.bg-dot').forEach(b => b.classList.toggle('active', b.dataset.bg === snap.studioBgMode));
@@ -2337,23 +2620,19 @@ async function undoStudio() {
   document.getElementById('bgRemoveToggle').checked = snap.bgRemove;
   document.getElementById('bgTolerance').value = snap.bgTolerance;
   updateRangeVal('bgToleranceVal', snap.bgTolerance);
+  document.getElementById('edgeShrink').value = snap.edgeShrink || '0';
+  updateRangeVal('edgeShrinkVal', (snap.edgeShrink || '0') + 'px');
   document.getElementById('outlineWidth').value = snap.outlineWidth;
   updateRangeVal('outlineWidthVal', snap.outlineWidth + 'px');
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
 
-  document.getElementById('studioOverlayText').value = snap.overlayText;
-  document.getElementById('studioTextDir').value = snap.textDir;
-  appState.textFontKey = snap.textFontKey;
-  updateSelectedFontPreview();
-  document.getElementById('studioTextColor').value = snap.textColor;
-  document.getElementById('studioTextStroke').value = snap.textStroke;
-  initColorSwatches();
-  document.getElementById('studioTextSize').value = snap.textSize;
-  updateRangeVal('studioTextSizeVal', snap.textSize);
-  document.getElementById('studioTextRot').value = snap.textRot;
-  updateRangeVal('studioTextRotVal', snap.textRot + '°');
-  appState.textPosX = snap.textPosX;
-  appState.textPosY = snap.textPosY;
+  appState.animType = snap.animType || 'none';
+  document.getElementById('studioAnimSelect').value = appState.animType;
+
+  appState.texts = snap.texts ? JSON.parse(JSON.stringify(snap.texts)) : createDefaultTexts();
+  appState.activeTextIdx = snap.activeTextIdx || 0;
+  syncTextControlsFromState();
+
   brushMaskCtx.putImageData(snap.maskData, 0, 0);
 
   if (appState.rawStudioImage) {
@@ -2370,11 +2649,13 @@ async function undoStudio() {
 
 function clearStudioImage() {
   if (!appState.rawStudioImage) return showToast('クリアする画像がありません');
+  stopAnimPreview();
   pushStudioHistory();
   appState.rawStudioImage = null;
   appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
-  document.getElementById('imgScaleRange').value = 100;
-  updateRangeVal('imgScaleVal', '100%');
+  appState.imgFlipX = false; appState.imgRotation = 0;
+  appState.imgBrightness = 100; appState.imgContrast = 100;
+  syncImgTransformControls();
   brushMaskCtx.clearRect(0, 0, 512, 512);
   document.getElementById('studioCanvas').style.display = 'none';
   document.getElementById('studioEmpty').style.display = 'block';
@@ -2398,7 +2679,7 @@ function initPhotoAiChips() {
   const el = document.getElementById('photoAiChips');
   el.innerHTML = PHOTO_AI_PRESETS.map(p => `
     <button class="chip ${appState.selectedPhotoAiIds.has(p.id) ? 'active' : ''}"
-      onclick="togglePhotoAiChip('${p.id}')">${p.label}</button>
+      onclick="togglePhotoAiChip('${p.id}')" title="${escapeHtml(p.label)}">${escapeHtml(p.label)}</button>
   `).join('');
 }
 function togglePhotoAiChip(id) {
@@ -2478,7 +2759,11 @@ async function convertPhotoWithAi() {
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
-    const shouldAutoBg = appState.selectedPhotoAiIds.has('white_bg') || appState.selectedPhotoAiIds.has('yuru') || appState.selectedPhotoAiIds.has('anime');
+    const shouldAutoBg = appState.selectedPhotoAiIds.has('white_bg')
+      || appState.selectedPhotoAiIds.has('green_bg')
+      || appState.selectedPhotoAiIds.has('yuru')
+      || appState.selectedPhotoAiIds.has('anime')
+      || appState.selectedPhotoAiIds.has('chibi');
     await loadImageObjIntoStudio(newImg, shouldAutoBg);
     showToast('AI変換が完了しました！（気に入らなければ「戻す」で元に戻せます）');
   } catch (err) {
@@ -2622,9 +2907,12 @@ async function handlePhotoUpload(e) {
 }
 
 async function loadImageObjIntoStudio(img, autoBgRemove = true) {
+  stopAnimPreview();
   appState.rawStudioImage = img;
   appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
-  document.getElementById('imgScaleRange').value = 100; updateRangeVal('imgScaleVal', '100%');
+  appState.imgFlipX = false; appState.imgRotation = 0;
+  appState.imgBrightness = 100; appState.imgContrast = 100;
+  syncImgTransformControls();
   document.getElementById('bgRemoveToggle').checked = autoBgRemove;
   brushMaskCtx.clearRect(0, 0, 512, 512);
   document.getElementById('studioEmpty').style.display = 'none';
@@ -2706,7 +2994,7 @@ async function generateAiSticker() {
 }
 
 /* ==========================================================================
-   10. STUDIO CANVAS RENDERING & INTERACTION
+   10. STUDIO CANVAS RENDERING, MAGIC WAND, ANIMATION & INTERACTION
    ========================================================================== */
 function applyStageBgClass(mode) {
   const stage = document.getElementById('studioPreviewStage');
@@ -2734,29 +3022,131 @@ function setCanvasTool(tool) {
   appState.canvasTool = tool;
   document.getElementById('toolImgMoveBtn').classList.toggle('active', tool === 'img_move');
   document.getElementById('toolMoveBtn').classList.toggle('active', tool === 'move');
+  document.getElementById('toolWandBtn').classList.toggle('active', tool === 'wand');
   document.getElementById('toolEraseBtn').classList.toggle('active', tool === 'erase');
   document.getElementById('toolRestoreBtn').classList.toggle('active', tool === 'restore');
   document.getElementById('imgTransformBar').style.display = tool === 'img_move' ? 'flex' : 'none';
+  document.getElementById('wandControlBar').style.display = tool === 'wand' ? 'flex' : 'none';
   document.getElementById('brushControlBar').style.display = (tool === 'erase' || tool === 'restore') ? 'flex' : 'none';
-  document.getElementById('studioCanvas').style.cursor = (tool === 'erase' || tool === 'restore') ? 'crosshair' : 'grab';
+  document.getElementById('studioCanvas').style.cursor = (tool === 'erase' || tool === 'restore' || tool === 'wand') ? 'crosshair' : 'grab';
 }
 
-function onImgScaleChange(val) { appState.imgScale = parseInt(val, 10) / 100; updateRangeVal('imgScaleVal', val + '%'); renderStudioPostProcess(); }
+function syncImgTransformControls() {
+  const pct = Math.round(appState.imgScale * 100);
+  document.getElementById('imgScaleRange').value = pct;
+  updateRangeVal('imgScaleVal', pct + '%');
+  document.getElementById('imgFlipBtn').classList.toggle('active-toggle', appState.imgFlipX);
+  document.getElementById('imgRotateBtn').textContent = `↻ 90°回転 (${appState.imgRotation}°)`;
+  document.getElementById('imgBrightness').value = appState.imgBrightness;
+  updateRangeVal('imgBrightnessVal', appState.imgBrightness + '%');
+  document.getElementById('imgContrast').value = appState.imgContrast;
+  updateRangeVal('imgContrastVal', appState.imgContrast + '%');
+}
+
+function onImgScaleChange(val) {
+  appState.imgScale = parseInt(val, 10) / 100;
+  updateRangeVal('imgScaleVal', val + '%');
+  renderStudioPostProcess();
+}
+function toggleImgFlip() {
+  pushStudioHistory();
+  appState.imgFlipX = !appState.imgFlipX;
+  syncImgTransformControls();
+  renderStudioPostProcess();
+}
+function rotateImg90() {
+  pushStudioHistory();
+  appState.imgRotation = (appState.imgRotation + 90) % 360;
+  syncImgTransformControls();
+  renderStudioPostProcess();
+}
+function onImgToneChange() {
+  appState.imgBrightness = parseInt(document.getElementById('imgBrightness').value, 10);
+  appState.imgContrast = parseInt(document.getElementById('imgContrast').value, 10);
+  updateRangeVal('imgBrightnessVal', appState.imgBrightness + '%');
+  updateRangeVal('imgContrastVal', appState.imgContrast + '%');
+  renderStudioPostProcess();
+}
 function resetImgTransform() {
   pushStudioHistory();
   appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
-  document.getElementById('imgScaleRange').value = 100; updateRangeVal('imgScaleVal', '100%');
+  appState.imgFlipX = false; appState.imgRotation = 0;
+  appState.imgBrightness = 100; appState.imgContrast = 100;
+  syncImgTransformControls();
   renderStudioPostProcess();
 }
 function clearBrushMask() {
   pushStudioHistory();
   brushMaskCtx.clearRect(0, 0, 512, 512);
-  renderStudioPostProcess(); showToast('ブラシを消去しました');
+  renderStudioPostProcess(); showToast('透過マスクを消去しました');
+}
+
+/* --- Multi-Text Controls --- */
+function switchActiveTextTab(idx) {
+  appState.activeTextIdx = idx === 1 ? 1 : 0;
+  syncTextControlsFromState();
+}
+
+function syncTextControlsFromState() {
+  const idx = appState.activeTextIdx;
+  const t = getActiveTextObj();
+  document.getElementById('textTab0').classList.toggle('active', idx === 0);
+  document.getElementById('textTab1').classList.toggle('active', idx === 1);
+  document.getElementById('studioOverlayText').value = t.text;
+  document.getElementById('studioTextDir').value = t.dir;
+  document.getElementById('studioTextColor').value = t.color;
+  document.getElementById('studioTextStroke').value = t.stroke;
+  document.getElementById('studioTextSize').value = t.size;
+  updateRangeVal('studioTextSizeVal', t.size);
+  document.getElementById('studioTextRot').value = t.rot;
+  updateRangeVal('studioTextRotVal', t.rot + '°');
+  updateSelectedFontPreview();
+  initColorSwatches();
+}
+
+function onActiveTextFieldInput() {
+  const t = getActiveTextObj();
+  t.text = document.getElementById('studioOverlayText').value;
+  t.dir = document.getElementById('studioTextDir').value;
+  renderStudioPostProcess();
+}
+function onActiveTextColorChange() {
+  const t = getActiveTextObj();
+  t.color = document.getElementById('studioTextColor').value;
+  t.stroke = document.getElementById('studioTextStroke').value;
+  initColorSwatches();
+  renderStudioPostProcess();
+}
+function onActiveTextSliderInput() {
+  const t = getActiveTextObj();
+  t.size = parseInt(document.getElementById('studioTextSize').value, 10);
+  t.rot = parseInt(document.getElementById('studioTextRot').value, 10);
+  updateRangeVal('studioTextSizeVal', t.size);
+  updateRangeVal('studioTextRotVal', t.rot + '°');
+  renderStudioPostProcess();
 }
 function resetTextTransform() {
   pushStudioHistory();
-  appState.textPosX = 256; appState.textPosY = 448;
-  document.getElementById('studioTextRot').value = 0; updateRangeVal('studioTextRotVal', '0°');
+  const t = getActiveTextObj();
+  t.x = 256;
+  t.y = appState.activeTextIdx === 0 ? 448 : 68;
+  t.rot = 0;
+  syncTextControlsFromState();
+  renderStudioPostProcess();
+}
+
+function initQuickPhraseChips() {
+  const el = document.getElementById('quickPhraseChips');
+  if (!el) return;
+  el.innerHTML = QUICK_PHRASES.map(ph => `
+    <button type="button" class="phrase-chip" onclick="insertQuickPhrase('${escapeAttr(ph)}')">${escapeHtml(ph)}</button>
+  `).join('');
+}
+function insertQuickPhrase(phrase) {
+  pushStudioHistory();
+  const t = getActiveTextObj();
+  t.text = phrase;
+  document.getElementById('studioOverlayText').value = phrase;
   renderStudioPostProcess();
 }
 
@@ -2771,8 +3161,145 @@ function initColorSwatches() {
 }
 function pickColorSwatch(kind, hex) {
   pushStudioHistory();
-  document.getElementById(kind === 'text' ? 'studioTextColor' : 'studioTextStroke').value = hex;
+  const t = getActiveTextObj();
+  if (kind === 'text') { t.color = hex; document.getElementById('studioTextColor').value = hex; }
+  else { t.stroke = hex; document.getElementById('studioTextStroke').value = hex; }
   initColorSwatches(); renderStudioPostProcess();
+}
+
+/* --- Animation Preview --- */
+function onAnimTypeChange(val) {
+  pushStudioHistory();
+  appState.animType = val;
+  if (val === 'none') {
+    stopAnimPreview();
+    renderStudioPostProcess();
+  } else if (appState.animPlaying) {
+    appState.animFrameIdx = 0;
+  }
+}
+function toggleAnimPreview() {
+  if (appState.animPlaying) {
+    stopAnimPreview();
+    renderStudioPostProcess();
+    return;
+  }
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  if (appState.animType === 'none') return showToast('アニメーションの種類を選択してください');
+  appState.animPlaying = true;
+  appState.animFrameIdx = 0;
+  updateAnimPreviewBtn();
+  appState.animTimerId = setInterval(() => {
+    if (!appState.rawStudioImage || appState.animType === 'none') { stopAnimPreview(); return; }
+    renderStudioPostProcess(null, { type: appState.animType, frameIdx: appState.animFrameIdx, totalFrames: 8 });
+    appState.animFrameIdx = (appState.animFrameIdx + 1) % 8;
+  }, 120);
+}
+function stopAnimPreview() {
+  if (appState.animTimerId) { clearInterval(appState.animTimerId); appState.animTimerId = null; }
+  appState.animPlaying = false;
+  appState.animFrameIdx = 0;
+  updateAnimPreviewBtn();
+}
+function updateAnimPreviewBtn() {
+  const btn = document.getElementById('animPreviewBtn');
+  if (!btn) return;
+  btn.textContent = appState.animPlaying ? '⏹ 停止' : '▶ 再生';
+  btn.classList.toggle('active-toggle', appState.animPlaying);
+}
+
+/* --- Source Image Transform Helper (Shared by Render & Magic Wand) --- */
+function getStudioImageDrawRect() {
+  const W = 512, H = 512;
+  const outline = parseInt(document.getElementById('outlineWidth').value, 10);
+  const pad = Math.max(24, outline + 12);
+  const img = appState.rawStudioImage;
+  const rot90 = (appState.imgRotation % 180) !== 0;
+  const effW = rot90 ? img.height : img.width;
+  const effH = rot90 ? img.width : img.height;
+  const baseScale = Math.min((W - pad * 2) / effW, (H - pad * 2) / effH);
+  const dw = Math.round(img.width * baseScale * appState.imgScale);
+  const dh = Math.round(img.height * baseScale * appState.imgScale);
+  const cx = Math.round(W / 2 + appState.imgOffsetX);
+  const cy = Math.round(H / 2 + appState.imgOffsetY);
+  const bboxW = rot90 ? dh : dw;
+  const bboxH = rot90 ? dw : dh;
+  const dx = Math.round(cx - bboxW / 2);
+  const dy = Math.round(cy - bboxH / 2);
+  return { cx, cy, dw, dh, dx, dy, bboxW, bboxH };
+}
+
+function drawTransformedSourceImage(ctx, img, rect) {
+  ctx.save();
+  ctx.filter = `brightness(${appState.imgBrightness}%) contrast(${appState.imgContrast}%)`;
+  ctx.translate(rect.cx, rect.cy);
+  if (appState.imgRotation) ctx.rotate((appState.imgRotation * Math.PI) / 180);
+  if (appState.imgFlipX) ctx.scale(-1, 1);
+  ctx.drawImage(img, -rect.dw / 2, -rect.dh / 2, rect.dw, rect.dh);
+  ctx.restore();
+}
+
+function buildTransformedOrigCanvas() {
+  const W = 512, H = 512;
+  const rect = getStudioImageDrawRect();
+  const origCanvas = document.createElement('canvas');
+  origCanvas.width = W; origCanvas.height = H;
+  const octx = origCanvas.getContext('2d', { willReadFrequently: true });
+  drawTransformedSourceImage(octx, appState.rawStudioImage, rect);
+  return { origCanvas, octx, rect };
+}
+
+/* --- Magic Wand Flood Fill into brushMaskCanvas --- */
+function applyMagicWandAt(px, py) {
+  if (!appState.rawStudioImage) return;
+  const W = 512, H = 512;
+  const sx = Math.max(0, Math.min(W - 1, Math.round(px)));
+  const sy = Math.max(0, Math.min(H - 1, Math.round(py)));
+
+  const { octx } = buildTransformedOrigCanvas();
+  const origData = octx.getImageData(0, 0, W, H).data;
+  const startIdx = (sy * W + sx) * 4;
+  if (origData[startIdx + 3] < 10) {
+    showToast('透明な余白です。色のある部分をタップしてください');
+    return;
+  }
+
+  const tr = origData[startIdx], tg = origData[startIdx + 1], tb = origData[startIdx + 2];
+  const tol = parseInt(document.getElementById('bgTolerance').value, 10);
+  const tolSq = (tol * 1.75) * (tol * 1.75);
+
+  const visited = new Uint8Array(W * H);
+  const queue = new Int32Array(W * H);
+  let head = 0, tail = 0;
+  const startP = sy * W + sx;
+  queue[tail++] = startP;
+  visited[startP] = 1;
+
+  const maskImg = brushMaskCtx.getImageData(0, 0, W, H);
+  const md = maskImg.data;
+  let filledCount = 0;
+
+  while (head < tail) {
+    const p = queue[head++];
+    const pi = p * 4;
+    if (origData[pi + 3] < 10) continue;
+    const dr = origData[pi] - tr, dg = origData[pi + 1] - tg, db = origData[pi + 2] - tb;
+    if (dr * dr + dg * dg + db * db <= tolSq) {
+      md[pi] = 255; md[pi + 1] = 0; md[pi + 2] = 0; md[pi + 3] = 255;
+      filledCount++;
+      const x = p % W, y = (p - x) / W;
+      if (x > 0) { const n = p - 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (x < W - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (y > 0) { const n = p - W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (y < H - 1) { const n = p + W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+    }
+  }
+
+  if (filledCount > 0) {
+    brushMaskCtx.putImageData(maskImg, 0, 0);
+    renderStudioPostProcess();
+    showToast('タップ領域を透過しました');
+  }
 }
 
 function initCanvasPointerEvents() {
@@ -2792,12 +3319,21 @@ function initCanvasPointerEvents() {
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!appState.rawStudioImage) return;
-    e.preventDefault(); isDown = true;
+    e.preventDefault();
+    if (appState.animPlaying) stopAnimPreview();
     const pt = getPt(e); lastPt = pt;
     pushStudioHistory();
+    if (appState.canvasTool === 'wand') {
+      applyMagicWandAt(pt.x, pt.y);
+      return;
+    }
+    isDown = true;
     if (appState.canvasTool === 'erase' || appState.canvasTool === 'restore') paintBrush(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
-    else if (appState.canvasTool === 'move' && document.getElementById('studioOverlayText').value.trim()) {
-      appState.textPosX = pt.x; appState.textPosY = pt.y; renderStudioPostProcess();
+    else if (appState.canvasTool === 'move') {
+      const activeTxt = getActiveTextObj();
+      if (activeTxt.text.trim()) {
+        activeTxt.x = pt.x; activeTxt.y = pt.y; renderStudioPostProcess();
+      }
     }
   });
   window.addEventListener('pointermove', (e) => {
@@ -2806,44 +3342,166 @@ function initCanvasPointerEvents() {
     if (appState.canvasTool === 'img_move') {
       appState.imgOffsetX += (pt.x - lastPt.x); appState.imgOffsetY += (pt.y - lastPt.y); renderStudioPostProcess();
     } else if (appState.canvasTool === 'erase' || appState.canvasTool === 'restore') paintBrush(lastPt, pt);
-    else if (appState.canvasTool === 'move' && document.getElementById('studioOverlayText').value.trim()) {
-      appState.textPosX = pt.x; appState.textPosY = pt.y; renderStudioPostProcess();
+    else if (appState.canvasTool === 'move') {
+      const activeTxt = getActiveTextObj();
+      if (activeTxt.text.trim()) {
+        activeTxt.x = pt.x; activeTxt.y = pt.y; renderStudioPostProcess();
+      }
     }
     lastPt = pt;
   });
   window.addEventListener('pointerup', () => { isDown = false; lastPt = null; });
 }
 
-function renderStudioPostProcess() {
+/* --- Edge Shrink (Alpha Erosion 1-3px) --- */
+function erodeAlphaChannel(d, W, H, passes) {
+  if (passes <= 0) return;
+  const total = W * H;
+  let cur = new Uint8Array(total);
+  let next = new Uint8Array(total);
+  for (let i = 0; i < total; i++) cur[i] = d[i * 4 + 3];
+  for (let step = 0; step < passes; step++) {
+    next.set(cur);
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        const idx = row + x;
+        if (cur[idx] < 128) continue;
+        if (x === 0 || x === W - 1 || y === 0 || y === H - 1 ||
+            cur[idx - 1] < 128 || cur[idx + 1] < 128 || cur[idx - W] < 128 || cur[idx + W] < 128) {
+          next[idx] = 0;
+        }
+      }
+    }
+    const tmp = cur; cur = next; next = tmp;
+  }
+  for (let i = 0; i < total; i++) {
+    if (cur[i] === 0) d[i * 4 + 3] = 0;
+  }
+}
+
+/* --- Compute Animation Transform for a Frame --- */
+function getAnimFrameTransform(animPhase) {
+  if (!animPhase || !animPhase.type || animPhase.type === 'none') {
+    return { tx: 0, ty: 0, rot: 0, sx: 1, sy: 1, showText: true, textScale: 1 };
+  }
+  const t = animPhase.frameIdx / animPhase.totalFrames;
+  const ang = t * Math.PI * 2;
+  if (animPhase.type === 'shake') {
+    return {
+      tx: Math.round(Math.sin(ang * 2) * 7),
+      ty: Math.round(Math.cos(ang * 3) * 4),
+      rot: Math.sin(ang * 2) * 0.045,
+      sx: 1, sy: 1, showText: true, textScale: 1
+    };
+  }
+  if (animPhase.type === 'bounce') {
+    const jump = Math.abs(Math.sin(ang));
+    const sy = 1 + (jump - 0.35) * 0.09;
+    return {
+      tx: 0,
+      ty: Math.round(-jump * 28 + 10),
+      rot: 0,
+      sx: 1 / sy, sy, showText: true, textScale: 1
+    };
+  }
+  if (animPhase.type === 'sway') {
+    return {
+      tx: Math.round(Math.sin(ang) * 14),
+      ty: Math.round(Math.abs(Math.sin(ang)) * -4),
+      rot: Math.sin(ang) * 0.14,
+      sx: 1, sy: 1, showText: true, textScale: 1
+    };
+  }
+  if (animPhase.type === 'blink_text') {
+    const visible = (animPhase.frameIdx % 4) < 2;
+    return {
+      tx: 0, ty: 0, rot: 0, sx: 1, sy: 1,
+      showText: visible,
+      textScale: (animPhase.frameIdx % 4 === 0) ? 1.04 : 1.0
+    };
+  }
+  return { tx: 0, ty: 0, rot: 0, sx: 1, sy: 1, showText: true, textScale: 1 };
+}
+
+function drawStudioTextItem(ctx, txtObj, textScale = 1) {
+  const content = (txtObj.text || '').trim();
+  if (!content) return;
+  const size = txtObj.size;
+  const rot = (txtObj.rot * Math.PI) / 180;
+  const fObj = FONT_OPTIONS.find(x => x.key === txtObj.fontKey) || FONT_OPTIONS[0];
+  const fontStr = fObj.css.replace('{s}', size).replace('{sp}', Math.round(size * 0.65));
+
+  ctx.save();
+  ctx.translate(txtObj.x, txtObj.y);
+  ctx.rotate(rot);
+  if (textScale !== 1) ctx.scale(textScale, textScale);
+  ctx.font = fontStr;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(11, size * 0.24);
+  ctx.strokeStyle = txtObj.stroke;
+  ctx.fillStyle = txtObj.color;
+  if (txtObj.dir === 'v') {
+    const chars = Array.from(content), step = size * 1.05, startY = -((chars.length - 1) * step) / 2;
+    chars.forEach((ch, idx) => {
+      const cy = startY + idx * step;
+      ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.strokeText(ch, 0, cy);
+      ctx.shadowColor = 'transparent'; ctx.fillText(ch, 0, cy);
+    });
+  } else {
+    ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.strokeText(content, 0, 0);
+    ctx.shadowColor = 'transparent'; ctx.fillText(content, 0, 0);
+  }
+  ctx.restore();
+}
+
+function renderStudioPostProcess(targetCanvas = null, animPhase = null) {
   if (!appState.rawStudioImage) return;
-  const canvas = document.getElementById('studioCanvas'), ctx = canvas.getContext('2d');
+  const isLivePreview = !targetCanvas;
+  const canvas = targetCanvas || document.getElementById('studioCanvas');
+  const ctx = canvas.getContext('2d');
   const W = 512, H = 512;
   const removeBg = document.getElementById('bgRemoveToggle').checked;
   const tol = parseInt(document.getElementById('bgTolerance').value, 10);
+  const shrinkPx = parseInt(document.getElementById('edgeShrink').value, 10) || 0;
   const outline = parseInt(document.getElementById('outlineWidth').value, 10);
   const dropShadow = document.getElementById('shadowToggle').checked;
   const compositeBg = document.getElementById('compositeBgToggle').checked;
-  const overlayText = document.getElementById('studioOverlayText').value.trim();
 
-  const pad = Math.max(24, outline + 12);
-  const img = appState.rawStudioImage;
-  const baseScale = Math.min((W - pad * 2) / img.width, (H - pad * 2) / img.height);
-  const dw = Math.round(img.width * baseScale * appState.imgScale), dh = Math.round(img.height * baseScale * appState.imgScale);
-  const dx = Math.round((W - dw) / 2 + appState.imgOffsetX), dy = Math.round((H - dh) / 2 + appState.imgOffsetY);
+  const { origCanvas, octx, rect } = buildTransformedOrigCanvas();
+  const origData = octx.getImageData(0, 0, W, H).data;
 
-  const origCanvas = document.createElement('canvas'); origCanvas.width = W; origCanvas.height = H;
-  origCanvas.getContext('2d').drawImage(img, dx, dy, dw, dh);
-  const origData = origCanvas.getContext('2d').getImageData(0, 0, W, H).data;
+  // Sample background color from drawn image corners (for chroma green detection)
+  let bgR = 255, bgG = 255, bgB = 255;
+  const samplePts = [
+    [rect.dx + 2, rect.dy + 2],
+    [rect.dx + rect.bboxW - 3, rect.dy + 2],
+    [rect.dx + 2, rect.dy + rect.bboxH - 3],
+    [rect.dx + rect.bboxW - 3, rect.dy + rect.bboxH - 3]
+  ];
+  for (const [px, py] of samplePts) {
+    const sx = Math.min(W - 1, Math.max(0, px));
+    const sy = Math.min(H - 1, Math.max(0, py));
+    const si = (sy * W + sx) * 4;
+    if (origData[si + 3] >= 128) {
+      bgR = origData[si]; bgG = origData[si + 1]; bgB = origData[si + 2];
+      break;
+    }
+  }
+  const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
 
   const work = document.createElement('canvas'); work.width = W; work.height = H;
   const wctx = work.getContext('2d', { willReadFrequently: true });
-  if (removeBg) { wctx.fillStyle = '#ffffff'; wctx.fillRect(0, 0, W, H); }
-  wctx.drawImage(img, dx, dy, dw, dh);
+  if (removeBg) {
+    wctx.fillStyle = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
+    wctx.fillRect(0, 0, W, H);
+  }
+  drawTransformedSourceImage(wctx, appState.rawStudioImage, rect);
 
   const imgData = wctx.getImageData(0, 0, W, H), d = imgData.data;
   if (removeBg) {
-    const sx = Math.min(W - 1, Math.max(0, dx + 2)), sy = Math.min(H - 1, Math.max(0, dy + 2));
-    const si = (sy * W + sx) * 4, bgR = d[si], bgG = d[si + 1], bgB = d[si + 2];
     const visited = new Uint8Array(W * H), queue = new Int32Array(W * H);
     let head = 0, tail = 0;
     for (let x = 0; x < W; x++) { queue[tail++] = x; visited[x] = 1; const b = (H - 1) * W + x; queue[tail++] = b; visited[b] = 1; }
@@ -2852,8 +3510,12 @@ function renderStudioPostProcess() {
     while (head < tail) {
       const p = queue[head++], pi = p * 4;
       const dr = d[pi] - bgR, dg = d[pi + 1] - bgG, db = d[pi + 2] - bgB;
-      const drW = d[pi] - 255, dgW = d[pi + 1] - 255, dbW = d[pi + 2] - 255;
-      if (dr * dr + dg * dg + db * db <= tolSq || drW * drW + dgW * dgW + dbW * dbW <= tolSq) {
+      let match = (dr * dr + dg * dg + db * db <= tolSq);
+      if (!match && !isChromaGreen) {
+        const drW = d[pi] - 255, dgW = d[pi + 1] - 255, dbW = d[pi + 2] - 255;
+        match = (drW * drW + dgW * dgW + dbW * dbW <= tolSq);
+      }
+      if (match) {
         d[pi + 3] = 0; const x = p % W, y = (p - x) / W;
         if (x > 0) { const n = p - 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
         if (x < W - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
@@ -2863,6 +3525,7 @@ function renderStudioPostProcess() {
     }
   }
 
+  // Apply manual brush / magic wand mask
   const maskData = brushMaskCtx.getImageData(0, 0, W, H).data;
   for (let i = 0; i < d.length; i += 4) {
     if (maskData[i + 3] > 20) {
@@ -2870,8 +3533,14 @@ function renderStudioPostProcess() {
       else if (maskData[i + 1] > 128) { d[i] = origData[i]; d[i + 1] = origData[i + 1]; d[i + 2] = origData[i + 2]; d[i + 3] = origData[i + 3]; }
     }
   }
+
+  // Apply edge shrink (fringe removal) before die-cut outline
+  if (shrinkPx > 0) erodeAlphaChannel(d, W, H, shrinkPx);
+
   wctx.putImageData(imgData, 0, 0);
 
+  // Compose final frame (with optional animation transform)
+  const anim = getAnimFrameTransform(animPhase);
   ctx.clearRect(0, 0, W, H);
   if (compositeBg) {
     if (appState.studioBgMode === 'white') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); }
@@ -2883,69 +3552,89 @@ function renderStudioPostProcess() {
     }
   }
 
+  // Subject layer (with die-cut outline & shadow + animation transform)
+  ctx.save();
+  ctx.translate(W / 2 + anim.tx, H / 2 + anim.ty);
+  if (anim.rot) ctx.rotate(anim.rot);
+  if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
+  ctx.translate(-W / 2, -H / 2);
   if (outline > 0) applyDieCutOutline(ctx, work, outline, dropShadow);
   else {
     ctx.save();
     if (dropShadow) { ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
     ctx.drawImage(work, 0, 0); ctx.restore();
   }
+  ctx.restore();
 
-  if (overlayText) {
-    const dir = document.getElementById('studioTextDir').value;
-    const size = parseInt(document.getElementById('studioTextSize').value, 10);
-    const rot = (parseInt(document.getElementById('studioTextRot').value, 10) * Math.PI) / 180;
-    const color = document.getElementById('studioTextColor').value;
-    const strokeCol = document.getElementById('studioTextStroke').value;
-    const fObj = FONT_OPTIONS.find(x => x.key === appState.textFontKey) || FONT_OPTIONS[0];
-    const fontStr = fObj.css.replace('{s}', size).replace('{sp}', Math.round(size * 0.65));
-
+  // Text 1 & Text 2 layers
+  if (anim.showText) {
     ctx.save();
-    ctx.translate(appState.textPosX, appState.textPosY); ctx.rotate(rot);
-    ctx.font = fontStr; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(11, size * 0.24);
-    ctx.strokeStyle = strokeCol; ctx.fillStyle = color;
-    if (dir === 'v') {
-      const chars = Array.from(overlayText), step = size * 1.05, startY = -((chars.length - 1) * step) / 2;
-      chars.forEach((ch, idx) => {
-        const cy = startY + idx * step;
-        ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.strokeText(ch, 0, cy);
-        ctx.shadowColor = 'transparent'; ctx.fillText(ch, 0, cy);
-      });
-    } else {
-      ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.strokeText(overlayText, 0, 0);
-      ctx.shadowColor = 'transparent'; ctx.fillText(overlayText, 0, 0);
+    if (animPhase && animPhase.type && animPhase.type !== 'none' && animPhase.type !== 'blink_text') {
+      ctx.translate(W / 2 + anim.tx, H / 2 + anim.ty);
+      if (anim.rot) ctx.rotate(anim.rot);
+      if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
+      ctx.translate(-W / 2, -H / 2);
     }
+    appState.texts.forEach(txtObj => drawStudioTextItem(ctx, txtObj, anim.textScale));
     ctx.restore();
   }
 
-  buildExportBlob(canvas).then(blob => {
-    const kb = Math.round(blob.size / 1024);
-    const sizeLbl = appState.outputSize === 'line' ? '370×320px (LINE)' : `${appState.outputSize}px`;
-    const compLbl = compositeBg && appState.studioBgMode !== 'transparent' ? '・背景合成ON' : '';
-    const info = document.getElementById('studioFileInfo');
-    info.textContent = `出力: ${sizeLbl} / 約 ${kb} KB${compLbl}`;
-    info.className = 'file-info-badge ' + (kb <= 500 ? 'ok' : 'warn');
-  });
+  if (isLivePreview && !animPhase) {
+    buildExportBlob(canvas).then(blob => {
+      const kb = Math.round(blob.size / 1024);
+      const sizeLbl = appState.outputSize === 'line' ? '370×320px (LINE)' : `${appState.outputSize}px`;
+      const compLbl = compositeBg && appState.studioBgMode !== 'transparent' ? '・背景合成ON' : '';
+      const greenLbl = (removeBg && isChromaGreen) ? '・純緑クロマキー' : '';
+      const info = document.getElementById('studioFileInfo');
+      info.textContent = `出力: ${sizeLbl} / 約 ${kb} KB${compLbl}${greenLbl}`;
+      info.className = 'file-info-badge ' + (kb <= 500 ? 'ok' : 'warn');
+    });
+  }
 }
 
 async function copyStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); await copyStickerBlob(await buildExportBlob(document.getElementById('studioCanvas'))); }
 async function shareStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); await shareStickerBlob(await buildExportBlob(document.getElementById('studioCanvas')), 'stampflow_studio.png', 'image/png'); }
 async function downloadStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); downloadBlob(await buildExportBlob(document.getElementById('studioCanvas')), 'stampflow_studio.png'); }
+
 async function exportStudioGif(mode) {
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
-  showToast('透過GIFを生成中…');
-  const gifBlob = await buildExportGifBlob(document.getElementById('studioCanvas'));
-  if (mode === 'download') downloadBlob(gifBlob, 'stampflow_wechat.gif');
-  else await shareStickerBlob(gifBlob, 'stampflow_wechat.gif', 'image/gif');
+  const isAnim = appState.animType && appState.animType !== 'none';
+  showToast(isAnim ? 'アニメ透過GIFを生成中（8フレーム）…' : '透過GIFを生成中…');
+  await new Promise(r => setTimeout(r, 20));
+
+  let gifBlob;
+  if (isAnim) {
+    const totalFrames = 8;
+    const frames = [];
+    for (let i = 0; i < totalFrames; i++) {
+      const fc = document.createElement('canvas');
+      fc.width = 512; fc.height = 512;
+      renderStudioPostProcess(fc, { type: appState.animType, frameIdx: i, totalFrames });
+      frames.push(fc);
+    }
+    gifBlob = buildAnimatedExportGifBlob(frames, 12);
+  } else {
+    const fc = document.createElement('canvas');
+    fc.width = 512; fc.height = 512;
+    renderStudioPostProcess(fc, null);
+    gifBlob = buildAnimatedExportGifBlob([fc, fc], 50);
+  }
+
+  const fname = isAnim ? `stampflow_${appState.animType}.gif` : 'stampflow_wechat.gif';
+  if (mode === 'download') downloadBlob(gifBlob, fname);
+  else await shareStickerBlob(gifBlob, fname, 'image/gif');
 }
+
 async function saveStudioSticker() {
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  if (appState.animPlaying) { stopAnimPreview(); renderStudioPostProcess(); }
   const canvas = document.getElementById('studioCanvas');
-  const overlayText = document.getElementById('studioOverlayText').value.trim();
+  const t0 = (appState.texts[0].text || '').trim();
+  const t1 = (appState.texts[1].text || '').trim();
   const promptTxt = document.getElementById('aiPromptInput').value.trim();
   const group = document.getElementById('studioSaveGroup').value || '未分類';
-  const label = overlayText || (promptTxt ? promptTxt.slice(0, 14) : 'マイスタンプ');
-  const item = { id: 'st_' + Date.now(), label, group, tags: `${overlayText} ${promptTxt} ${group}`, dataUrl: canvas.toDataURL('image/png'), createdAt: Date.now() };
+  const label = t0 || t1 || (promptTxt ? promptTxt.slice(0, 14) : 'マイスタンプ');
+  const item = { id: 'st_' + Date.now(), label, group, tags: `${t0} ${t1} ${promptTxt} ${group}`.trim(), dataUrl: canvas.toDataURL('image/png'), createdAt: Date.now() };
   await dbPut(item); appState.customStickers.unshift(item);
   updateStatsUI(); renderPalette(); showToast(`マイスタンプ（${group}）に保存しました`);
 }
@@ -2987,7 +3676,8 @@ function deleteCustomModel(e, id) {
 }
 function saveApiKey() {
   const key = document.getElementById('apiKeyInput').value.trim();
-  appState.apiKey = key; localStorage.setItem('sf_apiKey', key);
+  appState.apiKey = key;
+  try { localStorage.setItem('sf_apiKey', key); } catch (e) {}
   document.getElementById('apiKeyWarn').style.display = key ? 'none' : 'block';
   document.getElementById('photoApiKeyWarn').style.display = key ? 'none' : 'block';
   showToast(key ? 'APIキーを保存しました' : 'APIキーをクリアしました');
@@ -3002,7 +3692,7 @@ function resetGenStats() { appState.genCount = 0; appState.estCost = 0; saveMeta
 
 function exportBackupJson() {
   const payload = {
-    app: 'StampFlow', version: 4, exportedAt: new Date().toISOString(),
+    app: 'StampFlow', version: 5, exportedAt: new Date().toISOString(),
     favorites: appState.favorites, useCounts: appState.useCounts, selectedModelId: appState.selectedModelId,
     customModels: JSON.parse(localStorage.getItem('sf_customModels') || '[]'),
     customGroups: appState.customGroups, aiStyles: appState.aiStyles, aiChars: appState.aiChars, aiPoses: appState.aiPoses,
@@ -3059,6 +3749,7 @@ function toggleShowHint(val) {
 }
 
 function switchView(viewName) {
+  if (viewName !== 'studio' && appState.animPlaying) stopAnimPreview();
   appState.view = viewName;
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + viewName).classList.add('active');
@@ -3103,11 +3794,13 @@ async function initApp() {
   document.getElementById('modeWhiteBtn').classList.toggle('active', appState.outputBg === 'white');
   document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === appState.presetLang));
 
+  applyHintVisibility();
   populateGroupSelects();
-  initColorSwatches();
+  syncImgTransformControls();
+  syncTextControlsFromState();
+  initQuickPhraseChips();
   initStudioChips();
   initPhotoAiChips();
-  updateSelectedFontPreview();
   renderMyChars();
   renderModelList();
   updateStatsUI();
