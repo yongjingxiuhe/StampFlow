@@ -672,10 +672,50 @@
   .preview-stage {
     width: 100%; max-width: 340px; aspect-ratio: 1 / 1;
     margin: 0 auto 8px; border-radius: var(--radius);
-    border: 1px solid var(--border-light); overflow: hidden;
+    border: 1.5px solid var(--border-light); overflow: hidden;
     display: flex; align-items: center; justify-content: center;
-    position: relative; touch-action: none;
+    position: relative; touch-action: pan-y;
     background-size: cover; background-position: center;
+    transition: border-color 0.16s, box-shadow 0.16s;
+  }
+  .preview-stage.edit-unlocked {
+    touch-action: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.32);
+  }
+  .canvas-lock-badge {
+    position: absolute; top: 8px; right: 8px; z-index: 6;
+    display: none; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: rgba(11, 15, 25, 0.84);
+    color: var(--text); font-size: 0.69rem; font-weight: 800;
+    cursor: pointer; backdrop-filter: blur(6px);
+    transition: 0.15s; white-space: nowrap;
+  }
+  .canvas-lock-badge.is-unlocked {
+    border-color: var(--secondary);
+    background: rgba(6, 182, 212, 0.92);
+    color: #0b0f19;
+  }
+
+  /* Slider Scroll Guard (Tap Row Once to Activate Slider) */
+  #studioEditorPanel .slider-lock-row {
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+    cursor: pointer;
+  }
+  #studioEditorPanel .slider-lock-row input[type="range"] {
+    pointer-events: none;
+  }
+  #studioEditorPanel .slider-lock-row.slider-active {
+    border-color: var(--secondary);
+    background: rgba(6, 182, 212, 0.1);
+  }
+  #studioEditorPanel .slider-lock-row.slider-active input[type="range"] {
+    pointer-events: auto;
   }
   .bg-checker {
     background-image:
@@ -1491,6 +1531,7 @@
         </div>
 
         <div id="studioPreviewStage" class="preview-stage bg-checker">
+          <button type="button" id="canvasLockBadge" class="canvas-lock-badge" onclick="event.stopPropagation(); toggleCanvasEditLock()">🔒 タップで編集</button>
           <div id="studioLoading" class="loading-overlay">
             <div class="spinner"></div>
             <span id="studioLoadingText">処理中…</span>
@@ -1602,16 +1643,19 @@
           </div>
         </div>
 
-        <!-- Single-Row Header: Text Decoration + Position Reset -->
+        <!-- Single-Row Header: Text Decoration + Style/Position Reset -->
         <h3>
-          <span>テキスト装飾（2段・上下配置対応）</span>
-          <button class="btn btn-outline btn-xs" onclick="resetTextTransform()">位置リセット</button>
+          <span>テキスト装飾（2段・自由配置対応）</span>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" class="btn btn-outline btn-xs" onclick="resetTextStyle()">スタイルリセット</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="resetTextTransform()">位置リセット</button>
+          </div>
         </h3>
 
-        <!-- Text Slot Tabs (Text 1 Bottom / Text 2 Top) -->
+        <!-- Text Slot Tabs (Text 1 / Text 2) -->
         <div class="subtab-bar" style="margin-bottom:8px;">
-          <button id="textTab0" class="active" onclick="switchActiveTextTab(0)">テキスト1（下）</button>
-          <button id="textTab1" onclick="switchActiveTextTab(1)">テキスト2（上）</button>
+          <button id="textTab0" class="active" onclick="switchActiveTextTab(0)">テキスト1</button>
+          <button id="textTab1" onclick="switchActiveTextTab(1)">テキスト2</button>
         </div>
 
         <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
@@ -1666,6 +1710,14 @@
           <input type="range" id="studioTextRot" min="-45" max="45" value="0" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
           <span class="val-pill" id="studioTextRotVal">0°</span>
         </div>
+        <div class="control-row">
+          <label>太さ</label>
+          <input type="range" id="studioTextBold" min="0" max="6" step="1" value="0" onpointerdown="pushStudioHistory()" oninput="onActiveTextSliderInput()">
+          <span class="val-pill" id="studioTextBoldVal">0</span>
+        </div>
+        <button type="button" id="freeMoveTextBtn" class="btn btn-outline btn-full btn-sm" style="margin-bottom:8px;" onclick="startFreeMoveText()">
+          ✥ キャンバスで文字を自由に動かす
+        </button>
 
         <div class="control-row" style="margin-top:6px;">
           <label>保存先グループ</label>
@@ -2434,8 +2486,8 @@ const ALL_PRESETS = [...FREE_STICKERS, ...TYPO_STICKERS, ...CIRCLE_STICKERS];
 
 function createDefaultTexts() {
   return [
-    { text: '', dir: 'h', fontKey: 'noto', color: '#ef4444', stroke: '#ffffff', size: 62, rot: 0, x: 256, y: 448 },
-    { text: '', dir: 'h', fontKey: 'noto', color: '#3b82f6', stroke: '#ffffff', size: 54, rot: 0, x: 256, y: 68 }
+    { text: '', dir: 'h', fontKey: 'noto', color: '#ef4444', stroke: '#ffffff', size: 62, rot: 0, bold: 0, x: 256, y: 448 },
+    { text: '', dir: 'h', fontKey: 'noto', color: '#3b82f6', stroke: '#ffffff', size: 54, rot: 0, bold: 0, x: 256, y: 68 }
   ];
 }
 
@@ -2485,11 +2537,13 @@ let appState = {
   aiMotionStabilizedFrames: [],
   aiMotionLockStatic: true,
   aiMotionMode: 'direct',
+  aiMotionGeneratedMode: 'direct',
   selectedAiMotionId: 'wave',
   animModalTab: 'simple',
   studioBgMode: 'transparent',
   customBgImage: null,
   canvasTool: 'img_move',
+  canvasEditUnlocked: false,
   imgOffsetX: 0,
   imgOffsetY: 0,
   imgScale: 1.0,
@@ -3644,7 +3698,7 @@ async function applyAiMotionLockState() {
   if (appState.aiMotionRawAlignedFrames.length !== 4) return;
   if (appState.aiMotionLockStatic) {
     if (appState.aiMotionStabilizedFrames.length !== 4) {
-      appState.aiMotionStabilizedFrames = await stabilizeAiMotionFrames(appState.aiMotionRawAlignedFrames);
+      appState.aiMotionStabilizedFrames = await stabilizeAiMotionFrames(appState.aiMotionRawAlignedFrames, appState.aiMotionGeneratedMode || 'direct');
     }
     appState.aiMotionFrames = appState.aiMotionStabilizedFrames;
   } else {
@@ -3886,7 +3940,11 @@ function renderAiMotionCards() {
   if (reuseBtn) reuseBtn.style.display = appState.aiMotionFrames.length === 4 ? 'inline-flex' : 'none';
 }
 function selectAiMotionPreset(id) {
-  appState.selectedAiMotionId = (appState.selectedAiMotionId === id) ? null : id;
+  const nextId = (appState.selectedAiMotionId === id) ? null : id;
+  appState.selectedAiMotionId = nextId;
+  if (nextId !== null) {
+    setAiMotionMode(nextId === 'blink_smile' ? 'direct' : 'grid4');
+  }
   renderAiMotionCards();
 }
 function clearAiMotionPreset() {
@@ -4524,9 +4582,10 @@ function buildBaseExteriorLockMask(baseData, w, h, bgR, bgG, bgB, isChromaGreen,
   return dilateBinaryMask1D(bgMask, w, h, inwardPx);
 }
 
-async function stabilizeAiMotionFrames(alignedFrames) {
+async function stabilizeAiMotionFrames(alignedFrames, mode = 'direct') {
   if (!Array.isArray(alignedFrames) || alignedFrames.length < 2) return alignedFrames;
   const S = 512;
+  const isDirect = (mode !== 'grid4');
 
   const baseCanvas = document.createElement('canvas');
   baseCanvas.width = S; baseCanvas.height = S;
@@ -4535,13 +4594,21 @@ async function stabilizeAiMotionFrames(alignedFrames) {
   const baseImgData = bctx.getImageData(0, 0, S, S);
   const baseData = baseImgData.data;
 
-  const { bgR, bgG, bgB, isChromaGreen } = sampleCornerBgColor(alignedFrames[0]);
-  const outerLock = buildBaseExteriorLockMask(baseData, S, S, bgR, bgG, bgB, isChromaGreen, 8);
+  // Only apply Frame 0 exterior contour lock (8px inward) in 'direct' mode;
+  // 'grid4' must preserve waving arms, hearts, steam, and outer silhouette motion freely.
+  let outerLock = null;
+  if (isDirect) {
+    const { bgR, bgG, bgB, isChromaGreen } = sampleCornerBgColor(alignedFrames[0]);
+    outerLock = buildBaseExteriorLockMask(baseData, S, S, bgR, bgG, bgB, isChromaGreen, 8);
+  }
 
   const stabilized = [alignedFrames[0]];
   const workCanvas = document.createElement('canvas');
   workCanvas.width = S; workCanvas.height = S;
   const wctx = workCanvas.getContext('2d', { willReadFrequently: true });
+
+  const diffThresh = isDirect ? 24 : 22;
+  const dilateRadius = isDirect ? 8 : 10;
 
   for (let i = 1; i < alignedFrames.length; i++) {
     await new Promise(r => setTimeout(r, 0));
@@ -4549,13 +4616,12 @@ async function stabilizeAiMotionFrames(alignedFrames) {
     wctx.drawImage(alignedFrames[i], 0, 0, S, S);
     const curData = wctx.getImageData(0, 0, S, S).data;
 
-    const mask = buildMotionFeatherMask(baseData, curData, S, S, 24, 1, 8, 8);
+    const mask = buildMotionFeatherMask(baseData, curData, S, S, diffThresh, 1, dilateRadius, 8);
     const outImgData = wctx.createImageData(S, S);
     const out = outImgData.data;
 
     for (let idx = 0; idx < S * S; idx++) {
-      // Force Frame 0 background and 8px inward outer contour band to 0 (zero contour/background flicker)
-      const m = outerLock[idx] ? 0 : mask[idx];
+      const m = (outerLock && outerLock[idx]) ? 0 : mask[idx];
       const p = idx * 4;
       if (m <= 0.002) {
         // 100% pixel-identical to Frame 0 (zero boiling)
@@ -4667,9 +4733,8 @@ async function generateAiMotionFrames() {
         ...winkSideRule,
         "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., winking, waving hand, steam).",
         "ZERO camera zoom, ZERO scale change, ZERO framing shift. The subject's head height and torso width MUST be the exact same pixel size across all 4 quadrants.",
-        'Treat all 4 panels as a locked-camera tripod shot. Copy the exact same head size, shoulder width, and framing across all 4 panels pixel-for-pixel, changing ONLY the moving parts requested in ANIMATION ACTION.',
-        'STATIC LOCK RULE: Every single part NOT explicitly mentioned in ANIMATION ACTION (such as hair strands, face outline, nose, clothes folds, ears, accessories, pets, and outer silhouette) MUST remain 100% FROZEN and PIXEL-IDENTICAL to Frame 1. Do NOT redraw or shift unmentioned parts.',
-        'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping.',
+        'Keep the character design, art style, and framing consistent while clearly animating the requested motion across the 4 frames with distinct, lively, smooth loop progression.',
+        'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping, while making the requested action clearly visible from frame to frame.',
         `CRITICAL SPRITE SHEET LAYOUT RULES: The entire image MUST be divided invisibly into 4 exact equal quadrants with ZERO grid lines, ZERO dividing lines, ZERO borders, ZERO frames, ZERO numbers, ZERO labels, and ZERO text. Fill the entire background uniformly with ${bgSpec} with ZERO shadows or gradients.`
       ].join(' ');
 
@@ -4690,7 +4755,7 @@ async function generateAiMotionFrames() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: prompt }] }],
-        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: isDirectMode ? 0.6 : 0.4 }
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: isDirectMode ? 0.6 : 0.65 }
       })
     });
     const data = await resp.json();
@@ -4710,12 +4775,13 @@ async function generateAiMotionFrames() {
     let alignedFrames;
     let stabilizedFrames;
 
+    const genMode = isDirectMode ? 'direct' : 'grid4';
     if (isDirectMode) {
       const normBaseObj = normalizeAiMotionFrame(appState.rawStudioImage, 512);
       const normBase = await loadImage(normBaseObj.canvas.toDataURL('image/png'));
       const normPeakObj = normalizeAiMotionFrame(returnedImg, 512);
       const alignedPeak = await alignSingleFrameToRef(normBaseObj, normPeakObj, 512);
-      const lockedPair = await stabilizeAiMotionFrames([normBase, alignedPeak]);
+      const lockedPair = await stabilizeAiMotionFrames([normBase, alignedPeak], 'direct');
       const lockedPeak = lockedPair[1];
 
       const isBlinkOrWink = /ウインク|ウィンク|wink|まばたき|blink/i.test(motionDesc);
@@ -4728,7 +4794,7 @@ async function generateAiMotionFrames() {
     } else {
       const rawFrames = await splitSpriteSheet2x2(returnedImg);
       alignedFrames = await alignAiMotionFrames(rawFrames);
-      stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames);
+      stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames, 'grid4');
     }
 
     appState.genCount += 1;
@@ -4736,6 +4802,7 @@ async function generateAiMotionFrames() {
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
+    appState.aiMotionGeneratedMode = genMode;
     appState.aiMotionRawAlignedFrames = alignedFrames;
     appState.aiMotionStabilizedFrames = stabilizedFrames;
     appState.aiMotionFrames = appState.aiMotionLockStatic ? stabilizedFrames : alignedFrames;
@@ -5071,6 +5138,7 @@ function captureStudioSnapshot() {
     animSpeed: appState.animSpeed || 'normal',
     animPingPong: !!appState.animPingPong,
     aiMotionLockStatic: !!appState.aiMotionLockStatic,
+    aiMotionGeneratedMode: appState.aiMotionGeneratedMode || 'direct',
     aiMotionRawAlignedFrameSrcs: appState.aiMotionRawAlignedFrames.map(img => img.src),
     aiMotionFrameSrcs: appState.aiMotionFrames.map(img => img.src),
     texts: JSON.parse(JSON.stringify(appState.texts)),
@@ -5136,6 +5204,7 @@ async function undoStudio() {
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
 
   appState.aiMotionLockStatic = snap.aiMotionLockStatic !== undefined ? !!snap.aiMotionLockStatic : true;
+  appState.aiMotionGeneratedMode = snap.aiMotionGeneratedMode || 'direct';
   appState.aiMotionStabilizedFrames = [];
   if (Array.isArray(snap.aiMotionRawAlignedFrameSrcs) && snap.aiMotionRawAlignedFrameSrcs.length === 4) {
     appState.aiMotionRawAlignedFrames = await Promise.all(snap.aiMotionRawAlignedFrameSrcs.map(s => loadImage(s)));
@@ -5228,6 +5297,7 @@ function updateStudioImageDependentButtons() {
   if (restoreBtn) restoreBtn.disabled = !appState.originalPhotoImage;
   const precBtn = document.getElementById('openPrecisionEditorBtn');
   if (precBtn) precBtn.disabled = !hasImg;
+  updateCanvasLockUI();
 }
 
 function clearStudioImage() {
@@ -5928,6 +5998,39 @@ function updateCompositeBgToggleState() {
   if (hint) hint.style.display = isTrans ? 'inline' : 'none';
 }
 
+function updateCanvasLockUI() {
+  const stage = document.getElementById('studioPreviewStage');
+  const badge = document.getElementById('canvasLockBadge');
+  const hasImg = !!appState.rawStudioImage;
+  if (!hasImg && appState.canvasEditUnlocked) {
+    appState.canvasEditUnlocked = false;
+  }
+  const unlocked = hasImg && !!appState.canvasEditUnlocked;
+  if (stage) {
+    stage.classList.toggle('edit-unlocked', unlocked);
+  }
+  if (badge) {
+    badge.style.display = hasImg ? 'inline-flex' : 'none';
+    badge.classList.toggle('is-unlocked', unlocked);
+    badge.textContent = unlocked ? '🔓 編集中（完了）' : '🔒 タップで編集';
+  }
+}
+
+function setCanvasEditUnlocked(val) {
+  const next = !!appState.rawStudioImage && !!val;
+  if (appState.canvasEditUnlocked === next) {
+    updateCanvasLockUI();
+    return;
+  }
+  appState.canvasEditUnlocked = next;
+  updateCanvasLockUI();
+}
+
+function toggleCanvasEditLock() {
+  if (!appState.rawStudioImage) return;
+  setCanvasEditUnlocked(!appState.canvasEditUnlocked);
+}
+
 function applyStageBgClass(mode) {
   const stage = document.getElementById('studioPreviewStage');
   stage.style.backgroundImage = '';
@@ -5938,6 +6041,7 @@ function applyStageBgClass(mode) {
     stage.className = 'preview-stage bg-custom-img';
     if (appState.customBgImage) stage.style.backgroundImage = `url(${appState.customBgImage.src})`;
   }
+  updateCanvasLockUI();
   updateCompositeBgToggleState();
 }
 
@@ -6126,6 +6230,7 @@ function switchActiveTextTab(idx) {
 function syncTextControlsFromState() {
   const idx = appState.activeTextIdx;
   const t = getActiveTextObj();
+  if (t.bold === undefined) t.bold = 0;
   document.getElementById('textTab0').classList.toggle('active', idx === 0);
   document.getElementById('textTab1').classList.toggle('active', idx === 1);
   document.getElementById('studioOverlayText').value = t.text;
@@ -6136,6 +6241,10 @@ function syncTextControlsFromState() {
   updateRangeVal('studioTextSizeVal', t.size);
   document.getElementById('studioTextRot').value = t.rot;
   updateRangeVal('studioTextRotVal', t.rot + '°');
+  const boldVal = Math.max(0, Math.min(6, parseInt(t.bold || 0, 10) || 0));
+  const boldEl = document.getElementById('studioTextBold');
+  if (boldEl) boldEl.value = boldVal;
+  updateRangeVal('studioTextBoldVal', boldVal > 0 ? `+${boldVal}` : '0');
   updateSelectedFontPreview();
   updateColorTriggerUI();
 }
@@ -6159,9 +6268,23 @@ function onActiveTextSliderInput() {
   const t = getActiveTextObj();
   t.size = parseInt(document.getElementById('studioTextSize').value, 10);
   t.rot = parseInt(document.getElementById('studioTextRot').value, 10);
+  const boldEl = document.getElementById('studioTextBold');
+  const boldVal = boldEl ? parseInt(boldEl.value, 10) : 0;
+  t.bold = Math.max(0, Math.min(6, isNaN(boldVal) ? 0 : boldVal));
   updateRangeVal('studioTextSizeVal', t.size);
   updateRangeVal('studioTextRotVal', t.rot + '°');
+  updateRangeVal('studioTextBoldVal', t.bold > 0 ? `+${t.bold}` : '0');
   renderStudioPostProcess();
+}
+function resetTextStyle() {
+  pushStudioHistory();
+  const t = getActiveTextObj();
+  t.size = appState.activeTextIdx === 0 ? 62 : 54;
+  t.rot = 0;
+  t.bold = 0;
+  syncTextControlsFromState();
+  renderStudioPostProcess();
+  showToast('文字のサイズ・回転・太さをリセットしました');
 }
 function resetTextTransform() {
   pushStudioHistory();
@@ -6171,6 +6294,16 @@ function resetTextTransform() {
   t.rot = 0;
   syncTextControlsFromState();
   renderStudioPostProcess();
+}
+function startFreeMoveText() {
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  setCanvasTool('move');
+  setCanvasEditUnlocked(true);
+  const stage = document.getElementById('studioPreviewStage');
+  if (stage) {
+    stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  showToast('キャンバス内をドラッグして好きな位置へ動かせます');
 }
 
 function initQuickPhraseChips() {
@@ -6343,6 +6476,7 @@ function applyMagicWandAt(px, py) {
 }
 
 function initCanvasPointerEvents() {
+  const stage = document.getElementById('studioPreviewStage');
   const canvas = document.getElementById('studioCanvas');
   const activePointers = new Map();
   let isDown = false;
@@ -6351,6 +6485,7 @@ function initCanvasPointerEvents() {
   let prevPinchDist = 0;
   let prevPinchMid = null;
   let historyPushedForGesture = false;
+  let lockTapStart = null;
 
   const getPt = (e) => {
     const r = canvas.getBoundingClientRect();
@@ -6364,8 +6499,21 @@ function initCanvasPointerEvents() {
     brushMaskCtx.restore(); renderStudioPostProcess();
   };
 
+  // Lock canvas again when tapping outside #studioPreviewStage
+  document.addEventListener('pointerdown', (e) => {
+    if (!appState.canvasEditUnlocked) return;
+    if (stage && stage.contains(e.target)) return;
+    if (e.target && e.target.closest && e.target.closest('#freeMoveTextBtn')) return;
+    setCanvasEditUnlocked(false);
+  });
+
   canvas.addEventListener('pointerdown', (e) => {
     if (!appState.rawStudioImage) return;
+    if (!appState.canvasEditUnlocked) {
+      // Locked (scroll priority): do NOT preventDefault, only detect a clean tap (<= 8px) to unlock
+      lockTapStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      return;
+    }
     e.preventDefault();
     try { canvas.setPointerCapture(e.pointerId); } catch {}
     if (appState.animPlaying) stopAnimPreview();
@@ -6452,6 +6600,14 @@ function initCanvasPointerEvents() {
   });
 
   const endPointer = (e) => {
+    if (lockTapStart && lockTapStart.id === e.pointerId) {
+      const moved = Math.hypot(e.clientX - lockTapStart.x, e.clientY - lockTapStart.y);
+      lockTapStart = null;
+      if (e.type === 'pointerup' && moved <= 8 && !appState.canvasEditUnlocked && appState.rawStudioImage) {
+        setCanvasEditUnlocked(true);
+      }
+      return;
+    }
     if (!activePointers.has(e.pointerId)) return;
     activePointers.delete(e.pointerId);
     if (activePointers.size < 2) {
@@ -6561,6 +6717,9 @@ function drawStudioTextItem(ctx, txtObj, textScale = 1) {
   const content = (txtObj.text || '').trim();
   if (!content) return;
   const size = txtObj.size;
+  const bold = Math.max(0, Number(txtObj.bold) || 0);
+  const boldExtra = bold * 1.4;
+  const outerLineWidth = Math.max(11, size * 0.24) + boldExtra;
   const rot = (txtObj.rot * Math.PI) / 180;
   const fObj = FONT_OPTIONS.find(x => x.key === txtObj.fontKey) || FONT_OPTIONS[0];
   const fontStr = fObj.css.replace('{s}', size).replace('{sp}', Math.round(size * 0.65));
@@ -6573,19 +6732,30 @@ function drawStudioTextItem(ctx, txtObj, textScale = 1) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(11, size * 0.24);
-  ctx.strokeStyle = txtObj.stroke;
-  ctx.fillStyle = txtObj.color;
+
+  const drawSingleGlyph = (str, yPos) => {
+    ctx.lineWidth = outerLineWidth;
+    ctx.strokeStyle = txtObj.stroke;
+    ctx.shadowColor = 'rgba(0,0,0,0.28)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+    ctx.strokeText(str, 0, yPos);
+
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = txtObj.color;
+    ctx.fillText(str, 0, yPos);
+    if (bold > 0) {
+      ctx.strokeStyle = txtObj.color;
+      ctx.lineWidth = boldExtra;
+      ctx.strokeText(str, 0, yPos);
+    }
+  };
+
   if (txtObj.dir === 'v') {
     const chars = Array.from(content), step = size * 1.05, startY = -((chars.length - 1) * step) / 2;
-    chars.forEach((ch, idx) => {
-      const cy = startY + idx * step;
-      ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.strokeText(ch, 0, cy);
-      ctx.shadowColor = 'transparent'; ctx.fillText(ch, 0, cy);
-    });
+    chars.forEach((ch, idx) => drawSingleGlyph(ch, startY + idx * step));
   } else {
-    ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.strokeText(content, 0, 0);
-    ctx.shadowColor = 'transparent'; ctx.fillText(content, 0, 0);
+    drawSingleGlyph(content, 0);
   }
   ctx.restore();
 }
@@ -6606,7 +6776,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
 
   const isAiMotionFrame = !!(animPhase && animPhase.type === 'ai_motion' && appState.aiMotionFrames.length === 4);
   const aiFrameIndex = isAiMotionFrame ? (animPhase.frameIdx % 4) : 0;
-  const useLockedBaseAlpha = isAiMotionFrame && !!appState.aiMotionLockStatic;
+  const useLockedBaseAlpha = isAiMotionFrame && !!appState.aiMotionLockStatic && appState.aiMotionGeneratedMode === 'direct';
   const frameSourceImg = isAiMotionFrame
     ? appState.aiMotionFrames[aiFrameIndex]
     : appState.rawStudioImage;
@@ -7029,8 +7199,55 @@ async function initApp() {
   updateStatsUI();
   renderPalette();
   initCanvasPointerEvents();
+  initSliderScrollGuards();
   initPrecisionEditorEvents();
   updateUndoBtnState();
+}
+
+
+function initSliderScrollGuards() {
+  const editor = document.getElementById('studioEditorPanel');
+  if (!editor) return;
+  const candidateRows = editor.querySelectorAll('.control-row, .img-adjust-row, .compact-bar');
+  const sliderRows = [];
+  candidateRows.forEach(row => {
+    if (row.querySelector('input[type="range"]')) {
+      row.classList.add('slider-lock-row');
+      sliderRows.push(row);
+    }
+  });
+
+  const deactivateAll = (exceptRow = null) => {
+    sliderRows.forEach(r => {
+      if (r !== exceptRow) r.classList.remove('slider-active');
+    });
+  };
+
+  sliderRows.forEach(row => {
+    let tapStart = null;
+    row.addEventListener('pointerdown', (e) => {
+      if (row.classList.contains('slider-active')) return;
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    row.addEventListener('pointerup', (e) => {
+      if (!tapStart || tapStart.id !== e.pointerId) return;
+      const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+      tapStart = null;
+      if (moved <= 8) {
+        deactivateAll(row);
+        row.classList.add('slider-active');
+      }
+    });
+    row.addEventListener('pointercancel', () => { tapStart = null; });
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    const activeRow = editor.querySelector('.slider-lock-row.slider-active');
+    if (!activeRow) return;
+    if (activeRow.contains(e.target)) return;
+    activeRow.classList.remove('slider-active');
+  });
 }
 
 /* ==========================================================================
