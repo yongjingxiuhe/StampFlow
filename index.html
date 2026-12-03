@@ -2380,6 +2380,7 @@ let appState = {
   aiMotionRawAlignedFrames: [],
   aiMotionStabilizedFrames: [],
   aiMotionLockStatic: true,
+  aiMotionLockHalf: null,
   aiMotionMode: 'direct',
   selectedAiMotionId: 'wave',
   animModalTab: 'simple',
@@ -3347,7 +3348,7 @@ async function applyAiMotionLockState() {
   if (appState.aiMotionRawAlignedFrames.length !== 4) return;
   if (appState.aiMotionLockStatic) {
     if (appState.aiMotionStabilizedFrames.length !== 4) {
-      appState.aiMotionStabilizedFrames = await stabilizeAiMotionFrames(appState.aiMotionRawAlignedFrames);
+      appState.aiMotionStabilizedFrames = await stabilizeAiMotionFrames(appState.aiMotionRawAlignedFrames, appState.aiMotionLockHalf);
     }
     appState.aiMotionFrames = appState.aiMotionStabilizedFrames;
   } else {
@@ -4100,7 +4101,7 @@ function boxBlurFloatMask(src, w, h, radius) {
   return dst;
 }
 
-function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 30, erodeRadius = 1, dilateRadius = 6, featherRadius = 7) {
+function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 34, erodeRadius = 1, dilateRadius = 6, featherRadius = 7, lockHalf = null) {
   const total = w * h;
   const raw = new Uint8Array(total);
   const borderLock = 5;
@@ -4122,10 +4123,10 @@ function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 30, erodeR
     }
   }
 
-  // Morphological opening: 5x5 erosion (radius 2px) removes thin 1-3px outline jitter, keeping real moving regions
+  // Morphological opening: erosion removes thin outline jitter while preserving real moving regions
   const eroded = erodeBinaryMask1D(raw, w, h, erodeRadius);
 
-  // Dilate surviving moving regions (radius 8px) and apply 3-pass Gaussian-approx feathering
+  // Dilate surviving moving regions and apply 3-pass Gaussian-approx feathering
   const dilated = dilateBinaryMask1D(eroded, w, h, dilateRadius);
   let mask = new Float32Array(total);
   for (let i = 0; i < total; i++) mask[i] = dilated[i];
@@ -4133,10 +4134,45 @@ function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 30, erodeR
   mask = boxBlurFloatMask(mask, w, h, passR);
   mask = boxBlurFloatMask(mask, w, h, passR);
   mask = boxBlurFloatMask(mask, w, h, passR);
+
+  // Final post-blur enforcement: hard zero on outer 6px border + smooth linear fade over 6px..16px, plus optional one-eye half-face lock
+  const lockLeftEnd = w * 0.46;
+  const lockMid = w * 0.50;
+  const lockRightStart = w * 0.54;
+  const lockFadeSpan = w * 0.04;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    const distY = y < h - 1 - y ? y : h - 1 - y;
+    for (let x = 0; x < w; x++) {
+      const i = row + x;
+      const distX = x < w - 1 - x ? x : w - 1 - x;
+      const distFromEdge = distX < distY ? distX : distY;
+      if (distFromEdge < 6) {
+        mask[i] = 0;
+        continue;
+      }
+      if (distFromEdge < 16) {
+        mask[i] *= Math.min(1, (distFromEdge - 6) / 10);
+      }
+      if (lockHalf === 'left') {
+        if (x <= lockLeftEnd) {
+          mask[i] = 0;
+        } else if (x < lockMid) {
+          mask[i] *= (x - lockLeftEnd) / lockFadeSpan;
+        }
+      } else if (lockHalf === 'right') {
+        if (x >= lockRightStart) {
+          mask[i] = 0;
+        } else if (x > lockMid) {
+          mask[i] *= (lockRightStart - x) / lockFadeSpan;
+        }
+      }
+    }
+  }
   return mask;
 }
 
-async function stabilizeAiMotionFrames(alignedFrames) {
+async function stabilizeAiMotionFrames(alignedFrames, lockHalf = null) {
   if (!Array.isArray(alignedFrames) || alignedFrames.length < 2) return alignedFrames;
   const S = 512;
 
@@ -4158,7 +4194,7 @@ async function stabilizeAiMotionFrames(alignedFrames) {
     wctx.drawImage(alignedFrames[i], 0, 0, S, S);
     const curData = wctx.getImageData(0, 0, S, S).data;
 
-    const mask = buildMotionFeatherMask(baseData, curData, S, S, 30, 1, 6, 7);
+    const mask = buildMotionFeatherMask(baseData, curData, S, S, 34, 1, 6, 7, lockHalf);
     const outImgData = wctx.createImageData(S, S);
     const out = outImgData.data;
 
@@ -4249,13 +4285,16 @@ async function generateAiMotionFrames() {
   const b64 = c.toDataURL('image/png').split(',')[1];
 
   const winkRules = [];
+  let lockHalf = null;
   if (/ウインク|ウィンク|wink|片目/i.test(motionDesc)) {
     winkRules.push('STRICT ONE-EYE WINK RULE: Close ONLY ONE eye smoothly while keeping the OTHER eye WIDE OPEN and completely unchanged across all 4 frames. NEVER close both eyes at the same time.');
     const wantsRightEye = /右目|向かって右|right\s*eye/i.test(motionDesc);
     const wantsLeftEye = /左目|向かって左|left\s*eye/i.test(motionDesc);
     if (wantsRightEye && !wantsLeftEye) {
+      lockHalf = 'left';
       winkRules.push("Specifically close ONLY the eye on the RIGHT side of the image (viewer's right), while keeping the eye on the LEFT side of the image (viewer's left) completely OPEN.");
     } else if (wantsLeftEye && !wantsRightEye) {
+      lockHalf = 'right';
       winkRules.push("Specifically close ONLY the eye on the LEFT side of the image (viewer's left), while keeping the eye on the RIGHT side of the image (viewer's right) completely OPEN.");
     }
   }
@@ -4321,7 +4360,7 @@ async function generateAiMotionFrames() {
       const normBase = await loadImage(normBaseObj.canvas.toDataURL('image/png'));
       const normPeakObj = normalizeAiMotionFrame(returnedImg, 512);
       const alignedPeak = await alignSingleFrameToRef(normBaseObj, normPeakObj, 512);
-      const lockedPair = await stabilizeAiMotionFrames([normBase, alignedPeak]);
+      const lockedPair = await stabilizeAiMotionFrames([normBase, alignedPeak], lockHalf);
       const lockedPeak = lockedPair[1];
 
       const isBlinkOrWink = /ウインク|ウィンク|wink|まばたき|blink/i.test(motionDesc);
@@ -4334,7 +4373,7 @@ async function generateAiMotionFrames() {
     } else {
       const rawFrames = await splitSpriteSheet2x2(returnedImg);
       alignedFrames = await alignAiMotionFrames(rawFrames);
-      stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames);
+      stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames, lockHalf);
     }
 
     appState.genCount += 1;
@@ -4342,6 +4381,7 @@ async function generateAiMotionFrames() {
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
+    appState.aiMotionLockHalf = lockHalf;
     appState.aiMotionRawAlignedFrames = alignedFrames;
     appState.aiMotionStabilizedFrames = stabilizedFrames;
     appState.aiMotionFrames = appState.aiMotionLockStatic ? stabilizedFrames : alignedFrames;
@@ -4634,6 +4674,7 @@ function captureStudioSnapshot() {
     animSpeed: appState.animSpeed || 'normal',
     animPingPong: !!appState.animPingPong,
     aiMotionLockStatic: !!appState.aiMotionLockStatic,
+    aiMotionLockHalf: appState.aiMotionLockHalf || null,
     aiMotionRawAlignedFrameSrcs: appState.aiMotionRawAlignedFrames.map(img => img.src),
     aiMotionFrameSrcs: appState.aiMotionFrames.map(img => img.src),
     texts: JSON.parse(JSON.stringify(appState.texts)),
@@ -4699,6 +4740,7 @@ async function undoStudio() {
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
 
   appState.aiMotionLockStatic = snap.aiMotionLockStatic !== undefined ? !!snap.aiMotionLockStatic : true;
+  appState.aiMotionLockHalf = snap.aiMotionLockHalf || null;
   appState.aiMotionStabilizedFrames = [];
   if (Array.isArray(snap.aiMotionRawAlignedFrameSrcs) && snap.aiMotionRawAlignedFrameSrcs.length === 4) {
     appState.aiMotionRawAlignedFrames = await Promise.all(snap.aiMotionRawAlignedFrameSrcs.map(s => loadImage(s)));
