@@ -6,7 +6,12 @@
 <title>StampFlow - Sticker Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Audiowide&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Boogaloo&family=Bungee&family=Cactus+Classical+Serif&family=Caveat:wght@700&family=Cherry+Bomb+One&family=Chewy&family=Chocolate+Classical+Sans&family=Chokokutai&family=Comic+Neue:wght@700&family=Creepster&family=Darumadrop+One&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@700&family=Kaisei+Opti:wght@700&family=Kaisei+Tokumin:wght@800&family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=Kosugi+Maru&family=LXGW+WenKai+TC:wght@700&family=Liu+Jian+Mao+Cao&family=Lobster&family=Long+Cang&family=Luckiest+Guy&family=M+PLUS+Rounded+1c:wght@800&family=Ma+Shan+Zheng&family=Mochiy+Pop+One&family=Monoton&family=Noto+Sans+JP:wght@900&family=Noto+Sans+SC:wght@900&family=Noto+Sans+TC:wght@900&family=Noto+Serif+SC:wght@900&family=Noto+Serif+TC:wght@900&family=Pacifico&family=Permanent+Marker&family=Potta+One&family=Press+Start+2P&family=Rampart+One&family=Reggae+One&family=Righteous&family=RocknRoll+One&family=Rubik+Bubbles&family=Russo+One&family=Shippori+Antique&family=Shippori+Antique+B1&family=Shippori+Mincho:wght@800&family=Shrikhand&family=Stick&family=Titan+One&family=Train+One&family=Yomogi&family=Yuji+Syuku&family=Yusei+Magic&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&family=Zen+Kaku+Gothic+New:wght@900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+<!-- Google Fonts: Japanese (30) -->
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Chokokutai&family=Darumadrop+One&family=Dela+Gothic+One&family=DotGothic16&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@700&family=Kaisei+Opti:wght@700&family=Kaisei+Tokumin:wght@800&family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@800&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@900&family=Potta+One&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Shippori+Antique&family=Shippori+Antique+B1&family=Shippori+Mincho:wght@800&family=Stick&family=Train+One&family=Yomogi&family=Yuji+Syuku&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@900&display=swap" rel="stylesheet">
+<!-- Google Fonts: Chinese (14) -->
+<link href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Chocolate+Classical+Sans&family=LXGW+WenKai+TC:wght@700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@900&family=Noto+Sans+TC:wght@900&family=Noto+Serif+SC:wght@900&family=Noto+Serif+TC:wght@900&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+<!-- Google Fonts: English (23) -->
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Audiowide&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Boogaloo&family=Bungee&family=Caveat:wght@700&family=Chewy&family=Comic+Neue:wght@700&family=Creepster&family=Fredoka:wght@700&family=Lobster&family=Luckiest+Guy&family=Monoton&family=Pacifico&family=Permanent+Marker&family=Press+Start+2P&family=Righteous&family=Rubik+Bubbles&family=Russo+One&family=Shrikhand&family=Titan+One&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0b0f19;
@@ -510,43 +515,57 @@
     background: var(--primary); border-color: var(--primary); color: #fff;
   }
 
-  /* Die-Cut Outline Color Selector */
-  .outline-color-row {
-    display: flex; align-items: center; gap: 7px;
-    margin-bottom: 9px; padding: 5px 8px;
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; min-width: 0;
+  /* Cutout & Outline Adjustment Header */
+  .adjust-section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin: 10px 0 7px;
+    font-size: 0.76rem; font-weight: 700; color: var(--text-muted);
   }
-  .outline-color-lbl {
-    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
-    white-space: nowrap; flex-shrink: 0;
+
+  /* Compact 2-Choice Text Direction Segment (Horizontal / Vertical) */
+  .text-dir-segment {
+    display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 2px; flex-shrink: 0;
   }
-  .outline-color-swatches {
-    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+  .text-dir-segment button {
+    border: none; background: transparent; padding: 6px 9px;
+    border-radius: 6px; font-size: 0.73rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    white-space: nowrap;
   }
-  .outline-swatch {
-    width: 20px; height: 20px; border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.28);
-    cursor: pointer; padding: 0; flex-shrink: 0;
-    transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  .text-dir-segment button.active {
+    background: var(--primary); color: #fff;
   }
-  .outline-swatch:hover { transform: scale(1.12); }
-  .outline-swatch.active {
-    border-color: var(--secondary);
-    box-shadow: 0 0 0 2px #0b0f19 inset, 0 0 0 2px rgba(6, 182, 212, 0.55);
-    transform: scale(1.08);
+
+  /* Stylish Group Picker Trigger Button */
+  .group-picker-trigger {
+    flex: 1; min-width: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 7px 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; transition: 0.15s;
   }
-  .outline-color-picker-wrap {
-    margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 2px 7px 2px 3px; cursor: pointer;
-    font-size: 0.68rem; font-weight: 700; color: var(--text);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    flex-shrink: 0;
+  .group-picker-trigger:hover {
+    border-color: var(--secondary); background: var(--surface-2);
   }
-  .outline-color-picker-wrap input[type="color"] {
-    width: 20px; height: 20px; border: none; background: transparent;
-    padding: 0; cursor: pointer;
+  .group-picker-trigger .group-trigger-label {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .group-picker-trigger .caret {
+    color: var(--secondary); font-size: 0.74rem; flex-shrink: 0;
+  }
+
+  /* 3-Tab Studio Centered Layout */
+  .studio-tabs-wrap {
+    max-width: 720px; margin: 0 auto; width: 100%;
+  }
+  .studio-main-tabs {
+    margin-bottom: 12px;
+  }
+  .studio-main-tabs button {
+    font-size: 0.79rem; padding: 9px 6px;
   }
 
   /* Animation Speed & Ping-Pong Sub-bar */
@@ -1104,6 +1123,7 @@
     .filter-right { width: auto; flex-shrink: 0; }
     .search-box { min-width: 150px; }
     .studio-grid { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); align-items: start; }
+    #view-studio .studio-grid { grid-template-columns: minmax(0, 1fr); }
     .preview-stage { max-width: 420px; }
     .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
   }
@@ -1171,11 +1191,10 @@
           <button data-lang="zh" onclick="setPresetLang('zh')">中文</button>
           <button data-lang="en" onclick="setPresetLang('en')">EN</button>
         </div>
-        <select id="sortSelect" class="sort-select" onchange="renderPalette()">
-          <option value="default">標準順</option>
-          <option value="used">よく使う順</option>
-          <option value="newest">新しい順</option>
-        </select>
+        <button type="button" id="sortTriggerBtn" class="size-trigger-btn" onclick="openSortModal()" title="並び順を変更">
+          <span id="sortTriggerLabel">標準順</span>
+          <span class="caret">▾</span>
+        </button>
       </div>
     </div>
 
@@ -1185,13 +1204,15 @@
 
   <!-- ==================== VIEW 2: AI & EDIT STUDIO ==================== -->
   <section id="view-studio" class="view">
-    <div class="studio-grid">
-      <!-- Left: Source Panel -->
-      <div class="panel">
-        <div class="subtab-bar">
-          <button id="subtabAiBtn" class="active" onclick="switchStudioSource('ai')">AIスタンプ生成</button>
-          <button id="subtabPhotoBtn" onclick="switchStudioSource('photo')">写真・画像から作成</button>
-        </div>
+    <div class="studio-tabs-wrap">
+      <div class="subtab-bar studio-main-tabs">
+        <button type="button" id="subtabAiBtn" class="active" onclick="switchStudioSource('ai')">AI生成</button>
+        <button type="button" id="subtabPhotoBtn" onclick="switchStudioSource('photo')">写真/画像生成</button>
+        <button type="button" id="subtabEditBtn" onclick="switchStudioSource('edit')">編集/仕上げ</button>
+      </div>
+      <div class="studio-grid">
+        <!-- Source Panel (AI / Photo) -->
+        <div class="panel" id="studioSourcePanel">
 
         <!-- SUB-PANEL A: AI GENERATION -->
         <div id="studioSourceAi">
@@ -1354,13 +1375,13 @@
             </div>
           </div>
           <div style="font-size:0.71rem; color:var(--text-muted); margin-top:7px;">
-            💡 APIを使わずそのまま加工する場合は、写真を選択後に下の「編集・仕上げスタジオ」で透過・ワンド・消しゴム・白フチを行ってください。
+            💡 APIを使わずそのまま加工する場合は、写真を選択後に自動で開く「編集/仕上げ」タブで透過・ワンド・消しゴム・白フチを行ってください。
           </div>
         </div>
       </div>
 
-      <!-- Right: Interactive Edit & Post-processing Studio -->
-      <div class="panel" id="studioEditorPanel">
+      <!-- Edit & Post-processing Studio Panel -->
+      <div class="panel" id="studioEditorPanel" style="display:none;">
         <h2>
           <span>編集・仕上げスタジオ</span>
           <div style="display:flex; gap:5px;">
@@ -1486,7 +1507,12 @@
           </label>
         </div>
 
-        <div class="control-row" style="margin-top:8px;">
+        <div class="adjust-section-head">
+          <span>透過・フチ調整</span>
+          <button type="button" class="btn btn-outline btn-xs" onclick="resetCutoutAndOutline()">初期値に戻す</button>
+        </div>
+
+        <div class="control-row">
           <label>透過許容値</label>
           <input type="range" id="bgTolerance" min="5" max="95" value="38" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('bgToleranceVal', this.value); renderStudioPostProcess()">
           <span class="val-pill" id="bgToleranceVal">38</span>
@@ -1498,25 +1524,19 @@
           <span class="val-pill" id="edgeShrinkVal">0px</span>
         </div>
 
-        <div class="control-row" style="margin-bottom:5px;">
+        <div class="control-row" style="margin-bottom:6px;">
           <label>ダイカットフチ</label>
           <input type="range" id="outlineWidth" min="0" max="24" value="10" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('outlineWidthVal', this.value + 'px'); renderStudioPostProcess()">
           <span class="val-pill" id="outlineWidthVal">10px</span>
         </div>
-        <div class="outline-color-row">
-          <span class="outline-color-lbl">フチ色</span>
-          <div class="outline-color-swatches" id="outlineColorSwatches">
-            <button type="button" class="outline-swatch active" data-color="#ffffff" style="background:#ffffff;" title="白" onclick="setOutlineColor('#ffffff')"></button>
-            <button type="button" class="outline-swatch" data-color="#111827" style="background:#111827;" title="黒" onclick="setOutlineColor('#111827')"></button>
-            <button type="button" class="outline-swatch" data-color="#fef3c7" style="background:#fef3c7;" title="クリーム" onclick="setOutlineColor('#fef3c7')"></button>
-            <button type="button" class="outline-swatch" data-color="#fbcfe8" style="background:#fbcfe8;" title="ピンク" onclick="setOutlineColor('#fbcfe8')"></button>
-            <button type="button" class="outline-swatch" data-color="#bae6fd" style="background:#bae6fd;" title="水色" onclick="setOutlineColor('#bae6fd')"></button>
-          </div>
-          <label class="outline-color-picker-wrap" title="自由色を選択">
-            <input type="color" id="outlineColorPicker" value="#ffffff" onfocus="pushStudioHistory()" oninput="setOutlineColor(this.value, true)">
-            <span id="outlineColorHex">#FFFFFF</span>
-          </label>
-        </div>
+        <button type="button" class="color-pill-trigger" style="width:100%; margin-bottom:9px;" onclick="openColorModal('outline')">
+          <span id="outlineColorDot" class="color-dot-preview" style="background:#ffffff;"></span>
+          <span class="color-pill-info">
+            <span class="color-pill-lbl">フチ色</span>
+            <span id="outlineColorHex" class="color-pill-hex">#FFFFFF</span>
+          </span>
+          <span style="color:var(--secondary); font-size:0.78rem; flex-shrink:0;">▾</span>
+        </button>
 
         <div class="toggle-row" style="margin-bottom:8px;">
           <span>ドロップシャドウ</span>
@@ -1569,12 +1589,12 @@
           <button id="textTab1" onclick="switchActiveTextTab(1)">テキスト2（上）</button>
         </div>
 
-        <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
           <input type="text" id="studioOverlayText" class="form-input" placeholder="文字を入力（例：了解！ / AWESOME!）" onfocus="pushStudioHistory()" oninput="onActiveTextFieldInput()">
-          <select id="studioTextDir" class="size-select" onchange="pushStudioHistory(); onActiveTextFieldInput()">
-            <option value="h">横書き</option>
-            <option value="v">縦書き</option>
-          </select>
+          <div id="studioTextDirSeg" class="text-dir-segment" role="group" aria-label="文字方向">
+            <button type="button" data-dir="h" class="active" onclick="setActiveTextDir('h')">横書き</button>
+            <button type="button" data-dir="v" onclick="setActiveTextDir('v')">縦書き</button>
+          </div>
         </div>
 
         <!-- Quick Phrase Buttons -->
@@ -1624,7 +1644,10 @@
 
         <div class="control-row" style="margin-top:6px;">
           <label>保存先グループ</label>
-          <select id="studioSaveGroup" class="form-input" style="padding:6px 8px; font-size:0.8rem;"></select>
+          <button type="button" id="studioSaveGroupBtn" class="group-picker-trigger" onclick="openGroupModal('studio')">
+            <span id="studioSaveGroupLabel" class="group-trigger-label">未分類</span>
+            <span class="caret">▾</span>
+          </button>
         </div>
 
         <div class="btn-grid-2" style="margin-top:10px;">
@@ -1638,6 +1661,7 @@
         <div class="wechat-note">
           ※WeChatへは『透過GIF保存』→ WeChatの☺スタンプ → ♡お気に入り → ＋ から追加すると確実です
         </div>
+      </div>
       </div>
     </div>
   </section>
@@ -1745,6 +1769,29 @@
     <div class="wechat-note" style="margin-top:10px;">
       ※透過GIF書き出し時は、大サイズ選択中でもWeChatで確実に送れるよう最大300px（LINE規格は370×320）へ自動最適化されます。
     </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: PALETTE SORT PICKER ==================== -->
+<div id="sortModal" class="modal-backdrop" onclick="if(event.target===this) closeSortModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>並び順を選択</h3>
+      <button class="close-btn" onclick="closeSortModal()">×</button>
+    </div>
+    <div id="sortCardGrid" class="choice-card-grid" style="grid-template-columns: minmax(0, 1fr);"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: GROUP PICKER ==================== -->
+<div id="groupModal" class="modal-backdrop" onclick="if(event.target===this) closeGroupModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="groupModalTitle">保存先グループを選択</h3>
+      <button class="close-btn" onclick="closeGroupModal()">×</button>
+    </div>
+    <div id="groupCardGrid" class="choice-card-grid"></div>
+    <button type="button" class="btn btn-outline btn-full btn-sm" style="margin-top:12px;" onclick="promptAddGroupFromModal()">＋ 新しいグループを追加</button>
   </div>
 </div>
 
@@ -1895,7 +1942,10 @@
     </div>
     <div class="control-row">
       <label>保存先グループ</label>
-      <select id="editSaveGroup" class="form-input" style="padding:5px 8px; font-size:0.78rem;"></select>
+      <button type="button" id="editSaveGroupBtn" class="group-picker-trigger" onclick="openGroupModal('edit')">
+        <span id="editSaveGroupLabel" class="group-trigger-label">未分類</span>
+        <span class="caret">▾</span>
+      </button>
     </div>
     <div class="btn-grid-2" style="margin-top:12px;">
       <button class="btn btn-primary" onclick="copyFromEditModal()">即コピー</button>
@@ -1923,7 +1973,10 @@
     </div>
     <div id="detailGroupRow" class="control-row" style="display:none; margin-bottom:10px;">
       <label>グループ</label>
-      <select id="detailGroupSelect" class="form-input" style="padding:5px 8px; font-size:0.8rem;" onchange="changeDetailStickerGroup(this.value)"></select>
+      <button type="button" id="detailGroupBtn" class="group-picker-trigger" onclick="openGroupModal('detail')">
+        <span id="detailGroupLabel" class="group-trigger-label">未分類</span>
+        <span class="caret">▾</span>
+      </button>
     </div>
     <div id="detailSizeInfo" class="file-info-badge"></div>
     <div class="btn-grid-2">
@@ -2009,6 +2062,12 @@ const SIZE_OPTIONS = [
   { value: '300',  label: '300px',  dim: '300×300',   desc: 'WeChat推奨・画質と軽さ両立', recommended: true },
   { value: '240',  label: '240px',  dim: '240×240',   desc: 'WeChat公式軽量サイズ', recommended: false },
   { value: 'line', label: 'LINE規格', dim: '370×320', desc: 'LINEクリエイターズ規格', recommended: false }
+];
+
+const SORT_OPTIONS = [
+  { value: 'default', icon: '📋', label: '標準順',     desc: '登録・プリセットの標準順で表示' },
+  { value: 'used',    icon: '🔥', label: 'よく使う順', desc: 'コピー回数が多いスタンプを上位に表示' },
+  { value: 'newest',  icon: '🆕', label: '新しい順',   desc: '新しく作成したマイスタンプを先に表示' }
 ];
 
 const ANIM_OPTIONS = [
@@ -2343,8 +2402,13 @@ function createDefaultTexts() {
 let appState = {
   view: 'palette',
   paletteTab: 'all',
+  paletteSort: 'default',
   activeGroupFilter: 'all',
   customGroups: ['仕事用', '日常', '趣味'],
+  studioSaveGroup: '未分類',
+  editSaveGroup: '未分類',
+  groupModalTarget: 'studio',
+  studioTab: 'ai',
   presetLang: 'ja',
   showHint: true,
   outputBg: 'transparent',
@@ -3182,11 +3246,109 @@ function renderGroupBar() {
 }
 
 function populateGroupSelects() {
-  const opts = ['未分類', ...appState.customGroups].map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
-  ['studioSaveGroup', 'editSaveGroup', 'detailGroupSelect'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) { const prev = el.value; el.innerHTML = opts; if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev; }
-  });
+  const validGroups = ['未分類', ...appState.customGroups];
+  if (!validGroups.includes(appState.studioSaveGroup)) appState.studioSaveGroup = '未分類';
+  if (!validGroups.includes(appState.editSaveGroup)) appState.editSaveGroup = '未分類';
+  const sLbl = document.getElementById('studioSaveGroupLabel');
+  if (sLbl) sLbl.textContent = appState.studioSaveGroup;
+  const eLbl = document.getElementById('editSaveGroupLabel');
+  if (eLbl) eLbl.textContent = appState.editSaveGroup;
+  const dLbl = document.getElementById('detailGroupLabel');
+  if (dLbl && appState.detailItem && appState.detailItem.type === 'custom') {
+    const dg = validGroups.includes(appState.detailItem.group) ? appState.detailItem.group : '未分類';
+    dLbl.textContent = dg;
+  }
+  const gModal = document.getElementById('groupModal');
+  if (gModal && gModal.classList.contains('open')) renderGroupModalCards();
+}
+
+function updateSortTriggerUI() {
+  const opt = SORT_OPTIONS.find(o => o.value === appState.paletteSort) || SORT_OPTIONS[0];
+  const lbl = document.getElementById('sortTriggerLabel');
+  if (lbl) lbl.textContent = opt.label;
+}
+function openSortModal() {
+  renderSortModalCards();
+  document.getElementById('sortModal').classList.add('open');
+}
+function closeSortModal() { document.getElementById('sortModal').classList.remove('open'); }
+function renderSortModalCards() {
+  const grid = document.getElementById('sortCardGrid');
+  if (!grid) return;
+  grid.innerHTML = SORT_OPTIONS.map(o => {
+    const active = o.value === (appState.paletteSort || 'default');
+    return `
+      <div class="choice-card ${active ? 'active' : ''}" onclick="selectPaletteSort('${o.value}')">
+        <div class="choice-card-title"><span>${o.icon}</span><span>${escapeHtml(o.label)}</span></div>
+        <div class="choice-card-desc">${escapeHtml(o.desc)}</div>
+      </div>`;
+  }).join('');
+}
+function selectPaletteSort(val) {
+  appState.paletteSort = SORT_OPTIONS.some(o => o.value === val) ? val : 'default';
+  updateSortTriggerUI();
+  closeSortModal();
+  renderPalette();
+}
+
+function openGroupModal(target) {
+  appState.groupModalTarget = (target === 'edit' || target === 'detail') ? target : 'studio';
+  const titleEl = document.getElementById('groupModalTitle');
+  if (titleEl) {
+    titleEl.textContent = appState.groupModalTarget === 'detail' ? 'グループを変更' : '保存先グループを選択';
+  }
+  renderGroupModalCards();
+  document.getElementById('groupModal').classList.add('open');
+}
+function closeGroupModal() { document.getElementById('groupModal').classList.remove('open'); }
+function renderGroupModalCards() {
+  const grid = document.getElementById('groupCardGrid');
+  if (!grid) return;
+  const groups = ['未分類', ...appState.customGroups];
+  let curGroup = '未分類';
+  if (appState.groupModalTarget === 'studio') curGroup = appState.studioSaveGroup || '未分類';
+  else if (appState.groupModalTarget === 'edit') curGroup = appState.editSaveGroup || '未分類';
+  else if (appState.groupModalTarget === 'detail' && appState.detailItem) curGroup = appState.detailItem.group || '未分類';
+
+  grid.innerHTML = groups.map(g => {
+    const active = g === curGroup;
+    const cnt = appState.customStickers.filter(s => (s.group || '未分類') === g).length;
+    return `
+      <div class="choice-card ${active ? 'active' : ''}" onclick="selectGroupFromModal('${escapeAttr(g)}')">
+        <div class="choice-card-head">
+          <span class="choice-card-title">📁 ${escapeHtml(g)}</span>
+          <span class="choice-card-sub">${cnt}件</span>
+        </div>
+        <div class="choice-card-desc">${g === '未分類' ? 'デフォルトの保存先' : 'カスタムグループ'}</div>
+      </div>`;
+  }).join('');
+}
+async function selectGroupFromModal(groupName) {
+  const target = appState.groupModalTarget;
+  if (target === 'studio') {
+    appState.studioSaveGroup = groupName;
+    populateGroupSelects();
+    closeGroupModal();
+  } else if (target === 'edit') {
+    appState.editSaveGroup = groupName;
+    populateGroupSelects();
+    closeGroupModal();
+  } else if (target === 'detail') {
+    closeGroupModal();
+    await changeDetailStickerGroup(groupName);
+    const dLbl = document.getElementById('detailGroupLabel');
+    if (dLbl) dLbl.textContent = groupName;
+  }
+}
+async function promptAddGroupFromModal() {
+  const name = (prompt('新しいグループ名を入力（例：バドミントン、仕事、家族）') || '').trim();
+  if (!name || name === 'all' || name === '未分類' || appState.customGroups.includes(name)) return;
+  appState.customGroups.push(name);
+  saveMeta();
+  populateGroupSelects();
+  renderGroupBar();
+  showToast(`グループ「${name}」を追加しました`);
+  await selectGroupFromModal(name);
 }
 function setGroupFilter(g) { appState.activeGroupFilter = g; renderGroupBar(); renderPalette(); }
 function promptAddGroup() {
@@ -3208,7 +3370,7 @@ function renderPalette() {
   renderGroupBar();
   const grid = document.getElementById('stickerGrid');
   const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-  const sort = document.getElementById('sortSelect').value;
+  const sort = appState.paletteSort || 'default';
   document.getElementById('customCountBadge').textContent = appState.customStickers.length > 0 ? `(${appState.customStickers.length})` : '';
 
   let items = []; const tab = appState.paletteTab;
@@ -3471,13 +3633,33 @@ function setOutlineColor(hex, fromPicker = false) {
 }
 function updateOutlineColorUI() {
   const cur = (appState.outlineColor || '#ffffff').toLowerCase();
-  document.querySelectorAll('#outlineColorSwatches .outline-swatch').forEach(b => {
-    b.classList.toggle('active', (b.dataset.color || '').toLowerCase() === cur);
-  });
-  const picker = document.getElementById('outlineColorPicker');
-  if (picker && picker.value.toLowerCase() !== cur) picker.value = cur;
+  const dot = document.getElementById('outlineColorDot');
+  if (dot) dot.style.background = cur;
   const hexEl = document.getElementById('outlineColorHex');
   if (hexEl) hexEl.textContent = cur.toUpperCase();
+}
+function resetCutoutAndOutline() {
+  pushStudioHistory();
+  const tolEl = document.getElementById('bgTolerance');
+  if (tolEl) tolEl.value = '38';
+  updateRangeVal('bgToleranceVal', '38');
+  const pTolEl = document.getElementById('precisionBgTolerance');
+  if (pTolEl) pTolEl.value = '38';
+  const pTolVal = document.getElementById('precisionBgToleranceVal');
+  if (pTolVal) pTolVal.textContent = '38';
+
+  const shrinkEl = document.getElementById('edgeShrink');
+  if (shrinkEl) shrinkEl.value = '0';
+  updateRangeVal('edgeShrinkVal', '0px');
+
+  const outEl = document.getElementById('outlineWidth');
+  if (outEl) outEl.value = '10';
+  updateRangeVal('outlineWidthVal', '10px');
+
+  appState.outlineColor = '#ffffff';
+  updateOutlineColorUI();
+  if (appState.rawStudioImage) renderStudioPostProcess();
+  showToast('透過・フチ調整を初期値に戻しました');
 }
 function setAiMotionMode(mode) {
   appState.aiMotionMode = mode === 'grid4' ? 'grid4' : 'direct';
@@ -4461,10 +4643,15 @@ function updateColorTriggerUI() {
   initColorPresetPairs();
 }
 function openColorModal(target) {
-  appState.colorModalTarget = target === 'stroke' ? 'stroke' : 'text';
+  appState.colorModalTarget = (target === 'stroke' || target === 'outline') ? target : 'text';
   const t = getActiveTextObj();
-  const curHex = (appState.colorModalTarget === 'text' ? t.color : t.stroke).toLowerCase();
-  document.getElementById('colorModalTitle').textContent = appState.colorModalTarget === 'text' ? '文字色を選択' : 'フチ色を選択';
+  const curHex = (
+    appState.colorModalTarget === 'outline'
+      ? (appState.outlineColor || '#ffffff')
+      : (appState.colorModalTarget === 'text' ? t.color : t.stroke)
+  ).toLowerCase();
+  const titleMap = { text: '文字色を選択', stroke: 'フチ色を選択', outline: 'ダイカットフチ色を選択' };
+  document.getElementById('colorModalTitle').textContent = titleMap[appState.colorModalTarget];
   document.getElementById('modalColorNative').value = /^#[0-9a-f]{6}$/i.test(curHex) ? curHex : '#ffffff';
   document.getElementById('modalColorHexInput').value = curHex.toUpperCase();
   renderColorModalBody(curHex);
@@ -4484,10 +4671,18 @@ function renderColorModalBody(curHex) {
   `).join('');
 }
 function pickModalColor(hex) {
+  const norm = hex.toLowerCase();
   pushStudioHistory();
+  if (appState.colorModalTarget === 'outline') {
+    appState.outlineColor = norm;
+    updateOutlineColorUI();
+    closeColorModal();
+    renderStudioPostProcess();
+    return;
+  }
   const t = getActiveTextObj();
-  if (appState.colorModalTarget === 'text') t.color = hex;
-  else t.stroke = hex;
+  if (appState.colorModalTarget === 'text') t.color = norm;
+  else t.stroke = norm;
   updateColorTriggerUI();
   closeColorModal();
   renderStudioPostProcess();
@@ -4514,11 +4709,27 @@ function applyModalCustomColor() {
 function getActiveTextObj() {
   return appState.texts[appState.activeTextIdx] || appState.texts[0];
 }
+async function preloadFontTab(lang) {
+  if (!document.fonts || typeof document.fonts.load !== 'function') return;
+  const activeTxt = getActiveTextObj();
+  const userText = (activeTxt.text || '').trim();
+  const list = FONT_OPTIONS.filter(f => f.lang === lang);
+  const loads = list.map(f => {
+    const sample = userText ? userText.slice(0, 8) : f.sample;
+    const fontSpec = f.css.replace('{s}', '24').replace('{sp}', '18');
+    return document.fonts.load(fontSpec, sample).catch(() => {});
+  });
+  await Promise.allSettled(loads);
+  const modal = document.getElementById('fontModal');
+  if (modal && modal.classList.contains('open') && appState.fontModalTab === lang) {
+    renderFontModalCards();
+  }
+}
 function openFontModal() {
   const curFont = FONT_OPTIONS.find(x => x.key === getActiveTextObj().fontKey);
-  if (curFont) switchFontModalTab(curFont.lang);
-  else renderFontModalCards();
+  const targetLang = curFont ? curFont.lang : (appState.fontModalTab || 'ja');
   document.getElementById('fontModal').classList.add('open');
+  switchFontModalTab(targetLang);
 }
 function closeFontModal() { document.getElementById('fontModal').classList.remove('open'); }
 function switchFontModalTab(lang) {
@@ -4527,6 +4738,7 @@ function switchFontModalTab(lang) {
   document.getElementById('fontTabZh').classList.toggle('active', lang === 'zh');
   document.getElementById('fontTabEn').classList.toggle('active', lang === 'en');
   renderFontModalCards();
+  preloadFontTab(lang);
 }
 function renderFontModalCards() {
   const grid = document.getElementById('fontCardGrid');
@@ -4537,9 +4749,10 @@ function renderFontModalCards() {
     const active = f.key === activeTxt.fontKey;
     const sample = userText ? userText.slice(0, 8) : f.sample;
     const fsize = f.key === 'pixelen' ? '0.95rem' : '1.3rem';
+    const safeFamily = f.family.replace(/"/g, "'");
     return `
       <div class="font-card ${active ? 'active' : ''}" onclick="selectStudioFont('${f.key}')">
-        <div class="font-card-sample" style="font-family:${f.family}; font-size:${fsize};">${escapeHtml(sample)}</div>
+        <div class="font-card-sample" style="font-family:${safeFamily}; font-size:${fsize};">${escapeHtml(sample)}</div>
         <div class="font-card-name">${escapeHtml(f.name)}</div>
       </div>`;
   }).join('');
@@ -4550,6 +4763,13 @@ function selectStudioFont(key) {
   updateSelectedFontPreview();
   closeFontModal();
   renderStudioPostProcess();
+  const f = FONT_OPTIONS.find(x => x.key === key);
+  if (f && document.fonts && typeof document.fonts.load === 'function') {
+    const fontSpec = f.css.replace('{s}', '48').replace('{sp}', '32');
+    document.fonts.load(fontSpec, getActiveTextObj().text || f.sample)
+      .then(() => { if (appState.rawStudioImage) renderStudioPostProcess(); })
+      .catch(() => {});
+  }
 }
 function updateSelectedFontPreview() {
   const f = FONT_OPTIONS.find(x => x.key === getActiveTextObj().fontKey) || FONT_OPTIONS[0];
@@ -4586,7 +4806,7 @@ async function exportEditModalGif() { showToast('透過GIFを生成中…'); dow
 async function saveFromEditModal() {
   const canvas = document.getElementById('editCanvas');
   const label = document.getElementById('editTextInput').value.trim() || appState.editingPreset.ja;
-  const group = document.getElementById('editSaveGroup').value || '未分類';
+  const group = appState.editSaveGroup || '未分類';
   const item = { id: 'c_' + Date.now(), label, group, tags: '文字カスタム ' + label, dataUrl: canvas.toDataURL('image/png'), createdAt: Date.now() };
   await dbPut(item); appState.customStickers.unshift(item);
   updateStatsUI(); renderPalette(); closeEditModal();
@@ -4613,7 +4833,8 @@ async function openDetailModal(e, id, type) {
   if (type === 'custom') {
     populateGroupSelects();
     document.getElementById('detailNameInput').value = item.label || '';
-    document.getElementById('detailGroupSelect').value = item.group || '未分類';
+    const dLbl = document.getElementById('detailGroupLabel');
+    if (dLbl) dLbl.textContent = item.group || '未分類';
     nameRow.style.display = 'flex';
     grpRow.style.display = 'flex';
     document.getElementById('detailDeleteBtn').style.display = 'inline-flex';
@@ -4639,7 +4860,11 @@ async function renameDetailSticker() {
 }
 async function changeDetailStickerGroup(newGroup) {
   const item = appState.detailItem; if (!item || item.type !== 'custom') return;
-  item.raw.group = newGroup; await dbPut(item.raw); renderPalette(); showToast(`グループを「${newGroup}」に変更しました`);
+  item.group = newGroup;
+  item.raw.group = newGroup;
+  await dbPut(item.raw);
+  renderPalette();
+  showToast(`グループを「${newGroup}」に変更しました`);
 }
 async function detailAction(act) {
   const item = appState.detailItem; if (!item) return;
@@ -4652,7 +4877,7 @@ async function detailAction(act) {
   if (act === 'to_studio') {
     pushStudioHistory();
     await loadImageObjIntoStudio(await loadImage(item.dataUrl), false);
-    closeDetailModal(); switchView('studio'); showToast('編集スタジオに読み込みました'); return;
+    closeDetailModal(); switchView('studio'); switchStudioSource('edit', true); showToast('「編集/仕上げ」タブに読み込みました'); return;
   }
   if (act === 'gif_download' || act === 'gif_share') {
     showToast('透過GIFを生成中…');
@@ -4885,12 +5110,34 @@ function clearStudioImage() {
 /* ==========================================================================
    9. STUDIO: CHIPS, PHOTO UPLOAD, 2-STEP IDENTITY AI CONVERT, AI GENERATION
    ========================================================================== */
-function switchStudioSource(mode) {
-  document.getElementById('subtabAiBtn').classList.toggle('active', mode === 'ai');
-  document.getElementById('subtabPhotoBtn').classList.toggle('active', mode === 'photo');
-  document.getElementById('studioSourceAi').style.display = mode === 'ai' ? 'block' : 'none';
-  document.getElementById('studioSourcePhoto').style.display = mode === 'photo' ? 'block' : 'none';
-  document.getElementById('photoApiKeyWarn').style.display = (!appState.apiKey && mode === 'photo') ? 'block' : 'none';
+function switchStudioSource(mode, scrollTop = false) {
+  const target = (mode === 'photo' || mode === 'edit') ? mode : 'ai';
+  if (target !== 'edit' && appState.animPlaying) {
+    stopAnimPreview();
+    if (appState.rawStudioImage) renderStudioPostProcess();
+  }
+  appState.studioTab = target;
+  document.getElementById('subtabAiBtn').classList.toggle('active', target === 'ai');
+  document.getElementById('subtabPhotoBtn').classList.toggle('active', target === 'photo');
+  const editBtn = document.getElementById('subtabEditBtn');
+  if (editBtn) editBtn.classList.toggle('active', target === 'edit');
+
+  const sourcePanel = document.getElementById('studioSourcePanel');
+  if (sourcePanel) sourcePanel.style.display = (target === 'ai' || target === 'photo') ? 'block' : 'none';
+  document.getElementById('studioSourceAi').style.display = target === 'ai' ? 'block' : 'none';
+  document.getElementById('studioSourcePhoto').style.display = target === 'photo' ? 'block' : 'none';
+
+  const editorPanel = document.getElementById('studioEditorPanel');
+  if (editorPanel) editorPanel.style.display = target === 'edit' ? 'block' : 'none';
+
+  const apiWarn = document.getElementById('apiKeyWarn');
+  if (apiWarn) apiWarn.style.display = (!appState.apiKey && target === 'ai') ? 'block' : 'none';
+  const photoApiWarn = document.getElementById('photoApiKeyWarn');
+  if (photoApiWarn) photoApiWarn.style.display = (!appState.apiKey && target === 'photo') ? 'block' : 'none';
+
+  if (scrollTop) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 function setPhotoConvertSource(srcKey) {
@@ -5095,7 +5342,7 @@ async function convertPhotoWithAi() {
         || appState.selectedPhotoAiIds.has('anime')
         || appState.selectedPhotoAiIds.has('chibi'));
     await loadImageObjIntoStudio(newImg, shouldAutoBg);
-    scrollToStudioPreviewOnMobile();
+    switchStudioSource('edit', true);
     showToast('AI変換が完了しました！（気に入らなければ「戻す」で元に戻せます）');
   } catch (err) {
     console.error(err);
@@ -5184,7 +5431,7 @@ async function regeneratePhotoSameTaste() {
     const prevBgRemove = document.getElementById('bgRemoveToggle').checked;
     const shouldAutoBg = isSceneryNoCutout ? false : prevBgRemove;
     await loadImageObjIntoStudio(newImg, shouldAutoBg);
-    scrollToStudioPreviewOnMobile();
+    switchStudioSource('edit', true);
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
   } catch (err) {
     console.error(err);
@@ -5324,7 +5571,8 @@ async function handlePhotoUpload(e) {
     appState.originalPhotoName = file.name;
     updatePhotoFileNameUI();
     await loadImageObjIntoStudio(img, false);
-    showToast('下の編集スタジオに読み込みました！');
+    switchStudioSource('edit', true);
+    showToast('「編集/仕上げ」タブに読み込みました！');
   } catch (err) { alert('読み込みエラー: ' + err.message); }
   finally { loading.classList.remove('active'); e.target.value = ''; }
 }
@@ -5421,7 +5669,7 @@ async function generateAiSticker() {
 
     pushStudioHistory();
     await loadImageObjIntoStudio(img, true);
-    scrollToStudioPreviewOnMobile();
+    switchStudioSource('edit', true);
     showToast('スタンプを生成しました');
   } catch (err) { showToast('AI生成エラー: ' + err.message); }
   finally { loading.classList.remove('active'); setAiBusyState(false); }
@@ -5502,7 +5750,7 @@ async function regenerateSameTasteSticker() {
 
     pushStudioHistory();
     await loadImageObjIntoStudio(img, true);
-    scrollToStudioPreviewOnMobile();
+    switchStudioSource('edit', true);
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
   } catch (err) {
     showToast('AI再生成エラー: ' + err.message);
@@ -5726,7 +5974,9 @@ function syncTextControlsFromState() {
   document.getElementById('textTab0').classList.toggle('active', idx === 0);
   document.getElementById('textTab1').classList.toggle('active', idx === 1);
   document.getElementById('studioOverlayText').value = t.text;
-  document.getElementById('studioTextDir').value = t.dir;
+  document.querySelectorAll('#studioTextDirSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.dir === (t.dir || 'h'));
+  });
   document.getElementById('studioTextSize').value = t.size;
   updateRangeVal('studioTextSizeVal', t.size);
   document.getElementById('studioTextRot').value = t.rot;
@@ -5735,10 +5985,19 @@ function syncTextControlsFromState() {
   updateColorTriggerUI();
 }
 
+function setActiveTextDir(dir) {
+  const nextDir = dir === 'v' ? 'v' : 'h';
+  const t = getActiveTextObj();
+  if (t.dir === nextDir) return;
+  pushStudioHistory();
+  t.dir = nextDir;
+  syncTextControlsFromState();
+  renderStudioPostProcess();
+}
+
 function onActiveTextFieldInput() {
   const t = getActiveTextObj();
   t.text = document.getElementById('studioOverlayText').value;
-  t.dir = document.getElementById('studioTextDir').value;
   renderStudioPostProcess();
 }
 function onActiveTextSliderInput() {
@@ -5930,7 +6189,14 @@ function applyMagicWandAt(px, py) {
 
 function initCanvasPointerEvents() {
   const canvas = document.getElementById('studioCanvas');
-  let isDown = false, lastPt = null;
+  const activePointers = new Map();
+  let isDown = false;
+  let isPinching = false;
+  let lastPt = null;
+  let prevPinchDist = 0;
+  let prevPinchMid = null;
+  let historyPushedForGesture = false;
+
   const getPt = (e) => {
     const r = canvas.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * 512, y: ((e.clientY - r.top) / r.height) * 512 };
@@ -5946,29 +6212,82 @@ function initCanvasPointerEvents() {
   canvas.addEventListener('pointerdown', (e) => {
     if (!appState.rawStudioImage) return;
     e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
     if (appState.animPlaying) stopAnimPreview();
-    const pt = getPt(e); lastPt = pt;
-    pushStudioHistory();
-    if (appState.canvasTool === 'wand') {
-      applyMagicWandAt(pt.x, pt.y);
+    const pt = getPt(e);
+    activePointers.set(e.pointerId, pt);
+
+    if (activePointers.size === 2 && appState.canvasTool === 'img_move') {
+      if (!historyPushedForGesture) {
+        pushStudioHistory();
+        historyPushedForGesture = true;
+      }
+      isDown = false;
+      isPinching = true;
+      lastPt = null;
+      const pts = Array.from(activePointers.values());
+      prevPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      prevPinchMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
       return;
     }
-    isDown = true;
-    if (appState.canvasTool === 'erase' || appState.canvasTool === 'restore') paintBrush(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
-    else if (appState.canvasTool === 'move') {
-      const activeTxt = getActiveTextObj();
-      if (activeTxt.text.trim()) {
-        activeTxt.x = pt.x; activeTxt.y = pt.y; renderStudioPostProcess();
+
+    if (activePointers.size === 1) {
+      if (!historyPushedForGesture) {
+        pushStudioHistory();
+        historyPushedForGesture = true;
+      }
+      lastPt = pt;
+      if (appState.canvasTool === 'wand') {
+        applyMagicWandAt(pt.x, pt.y);
+        activePointers.delete(e.pointerId);
+        historyPushedForGesture = false;
+        return;
+      }
+      isDown = true;
+      isPinching = false;
+      if (appState.canvasTool === 'erase' || appState.canvasTool === 'restore') paintBrush(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
+      else if (appState.canvasTool === 'move') {
+        const activeTxt = getActiveTextObj();
+        if (activeTxt.text.trim()) {
+          activeTxt.x = pt.x; activeTxt.y = pt.y; renderStudioPostProcess();
+        }
       }
     }
   });
+
   window.addEventListener('pointermove', (e) => {
-    if (!isDown || !appState.rawStudioImage) return;
+    if (!appState.rawStudioImage || !activePointers.has(e.pointerId)) return;
     const pt = getPt(e);
+    activePointers.set(e.pointerId, pt);
+
+    if (activePointers.size >= 2 && appState.canvasTool === 'img_move') {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (prevPinchDist > 4 && prevPinchMid) {
+        const nextScale = Math.max(0.3, Math.min(1.8, appState.imgScale * (dist / prevPinchDist)));
+        appState.imgScale = nextScale;
+        appState.imgOffsetX += (mid.x - prevPinchMid.x);
+        appState.imgOffsetY += (mid.y - prevPinchMid.y);
+        const pct = Math.round(nextScale * 100);
+        const scaleRange = document.getElementById('imgScaleRange');
+        if (scaleRange) scaleRange.value = pct;
+        updateRangeVal('imgScaleVal', pct + '%');
+        renderStudioPostProcess();
+      }
+      prevPinchDist = dist;
+      prevPinchMid = mid;
+      return;
+    }
+
+    if (!isDown || isPinching || !lastPt) return;
     if (appState.canvasTool === 'img_move') {
-      appState.imgOffsetX += (pt.x - lastPt.x); appState.imgOffsetY += (pt.y - lastPt.y); renderStudioPostProcess();
-    } else if (appState.canvasTool === 'erase' || appState.canvasTool === 'restore') paintBrush(lastPt, pt);
-    else if (appState.canvasTool === 'move') {
+      appState.imgOffsetX += (pt.x - lastPt.x);
+      appState.imgOffsetY += (pt.y - lastPt.y);
+      renderStudioPostProcess();
+    } else if (appState.canvasTool === 'erase' || appState.canvasTool === 'restore') {
+      paintBrush(lastPt, pt);
+    } else if (appState.canvasTool === 'move') {
       const activeTxt = getActiveTextObj();
       if (activeTxt.text.trim()) {
         activeTxt.x = pt.x; activeTxt.y = pt.y; renderStudioPostProcess();
@@ -5976,7 +6295,28 @@ function initCanvasPointerEvents() {
     }
     lastPt = pt;
   });
-  window.addEventListener('pointerup', () => { isDown = false; lastPt = null; });
+
+  const endPointer = (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) {
+      prevPinchDist = 0;
+      prevPinchMid = null;
+      if (activePointers.size === 1 && isPinching && appState.canvasTool === 'img_move') {
+        lastPt = Array.from(activePointers.values())[0];
+        isPinching = false;
+        isDown = true;
+      }
+    }
+    if (activePointers.size === 0) {
+      isDown = false;
+      isPinching = false;
+      lastPt = null;
+      historyPushedForGesture = false;
+    }
+  };
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
 }
 
 /* --- Edge Shrink (Alpha Erosion 1-3px) --- */
@@ -6344,7 +6684,7 @@ async function saveStudioSticker() {
   const t0 = (appState.texts[0].text || '').trim();
   const t1 = (appState.texts[1].text || '').trim();
   const promptTxt = document.getElementById('aiPromptInput').value.trim();
-  const group = document.getElementById('studioSaveGroup').value || '未分類';
+  const group = appState.studioSaveGroup || '未分類';
   const label = t0 || t1 || (promptTxt ? promptTxt.slice(0, 14) : 'マイスタンプ');
   const item = { id: 'st_' + Date.now(), label, group, tags: `${t0} ${t1} ${promptTxt} ${group}`.trim(), dataUrl: canvas.toDataURL('image/png'), createdAt: Date.now() };
   await dbPut(item); appState.customStickers.unshift(item);
@@ -6507,6 +6847,8 @@ async function initApp() {
 
   document.getElementById('apiKeyInput').value = appState.apiKey;
   updateOutputSizeBtnUI();
+  updateSortTriggerUI();
+  switchStudioSource('ai');
   updateAnimTriggerUI();
   updateAiMotionModeUI();
   updateClipShapeUI();
