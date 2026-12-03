@@ -1763,8 +1763,12 @@
       <div id="animCardGrid" class="choice-card-grid"></div>
     </div>
     <div id="animTabAi" style="display:none;">
-      <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px; line-height:1.45; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
-        現在のイラストをもとに、AIが1回のAPI呼び出しで4コマ（2×2スプライト）の動きを生成し、透過・白フチ・文字を重ねたアニメーションGIFにします。
+      <div id="aiMotionModeSegment" class="segment-2" style="margin-top:0; margin-bottom:7px;">
+        <button type="button" data-mode="direct" class="active" onclick="setAiMotionMode('direct')">ピタ止め部分アニメ（推奨）</button>
+        <button type="button" data-mode="grid4" onclick="setAiMotionMode('grid4')">4コマ連続（全身・手振り）</button>
+      </div>
+      <div id="aiMotionModeDesc" style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px; line-height:1.45; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+        元画像をそのまま基準とし、変化後のピーク姿だけをフル解像度で1枚編集生成します。ウインク・笑顔など表情変化に最適で、外枠や輪郭がブレません。
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
         <span style="font-size:0.72rem; font-weight:700; color:var(--text-muted);">動きプリセット（任意・再タップで解除）</span>
@@ -1775,7 +1779,7 @@
       <textarea id="aiMotionCustomPrompt" class="form-textarea" style="min-height:48px; margin-bottom:9px;" oninput="onAiMotionCustomInput()" placeholder="例：にっこり手を振りながらウインクする、湯気がふわふわ立ち上る 等"></textarea>
       <div id="aiMotionCustomModeHint" style="display:none; font-size:0.71rem; color:#38bdf8; font-weight:700; margin:-4px 0 8px;">※自由指定のみを使用します（プリセット指示は一切含まれません）</div>
       <button type="button" id="generateAiMotionBtn" class="btn btn-primary btn-full" onclick="generateAiMotionFrames()">
-        🎬 AIで4コマ動きを生成（API 1回）
+        🎬 AIでピタ止めアニメを生成（API 1回）
       </button>
       <button type="button" id="useExistingAiMotionBtn" class="btn btn-secondary btn-full btn-sm" style="margin-top:7px; display:none;" onclick="applyExistingAiMotion()">
         生成済みのAIモーション（4コマ）を再適用
@@ -2376,6 +2380,7 @@ let appState = {
   aiMotionRawAlignedFrames: [],
   aiMotionStabilizedFrames: [],
   aiMotionLockStatic: true,
+  aiMotionMode: 'direct',
   selectedAiMotionId: 'wave',
   animModalTab: 'simple',
   studioBgMode: 'transparent',
@@ -3474,13 +3479,38 @@ function updateOutlineColorUI() {
   const hexEl = document.getElementById('outlineColorHex');
   if (hexEl) hexEl.textContent = cur.toUpperCase();
 }
+function setAiMotionMode(mode) {
+  appState.aiMotionMode = mode === 'grid4' ? 'grid4' : 'direct';
+  updateAiMotionModeUI();
+}
+function updateAiMotionModeUI() {
+  const mode = appState.aiMotionMode === 'grid4' ? 'grid4' : 'direct';
+  document.querySelectorAll('#aiMotionModeSegment button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  const desc = document.getElementById('aiMotionModeDesc');
+  if (desc) {
+    desc.textContent = mode === 'direct'
+      ? '元画像をそのまま基準とし、変化後のピーク姿だけをフル解像度で1枚編集生成します。ウインク・笑顔など表情変化に最適で、外枠や輪郭がブレません。'
+      : '現在のイラストをもとに、AIが1回のAPI呼び出しで4コマ（2×2スプライト）の動きを生成し、透過・白フチ・文字を重ねたアニメーションGIFにします。';
+  }
+  const btn = document.getElementById('generateAiMotionBtn');
+  if (btn && !appState.isAiBusy) {
+    btn.textContent = mode === 'direct'
+      ? '🎬 AIでピタ止めアニメを生成（API 1回）'
+      : '🎬 AIで4コマ動きを生成（API 1回）';
+  }
+}
 function switchAnimModalTab(tab) {
   appState.animModalTab = tab === 'ai' ? 'ai' : 'simple';
   document.getElementById('animTabSimpleBtn').classList.toggle('active', appState.animModalTab === 'simple');
   document.getElementById('animTabAiBtn').classList.toggle('active', appState.animModalTab === 'ai');
   document.getElementById('animTabSimple').style.display = appState.animModalTab === 'simple' ? 'block' : 'none';
   document.getElementById('animTabAi').style.display = appState.animModalTab === 'ai' ? 'block' : 'none';
-  if (appState.animModalTab === 'ai') renderAiMotionCards();
+  if (appState.animModalTab === 'ai') {
+    updateAiMotionModeUI();
+    renderAiMotionCards();
+  }
 }
 function openAnimModal() {
   renderAnimModalCards();
@@ -3638,14 +3668,16 @@ async function splitSpriteSheet2x2(sheetImg) {
     splitY = Math.floor(H / 2);
   }
 
-  // Trim both interior divider seams and outer 4 edges (4px) to eliminate AI-drawn thin frame/bottom border lines
+  // Trim both interior divider seams and outer 4 edges (4px), and enforce identical cropW x cropH across all 4 quadrants
   const inset = Math.min(3, Math.max(2, Math.round(Math.min(W, H) * 0.003)));
   const outer = Math.min(4, Math.max(2, Math.floor(Math.min(W, H) * 0.005)));
+  const cropW = Math.max(16, Math.min(splitX - inset - outer, W - splitX - inset - outer));
+  const cropH = Math.max(16, Math.min(splitY - inset - outer, H - splitY - inset - outer));
   const rects = [
-    { x: outer,          y: outer,          w: Math.max(16, splitX - inset - outer),     h: Math.max(16, splitY - inset - outer) },
-    { x: splitX + inset, y: outer,          w: Math.max(16, W - splitX - inset - outer), h: Math.max(16, splitY - inset - outer) },
-    { x: outer,          y: splitY + inset, w: Math.max(16, splitX - inset - outer),     h: Math.max(16, H - splitY - inset - outer) },
-    { x: splitX + inset, y: splitY + inset, w: Math.max(16, W - splitX - inset - outer), h: Math.max(16, H - splitY - inset - outer) }
+    { x: outer,          y: outer,          w: cropW, h: cropH },
+    { x: splitX + inset, y: outer,          w: cropW, h: cropH },
+    { x: outer,          y: splitY + inset, w: cropW, h: cropH },
+    { x: splitX + inset, y: splitY + inset, w: cropW, h: cropH }
   ];
 
   const frames = [];
@@ -4068,7 +4100,7 @@ function boxBlurFloatMask(src, w, h, radius) {
   return dst;
 }
 
-function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 36, erodeRadius = 2, dilateRadius = 8, featherRadius = 9) {
+function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 30, erodeRadius = 1, dilateRadius = 6, featherRadius = 7) {
   const total = w * h;
   const raw = new Uint8Array(total);
   const borderLock = 5;
@@ -4105,7 +4137,7 @@ function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 36, erodeR
 }
 
 async function stabilizeAiMotionFrames(alignedFrames) {
-  if (!Array.isArray(alignedFrames) || alignedFrames.length !== 4) return alignedFrames;
+  if (!Array.isArray(alignedFrames) || alignedFrames.length < 2) return alignedFrames;
   const S = 512;
 
   const baseCanvas = document.createElement('canvas');
@@ -4126,7 +4158,7 @@ async function stabilizeAiMotionFrames(alignedFrames) {
     wctx.drawImage(alignedFrames[i], 0, 0, S, S);
     const curData = wctx.getImageData(0, 0, S, S).data;
 
-    const mask = buildMotionFeatherMask(baseData, curData, S, S, 36, 2, 8, 9);
+    const mask = buildMotionFeatherMask(baseData, curData, S, S, 30, 1, 6, 7);
     const outImgData = wctx.createImageData(S, S);
     const out = outImgData.data;
 
@@ -4159,6 +4191,31 @@ async function stabilizeAiMotionFrames(alignedFrames) {
   return stabilized;
 }
 
+async function alignSingleFrameToRef(baseNorm, tgtNorm, S = 512) {
+  const half = S / 2;
+  const ref128 = buildFeatureMap(baseNorm.canvas, 128, 1);
+  const ref256 = buildFeatureMap(baseNorm.canvas, 256, 0);
+  const tgt128 = buildFeatureMap(tgtNorm.canvas, 128, 1);
+  const tgt256 = buildFeatureMap(tgtNorm.canvas, 256, 0);
+  await new Promise(r => setTimeout(r, 0));
+  const { scale, dx512, dy512 } = registerFrameToRef(ref128, ref256, tgt128, tgt256);
+
+  const out = document.createElement('canvas');
+  out.width = S; out.height = S;
+  const octx = out.getContext('2d');
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  octx.fillStyle = baseNorm.bgCss;
+  octx.fillRect(0, 0, S, S);
+  octx.save();
+  octx.translate(half + dx512, half + dy512);
+  octx.scale(scale, scale);
+  octx.translate(-half, -half);
+  octx.drawImage(tgtNorm.canvas, 0, 0);
+  octx.restore();
+  return await loadImage(out.toDataURL('image/png'));
+}
+
 async function generateAiMotionFrames() {
   if (appState.isAiBusy) return;
   if (!appState.rawStudioImage) return showToast('先にスタジオへ画像を読み込んでください');
@@ -4174,6 +4231,7 @@ async function generateAiMotionFrames() {
     return showToast('動きのプリセットを選ぶか、自由指定を入力してください');
   }
   const motionDesc = customText ? customText : preset.prompt;
+  const isDirectMode = (appState.aiMotionMode !== 'grid4');
 
   // Detect if current studio image has chroma-green background
   const c = document.createElement('canvas');
@@ -4202,24 +4260,33 @@ async function generateAiMotionFrames() {
     }
   }
 
-  const prompt = [
-    'Create a SINGLE square 2x2 animation sprite sheet (4 equal quadrants arranged in 2 rows x 2 columns: top-left = frame 1, top-right = frame 2, bottom-left = frame 3, bottom-right = frame 4) based strictly on the attached sticker illustration.',
-    `ANIMATION ACTION: Animate the subject smoothly in a seamless 4-frame loop performing this motion: ${motionDesc}.`,
-    ...winkRules,
-    "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., winking, waving hand, steam).",
-    "ZERO camera zoom, ZERO scale change, ZERO framing shift. The subject's head height and torso width MUST be the exact same pixel size across all 4 quadrants.",
-    'Treat all 4 panels as a locked-camera tripod shot. Copy the exact same head size, shoulder width, and framing across all 4 panels pixel-for-pixel, changing ONLY the moving parts requested in ANIMATION ACTION.',
-    'STATIC LOCK RULE: Every single part NOT explicitly mentioned in ANIMATION ACTION (such as hair strands, face outline, nose, clothes folds, ears, accessories, pets, and outer silhouette) MUST remain 100% FROZEN and PIXEL-IDENTICAL to Frame 1. Do NOT redraw or shift unmentioned parts.',
-    'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping.',
-    `CRITICAL SPRITE SHEET LAYOUT RULES: The entire image MUST be divided invisibly into 4 exact equal quadrants with ZERO grid lines, ZERO dividing lines, ZERO borders, ZERO frames, ZERO numbers, ZERO labels, and ZERO text. Fill the entire background uniformly with ${bgSpec} with ZERO shadows or gradients.`
-  ].join(' ');
+  const prompt = isDirectMode
+    ? [
+        `Edit ONLY the requested part of this exact sticker illustration to show the peak moment of this action: ${motionDesc}.`,
+        'CRITICAL SINGLE-IMAGE EDIT RULE: Output a SINGLE image (NOT a 2x2 grid, NOT multiple panels, NOT a sprite sheet). Keep the EXACT same framing, camera zoom, crop, background color, face contour, hair, clothes, pets, accessories, and every unmentioned part 100% IDENTICAL pixel-for-pixel to the attached image. ONLY modify the specific part needed for the action.',
+        ...winkRules,
+        `Fill the background uniformly with ${bgSpec} with ZERO shadows, ZERO gradients, ZERO borders, and ZERO text.`
+      ].join(' ')
+    : [
+        'Create a SINGLE square 2x2 animation sprite sheet (4 equal quadrants arranged in 2 rows x 2 columns: top-left = frame 1, top-right = frame 2, bottom-left = frame 3, bottom-right = frame 4) based strictly on the attached sticker illustration.',
+        `ANIMATION ACTION: Animate the subject smoothly in a seamless 4-frame loop performing this motion: ${motionDesc}.`,
+        ...winkRules,
+        "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., winking, waving hand, steam).",
+        "ZERO camera zoom, ZERO scale change, ZERO framing shift. The subject's head height and torso width MUST be the exact same pixel size across all 4 quadrants.",
+        'Treat all 4 panels as a locked-camera tripod shot. Copy the exact same head size, shoulder width, and framing across all 4 panels pixel-for-pixel, changing ONLY the moving parts requested in ANIMATION ACTION.',
+        'STATIC LOCK RULE: Every single part NOT explicitly mentioned in ANIMATION ACTION (such as hair strands, face outline, nose, clothes folds, ears, accessories, pets, and outer silhouette) MUST remain 100% FROZEN and PIXEL-IDENTICAL to Frame 1. Do NOT redraw or shift unmentioned parts.',
+        'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping.',
+        `CRITICAL SPRITE SHEET LAYOUT RULES: The entire image MUST be divided invisibly into 4 exact equal quadrants with ZERO grid lines, ZERO dividing lines, ZERO borders, ZERO frames, ZERO numbers, ZERO labels, and ZERO text. Fill the entire background uniformly with ${bgSpec} with ZERO shadows or gradients.`
+      ].join(' ');
 
-  setAiBusyState(true, 'generateAiMotionBtn', '4コマ生成中…');
+  setAiBusyState(true, 'generateAiMotionBtn', isDirectMode ? 'ピタ止め生成中…' : '4コマ生成中…');
   closeAnimModal();
   const loading = document.getElementById('studioLoading');
   const loadingText = document.getElementById('studioLoadingText');
   loading.classList.add('active');
-  loadingText.textContent = 'AIモーション（4コマ）を生成・位置合わせ中…';
+  loadingText.textContent = isDirectMode
+    ? 'ピタ止め部分アニメ（単一画像編集）を生成・位置合わせ中…'
+    : 'AIモーション（4コマ）を生成・位置合わせ中…';
 
   try {
     const modelId = appState.selectedModelId;
@@ -4229,7 +4296,7 @@ async function generateAiMotionFrames() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: prompt }] }],
-        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: 0.4 }
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: isDirectMode ? 0.35 : 0.4 }
       })
     });
     const data = await resp.json();
@@ -4244,10 +4311,31 @@ async function generateAiMotionFrames() {
     }
     if (!imgPart) throw new Error('アニメーション画像が返されませんでした。別の動きでお試しください。');
     const mime = imgPart.mimeType || imgPart.mime_type || 'image/png';
-    const sheetImg = await loadImage(`data:${mime};base64,${imgPart.data}`);
-    const rawFrames = await splitSpriteSheet2x2(sheetImg);
-    const alignedFrames = await alignAiMotionFrames(rawFrames);
-    const stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames);
+    const returnedImg = await loadImage(`data:${mime};base64,${imgPart.data}`);
+
+    let alignedFrames;
+    let stabilizedFrames;
+
+    if (isDirectMode) {
+      const normBaseObj = normalizeAiMotionFrame(appState.rawStudioImage, 512);
+      const normBase = await loadImage(normBaseObj.canvas.toDataURL('image/png'));
+      const normPeakObj = normalizeAiMotionFrame(returnedImg, 512);
+      const alignedPeak = await alignSingleFrameToRef(normBaseObj, normPeakObj, 512);
+      const lockedPair = await stabilizeAiMotionFrames([normBase, alignedPeak]);
+      const lockedPeak = lockedPair[1];
+
+      const isBlinkOrWink = /ウインク|ウィンク|wink|まばたき|blink/i.test(motionDesc);
+      alignedFrames = isBlinkOrWink
+        ? [normBase, normBase, alignedPeak, normBase]
+        : [normBase, normBase, alignedPeak, alignedPeak];
+      stabilizedFrames = isBlinkOrWink
+        ? [normBase, normBase, lockedPeak, normBase]
+        : [normBase, normBase, lockedPeak, lockedPeak];
+    } else {
+      const rawFrames = await splitSpriteSheet2x2(returnedImg);
+      alignedFrames = await alignAiMotionFrames(rawFrames);
+      stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames);
+    }
 
     appState.genCount += 1;
     appState.estCost += (appState.models.find(m => m.id === modelId)?.estCost || 0.035);
@@ -4261,13 +4349,16 @@ async function generateAiMotionFrames() {
     updateAnimTriggerUI();
     startAnimPreview();
     scrollToStudioPreviewOnMobile();
-    showToast('AIモーション（4コマ・静止領域ロック済）を生成しました！');
+    showToast(isDirectMode
+      ? 'ピタ止め部分アニメ（元画像基準・静止部ロック済）を生成しました！'
+      : 'AIモーション（4コマ・静止領域ロック済）を生成しました！');
   } catch (err) {
     console.error(err);
     showToast('AIモーション生成エラー: ' + err.message);
   } finally {
     loading.classList.remove('active');
     setAiBusyState(false);
+    updateAiMotionModeUI();
   }
 }
 
@@ -6332,6 +6423,7 @@ async function initApp() {
   document.getElementById('apiKeyInput').value = appState.apiKey;
   updateOutputSizeBtnUI();
   updateAnimTriggerUI();
+  updateAiMotionModeUI();
   updateClipShapeUI();
   updateOutlineColorUI();
   updatePhotoFileNameUI();
