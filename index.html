@@ -551,10 +551,13 @@
 
   /* Animation Speed & Ping-Pong Sub-bar */
   .anim-sub-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; background: var(--bg); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 6px 10px; background: var(--bg); border: 1px solid var(--border);
     border-radius: 8px; padding: 6px 9px; margin-top: -3px; margin-bottom: 8px;
     transition: opacity 0.15s; min-width: 0;
+  }
+  .anim-toggle-group {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   }
   .anim-sub-bar.is-disabled {
     opacity: 0.42; pointer-events: none;
@@ -1542,10 +1545,16 @@
             <button type="button" data-speed="normal" class="active" onclick="setAnimSpeed('normal')">標準</button>
             <button type="button" data-speed="fast" onclick="setAnimSpeed('fast')">速い</button>
           </div>
-          <label class="anim-pingpong-toggle" title="1→2→3→4→3→2 の往復ループで再生・書き出し">
-            <input type="checkbox" id="animPingPongToggle" disabled onchange="setAnimPingPong(this.checked)">
-            <span>往復ループ</span>
-          </label>
+          <div class="anim-toggle-group">
+            <label class="anim-pingpong-toggle" title="1→2→3→4→3→2 の往復ループで再生・書き出し">
+              <input type="checkbox" id="animPingPongToggle" disabled onchange="setAnimPingPong(this.checked)">
+              <span>往復ループ</span>
+            </label>
+            <label id="animLockStaticWrap" class="anim-pingpong-toggle" style="display:none;" title="動いていない顔輪郭・髪・服などを1コマ目に完全固定してボイリングを防止します">
+              <input type="checkbox" id="animLockStaticToggle" checked disabled onchange="setAiMotionLockStatic(this.checked)">
+              <span>静止部を固定</span>
+            </label>
+          </div>
         </div>
 
         <!-- Single-Row Header: Text Decoration + Position Reset -->
@@ -2364,6 +2373,9 @@ let appState = {
   originalPhotoName: '',
   rawStudioImage: null,
   aiMotionFrames: [],
+  aiMotionRawAlignedFrames: [],
+  aiMotionStabilizedFrames: [],
+  aiMotionLockStatic: true,
   selectedAiMotionId: 'wave',
   animModalTab: 'simple',
   studioBgMode: 'transparent',
@@ -3306,6 +3318,7 @@ function updateAnimTriggerUI() {
 }
 function updateAnimSubBarUI() {
   const enabled = !!(appState.animType && appState.animType !== 'none');
+  const isAiMotion = appState.animType === 'ai_motion' && appState.aiMotionFrames.length === 4;
   const bar = document.getElementById('animSubBar');
   if (bar) bar.classList.toggle('is-disabled', !enabled);
   document.querySelectorAll('#animSubBar .anim-speed-group button').forEach(b => {
@@ -3317,6 +3330,35 @@ function updateAnimSubBarUI() {
     pp.checked = !!appState.animPingPong;
     pp.disabled = !enabled;
   }
+  const lockWrap = document.getElementById('animLockStaticWrap');
+  const lockChk = document.getElementById('animLockStaticToggle');
+  if (lockWrap) lockWrap.style.display = isAiMotion ? 'inline-flex' : 'none';
+  if (lockChk) {
+    lockChk.checked = !!appState.aiMotionLockStatic;
+    lockChk.disabled = !isAiMotion;
+  }
+}
+async function applyAiMotionLockState() {
+  if (appState.aiMotionRawAlignedFrames.length !== 4) return;
+  if (appState.aiMotionLockStatic) {
+    if (appState.aiMotionStabilizedFrames.length !== 4) {
+      appState.aiMotionStabilizedFrames = await stabilizeAiMotionFrames(appState.aiMotionRawAlignedFrames);
+    }
+    appState.aiMotionFrames = appState.aiMotionStabilizedFrames;
+  } else {
+    appState.aiMotionFrames = appState.aiMotionRawAlignedFrames;
+  }
+}
+async function setAiMotionLockStatic(val) {
+  const nextVal = !!val;
+  if (appState.aiMotionLockStatic === nextVal) return;
+  pushStudioHistory();
+  appState.aiMotionLockStatic = nextVal;
+  await applyAiMotionLockState();
+  updateAnimSubBarUI();
+  if (appState.animPlaying) startAnimPreview();
+  else if (appState.rawStudioImage) renderStudioPostProcess();
+  showToast(nextVal ? '静止領域ロックON（動いた部分のみ合成）' : '静止領域ロックOFF（全コマそのまま表示）');
 }
 function setAnimSpeed(speed) {
   if (!['slow', 'normal', 'fast'].includes(speed)) return;
@@ -3926,6 +3968,159 @@ async function alignAiMotionFrames(rawFrames) {
   return aligned;
 }
 
+function dilateBinaryMask1D(src, w, h, radius) {
+  const tmp = new Uint8Array(w * h);
+  const dst = new Uint8Array(w * h);
+  // Horizontal dilation via running count
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let count = 0;
+    for (let x = 0; x <= Math.min(w - 1, radius); x++) count += src[row + x];
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = count > 0 ? 1 : 0;
+      const outX = x - radius;
+      if (outX >= 0) count -= src[row + outX];
+      const inX = x + radius + 1;
+      if (inX < w) count += src[row + inX];
+    }
+  }
+  // Vertical dilation via running count
+  for (let x = 0; x < w; x++) {
+    let count = 0;
+    for (let y = 0; y <= Math.min(h - 1, radius); y++) count += tmp[y * w + x];
+    for (let y = 0; y < h; y++) {
+      dst[y * w + x] = count > 0 ? 1 : 0;
+      const outY = y - radius;
+      if (outY >= 0) count -= tmp[outY * w + x];
+      const inY = y + radius + 1;
+      if (inY < h) count += tmp[inY * w + x];
+    }
+  }
+  return dst;
+}
+
+function boxBlurFloatMask(src, w, h, radius) {
+  const tmp = new Float32Array(w * h);
+  const dst = new Float32Array(w * h);
+  const win = radius * 2 + 1;
+  const invWin = 1 / win;
+  // Horizontal pass (clamp border)
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let sum = src[row] * (radius + 1);
+    for (let k = 1; k <= radius; k++) sum += src[row + Math.min(w - 1, k)];
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = sum * invWin;
+      const outX = Math.max(0, x - radius);
+      const inX = Math.min(w - 1, x + radius + 1);
+      sum += src[row + inX] - src[row + outX];
+    }
+  }
+  // Vertical pass (clamp border)
+  for (let x = 0; x < w; x++) {
+    let sum = tmp[x] * (radius + 1);
+    for (let k = 1; k <= radius; k++) sum += tmp[Math.min(h - 1, k) * w + x];
+    for (let y = 0; y < h; y++) {
+      dst[y * w + x] = sum * invWin;
+      const outY = Math.max(0, y - radius);
+      const inY = Math.min(h - 1, y + radius + 1);
+      sum += tmp[inY * w + x] - tmp[outY * w + x];
+    }
+  }
+  return dst;
+}
+
+function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 26, dilateRadius = 7, featherRadius = 9) {
+  const total = w * h;
+  const raw = new Uint8Array(total);
+  for (let i = 0; i < total; i++) {
+    const p = i * 4;
+    let dr = curData[p] - baseData[p]; if (dr < 0) dr = -dr;
+    let dg = curData[p + 1] - baseData[p + 1]; if (dg < 0) dg = -dg;
+    let db = curData[p + 2] - baseData[p + 2]; if (db < 0) db = -db;
+    const diff = dr > dg ? (dr > db ? dr : db) : (dg > db ? dg : db);
+    if (diff >= diffThresh) raw[i] = 1;
+  }
+
+  // Remove isolated 1-2px speck/contour-boiling noise via 3x3 neighborhood density (>= 5 of 9)
+  const denoised = new Uint8Array(total);
+  for (let y = 1; y < h - 1; y++) {
+    const r = y * w, pr = r - w, nr = r + w;
+    for (let x = 1; x < w - 1; x++) {
+      if (!raw[r + x]) continue;
+      const sum = raw[pr + x - 1] + raw[pr + x] + raw[pr + x + 1]
+                + raw[r + x - 1]  + raw[r + x]  + raw[r + x + 1]
+                + raw[nr + x - 1] + raw[nr + x] + raw[nr + x + 1];
+      if (sum >= 5) denoised[r + x] = 1;
+    }
+  }
+
+  // Dilate motion region to cover anti-aliased boundaries, then apply 3-pass Gaussian-approx feathering
+  const dilated = dilateBinaryMask1D(denoised, w, h, dilateRadius);
+  let mask = new Float32Array(total);
+  for (let i = 0; i < total; i++) mask[i] = dilated[i];
+  const passR = Math.max(2, Math.round(featherRadius * 0.55));
+  mask = boxBlurFloatMask(mask, w, h, passR);
+  mask = boxBlurFloatMask(mask, w, h, passR);
+  mask = boxBlurFloatMask(mask, w, h, passR);
+  return mask;
+}
+
+async function stabilizeAiMotionFrames(alignedFrames) {
+  if (!Array.isArray(alignedFrames) || alignedFrames.length !== 4) return alignedFrames;
+  const S = 512;
+
+  const baseCanvas = document.createElement('canvas');
+  baseCanvas.width = S; baseCanvas.height = S;
+  const bctx = baseCanvas.getContext('2d', { willReadFrequently: true });
+  bctx.drawImage(alignedFrames[0], 0, 0, S, S);
+  const baseImgData = bctx.getImageData(0, 0, S, S);
+  const baseData = baseImgData.data;
+
+  const stabilized = [alignedFrames[0]];
+  const workCanvas = document.createElement('canvas');
+  workCanvas.width = S; workCanvas.height = S;
+  const wctx = workCanvas.getContext('2d', { willReadFrequently: true });
+
+  for (let i = 1; i < alignedFrames.length; i++) {
+    await new Promise(r => setTimeout(r, 0));
+    wctx.clearRect(0, 0, S, S);
+    wctx.drawImage(alignedFrames[i], 0, 0, S, S);
+    const curData = wctx.getImageData(0, 0, S, S).data;
+
+    const mask = buildMotionFeatherMask(baseData, curData, S, S, 26, 7, 9);
+    const outImgData = wctx.createImageData(S, S);
+    const out = outImgData.data;
+
+    for (let idx = 0; idx < S * S; idx++) {
+      const m = mask[idx];
+      const p = idx * 4;
+      if (m <= 0.002) {
+        // 100% pixel-identical to Frame 0 (zero boiling)
+        out[p]     = baseData[p];
+        out[p + 1] = baseData[p + 1];
+        out[p + 2] = baseData[p + 2];
+        out[p + 3] = baseData[p + 3];
+      } else if (m >= 0.998) {
+        out[p]     = curData[p];
+        out[p + 1] = curData[p + 1];
+        out[p + 2] = curData[p + 2];
+        out[p + 3] = curData[p + 3];
+      } else {
+        const inv = 1 - m;
+        out[p]     = Math.round(baseData[p]     * inv + curData[p]     * m);
+        out[p + 1] = Math.round(baseData[p + 1] * inv + curData[p + 1] * m);
+        out[p + 2] = Math.round(baseData[p + 2] * inv + curData[p + 2] * m);
+        out[p + 3] = Math.round(baseData[p + 3] * inv + curData[p + 3] * m);
+      }
+    }
+
+    wctx.putImageData(outImgData, 0, 0);
+    stabilized.push(await loadImage(workCanvas.toDataURL('image/png')));
+  }
+  return stabilized;
+}
+
 async function generateAiMotionFrames() {
   if (appState.isAiBusy) return;
   if (!appState.rawStudioImage) return showToast('先にスタジオへ画像を読み込んでください');
@@ -3963,6 +4158,7 @@ async function generateAiMotionFrames() {
     "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., blinking eye, winking, waving hand, steam).",
     "ZERO camera zoom, ZERO scale change, ZERO framing shift. The subject's head height and torso width MUST be the exact same pixel size across all 4 quadrants.",
     'Treat all 4 panels as a locked-camera tripod shot. Copy the exact same head size, shoulder width, and framing across all 4 panels pixel-for-pixel, changing ONLY the moving parts requested in ANIMATION ACTION.',
+    'STATIC LOCK RULE: Every single part NOT explicitly mentioned in ANIMATION ACTION (such as hair strands, face outline, nose, clothes folds, ears, accessories, pets, and outer silhouette) MUST remain 100% FROZEN and PIXEL-IDENTICAL to Frame 1. Do NOT redraw or shift unmentioned parts.',
     'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping.',
     `CRITICAL SPRITE SHEET LAYOUT RULES: The entire image MUST be divided invisibly into 4 exact equal quadrants with ZERO grid lines, ZERO dividing lines, ZERO borders, ZERO frames, ZERO numbers, ZERO labels, and ZERO text. Fill the entire background uniformly with ${bgSpec} with ZERO shadows or gradients.`
   ].join(' ');
@@ -4000,18 +4196,21 @@ async function generateAiMotionFrames() {
     const sheetImg = await loadImage(`data:${mime};base64,${imgPart.data}`);
     const rawFrames = await splitSpriteSheet2x2(sheetImg);
     const alignedFrames = await alignAiMotionFrames(rawFrames);
+    const stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames);
 
     appState.genCount += 1;
     appState.estCost += (appState.models.find(m => m.id === modelId)?.estCost || 0.035);
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
-    appState.aiMotionFrames = alignedFrames;
+    appState.aiMotionRawAlignedFrames = alignedFrames;
+    appState.aiMotionStabilizedFrames = stabilizedFrames;
+    appState.aiMotionFrames = appState.aiMotionLockStatic ? stabilizedFrames : alignedFrames;
     appState.animType = 'ai_motion';
     updateAnimTriggerUI();
     startAnimPreview();
     scrollToStudioPreviewOnMobile();
-    showToast('AIモーション（4コマ・手ブレ補正済）を生成しました！');
+    showToast('AIモーション（4コマ・静止領域ロック済）を生成しました！');
   } catch (err) {
     console.error(err);
     showToast('AIモーション生成エラー: ' + err.message);
@@ -4292,6 +4491,8 @@ function captureStudioSnapshot() {
     animType: appState.animType,
     animSpeed: appState.animSpeed || 'normal',
     animPingPong: !!appState.animPingPong,
+    aiMotionLockStatic: !!appState.aiMotionLockStatic,
+    aiMotionRawAlignedFrameSrcs: appState.aiMotionRawAlignedFrames.map(img => img.src),
     aiMotionFrameSrcs: appState.aiMotionFrames.map(img => img.src),
     texts: JSON.parse(JSON.stringify(appState.texts)),
     activeTextIdx: appState.activeTextIdx,
@@ -4355,6 +4556,13 @@ async function undoStudio() {
   updateRangeVal('outlineWidthVal', snap.outlineWidth + 'px');
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
 
+  appState.aiMotionLockStatic = snap.aiMotionLockStatic !== undefined ? !!snap.aiMotionLockStatic : true;
+  appState.aiMotionStabilizedFrames = [];
+  if (Array.isArray(snap.aiMotionRawAlignedFrameSrcs) && snap.aiMotionRawAlignedFrameSrcs.length === 4) {
+    appState.aiMotionRawAlignedFrames = await Promise.all(snap.aiMotionRawAlignedFrameSrcs.map(s => loadImage(s)));
+  } else {
+    appState.aiMotionRawAlignedFrames = [];
+  }
   if (Array.isArray(snap.aiMotionFrameSrcs) && snap.aiMotionFrameSrcs.length === 4) {
     appState.aiMotionFrames = await Promise.all(snap.aiMotionFrameSrcs.map(s => loadImage(s)));
   } else {
@@ -4452,6 +4660,8 @@ function clearStudioImage() {
   updatePhotoFileNameUI();
   appState.rawStudioImage = null;
   appState.aiMotionFrames = [];
+  appState.aiMotionRawAlignedFrames = [];
+  appState.aiMotionStabilizedFrames = [];
   if (appState.animType === 'ai_motion') {
     appState.animType = 'none';
     updateAnimTriggerUI();
@@ -4919,6 +5129,8 @@ async function loadImageObjIntoStudio(img, autoBgRemove = true) {
   stopAnimPreview();
   appState.rawStudioImage = img;
   appState.aiMotionFrames = [];
+  appState.aiMotionRawAlignedFrames = [];
+  appState.aiMotionStabilizedFrames = [];
   if (appState.animType === 'ai_motion') {
     appState.animType = 'none';
     updateAnimTriggerUI();
