@@ -1032,7 +1032,7 @@
           </div>
 
           <h3><span>プロンプト（日本語OK・チップ未選択可）</span></h3>
-          <textarea id="aiPromptInput" class="form-textarea" placeholder="例：赤いマグカップを持ってほっと一息ついている三毛猫、ゆるかわ手描き風"></textarea>
+          <textarea id="aiPromptInput" class="form-textarea" placeholder="例：赤いマグカップを持つ三毛猫 / 湯気の立つ抹茶ラテ / 富士山のミニチュアアイコン 等"></textarea>
 
           <div class="toggle-row" style="margin-top:4px;">
             <span>スタンプ化用プロンプト自動付与（白背景・太線）</span>
@@ -1093,9 +1093,17 @@
               <button type="button" data-src="current" onclick="setPhotoConvertSource('current')">現在のイラストを追加加工</button>
             </div>
 
-            <!-- Identity Lock Toggle -->
+            <!-- Subject Type Selector -->
+            <div style="font-size:0.71rem; font-weight:700; color:var(--text-muted); margin-top:7px;">被写体タイプ（解析・変換を最適化）</div>
+            <div id="photoSubjectSegment" class="segment-3">
+              <button type="button" data-subject="person" class="active" onclick="setPhotoSubject('person')">人物・キャラ</button>
+              <button type="button" data-subject="object" onclick="setPhotoSubject('object')">小物・料理・ペット</button>
+              <button type="button" data-subject="scenery" onclick="setPhotoSubject('scenery')">風景・建物</button>
+            </div>
+
+            <!-- Identity / Feature Lock Toggle -->
             <div class="toggle-row" style="padding:5px 0 7px; margin-bottom:6px;">
-              <span>本人特徴を維持（似顔絵ロック）</span>
+              <span id="keepIdentityLabel">本人特徴を維持（似顔絵ロック）</span>
               <label class="switch">
                 <input type="checkbox" id="keepIdentityToggle" checked>
                 <span class="slider"></span>
@@ -1105,16 +1113,19 @@
             <!-- 3-Step Touch / Deform Level -->
             <div style="font-size:0.71rem; font-weight:700; color:var(--text-muted);">変換タッチ（デフォルメ度）</div>
             <div id="photoTouchSegment" class="segment-3">
-              <button type="button" data-touch="photo_base" onclick="setPhotoTouch('photo_base')">写真ベース</button>
-              <button type="button" data-touch="portrait" class="active" onclick="setPhotoTouch('portrait')">似顔絵イラスト</button>
-              <button type="button" data-touch="chibi" onclick="setPhotoTouch('chibi')">ちびキャラ</button>
+              <button type="button" id="photoTouchBtn0" data-touch="photo_base" onclick="setPhotoTouch('photo_base')">写真ベース</button>
+              <button type="button" id="photoTouchBtn1" data-touch="portrait" class="active" onclick="setPhotoTouch('portrait')">似顔絵イラスト</button>
+              <button type="button" id="photoTouchBtn2" data-touch="chibi" onclick="setPhotoTouch('chibi')">ちびキャラ</button>
             </div>
             <div id="photoTouchDesc" class="touch-desc">本人の顔の特徴・髪型・眼鏡・服装・体型を忠実に保ったままスタンプ風イラスト化します。</div>
 
             <div id="photoAiChips" style="margin-bottom:8px;"></div>
-            <textarea id="photoAiPrompt" class="form-textarea" style="min-height:54px; margin-bottom:8px;" placeholder="追加の加工指示（例：背景の人を消して、少し明るく、笑顔にして 等）"></textarea>
+            <textarea id="photoAiPrompt" class="form-textarea" style="min-height:54px; margin-bottom:8px;" placeholder="追加の加工指示（例：背景の人を消して、少し明るく、笑顔にして、湯気を足して 等）"></textarea>
             <button id="photoAiConvertBtn" class="btn btn-accent btn-full btn-sm" style="padding:9px;" onclick="convertPhotoWithAi()">
               取り込んだ画像をAIで変換・加工する
+            </button>
+            <button id="photoRegenSameTasteBtn" class="btn btn-secondary btn-full btn-sm" style="padding:9px; margin-top:7px;" onclick="regeneratePhotoSameTaste()" disabled>
+              同じテイストで再生成 / 微調整
             </button>
             <div class="ai-trans-hint">
               ※AIは透過PNGを直接出せないため、純白（白い服は純緑）背景で生成してからアプリで透過します。
@@ -1465,14 +1476,34 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: GIF ANIMATION PICKER (12 PRESETS) ==================== -->
+<!-- ==================== MODAL: GIF ANIMATION PICKER (SIMPLE 12 + AI MOTION) ==================== -->
 <div id="animModal" class="modal-backdrop" onclick="if(event.target===this) closeAnimModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>GIFアニメーションを選択 (12種)</h3>
+      <h3>GIFアニメーションを選択</h3>
       <button class="close-btn" onclick="closeAnimModal()">×</button>
     </div>
-    <div id="animCardGrid" class="choice-card-grid"></div>
+    <div class="subtab-bar" style="margin-bottom:10px;">
+      <button type="button" id="animTabSimpleBtn" class="subtab-btn active" onclick="switchAnimModalTab('simple')">簡易エフェクト (12種・無料)</button>
+      <button type="button" id="animTabAiBtn" class="subtab-btn" onclick="switchAnimModalTab('ai')">AIモーション (中身が動く)</button>
+    </div>
+    <div id="animTabSimple">
+      <div id="animCardGrid" class="choice-card-grid"></div>
+    </div>
+    <div id="animTabAi" style="display:none;">
+      <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px; line-height:1.45; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+        現在のイラストをもとに、AIが1回のAPI呼び出しで4コマ（2×2スプライト）の動きを生成し、透過・白フチ・文字を重ねたアニメーションGIFにします。
+      </div>
+      <div id="aiMotionCardGrid" class="choice-card-grid" style="margin-bottom:9px;"></div>
+      <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">動きの自由指定（任意・プリセットより優先）</div>
+      <textarea id="aiMotionCustomPrompt" class="form-textarea" style="min-height:48px; margin-bottom:9px;" placeholder="例：にっこり手を振りながらウインクする、湯気がふわふわ立ち上る 等"></textarea>
+      <button type="button" id="generateAiMotionBtn" class="btn btn-primary btn-full" onclick="generateAiMotionFrames()">
+        🎬 AIで4コマ動きを生成（API 1回）
+      </button>
+      <button type="button" id="useExistingAiMotionBtn" class="btn btn-secondary btn-full btn-sm" style="margin-top:7px; display:none;" onclick="applyExistingAiMotion()">
+        生成済みのAIモーション（4コマ）を再適用
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1690,20 +1721,93 @@ const COLOR_GROUPS = [
   }
 ];
 
-const PHOTO_TOUCH_META = {
-  photo_base: {
-    desc: '元の写真・顔立ち・構図をほぼ変えず、イラスト／アニメ調の質感・線画に変換します。',
-    prompt: 'STYLE TRANSFER LEVEL (Photo-faithful): Keep the exact original facial structure, likeness, pose, framing, and proportions from the photo, applying only clean illustration/sticker textures, lighting, and linework without distorting the face.'
+const AI_MOTION_PRESETS = [
+  { id: 'wave',          icon: '👋', name: '手を振る',         desc: 'にこやかに手を左右に振る動き',       prompt: 'waving hand happily side to side with a cheerful friendly expression' },
+  { id: 'blink_smile',   icon: '😊', name: 'まばたき＆笑顔',   desc: 'パチッとまばたきしてニコッと笑う',   prompt: 'blinking eyes naturally and breaking into a warm bright smile' },
+  { id: 'nod',           icon: '🙆', name: 'うなずく',         desc: '納得してコクコクとうなずく動き',     prompt: 'nodding head up and down gently in happy agreement' },
+  { id: 'laugh',         icon: '😆', name: '大笑い・喜び',     desc: '体を揺らして楽しそうに大笑い',       prompt: 'laughing joyfully with squinting happy eyes and slight bouncy body motion' },
+  { id: 'heart_sparkle', icon: '💖', name: 'ハート・キラキラ', desc: '周りにハートやキラキラが舞う演出',   prompt: 'cute small floating hearts and sparkling stars gently appearing and drifting around the subject while the subject looks delighted' },
+  { id: 'walk',          icon: '🐾', name: 'てくてく歩く',     desc: 'その場でてくてく元気よく足踏み',     prompt: 'walking or stepping energetically in place in a cute looping walk cycle' },
+  { id: 'steam_sway',    icon: '♨️', name: '湯気・ゆらゆら',   desc: '料理の湯気や小物・風景がゆらめく',   prompt: 'gentle rising steam wisps, soft shimmering light, or subtle breezy swaying motion suitable for food, objects, or scenery' },
+  { id: 'surprised',     icon: '😲', name: 'びっくり反応',     desc: '目を見開いてハッと驚くリアクション', prompt: 'reacting with cute comic surprise, widening eyes and jumping slightly with small shock lines' }
+];
+
+const PHOTO_SUBJECT_CONFIG = {
+  person: {
+    keepLabel: '本人特徴を維持（似顔絵ロック）',
+    step1Text: 'Step 1/2: 人物の特徴を解析中…',
+    step2Text: 'Step 2/2: 特徴を維持してイラスト化中…',
+    analyzePrompt: 'Analyze the main person or character in this photo and list their exact visual identity traits concisely in English bullet points: gender/age group, face shape, eyes/nose/mouth details, hairstyle and hair color, glasses or accessories, clothing colors and style, facial expression, and pose. Keep it factual, objective, and under 120 words.',
+    preservePrompt: 'STRICT IDENTITY PRESERVATION: You MUST preserve the exact facial features, face shape, hairstyle, glasses, clothing, body proportions, and pose of the specific person in the provided photo. Do NOT replace them with a generic character.',
+    touches: {
+      photo_base: {
+        label: '写真ベース',
+        desc: '元の写真・顔立ち・構図をほぼ変えず、イラスト／アニメ調の質感・線画に変換します。',
+        prompt: 'STYLE TRANSFER LEVEL (Photo-faithful): Keep the exact original facial structure, likeness, pose, framing, and proportions from the photo, applying only clean illustration/sticker textures, lighting, and linework without distorting the face.'
+      },
+      portrait: {
+        label: '似顔絵イラスト',
+        desc: '本人の顔の特徴・髪型・眼鏡・服装・体型を忠実に保ったままスタンプ風イラスト化します。',
+        prompt: 'STYLE TRANSFER LEVEL (Portrait Illustration): Redraw as a charming stylized portrait sticker while faithfully keeping the specific person\'s distinctive face shape, eyes, nose, mouth, hairstyle, glasses, outfit, and expression clearly recognizable.'
+      },
+      chibi: {
+        label: 'ちびキャラ',
+        desc: '本人の特徴（髪型・眼鏡・服・雰囲気）を引き継ぎつつ2頭身デフォルメ化します。',
+        prompt: 'STYLE TRANSFER LEVEL (Chibi Deformed): Transform into an adorable 2-head-tall chibi sticker while unmistakably keeping the specific person\'s hairstyle, glasses, clothing colors, accessories, and facial likeness.'
+      }
+    }
   },
-  portrait: {
-    desc: '本人の顔の特徴・髪型・眼鏡・服装・体型を忠実に保ったままスタンプ風イラスト化します。',
-    prompt: 'STYLE TRANSFER LEVEL (Portrait Illustration): Redraw as a charming stylized portrait sticker while faithfully keeping the specific person\'s distinctive face shape, eyes, nose, mouth, hairstyle, glasses, outfit, and expression clearly recognizable.'
+  object: {
+    keepLabel: '被写体の形・色・特徴を維持（リアル保持）',
+    step1Text: 'Step 1/2: 被写体の形・色・質感を解析中…',
+    step2Text: 'Step 2/2: 特徴を維持してイラスト化中…',
+    analyzePrompt: 'Analyze the main object, food dish, or pet in this photo and list its exact visual traits concisely in English bullet points: item/species type, exact shape and silhouette, colors, patterns/markings, surface texture, key details/toppings/accessories, and camera angle. Keep it factual, objective, and under 120 words.',
+    preservePrompt: 'STRICT SUBJECT PRESERVATION: You MUST preserve the exact shape, silhouette, colors, patterns, markings, toppings, accessories, and distinctive details of the specific object, food, or pet in the provided photo. Do NOT replace it with a generic stock item.',
+    touches: {
+      photo_base: {
+        label: '写真ベース',
+        desc: '元の小物・料理・ペットの形や質感を忠実に保ちつつ、鮮明で映えるスタンプ調に仕上げます。',
+        prompt: 'STYLE TRANSFER LEVEL (Photo-faithful Object/Food/Pet): Keep the exact original shape, proportions, markings, and details from the photo while applying crisp sticker-ready lighting, clean edges, and subtle illustrative polish.'
+      },
+      portrait: {
+        label: 'おしゃれイラスト',
+        desc: '特徴をしっかり残しながら、カフェ風・雑貨風の可愛いイラストスタンプに仕上げます。',
+        prompt: 'STYLE TRANSFER LEVEL (Stylish Illustration): Redraw the exact object, food, or pet as a charming hand-drawn Japanese sticker illustration with appetizing/appealing colors and clean outlines while keeping all recognizable details faithful.'
+      },
+      chibi: {
+        label: 'ゆるかわ擬人化',
+        desc: '丸みのあるゆるかわタッチや可愛い表情を添えたデフォルメキャラ風にアレンジします。',
+        prompt: 'STYLE TRANSFER LEVEL (Cute Kawaii Mascot): Transform the exact object, food, or pet into an adorable chubby kawaii Japanese mascot sticker (adding cute minimalist eyes/smile if it is an object/food, or chibi proportions if it is a pet) while keeping its signature colors and shape unmistakable.'
+      }
+    }
   },
-  chibi: {
-    desc: '本人の特徴（髪型・眼鏡・服・雰囲気）を引き継ぎつつ2頭身デフォルメ化します。',
-    prompt: 'STYLE TRANSFER LEVEL (Chibi Deformed): Transform into an adorable 2-head-tall chibi sticker while unmistakably keeping the specific person\'s hairstyle, glasses, clothing colors, accessories, and facial likeness.'
+  scenery: {
+    keepLabel: '構図・建物・景色の特徴を維持（構図ロック）',
+    step1Text: 'Step 1/2: 風景・建物の構図と特徴を解析中…',
+    step2Text: 'Step 2/2: 景色を活かしてイラスト化中…',
+    analyzePrompt: 'Analyze this scenery, landmark, or architectural photo and list its exact visual elements concisely in English bullet points: main landmarks/buildings, layout and perspective, sky/weather/lighting mood, color palette, trees/water/roads, and time of day. Keep it factual, objective, and under 120 words.',
+    preservePrompt: 'STRICT COMPOSITION PRESERVATION: You MUST preserve the exact layout, landmarks, building shapes, perspective, lighting mood, and key scenic details of the provided photo. Do NOT invent a completely different location.',
+    touches: {
+      photo_base: {
+        label: '写真ベース',
+        desc: '元の風景・建物の構図や臨場感をそのまま活かし、色鮮やかでクリアなビジュアルに仕上げます。',
+        prompt: 'STYLE TRANSFER LEVEL (Photo-faithful Scenery): Keep the exact original architecture, scenery composition, perspective, and atmosphere while enhancing clarity, color harmony, and crisp stylized polish.'
+      },
+      portrait: {
+        label: 'アニメ背景・イラスト',
+        desc: 'アニメ映画の背景美術や旅ポスターのような美しいイラスト調に描き起こします。',
+        prompt: 'STYLE TRANSFER LEVEL (Anime Background Art): Redraw the entire scene in lush, luminous Japanese anime background art style with vibrant skies, painterly lighting, and crisp architectural details faithfully matching the photo.'
+      },
+      chibi: {
+        label: 'ミニチュア・絵本風',
+        desc: 'ジオラマ・箱庭・絵本のように温かく可愛いミニチュア風イラストに仕上げます。',
+        prompt: 'STYLE TRANSFER LEVEL (Miniature Storybook): Transform the exact scenery and buildings into a charming, cozy miniature diorama / picture-book illustration with warm rounded details and delightful storybook charm.'
+      }
+    }
   }
 };
+
+const PHOTO_TOUCH_META = PHOTO_SUBJECT_CONFIG.person.touches;
 
 const DEFAULT_AI_STYLES = [
   { label: 'ゆるかわ手描き', prompt: 'cute kawaii Japanese LINE sticker style, soft hand-drawn pastel illustration, chubby round proportions, warm gentle vibe' },
@@ -1907,12 +2011,16 @@ let appState = {
   selectedCharIdx: null,
   selectedPoseIdx: null,
   selectedPhotoAiIds: new Set(),
+  photoSubject: 'person',
   photoTouch: 'portrait',
   photoConvertSource: 'original',
   refImageDataUrl: null,
   // Studio state
   originalPhotoImage: null,
   rawStudioImage: null,
+  aiMotionFrames: [],
+  selectedAiMotionId: 'wave',
+  animModalTab: 'simple',
   studioBgMode: 'transparent',
   customBgImage: null,
   canvasTool: 'img_move',
@@ -2826,16 +2934,31 @@ function selectOutputSize(val) {
   showToast(`出力サイズを ${opt ? opt.label : val} に変更しました`);
 }
 
-/* --- Animation Picker Modal --- */
+/* --- Animation Picker Modal (Simple 12 + AI Motion 4-Frame) --- */
 function updateAnimTriggerUI() {
-  const opt = ANIM_OPTIONS.find(a => a.id === appState.animType) || ANIM_OPTIONS[0];
   const iconEl = document.getElementById('animTriggerIcon');
   const nameEl = document.getElementById('animTriggerName');
+  if (appState.animType === 'ai_motion' && appState.aiMotionFrames.length === 4) {
+    if (iconEl) iconEl.textContent = '🎬';
+    if (nameEl) nameEl.textContent = 'AIモーション（4コマ）';
+    return;
+  }
+  const opt = ANIM_OPTIONS.find(a => a.id === appState.animType) || ANIM_OPTIONS[0];
   if (iconEl) iconEl.textContent = opt.icon;
   if (nameEl) nameEl.textContent = opt.name;
 }
+function switchAnimModalTab(tab) {
+  appState.animModalTab = tab === 'ai' ? 'ai' : 'simple';
+  document.getElementById('animTabSimpleBtn').classList.toggle('active', appState.animModalTab === 'simple');
+  document.getElementById('animTabAiBtn').classList.toggle('active', appState.animModalTab === 'ai');
+  document.getElementById('animTabSimple').style.display = appState.animModalTab === 'simple' ? 'block' : 'none';
+  document.getElementById('animTabAi').style.display = appState.animModalTab === 'ai' ? 'block' : 'none';
+  if (appState.animModalTab === 'ai') renderAiMotionCards();
+}
 function openAnimModal() {
   renderAnimModalCards();
+  renderAiMotionCards();
+  switchAnimModalTab(appState.animType === 'ai_motion' ? 'ai' : appState.animModalTab);
   document.getElementById('animModal').classList.add('open');
 }
 function closeAnimModal() { document.getElementById('animModal').classList.remove('open'); }
@@ -2853,6 +2976,143 @@ function renderAnimModalCards() {
 function selectAnimType(id) {
   onAnimTypeChange(id);
   closeAnimModal();
+}
+function renderAiMotionCards() {
+  const grid = document.getElementById('aiMotionCardGrid');
+  if (!grid) return;
+  grid.innerHTML = AI_MOTION_PRESETS.map(p => {
+    const active = p.id === appState.selectedAiMotionId;
+    return `
+      <div class="choice-card ${active ? 'active' : ''}" onclick="selectAiMotionPreset('${p.id}')">
+        <div class="choice-card-title"><span>${p.icon}</span><span>${escapeHtml(p.name)}</span></div>
+        <div class="choice-card-desc">${escapeHtml(p.desc)}</div>
+      </div>`;
+  }).join('');
+  const reuseBtn = document.getElementById('useExistingAiMotionBtn');
+  if (reuseBtn) reuseBtn.style.display = appState.aiMotionFrames.length === 4 ? 'inline-flex' : 'none';
+}
+function selectAiMotionPreset(id) {
+  appState.selectedAiMotionId = id;
+  renderAiMotionCards();
+}
+function applyExistingAiMotion() {
+  if (appState.aiMotionFrames.length !== 4) return showToast('生成済みのAIモーションがありません');
+  pushStudioHistory();
+  appState.animType = 'ai_motion';
+  updateAnimTriggerUI();
+  closeAnimModal();
+  startAnimPreview();
+  showToast('生成済みのAIモーション（4コマ）を適用しました');
+}
+async function splitSpriteSheet2x2(sheetImg) {
+  const halfW = Math.floor(sheetImg.width / 2);
+  const halfH = Math.floor(sheetImg.height / 2);
+  const insetX = Math.max(1, Math.round(halfW * 0.015));
+  const insetY = Math.max(1, Math.round(halfH * 0.015));
+  const cropW = Math.max(16, halfW - insetX * 2);
+  const cropH = Math.max(16, halfH - insetY * 2);
+  const coords = [
+    [0, 0],
+    [halfW, 0],
+    [0, halfH],
+    [halfW, halfH]
+  ];
+  const frames = [];
+  for (const [ox, oy] of coords) {
+    const fc = document.createElement('canvas');
+    fc.width = cropW;
+    fc.height = cropH;
+    const fctx = fc.getContext('2d');
+    fctx.drawImage(sheetImg, ox + insetX, oy + insetY, cropW, cropH, 0, 0, cropW, cropH);
+    frames.push(await loadImage(fc.toDataURL('image/png')));
+  }
+  return frames;
+}
+async function generateAiMotionFrames() {
+  if (!appState.rawStudioImage) return showToast('先にスタジオへ画像を読み込んでください');
+  if (!appState.apiKey) {
+    closeAnimModal();
+    switchView('settings');
+    return showToast('設定画面でGemini APIキーを登録してください');
+  }
+
+  const preset = AI_MOTION_PRESETS.find(p => p.id === appState.selectedAiMotionId) || AI_MOTION_PRESETS[0];
+  const customText = (document.getElementById('aiMotionCustomPrompt')?.value || '').trim();
+  const motionDesc = customText ? customText : preset.prompt;
+
+  // Detect if current studio image has chroma-green background
+  const c = document.createElement('canvas');
+  const maxD = 768;
+  const sc = Math.min(1, maxD / Math.max(appState.rawStudioImage.width, appState.rawStudioImage.height));
+  c.width = Math.round(appState.rawStudioImage.width * sc);
+  c.height = Math.round(appState.rawStudioImage.height * sc);
+  const cctx = c.getContext('2d', { willReadFrequently: true });
+  cctx.drawImage(appState.rawStudioImage, 0, 0, c.width, c.height);
+  const tl = cctx.getImageData(2, 2, 1, 1).data;
+  const isGreenBg = (tl[3] >= 128 && tl[1] > 140 && (tl[1] - tl[0]) > 40 && (tl[1] - tl[2]) > 40);
+  const bgSpec = isGreenBg
+    ? 'pure flat solid chroma-key green (#00FF00)'
+    : 'pure flat solid white (#FFFFFF)';
+  const b64 = c.toDataURL('image/png').split(',')[1];
+
+  const prompt = [
+    'Create a SINGLE square 2x2 animation sprite sheet (4 equal quadrants arranged in 2 rows x 2 columns: top-left = frame 1, top-right = frame 2, bottom-left = frame 3, bottom-right = frame 4) based strictly on the attached sticker illustration.',
+    `ANIMATION ACTION: Animate the subject smoothly in a seamless 4-frame loop performing this motion: ${motionDesc}.`,
+    'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping.',
+    `CRITICAL SPRITE SHEET LAYOUT RULES: The entire image MUST be divided invisibly into 4 exact equal quadrants with ZERO grid lines, ZERO dividing lines, ZERO borders, ZERO frames, ZERO numbers, ZERO labels, and ZERO text. Fill the entire background uniformly with ${bgSpec} with ZERO shadows or gradients.`
+  ].join(' ');
+
+  const genBtn = document.getElementById('generateAiMotionBtn');
+  const loading = document.getElementById('studioLoading');
+  const loadingText = document.getElementById('studioLoadingText');
+  if (genBtn) genBtn.disabled = true;
+  closeAnimModal();
+  loading.classList.add('active');
+  loadingText.textContent = 'AIモーション（4コマ）を生成中…';
+
+  try {
+    const modelId = appState.selectedModelId;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: prompt }] }],
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: 1.0 }
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || `HTTP ${resp.status}`);
+    let imgPart = null;
+    for (const cand of (data.candidates || [])) {
+      for (const p of (cand.content?.parts || [])) {
+        if (p.inlineData?.data) { imgPart = p.inlineData; break; }
+        if (p.inline_data?.data) { imgPart = p.inline_data; break; }
+      }
+      if (imgPart) break;
+    }
+    if (!imgPart) throw new Error('アニメーション画像が返されませんでした。別の動きでお試しください。');
+    const mime = imgPart.mimeType || imgPart.mime_type || 'image/png';
+    const sheetImg = await loadImage(`data:${mime};base64,${imgPart.data}`);
+    const frames = await splitSpriteSheet2x2(sheetImg);
+
+    appState.genCount += 1;
+    appState.estCost += (appState.models.find(m => m.id === modelId)?.estCost || 0.035);
+    saveMeta(); updateStatsUI();
+
+    pushStudioHistory();
+    appState.aiMotionFrames = frames;
+    appState.animType = 'ai_motion';
+    updateAnimTriggerUI();
+    startAnimPreview();
+    showToast('AIモーション（4コマ）を生成しました！「透過GIF保存」で書き出せます');
+  } catch (err) {
+    console.error(err);
+    showToast('AIモーション生成エラー: ' + err.message);
+  } finally {
+    if (genBtn) genBtn.disabled = false;
+    loading.classList.remove('active');
+  }
 }
 
 /* --- Stylish Color Picker Modal & Presets --- */
@@ -3099,6 +3359,7 @@ function captureStudioSnapshot() {
     outlineWidth: document.getElementById('outlineWidth').value,
     shadowToggle: document.getElementById('shadowToggle').checked,
     animType: appState.animType,
+    aiMotionFrameSrcs: appState.aiMotionFrames.map(img => img.src),
     texts: JSON.parse(JSON.stringify(appState.texts)),
     activeTextIdx: appState.activeTextIdx,
     maskData: brushMaskCtx.getImageData(0, 0, 512, 512)
@@ -3149,7 +3410,12 @@ async function undoStudio() {
   updateRangeVal('outlineWidthVal', snap.outlineWidth + 'px');
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
 
-  appState.animType = snap.animType || 'none';
+  if (Array.isArray(snap.aiMotionFrameSrcs) && snap.aiMotionFrameSrcs.length === 4) {
+    appState.aiMotionFrames = await Promise.all(snap.aiMotionFrameSrcs.map(s => loadImage(s)));
+  } else {
+    appState.aiMotionFrames = [];
+  }
+  appState.animType = (snap.animType === 'ai_motion' && appState.aiMotionFrames.length !== 4) ? 'none' : (snap.animType || 'none');
   updateAnimTriggerUI();
 
   appState.texts = snap.texts ? JSON.parse(JSON.stringify(snap.texts)) : createDefaultTexts();
@@ -3174,6 +3440,8 @@ async function undoStudio() {
 function updateStudioImageDependentButtons() {
   const regenBtn = document.getElementById('regenSameTasteBtn');
   if (regenBtn) regenBtn.disabled = !appState.rawStudioImage;
+  const photoRegenBtn = document.getElementById('photoRegenSameTasteBtn');
+  if (photoRegenBtn) photoRegenBtn.disabled = !appState.rawStudioImage;
   const restoreBtn = document.getElementById('restoreOrigPhotoBtn');
   if (restoreBtn) restoreBtn.disabled = !appState.originalPhotoImage;
 }
@@ -3184,6 +3452,11 @@ function clearStudioImage() {
   pushStudioHistory();
   appState.originalPhotoImage = null;
   appState.rawStudioImage = null;
+  appState.aiMotionFrames = [];
+  if (appState.animType === 'ai_motion') {
+    appState.animType = 'none';
+    updateAnimTriggerUI();
+  }
   updateStudioImageDependentButtons();
   appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
   appState.imgFlipX = false; appState.imgRotation = 0;
@@ -3222,14 +3495,37 @@ async function restoreOriginalPhoto() {
   showToast('元の写真に戻しました');
 }
 
+function getActiveSubjectConfig() {
+  return PHOTO_SUBJECT_CONFIG[appState.photoSubject] || PHOTO_SUBJECT_CONFIG.person;
+}
+
+function setPhotoSubject(subjKey) {
+  if (!PHOTO_SUBJECT_CONFIG[subjKey]) return;
+  appState.photoSubject = subjKey;
+  document.querySelectorAll('#photoSubjectSegment button').forEach(b => {
+    b.classList.toggle('active', b.dataset.subject === subjKey);
+  });
+  const cfg = getActiveSubjectConfig();
+  const keepLbl = document.getElementById('keepIdentityLabel');
+  if (keepLbl) keepLbl.textContent = cfg.keepLabel;
+  const b0 = document.getElementById('photoTouchBtn0');
+  const b1 = document.getElementById('photoTouchBtn1');
+  const b2 = document.getElementById('photoTouchBtn2');
+  if (b0) b0.textContent = cfg.touches.photo_base.label;
+  if (b1) b1.textContent = cfg.touches.portrait.label;
+  if (b2) b2.textContent = cfg.touches.chibi.label;
+  setPhotoTouch(appState.photoTouch);
+}
+
 function setPhotoTouch(touchKey) {
-  if (!PHOTO_TOUCH_META[touchKey]) return;
+  const cfg = getActiveSubjectConfig();
+  if (!cfg.touches[touchKey]) return;
   appState.photoTouch = touchKey;
   document.querySelectorAll('#photoTouchSegment button').forEach(b => {
     b.classList.toggle('active', b.dataset.touch === touchKey);
   });
   const descEl = document.getElementById('photoTouchDesc');
-  if (descEl) descEl.textContent = PHOTO_TOUCH_META[touchKey].desc;
+  if (descEl) descEl.textContent = cfg.touches[touchKey].desc;
 }
 
 function initPhotoAiChips() {
@@ -3249,9 +3545,10 @@ function clearPhotoAiChips() {
   initPhotoAiChips();
 }
 
-async function extractPhotoIdentityTraits(b64) {
+async function extractPhotoIdentityTraits(b64, subjectKey = 'person') {
+  const cfg = PHOTO_SUBJECT_CONFIG[subjectKey] || PHOTO_SUBJECT_CONFIG.person;
   const analyzeEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-  const analyzePrompt = 'Analyze the main person or subject in this photo and list their exact visual identity traits concisely in English bullet points: gender/age group, face shape, eyes/nose/mouth details, hairstyle and hair color, glasses or accessories, clothing colors and style, facial expression, and pose. Keep it factual, objective, and under 120 words.';
+  const analyzePrompt = cfg.analyzePrompt;
   const resp = await fetch(analyzeEndpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -3283,7 +3580,11 @@ async function convertPhotoWithAi() {
   }
 
   const keepIdentity = document.getElementById('keepIdentityToggle').checked;
-  const touchMeta = PHOTO_TOUCH_META[appState.photoTouch] || PHOTO_TOUCH_META.portrait;
+  const subjCfg = getActiveSubjectConfig();
+  const touchMeta = subjCfg.touches[appState.photoTouch] || subjCfg.touches.portrait;
+  const isSceneryNoCutout = appState.photoSubject === 'scenery'
+    && !appState.selectedPhotoAiIds.has('white_bg')
+    && !appState.selectedPhotoAiIds.has('green_bg');
 
   // Choose source image: original uploaded photo (default) or current studio illustration
   const useOriginal = appState.photoConvertSource === 'original' && !!appState.originalPhotoImage;
@@ -3300,22 +3601,24 @@ async function convertPhotoWithAi() {
   const b64 = c.toDataURL('image/png').split(',')[1];
 
   const btn = document.getElementById('photoAiConvertBtn');
+  const regenBtn = document.getElementById('photoRegenSameTasteBtn');
   const loading = document.getElementById('studioLoading');
   const loadingText = document.getElementById('studioLoadingText');
-  btn.disabled = true; loading.classList.add('active');
+  btn.disabled = true; if (regenBtn) regenBtn.disabled = true;
+  loading.classList.add('active');
 
   try {
-    // Step 1/2: Lightweight multimodal identity trait extraction (safe fallback on any error)
+    // Step 1/2: Lightweight multimodal visual trait extraction (safe fallback on any error)
     let extractedTraits = '';
     if (keepIdentity) {
-      loadingText.textContent = 'Step 1/2: 人物の特徴を解析中…';
+      loadingText.textContent = subjCfg.step1Text;
       try {
-        extractedTraits = await extractPhotoIdentityTraits(b64);
+        extractedTraits = await extractPhotoIdentityTraits(b64, appState.photoSubject);
       } catch (step1Err) {
-        console.warn('Identity extraction failed, safely falling back to Step 2:', step1Err);
+        console.warn('Visual trait extraction failed, safely falling back to Step 2:', step1Err);
         extractedTraits = '';
       }
-      loadingText.textContent = 'Step 2/2: 特徴を維持してイラスト化中…';
+      loadingText.textContent = subjCfg.step2Text;
     } else {
       loadingText.textContent = `${appState.selectedModelId} で画像を変換・高解像度化中…`;
     }
@@ -3324,15 +3627,20 @@ async function convertPhotoWithAi() {
       'Edit and transform the provided image according to these instructions for use as a chat sticker:'
     ];
     if (keepIdentity) {
-      promptSegments.push('STRICT IDENTITY PRESERVATION: You MUST preserve the exact facial features, face shape, hairstyle, glasses, clothing, body proportions, and pose of the specific person in the provided photo. Do NOT replace them with a generic character.');
+      promptSegments.push(subjCfg.preservePrompt);
       if (extractedTraits) {
         promptSegments.push(`Extracted visual traits of the subject to preserve faithfully:\n${extractedTraits}`);
       }
     }
     promptSegments.push(touchMeta.prompt);
     promptSegments.push(...chosenPrompts);
+    if (isSceneryNoCutout) {
+      promptSegments.push('SCENERY COMPOSITION RULE: Do NOT erase the sky, ground, or background to plain white. Preserve the full scenic environment as a cohesive square or gently rounded-card sticker illustration.');
+    }
     if (userInst) promptSegments.push(`Additional user instruction: ${userInst}.`);
-    promptSegments.push('Keep the subject centered with clean margin. Do NOT add random text unless explicitly requested.');
+    promptSegments.push(isSceneryNoCutout
+      ? 'Keep the scenic composition balanced and appealing. Do NOT add random text unless explicitly requested.'
+      : 'Keep the subject centered with clean margin. Do NOT add random text unless explicitly requested.');
 
     const fullPrompt = promptSegments.filter(Boolean).join('\n');
 
@@ -3368,18 +3676,111 @@ async function convertPhotoWithAi() {
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
-    const shouldAutoBg = appState.selectedPhotoAiIds.has('white_bg')
-      || appState.selectedPhotoAiIds.has('green_bg')
-      || appState.selectedPhotoAiIds.has('yuru')
-      || appState.selectedPhotoAiIds.has('anime')
-      || appState.selectedPhotoAiIds.has('chibi');
+    const shouldAutoBg = isSceneryNoCutout
+      ? false
+      : (appState.selectedPhotoAiIds.has('white_bg')
+        || appState.selectedPhotoAiIds.has('green_bg')
+        || appState.selectedPhotoAiIds.has('yuru')
+        || appState.selectedPhotoAiIds.has('anime')
+        || appState.selectedPhotoAiIds.has('chibi'));
     await loadImageObjIntoStudio(newImg, shouldAutoBg);
     showToast('AI変換が完了しました！（気に入らなければ「戻す」で元に戻せます）');
   } catch (err) {
     console.error(err);
     alert('AI変換エラー:\n' + err.message);
   } finally {
-    btn.disabled = false; loading.classList.remove('active');
+    btn.disabled = false; loading.classList.remove('active'); updateStudioImageDependentButtons();
+  }
+}
+
+async function regeneratePhotoSameTaste() {
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  if (!appState.apiKey) {
+    document.getElementById('photoApiKeyWarn').style.display = 'block';
+    return showToast('設定画面でGemini APIキーを登録してください');
+  }
+
+  const c = document.createElement('canvas');
+  const maxD = 768;
+  const sc = Math.min(1, maxD / Math.max(appState.rawStudioImage.width, appState.rawStudioImage.height));
+  c.width = Math.round(appState.rawStudioImage.width * sc);
+  c.height = Math.round(appState.rawStudioImage.height * sc);
+  c.getContext('2d').drawImage(appState.rawStudioImage, 0, 0, c.width, c.height);
+  const b64 = c.toDataURL('image/png').split(',')[1];
+
+  const userInst = document.getElementById('photoAiPrompt').value.trim();
+  const chosenPrompts = PHOTO_AI_PRESETS.filter(p => appState.selectedPhotoAiIds.has(p.id)).map(p => p.prompt);
+  const hasCustomAdjust = !!(userInst || chosenPrompts.length);
+  const isSceneryNoCutout = appState.photoSubject === 'scenery'
+    && !appState.selectedPhotoAiIds.has('white_bg')
+    && !appState.selectedPhotoAiIds.has('green_bg');
+
+  const promptSegments = [
+    'Use the attached image as the STRICT style, linework, color palette, and taste reference. Faithfully preserve the exact same art style, shading, and visual taste.'
+  ];
+  if (hasCustomAdjust) {
+    promptSegments.push('Generate a new variation while PRIORITIZING the following user adjustments and preset instructions:');
+    promptSegments.push(...chosenPrompts);
+    if (userInst) promptSegments.push(`User fine-tune instruction (HIGHEST PRIORITY): ${userInst}.`);
+  } else {
+    promptSegments.push('Generate a fresh alternate variation in the exact same art style and taste, subtly varying the expression, pose, angle, or small details while keeping the subject unmistakably the same.');
+  }
+  if (isSceneryNoCutout) {
+    promptSegments.push('SCENERY COMPOSITION RULE: Do NOT erase the sky, ground, or background to plain white. Preserve the full scenic composition.');
+  } else {
+    promptSegments.push('Keep the subject cleanly centered with generous margin and a clean uniform background (matching the source white or chroma-key green background if present).');
+  }
+  promptSegments.push('Do NOT add random text unless explicitly requested.');
+
+  const convBtn = document.getElementById('photoAiConvertBtn');
+  const regenBtn = document.getElementById('photoRegenSameTasteBtn');
+  const loading = document.getElementById('studioLoading');
+  const loadingText = document.getElementById('studioLoadingText');
+  if (convBtn) convBtn.disabled = true;
+  if (regenBtn) regenBtn.disabled = true;
+  loading.classList.add('active');
+  loadingText.textContent = '同じテイストで再生成・微調整中…';
+
+  try {
+    const modelId = appState.selectedModelId;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: promptSegments.join('\n') }] }],
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: 1.0 }
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || `HTTP ${resp.status}`);
+    let imgPart = null;
+    for (const cand of (data.candidates || [])) {
+      for (const p of (cand.content?.parts || [])) {
+        if (p.inlineData?.data) { imgPart = p.inlineData; break; }
+        if (p.inline_data?.data) { imgPart = p.inline_data; break; }
+      }
+      if (imgPart) break;
+    }
+    if (!imgPart) throw new Error('再生成画像が返されませんでした。指示を変えてお試しください。');
+    const mime = imgPart.mimeType || imgPart.mime_type || 'image/png';
+    const newImg = await loadImage(`data:${mime};base64,${imgPart.data}`);
+    appState.genCount += 1;
+    appState.estCost += (appState.models.find(m => m.id === modelId)?.estCost || 0.035);
+    saveMeta(); updateStatsUI();
+
+    pushStudioHistory();
+    const prevBgRemove = document.getElementById('bgRemoveToggle').checked;
+    const shouldAutoBg = isSceneryNoCutout ? false : prevBgRemove;
+    await loadImageObjIntoStudio(newImg, shouldAutoBg);
+    showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
+  } catch (err) {
+    console.error(err);
+    showToast('同じテイスト再生成エラー: ' + err.message);
+  } finally {
+    if (convBtn) convBtn.disabled = false;
+    loading.classList.remove('active');
+    updateStudioImageDependentButtons();
   }
 }
 
@@ -3519,6 +3920,11 @@ async function handlePhotoUpload(e) {
 async function loadImageObjIntoStudio(img, autoBgRemove = true) {
   stopAnimPreview();
   appState.rawStudioImage = img;
+  appState.aiMotionFrames = [];
+  if (appState.animType === 'ai_motion') {
+    appState.animType = 'none';
+    updateAnimTriggerUI();
+  }
   appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
   appState.imgFlipX = false; appState.imgRotation = 0;
   appState.imgBrightness = 100; appState.imgContrast = 100;
@@ -3563,7 +3969,7 @@ async function generateAiSticker() {
   if (pose) promptParts.push(`Pose / Expression: ${pose.prompt}.`);
   if (style) promptParts.push(`Art style: ${style.prompt}.`);
   if (userExtra) promptParts.push(`User instruction: ${userExtra}.`);
-  if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
+  if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject (character, object, food, pet, icon, or miniature scene) with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
 
   const parts = [];
@@ -3640,7 +4046,7 @@ async function regenerateSameTasteSticker() {
   } else {
     promptParts.push('Create a fresh alternate variation with the exact same taste and theme, subtly varying the pose, framing, or facial expression while keeping it unmistakably the same character and style.');
   }
-  if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
+  if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject (character, object, food, pet, icon, or miniature scene) with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
 
   const modelId = appState.selectedModelId;
@@ -3861,22 +4267,35 @@ function onAnimTypeChange(val) {
     appState.animFrameIdx = 0;
   }
 }
+function startAnimPreview() {
+  stopAnimPreview();
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  if (appState.animType === 'none') return showToast('アニメーションの種類を選択してください');
+  if (appState.animType === 'ai_motion' && appState.aiMotionFrames.length !== 4) {
+    return showToast('AIモーションの4コマ画像を先に生成してください');
+  }
+  appState.animPlaying = true;
+  appState.animFrameIdx = 0;
+  updateAnimPreviewBtn();
+  const isAiMotion = appState.animType === 'ai_motion';
+  const totalFrames = isAiMotion ? 4 : 8;
+  const intervalMs = isAiMotion ? 200 : 115;
+  renderStudioPostProcess(null, { type: appState.animType, frameIdx: 0, totalFrames });
+  appState.animFrameIdx = 1 % totalFrames;
+  appState.animTimerId = setInterval(() => {
+    if (!appState.rawStudioImage || appState.animType === 'none') { stopAnimPreview(); return; }
+    if (appState.animType === 'ai_motion' && appState.aiMotionFrames.length !== 4) { stopAnimPreview(); return; }
+    renderStudioPostProcess(null, { type: appState.animType, frameIdx: appState.animFrameIdx, totalFrames });
+    appState.animFrameIdx = (appState.animFrameIdx + 1) % totalFrames;
+  }, intervalMs);
+}
 function toggleAnimPreview() {
   if (appState.animPlaying) {
     stopAnimPreview();
     renderStudioPostProcess();
     return;
   }
-  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
-  if (appState.animType === 'none') return showToast('アニメーションの種類を選択してください');
-  appState.animPlaying = true;
-  appState.animFrameIdx = 0;
-  updateAnimPreviewBtn();
-  appState.animTimerId = setInterval(() => {
-    if (!appState.rawStudioImage || appState.animType === 'none') { stopAnimPreview(); return; }
-    renderStudioPostProcess(null, { type: appState.animType, frameIdx: appState.animFrameIdx, totalFrames: 8 });
-    appState.animFrameIdx = (appState.animFrameIdx + 1) % 8;
-  }, 115);
+  startAnimPreview();
 }
 function stopAnimPreview() {
   if (appState.animTimerId) { clearInterval(appState.animTimerId); appState.animTimerId = null; }
@@ -3892,11 +4311,11 @@ function updateAnimPreviewBtn() {
 }
 
 /* --- Source Image Transform Helper (Shared by Render & Magic Wand) --- */
-function getStudioImageDrawRect() {
+function getStudioImageDrawRect(overrideImg = null) {
   const W = 512, H = 512;
   const outline = parseInt(document.getElementById('outlineWidth').value, 10);
   const pad = Math.max(24, outline + 12);
-  const img = appState.rawStudioImage;
+  const img = overrideImg || appState.rawStudioImage;
   const rot90 = (appState.imgRotation % 180) !== 0;
   const effW = rot90 ? img.height : img.width;
   const effH = rot90 ? img.width : img.height;
@@ -3924,13 +4343,14 @@ function drawTransformedSourceImage(ctx, img, rect) {
   ctx.restore();
 }
 
-function buildTransformedOrigCanvas() {
+function buildTransformedOrigCanvas(overrideImg = null) {
   const W = 512, H = 512;
-  const rect = getStudioImageDrawRect();
+  const img = overrideImg || appState.rawStudioImage;
+  const rect = getStudioImageDrawRect(img);
   const origCanvas = document.createElement('canvas');
   origCanvas.width = W; origCanvas.height = H;
   const octx = origCanvas.getContext('2d', { willReadFrequently: true });
-  drawTransformedSourceImage(octx, appState.rawStudioImage, rect);
+  drawTransformedSourceImage(octx, img, rect);
   return { origCanvas, octx, rect };
 }
 
@@ -4167,7 +4587,12 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   const dropShadow = document.getElementById('shadowToggle').checked;
   const compositeBg = document.getElementById('compositeBgToggle').checked && appState.studioBgMode !== 'transparent';
 
-  const { origCanvas, octx, rect } = buildTransformedOrigCanvas();
+  const isAiMotionFrame = !!(animPhase && animPhase.type === 'ai_motion' && appState.aiMotionFrames.length === 4);
+  const frameSourceImg = isAiMotionFrame
+    ? appState.aiMotionFrames[animPhase.frameIdx % 4]
+    : appState.rawStudioImage;
+
+  const { origCanvas, octx, rect } = buildTransformedOrigCanvas(frameSourceImg);
   const origData = octx.getImageData(0, 0, W, H).data;
 
   // Sample background color from drawn image corners (for chroma green detection)
@@ -4195,7 +4620,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
     wctx.fillStyle = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
     wctx.fillRect(0, 0, W, H);
   }
-  drawTransformedSourceImage(wctx, appState.rawStudioImage, rect);
+  drawTransformedSourceImage(wctx, frameSourceImg, rect);
 
   const imgData = wctx.getImageData(0, 0, W, H), d = imgData.data;
   if (removeBg) {
@@ -4298,12 +4723,23 @@ async function downloadStudioSticker() { if (!appState.rawStudioImage) return sh
 
 async function exportStudioGif(mode) {
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  const isAiMotion = appState.animType === 'ai_motion' && appState.aiMotionFrames.length === 4;
   const isAnim = appState.animType && appState.animType !== 'none';
-  showToast(isAnim ? 'アニメ透過GIFを生成中（8フレーム）…' : '透過GIFを生成中…');
+  showToast(isAiMotion ? 'AIモーション透過GIFを生成中（4フレーム）…' : (isAnim ? 'アニメ透過GIFを生成中（8フレーム）…' : '透過GIFを生成中…'));
   await new Promise(r => setTimeout(r, 20));
 
   let gifBlob;
-  if (isAnim) {
+  if (isAiMotion) {
+    const totalFrames = 4;
+    const frames = [];
+    for (let i = 0; i < totalFrames; i++) {
+      const fc = document.createElement('canvas');
+      fc.width = 512; fc.height = 512;
+      renderStudioPostProcess(fc, { type: 'ai_motion', frameIdx: i, totalFrames });
+      frames.push(fc);
+    }
+    gifBlob = buildAnimatedExportGifBlob(frames, 20);
+  } else if (isAnim) {
     const totalFrames = 8;
     const frames = [];
     for (let i = 0; i < totalFrames; i++) {
@@ -4320,7 +4756,7 @@ async function exportStudioGif(mode) {
     gifBlob = buildAnimatedExportGifBlob([fc, fc], 50);
   }
 
-  const fname = isAnim ? `stampflow_${appState.animType}.gif` : 'stampflow_wechat.gif';
+  const fname = isAiMotion ? 'stampflow_ai_motion.gif' : (isAnim ? `stampflow_${appState.animType}.gif` : 'stampflow_wechat.gif');
   if (mode === 'download') downloadBlob(gifBlob, fname);
   else await shareStickerBlob(gifBlob, fname, 'image/gif');
 }
