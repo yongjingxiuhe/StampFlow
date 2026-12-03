@@ -6,7 +6,7 @@
 <title>StampFlow - Sticker Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Bungee&family=Comic+Neue:wght@700&family=Creepster&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@700&family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=Kosugi+Maru&family=Liu+Jian+Mao+Cao&family=Lobster&family=Long+Cang&family=Luckiest+Guy&family=M+PLUS+Rounded+1c:wght@800&family=Ma+Shan+Zheng&family=Mochiy+Pop+One&family=Monoton&family=Noto+Sans+JP:wght@900&family=Noto+Sans+SC:wght@900&family=Noto+Sans+TC:wght@900&family=Noto+Serif+SC:wght@900&family=Pacifico&family=Permanent+Marker&family=Potta+One&family=Press+Start+2P&family=Rampart+One&family=Reggae+One&family=Righteous&family=RocknRoll+One&family=Rubik+Bubbles&family=Shippori+Mincho:wght@800&family=Train+One&family=Yomogi&family=Yuji+Syuku&family=Yusei+Magic&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&family=Zen+Maru+Gothic:wght@900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Audiowide&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Boogaloo&family=Bungee&family=Cactus+Classical+Serif&family=Caveat:wght@700&family=Cherry+Bomb+One&family=Chewy&family=Chocolate+Classical+Sans&family=Chokokutai&family=Comic+Neue:wght@700&family=Creepster&family=Darumadrop+One&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@700&family=Kaisei+Opti:wght@700&family=Kaisei+Tokumin:wght@800&family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=Kosugi+Maru&family=LXGW+WenKai+TC:wght@700&family=Liu+Jian+Mao+Cao&family=Lobster&family=Long+Cang&family=Luckiest+Guy&family=M+PLUS+Rounded+1c:wght@800&family=Ma+Shan+Zheng&family=Mochiy+Pop+One&family=Monoton&family=Noto+Sans+JP:wght@900&family=Noto+Sans+SC:wght@900&family=Noto+Sans+TC:wght@900&family=Noto+Serif+SC:wght@900&family=Noto+Serif+TC:wght@900&family=Pacifico&family=Permanent+Marker&family=Potta+One&family=Press+Start+2P&family=Rampart+One&family=Reggae+One&family=Righteous&family=RocknRoll+One&family=Rubik+Bubbles&family=Russo+One&family=Shippori+Antique&family=Shippori+Antique+B1&family=Shippori+Mincho:wght@800&family=Shrikhand&family=Stick&family=Titan+One&family=Train+One&family=Yomogi&family=Yuji+Syuku&family=Yusei+Magic&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&family=Zen+Kaku+Gothic+New:wght@900&family=Zen+Kurenaido&family=Zen+Maru+Gothic:wght@900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0b0f19;
@@ -469,7 +469,120 @@
     padding: 8px 10px; border-radius: var(--radius-sm);
     margin-bottom: 10px; min-width: 0; max-width: 100%; overflow: hidden;
   }
-  .photo-pick-row span { min-width: 0; }
+  .photo-file-name {
+    display: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--secondary);
+    background: rgba(6, 182, 212, 0.08);
+    border: 1px solid rgba(6, 182, 212, 0.24);
+    border-radius: 6px;
+    padding: 4px 9px;
+    margin: -4px 0 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Shape Clip Selector */
+  .shape-clip-bar {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 8px; margin-bottom: 8px;
+    min-width: 0;
+  }
+  .shape-clip-lbl {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .shape-clip-btns {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px; flex: 1; min-width: 0;
+  }
+  .shape-clip-btns button {
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text-muted); border-radius: 6px; padding: 5px 2px;
+    font-size: 0.68rem; font-weight: 700; cursor: pointer; transition: 0.14s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .shape-clip-btns button:hover { border-color: var(--border-light); color: var(--text); }
+  .shape-clip-btns button.active {
+    background: var(--primary); border-color: var(--primary); color: #fff;
+  }
+
+  /* Die-Cut Outline Color Selector */
+  .outline-color-row {
+    display: flex; align-items: center; gap: 7px;
+    margin-bottom: 9px; padding: 5px 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; min-width: 0;
+  }
+  .outline-color-lbl {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .outline-color-swatches {
+    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;
+  }
+  .outline-swatch {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    cursor: pointer; padding: 0; flex-shrink: 0;
+    transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  }
+  .outline-swatch:hover { transform: scale(1.12); }
+  .outline-swatch.active {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 2px #0b0f19 inset, 0 0 0 2px rgba(6, 182, 212, 0.55);
+    transform: scale(1.08);
+  }
+  .outline-color-picker-wrap {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 2px 7px 2px 3px; cursor: pointer;
+    font-size: 0.68rem; font-weight: 700; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    flex-shrink: 0;
+  }
+  .outline-color-picker-wrap input[type="color"] {
+    width: 20px; height: 20px; border: none; background: transparent;
+    padding: 0; cursor: pointer;
+  }
+
+  /* Animation Speed & Ping-Pong Sub-bar */
+  .anim-sub-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; margin-top: -3px; margin-bottom: 8px;
+    transition: opacity 0.15s; min-width: 0;
+  }
+  .anim-sub-bar.is-disabled {
+    opacity: 0.42; pointer-events: none;
+  }
+  .anim-speed-group {
+    display: flex; align-items: center; gap: 4px; min-width: 0;
+  }
+  .anim-sub-lbl {
+    font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
+    white-space: nowrap; margin-right: 2px;
+  }
+  .anim-speed-group button {
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text-muted); border-radius: 5px; padding: 4px 8px;
+    font-size: 0.69rem; font-weight: 700; cursor: pointer; transition: 0.14s;
+    white-space: nowrap;
+  }
+  .anim-speed-group button.active {
+    background: var(--secondary); border-color: var(--secondary); color: #0b0f19;
+  }
+  .anim-pingpong-toggle {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.7rem; font-weight: 700; color: var(--text);
+    cursor: pointer; white-space: nowrap; user-select: none; flex-shrink: 0;
+  }
+  .anim-pingpong-toggle input {
+    accent-color: var(--secondary); width: 14px; height: 14px; margin: 0; cursor: pointer;
+  }
   .photo-ai-box {
     background: var(--bg); border: 1px solid var(--border);
     padding: 10px 12px; border-radius: var(--radius-sm);
@@ -1174,15 +1287,13 @@
         <!-- SUB-PANEL B: COMPACT PHOTO UPLOAD + AI CONVERT / IDENTITY PRESERVATION -->
         <div id="studioSourcePhoto" style="display:none;">
           <div class="photo-pick-row">
-            <label class="btn btn-primary btn-sm" for="photoFileInput" style="cursor:pointer;">
+            <label class="btn btn-primary btn-sm" for="photoFileInput" style="cursor:pointer; flex:1; min-width:0;">
               ＋ 写真・画像を選択
             </label>
             <input id="photoFileInput" type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
-            <span id="photoFileName" style="font-size:0.75rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">
-              選択すると下の編集スタジオに反映されます
-            </span>
-            <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-xs" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
+            <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-sm" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
           </div>
+          <div id="photoFileName" class="photo-file-name"></div>
 
           <!-- AI Enhance / Convert Box for Uploaded Photos -->
           <div class="photo-ai-box">
@@ -1343,6 +1454,18 @@
 
         <div id="studioFileInfo" class="file-info-badge">出力プレビュー待機中</div>
 
+        <!-- Shape Clip (Die-Cut Mask) -->
+        <div class="shape-clip-bar">
+          <span class="shape-clip-lbl">形抜き</span>
+          <div class="shape-clip-btns" id="clipShapeBtns">
+            <button type="button" data-shape="none" class="active" onclick="setClipShape('none')">なし</button>
+            <button type="button" data-shape="circle" onclick="setClipShape('circle')">● 丸</button>
+            <button type="button" data-shape="rounded" onclick="setClipShape('rounded')">▢ 角丸</button>
+            <button type="button" data-shape="heart" onclick="setClipShape('heart')">♥ ハート</button>
+            <button type="button" data-shape="star" onclick="setClipShape('star')">★ 星</button>
+          </div>
+        </div>
+
         <!-- Auto Cutout & Die-cut Controls -->
         <div class="toggle-row">
           <span>自動背景透過（外周フラッドフィル）</span>
@@ -1372,10 +1495,24 @@
           <span class="val-pill" id="edgeShrinkVal">0px</span>
         </div>
 
-        <div class="control-row">
-          <label>ダイカット白フチ</label>
+        <div class="control-row" style="margin-bottom:5px;">
+          <label>ダイカットフチ</label>
           <input type="range" id="outlineWidth" min="0" max="24" value="10" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('outlineWidthVal', this.value + 'px'); renderStudioPostProcess()">
           <span class="val-pill" id="outlineWidthVal">10px</span>
+        </div>
+        <div class="outline-color-row">
+          <span class="outline-color-lbl">フチ色</span>
+          <div class="outline-color-swatches" id="outlineColorSwatches">
+            <button type="button" class="outline-swatch active" data-color="#ffffff" style="background:#ffffff;" title="白" onclick="setOutlineColor('#ffffff')"></button>
+            <button type="button" class="outline-swatch" data-color="#111827" style="background:#111827;" title="黒" onclick="setOutlineColor('#111827')"></button>
+            <button type="button" class="outline-swatch" data-color="#fef3c7" style="background:#fef3c7;" title="クリーム" onclick="setOutlineColor('#fef3c7')"></button>
+            <button type="button" class="outline-swatch" data-color="#fbcfe8" style="background:#fbcfe8;" title="ピンク" onclick="setOutlineColor('#fbcfe8')"></button>
+            <button type="button" class="outline-swatch" data-color="#bae6fd" style="background:#bae6fd;" title="水色" onclick="setOutlineColor('#bae6fd')"></button>
+          </div>
+          <label class="outline-color-picker-wrap" title="自由色を選択">
+            <input type="color" id="outlineColorPicker" value="#ffffff" onfocus="pushStudioHistory()" oninput="setOutlineColor(this.value, true)">
+            <span id="outlineColorHex">#FFFFFF</span>
+          </label>
         </div>
 
         <div class="toggle-row" style="margin-bottom:8px;">
@@ -1397,6 +1534,18 @@
             <span style="color:var(--secondary); font-size:0.76rem;">▾</span>
           </button>
           <button id="animPreviewBtn" class="btn btn-outline btn-xs" onclick="toggleAnimPreview()">▶ 再生</button>
+        </div>
+        <div id="animSubBar" class="anim-sub-bar is-disabled">
+          <div class="anim-speed-group" role="group" aria-label="GIF速度">
+            <span class="anim-sub-lbl">速度</span>
+            <button type="button" data-speed="slow" onclick="setAnimSpeed('slow')">遅い</button>
+            <button type="button" data-speed="normal" class="active" onclick="setAnimSpeed('normal')">標準</button>
+            <button type="button" data-speed="fast" onclick="setAnimSpeed('fast')">速い</button>
+          </div>
+          <label class="anim-pingpong-toggle" title="1→2→3→4→3→2 の往復ループで再生・書き出し">
+            <input type="checkbox" id="animPingPongToggle" disabled onchange="setAnimPingPong(this.checked)">
+            <span>往復ループ</span>
+          </label>
         </div>
 
         <!-- Single-Row Header: Text Decoration + Position Reset -->
@@ -1642,17 +1791,17 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: IRONFLOW-STYLE FONT PICKER (3 TABS / 46 FONTS) ==================== -->
+<!-- ==================== MODAL: IRONFLOW-STYLE FONT PICKER (3 TABS / 68 FONTS) ==================== -->
 <div id="fontModal" class="modal-backdrop" onclick="if(event.target===this) closeFontModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>フォントを選択 (46種)</h3>
+      <h3>フォントを選択 (68種)</h3>
       <button class="close-btn" onclick="closeFontModal()">×</button>
     </div>
     <div class="subtab-bar" style="margin-bottom:12px;">
-      <button id="fontTabJa" class="active" onclick="switchFontModalTab('ja')">日本語 (20)</button>
-      <button id="fontTabZh" onclick="switchFontModalTab('zh')">中文 (10)</button>
-      <button id="fontTabEn" onclick="switchFontModalTab('en')">EN (16)</button>
+      <button id="fontTabJa" class="active" onclick="switchFontModalTab('ja')">日本語 (30)</button>
+      <button id="fontTabZh" onclick="switchFontModalTab('zh')">中文 (14)</button>
+      <button id="fontTabEn" onclick="switchFontModalTab('en')">EN (24)</button>
     </div>
     <div id="fontCardGrid" class="font-card-grid"></div>
   </div>
@@ -1753,6 +1902,11 @@
     </div>
     <div class="preview-stage bg-checker" style="max-width:250px; margin-bottom:10px;">
       <img id="detailImg" src="" alt="sticker" style="max-width:92%; max-height:92%; object-fit:contain;">
+    </div>
+    <div id="detailNameRow" class="control-row" style="display:none; margin-bottom:8px;">
+      <label>名前</label>
+      <input type="text" id="detailNameInput" class="form-input" style="padding:5px 8px; font-size:0.8rem; flex:1;" placeholder="スタンプの名前" onkeydown="if(event.key==='Enter'){renameDetailSticker();}">
+      <button type="button" class="btn btn-secondary btn-xs" onclick="renameDetailSticker()">名前変更</button>
     </div>
     <div id="detailGroupRow" class="control-row" style="display:none; margin-bottom:10px;">
       <label>グループ</label>
@@ -2026,57 +2180,79 @@ const PHOTO_AI_PRESETS = [
 
 const QUICK_PHRASES = ['了解！', 'ありがとう', 'お疲れ様', 'OK!', '收到！', '谢谢！', '加油！', '承知しました'];
 
-// 46 Fonts Total: JA (20), ZH (10), EN (16)
+// 68 Fonts Total: JA (30), ZH (14), EN (24)
 const FONT_OPTIONS = [
-  // Japanese (20)
-  { key: 'noto',      lang: 'ja', name: 'ゴシック極太',     sample: '了解！',     css: '900 {s}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif', family: '"Noto Sans JP", sans-serif' },
-  { key: 'rounded',   lang: 'ja', name: '丸ゴシック',       sample: 'ありがとう', css: '800 {s}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif', family: '"M PLUS Rounded 1c", sans-serif' },
-  { key: 'dela',      lang: 'ja', name: '極太ポップ',       sample: '最高！！',   css: '400 {s}px "Dela Gothic One", sans-serif', family: '"Dela Gothic One", sans-serif' },
-  { key: 'yusei',     lang: 'ja', name: '手書きマジック',   sample: 'お疲れ様',   css: '400 {s}px "Yusei Magic", sans-serif', family: '"Yusei Magic", sans-serif' },
-  { key: 'mincho',    lang: 'ja', name: '明朝体',           sample: '承知致候',   css: '800 {s}px "Shippori Mincho", serif', family: '"Shippori Mincho", serif' },
-  { key: 'yuji',      lang: 'ja', name: '筆文字・和風',     sample: '感謝感激',   css: '400 {s}px "Yuji Syuku", serif', family: '"Yuji Syuku", serif' },
-  { key: 'dotjp',     lang: 'ja', name: 'ドット絵日本語',   sample: 'レベルUP',   css: '400 {s}px "DotGothic16", monospace', family: '"DotGothic16", monospace' },
-  { key: 'hachimaru', lang: 'ja', name: 'はちまるポップ',   sample: 'おつかれ♪',  css: '400 {s}px "Hachi Maru Pop", cursive', family: '"Hachi Maru Pop", cursive' },
-  { key: 'reggae',    lang: 'ja', name: 'レゲエ太字',       sample: '最高かよ！', css: '400 {s}px "Reggae One", sans-serif', family: '"Reggae One", sans-serif' },
-  { key: 'rampart',   lang: 'ja', name: 'ランパート立体',   sample: '了解！！',   css: '400 {s}px "Rampart One", sans-serif', family: '"Rampart One", sans-serif' },
-  { key: 'rocknroll', lang: 'ja', name: 'ロックンロール',   sample: 'やったぜ！', css: '400 {s}px "RocknRoll One", sans-serif', family: '"RocknRoll One", sans-serif' },
-  { key: 'mochiypop', lang: 'ja', name: 'もちもちポップ',   sample: 'もちもち♪',  css: '400 {s}px "Mochiy Pop One", sans-serif', family: '"Mochiy Pop One", sans-serif' },
-  { key: 'potta',     lang: 'ja', name: '筆ペンポップ',     sample: 'ありがとう！',css: '400 {s}px "Potta One", cursive', family: '"Potta One", cursive' },
-  { key: 'zenmaru',   lang: 'ja', name: 'モダン極太丸',     sample: '了解です！', css: '900 {s}px "Zen Maru Gothic", sans-serif', family: '"Zen Maru Gothic", sans-serif' },
-  { key: 'kosugi',    lang: 'ja', name: '王道丸ゴシック',   sample: 'お疲れ様',   css: '400 {s}px "Kosugi Maru", sans-serif', family: '"Kosugi Maru", sans-serif' },
-  { key: 'kiwi',      lang: 'ja', name: 'やさしい丸文字',   sample: 'よろしくね', css: '500 {s}px "Kiwi Maru", serif', family: '"Kiwi Maru", serif' },
-  { key: 'klee',      lang: 'ja', name: 'きれい手書き',     sample: '感謝します', css: '600 {s}px "Klee One", cursive', family: '"Klee One", cursive' },
-  { key: 'yomogi',    lang: 'ja', name: 'ゆる手書き',       sample: 'ほっと一息', css: '400 {s}px "Yomogi", cursive', family: '"Yomogi", cursive' },
-  { key: 'train',     lang: 'ja', name: '中抜き二重線',     sample: '最高！！',   css: '400 {s}px "Train One", cursive', family: '"Train One", cursive' },
-  { key: 'kaisei',    lang: 'ja', name: '装飾おしゃれ明朝', sample: '承知致候',   css: '700 {s}px "Kaisei Decol", serif', family: '"Kaisei Decol", serif' },
-  // Chinese (10)
-  { key: 'notosc',      lang: 'zh', name: '思源黑体 (极粗)',   sample: '收到！',     css: '900 {s}px "Noto Sans SC", sans-serif', family: '"Noto Sans SC", sans-serif' },
-  { key: 'notoserifsc', lang: 'zh', name: '思源宋体 (极粗)',   sample: '非常感谢',   css: '900 {s}px "Noto Serif SC", serif', family: '"Noto Serif SC", serif' },
-  { key: 'kuaile',      lang: 'zh', name: '站酷快乐体',        sample: '太棒啦！',   css: '400 {s}px "ZCOOL KuaiLe", sans-serif', family: '"ZCOOL KuaiLe", sans-serif' },
-  { key: 'huangyou',    lang: 'zh', name: '站酷庆科黄油体',    sample: '没问题！',   css: '400 {s}px "ZCOOL QingKe HuangYou", sans-serif', family: '"ZCOOL QingKe HuangYou", sans-serif' },
-  { key: 'mashan',      lang: 'zh', name: '马善政毛笔楷书',    sample: '加油！！',   css: '400 {s}px "Ma Shan Zheng", cursive', family: '"Ma Shan Zheng", cursive' },
-  { key: 'zhimang',     lang: 'zh', name: '志莽行书',          sample: '谢谢你！',   css: '400 {s}px "Zhi Mang Xing", cursive', family: '"Zhi Mang Xing", cursive' },
-  { key: 'xiaowei',     lang: 'zh', name: '站酷小薇LOGO体',    sample: '非常感谢',   css: '400 {s}px "ZCOOL XiaoWei", serif', family: '"ZCOOL XiaoWei", serif' },
-  { key: 'longcang',    lang: 'zh', name: '龙藏毛笔',          sample: '太棒了！',   css: '400 {s}px "Long Cang", cursive', family: '"Long Cang", cursive' },
-  { key: 'liujian',     lang: 'zh', name: '流江草书',          sample: '加油！！',   css: '400 {s}px "Liu Jian Mao Cao", cursive', family: '"Liu Jian Mao Cao", cursive' },
-  { key: 'nototc',      lang: 'zh', name: '繁体字极太ゴシック',sample: '收到囉！',   css: '900 {s}px "Noto Sans TC", sans-serif', family: '"Noto Sans TC", sans-serif' },
-  // English (16)
-  { key: 'impact',       lang: 'en', name: 'Impact (極太)',       sample: 'GOT IT!',   css: '900 {s}px Impact, "Arial Black", sans-serif', family: 'Impact, sans-serif' },
-  { key: 'bangers',      lang: 'en', name: 'Bangers (アメコミ)',  sample: 'AWESOME!',  css: '400 {s}px "Bangers", Impact, cursive', family: '"Bangers", cursive' },
-  { key: 'fredoka',      lang: 'en', name: 'Fredoka (丸ポップ)',  sample: 'Thanks!',   css: '700 {s}px "Fredoka", sans-serif', family: '"Fredoka", sans-serif' },
-  { key: 'bebas',        lang: 'en', name: 'Bebas (クール縦長)',  sample: 'NICE ONE',  css: '400 {s}px "Bebas Neue", Impact, sans-serif', family: '"Bebas Neue", sans-serif' },
-  { key: 'pacifico',     lang: 'en', name: 'Pacifico (筆記体)',   sample: 'Cheers!',   css: '400 {s}px "Pacifico", cursive', family: '"Pacifico", cursive' },
-  { key: 'marker',       lang: 'en', name: 'Marker (手書き)',     sample: 'YEAH!!',    css: '400 {s}px "Permanent Marker", cursive', family: '"Permanent Marker", cursive' },
-  { key: 'pixelen',      lang: 'en', name: '8-Bit Retro',         sample: 'GG!',       css: '400 {sp}px "Press Start 2P", monospace', family: '"Press Start 2P", monospace' },
-  { key: 'luckiest',     lang: 'en', name: 'Luckiest Guy',        sample: 'BOOM!!',    css: '400 {s}px "Luckiest Guy", cursive', family: '"Luckiest Guy", cursive' },
-  { key: 'bungee',       lang: 'en', name: 'Bungee (看板風)',     sample: 'GREAT!',    css: '400 {s}px "Bungee", sans-serif', family: '"Bungee", sans-serif' },
-  { key: 'anton',        lang: 'en', name: 'Anton (極太ポスター)',sample: 'GOT IT!',   css: '400 {s}px "Anton", sans-serif', family: '"Anton", sans-serif' },
-  { key: 'righteous',    lang: 'en', name: 'Righteous (丸未来的)',sample: 'AWESOME',   css: '400 {s}px "Righteous", cursive', family: '"Righteous", cursive' },
-  { key: 'lobster',      lang: 'en', name: 'Lobster (極太筆記)',  sample: 'Thank You', css: '400 {s}px "Lobster", cursive', family: '"Lobster", cursive' },
-  { key: 'rubikbubbles', lang: 'en', name: 'Rubik Bubbles (泡)',  sample: 'POP!!',     css: '400 {s}px "Rubik Bubbles", cursive', family: '"Rubik Bubbles", cursive' },
-  { key: 'creepster',    lang: 'en', name: 'Creepster (ホラー)',  sample: 'SHOCK!!',   css: '400 {s}px "Creepster", cursive', family: '"Creepster", cursive' },
-  { key: 'monoton',      lang: 'en', name: 'Monoton (ネオン)',    sample: 'RETRO',     css: '400 {s}px "Monoton", cursive', family: '"Monoton", cursive' },
-  { key: 'comicneue',    lang: 'en', name: 'Comic Neue (コミック)',sample: 'Nice One!',css: '700 {s}px "Comic Neue", cursive', family: '"Comic Neue", cursive' }
+  // Japanese (30)
+  { key: 'noto',              lang: 'ja', name: 'ゴシック極太',           sample: '了解！',     css: '900 {s}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif', family: '"Noto Sans JP", sans-serif' },
+  { key: 'rounded',           lang: 'ja', name: '丸ゴシック',             sample: 'ありがとう', css: '800 {s}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif', family: '"M PLUS Rounded 1c", sans-serif' },
+  { key: 'dela',              lang: 'ja', name: '極太ポップ',             sample: '最高！！',   css: '400 {s}px "Dela Gothic One", sans-serif', family: '"Dela Gothic One", sans-serif' },
+  { key: 'yusei',             lang: 'ja', name: '手書きマジック',         sample: 'お疲れ様',   css: '400 {s}px "Yusei Magic", sans-serif', family: '"Yusei Magic", sans-serif' },
+  { key: 'mincho',            lang: 'ja', name: '明朝体',                 sample: '承知致候',   css: '800 {s}px "Shippori Mincho", serif', family: '"Shippori Mincho", serif' },
+  { key: 'yuji',              lang: 'ja', name: '筆文字・和風',           sample: '感謝感激',   css: '400 {s}px "Yuji Syuku", serif', family: '"Yuji Syuku", serif' },
+  { key: 'dotjp',             lang: 'ja', name: 'ドット絵日本語',         sample: 'レベルUP',   css: '400 {s}px "DotGothic16", monospace', family: '"DotGothic16", monospace' },
+  { key: 'hachimaru',         lang: 'ja', name: 'はちまるポップ',         sample: 'おつかれ♪',  css: '400 {s}px "Hachi Maru Pop", cursive', family: '"Hachi Maru Pop", cursive' },
+  { key: 'reggae',            lang: 'ja', name: 'レゲエ太字',             sample: '最高かよ！', css: '400 {s}px "Reggae One", sans-serif', family: '"Reggae One", sans-serif' },
+  { key: 'rampart',           lang: 'ja', name: 'ランパート立体',         sample: '了解！！',   css: '400 {s}px "Rampart One", sans-serif', family: '"Rampart One", sans-serif' },
+  { key: 'rocknroll',         lang: 'ja', name: 'ロックンロール',         sample: 'やったぜ！', css: '400 {s}px "RocknRoll One", sans-serif', family: '"RocknRoll One", sans-serif' },
+  { key: 'mochiypop',         lang: 'ja', name: 'もちもちポップ',         sample: 'もちもち♪',  css: '400 {s}px "Mochiy Pop One", sans-serif', family: '"Mochiy Pop One", sans-serif' },
+  { key: 'potta',             lang: 'ja', name: '筆ペンポップ',           sample: 'ありがとう！',css: '400 {s}px "Potta One", cursive', family: '"Potta One", cursive' },
+  { key: 'zenmaru',           lang: 'ja', name: 'モダン極太丸',           sample: '了解です！', css: '900 {s}px "Zen Maru Gothic", sans-serif', family: '"Zen Maru Gothic", sans-serif' },
+  { key: 'kosugi',            lang: 'ja', name: '王道丸ゴシック',         sample: 'お疲れ様',   css: '400 {s}px "Kosugi Maru", sans-serif', family: '"Kosugi Maru", sans-serif' },
+  { key: 'kiwi',              lang: 'ja', name: 'やさしい丸文字',         sample: 'よろしくね', css: '500 {s}px "Kiwi Maru", serif', family: '"Kiwi Maru", serif' },
+  { key: 'klee',              lang: 'ja', name: 'きれい手書き',           sample: '感謝します', css: '600 {s}px "Klee One", cursive', family: '"Klee One", cursive' },
+  { key: 'yomogi',            lang: 'ja', name: 'ゆる手書き',             sample: 'ほっと一息', css: '400 {s}px "Yomogi", cursive', family: '"Yomogi", cursive' },
+  { key: 'train',             lang: 'ja', name: '中抜き二重線',           sample: '最高！！',   css: '400 {s}px "Train One", cursive', family: '"Train One", cursive' },
+  { key: 'kaisei',            lang: 'ja', name: '装飾おしゃれ明朝',       sample: '承知致候',   css: '700 {s}px "Kaisei Decol", serif', family: '"Kaisei Decol", serif' },
+  { key: 'shipporiantique',   lang: 'ja', name: '漫画セリフ風アンチック', sample: '了解だ！',   css: '400 {s}px "Shippori Antique", sans-serif', family: '"Shippori Antique", sans-serif' },
+  { key: 'shipporiantiqueb1', lang: 'ja', name: '丸みアンチック',         sample: 'ありがとう', css: '400 {s}px "Shippori Antique B1", sans-serif', family: '"Shippori Antique B1", sans-serif' },
+  { key: 'cherrybomb',        lang: 'ja', name: 'ぷっくり超ポップ',       sample: '最高っ！',   css: '400 {s}px "Cherry Bomb One", cursive', family: '"Cherry Bomb One", cursive' },
+  { key: 'darumadrop',        lang: 'ja', name: 'だるま極太ゆるポップ',   sample: 'おつかれ！', css: '400 {s}px "Darumadrop One", cursive', family: '"Darumadrop One", cursive' },
+  { key: 'zenkaku',           lang: 'ja', name: '洗練極太ゴシック',       sample: '承知です',   css: '900 {s}px "Zen Kaku Gothic New", sans-serif', family: '"Zen Kaku Gothic New", sans-serif' },
+  { key: 'zenkurenaido',      lang: 'ja', name: 'おしゃれ手書きペン字',   sample: 'ありがとう', css: '400 {s}px "Zen Kurenaido", sans-serif', family: '"Zen Kurenaido", sans-serif' },
+  { key: 'kaiseiopti',        lang: 'ja', name: 'モダン明朝',             sample: '感謝致候',   css: '700 {s}px "Kaisei Opti", serif', family: '"Kaisei Opti", serif' },
+  { key: 'kaiseitokumin',     lang: 'ja', name: '極太特明朝',             sample: '了解！！',   css: '800 {s}px "Kaisei Tokumin", serif', family: '"Kaisei Tokumin", serif' },
+  { key: 'stick',             lang: 'ja', name: '棒線ゆるポップ',         sample: 'よろしく♪',  css: '400 {s}px "Stick", sans-serif', family: '"Stick", sans-serif' },
+  { key: 'chokokutai',        lang: 'ja', name: '彫刻刀インパクト',       sample: '神対応！',   css: '400 {s}px "Chokokutai", cursive', family: '"Chokokutai", cursive' },
+  // Chinese (14)
+  { key: 'notosc',        lang: 'zh', name: '思源黑体 (极粗)',       sample: '收到！',   css: '900 {s}px "Noto Sans SC", sans-serif', family: '"Noto Sans SC", sans-serif' },
+  { key: 'notoserifsc',   lang: 'zh', name: '思源宋体 (极粗)',       sample: '非常感谢', css: '900 {s}px "Noto Serif SC", serif', family: '"Noto Serif SC", serif' },
+  { key: 'kuaile',        lang: 'zh', name: '站酷快乐体',            sample: '太棒啦！', css: '400 {s}px "ZCOOL KuaiLe", sans-serif', family: '"ZCOOL KuaiLe", sans-serif' },
+  { key: 'huangyou',      lang: 'zh', name: '站酷庆科黄油体',        sample: '没问题！', css: '400 {s}px "ZCOOL QingKe HuangYou", sans-serif', family: '"ZCOOL QingKe HuangYou", sans-serif' },
+  { key: 'mashan',        lang: 'zh', name: '马善政毛笔楷书',        sample: '加油！！', css: '400 {s}px "Ma Shan Zheng", cursive', family: '"Ma Shan Zheng", cursive' },
+  { key: 'zhimang',       lang: 'zh', name: '志莽行书',              sample: '谢谢你！', css: '400 {s}px "Zhi Mang Xing", cursive', family: '"Zhi Mang Xing", cursive' },
+  { key: 'xiaowei',       lang: 'zh', name: '站酷小薇LOGO体',        sample: '非常感谢', css: '400 {s}px "ZCOOL XiaoWei", serif', family: '"ZCOOL XiaoWei", serif' },
+  { key: 'longcang',      lang: 'zh', name: '龙藏毛笔',              sample: '太棒了！', css: '400 {s}px "Long Cang", cursive', family: '"Long Cang", cursive' },
+  { key: 'liujian',       lang: 'zh', name: '流江草书',              sample: '加油！！', css: '400 {s}px "Liu Jian Mao Cao", cursive', family: '"Liu Jian Mao Cao", cursive' },
+  { key: 'nototc',        lang: 'zh', name: '繁体字极太ゴシック',    sample: '收到囉！', css: '900 {s}px "Noto Sans TC", sans-serif', family: '"Noto Sans TC", sans-serif' },
+  { key: 'notoseriftc',   lang: 'zh', name: '繁体字極太明朝',        sample: '非常感謝', css: '900 {s}px "Noto Serif TC", serif', family: '"Noto Serif TC", serif' },
+  { key: 'lxgwwenkaitc',  lang: 'zh', name: '霞鶩文楷・手書き風楷書',sample: '謝謝你！', css: '700 {s}px "LXGW WenKai TC", cursive', family: '"LXGW WenKai TC", cursive' },
+  { key: 'cactusserif',   lang: 'zh', name: 'クラシック明朝',        sample: '收到囉！', css: '400 {s}px "Cactus Classical Serif", serif', family: '"Cactus Classical Serif", serif' },
+  { key: 'chocolatesans', lang: 'zh', name: 'クラシック黒体',        sample: '沒問題！', css: '400 {s}px "Chocolate Classical Sans", sans-serif', family: '"Chocolate Classical Sans", sans-serif' },
+  // English (24)
+  { key: 'impact',       lang: 'en', name: 'Impact (極太)',           sample: 'GOT IT!',    css: '900 {s}px Impact, "Arial Black", sans-serif', family: 'Impact, sans-serif' },
+  { key: 'bangers',      lang: 'en', name: 'Bangers (アメコミ)',      sample: 'AWESOME!',   css: '400 {s}px "Bangers", Impact, cursive', family: '"Bangers", cursive' },
+  { key: 'fredoka',      lang: 'en', name: 'Fredoka (丸ポップ)',      sample: 'Thanks!',    css: '700 {s}px "Fredoka", sans-serif', family: '"Fredoka", sans-serif' },
+  { key: 'bebas',        lang: 'en', name: 'Bebas (クール縦長)',      sample: 'NICE ONE',   css: '400 {s}px "Bebas Neue", Impact, sans-serif', family: '"Bebas Neue", sans-serif' },
+  { key: 'pacifico',     lang: 'en', name: 'Pacifico (筆記体)',       sample: 'Cheers!',    css: '400 {s}px "Pacifico", cursive', family: '"Pacifico", cursive' },
+  { key: 'marker',       lang: 'en', name: 'Marker (手書き)',         sample: 'YEAH!!',     css: '400 {s}px "Permanent Marker", cursive', family: '"Permanent Marker", cursive' },
+  { key: 'pixelen',      lang: 'en', name: '8-Bit Retro',             sample: 'GG!',        css: '400 {sp}px "Press Start 2P", monospace', family: '"Press Start 2P", monospace' },
+  { key: 'luckiest',     lang: 'en', name: 'Luckiest Guy',            sample: 'BOOM!!',     css: '400 {s}px "Luckiest Guy", cursive', family: '"Luckiest Guy", cursive' },
+  { key: 'bungee',       lang: 'en', name: 'Bungee (看板風)',         sample: 'GREAT!',     css: '400 {s}px "Bungee", sans-serif', family: '"Bungee", sans-serif' },
+  { key: 'anton',        lang: 'en', name: 'Anton (極太ポスター)',    sample: 'GOT IT!',    css: '400 {s}px "Anton", sans-serif', family: '"Anton", sans-serif' },
+  { key: 'righteous',    lang: 'en', name: 'Righteous (丸未来的)',    sample: 'AWESOME',    css: '400 {s}px "Righteous", cursive', family: '"Righteous", cursive' },
+  { key: 'lobster',      lang: 'en', name: 'Lobster (極太筆記)',      sample: 'Thank You',  css: '400 {s}px "Lobster", cursive', family: '"Lobster", cursive' },
+  { key: 'rubikbubbles', lang: 'en', name: 'Rubik Bubbles (泡)',      sample: 'POP!!',      css: '400 {s}px "Rubik Bubbles", cursive', family: '"Rubik Bubbles", cursive' },
+  { key: 'creepster',    lang: 'en', name: 'Creepster (ホラー)',      sample: 'SHOCK!!',    css: '400 {s}px "Creepster", cursive', family: '"Creepster", cursive' },
+  { key: 'monoton',      lang: 'en', name: 'Monoton (ネオン)',        sample: 'RETRO',      css: '400 {s}px "Monoton", cursive', family: '"Monoton", cursive' },
+  { key: 'comicneue',    lang: 'en', name: 'Comic Neue (コミック)',   sample: 'Nice One!',  css: '700 {s}px "Comic Neue", cursive', family: '"Comic Neue", cursive' },
+  { key: 'chewy',        lang: 'en', name: 'Chewy (もちもち手書き)',  sample: 'AWESOME!',   css: '400 {s}px "Chewy", cursive', family: '"Chewy", cursive' },
+  { key: 'titanone',     lang: 'en', name: 'Titan One (極太丸ロゴ)',  sample: 'GOT IT!',    css: '400 {s}px "Titan One", cursive', family: '"Titan One", cursive' },
+  { key: 'blackops',     lang: 'en', name: 'Black Ops (ステンシル)',  sample: 'MISSION!',   css: '400 {s}px "Black Ops One", cursive', family: '"Black Ops One", cursive' },
+  { key: 'shrikhand',    lang: 'en', name: 'Shrikhand (レトロ斜体)',  sample: 'Cheers!!',   css: '400 {s}px "Shrikhand", cursive', family: '"Shrikhand", cursive' },
+  { key: 'boogaloo',     lang: 'en', name: 'Boogaloo (コミカル手描)', sample: 'NICE ONE!',  css: '400 {s}px "Boogaloo", cursive', family: '"Boogaloo", cursive' },
+  { key: 'audiowide',    lang: 'en', name: 'Audiowide (サイバーSF)',  sample: 'LEVEL UP',   css: '400 {s}px "Audiowide", sans-serif', family: '"Audiowide", sans-serif' },
+  { key: 'caveat',       lang: 'en', name: 'Caveat (ナチュラル手書)', sample: 'Thank you!', css: '700 {s}px "Caveat", cursive', family: '"Caveat", cursive' },
+  { key: 'russoone',     lang: 'en', name: 'Russo One (スポーツ極太)',sample: 'GO! GO!',    css: '400 {s}px "Russo One", sans-serif', family: '"Russo One", sans-serif' }
 ];
 
 const FREE_STICKERS = [
@@ -2185,6 +2361,7 @@ let appState = {
   refImageDataUrl: null,
   // Studio state
   originalPhotoImage: null,
+  originalPhotoName: '',
   rawStudioImage: null,
   aiMotionFrames: [],
   selectedAiMotionId: 'wave',
@@ -2199,7 +2376,11 @@ let appState = {
   imgRotation: 0,
   imgBrightness: 100,
   imgContrast: 100,
+  clipShape: 'none',
+  outlineColor: '#ffffff',
   animType: 'none',
+  animSpeed: 'normal',
+  animPingPong: false,
   animPlaying: false,
   animTimerId: null,
   animFrameIdx: 0,
@@ -2477,13 +2658,13 @@ function saveMeta() {
 /* ==========================================================================
    4. PRESET STICKER RENDERER
    ========================================================================== */
-function applyDieCutOutline(targetCtx, artCanvas, outlinePx = 12, withShadow = true) {
+function applyDieCutOutline(targetCtx, artCanvas, outlinePx = 12, withShadow = true, outlineColor = '#ffffff') {
   const W = artCanvas.width, H = artCanvas.height;
   const sil = document.createElement('canvas'); sil.width = W; sil.height = H;
   const sctx = sil.getContext('2d');
   sctx.drawImage(artCanvas, 0, 0);
   sctx.globalCompositeOperation = 'source-in';
-  sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, W, H);
+  sctx.fillStyle = outlineColor || '#ffffff'; sctx.fillRect(0, 0, W, H);
 
   const outLayer = document.createElement('canvas'); outLayer.width = W; outLayer.height = H;
   const octx = outLayer.getContext('2d');
@@ -3116,11 +3297,140 @@ function updateAnimTriggerUI() {
   if (appState.animType === 'ai_motion' && appState.aiMotionFrames.length === 4) {
     if (iconEl) iconEl.textContent = '🎬';
     if (nameEl) nameEl.textContent = 'AIモーション（4コマ）';
-    return;
+  } else {
+    const opt = ANIM_OPTIONS.find(a => a.id === appState.animType) || ANIM_OPTIONS[0];
+    if (iconEl) iconEl.textContent = opt.icon;
+    if (nameEl) nameEl.textContent = opt.name;
   }
-  const opt = ANIM_OPTIONS.find(a => a.id === appState.animType) || ANIM_OPTIONS[0];
-  if (iconEl) iconEl.textContent = opt.icon;
-  if (nameEl) nameEl.textContent = opt.name;
+  updateAnimSubBarUI();
+}
+function updateAnimSubBarUI() {
+  const enabled = !!(appState.animType && appState.animType !== 'none');
+  const bar = document.getElementById('animSubBar');
+  if (bar) bar.classList.toggle('is-disabled', !enabled);
+  document.querySelectorAll('#animSubBar .anim-speed-group button').forEach(b => {
+    b.classList.toggle('active', b.dataset.speed === (appState.animSpeed || 'normal'));
+    b.disabled = !enabled;
+  });
+  const pp = document.getElementById('animPingPongToggle');
+  if (pp) {
+    pp.checked = !!appState.animPingPong;
+    pp.disabled = !enabled;
+  }
+}
+function setAnimSpeed(speed) {
+  if (!['slow', 'normal', 'fast'].includes(speed)) return;
+  if (appState.animSpeed === speed) return;
+  pushStudioHistory();
+  appState.animSpeed = speed;
+  updateAnimSubBarUI();
+  if (appState.animPlaying) startAnimPreview();
+}
+function setAnimPingPong(val) {
+  pushStudioHistory();
+  appState.animPingPong = !!val;
+  updateAnimSubBarUI();
+  if (appState.animPlaying) startAnimPreview();
+}
+function getAnimDelayCs(isAiMotion) {
+  const sp = appState.animSpeed || 'normal';
+  if (isAiMotion) {
+    return sp === 'slow' ? 30 : (sp === 'fast' ? 12 : 20);
+  }
+  return sp === 'slow' ? 18 : (sp === 'fast' ? 7 : 12);
+}
+function getAnimFrameSequence(baseTotalFrames) {
+  const seq = [];
+  for (let i = 0; i < baseTotalFrames; i++) seq.push(i);
+  if (appState.animPingPong && baseTotalFrames >= 3) {
+    for (let i = baseTotalFrames - 2; i >= 1; i--) seq.push(i);
+  }
+  return seq;
+}
+function updatePhotoFileNameUI() {
+  const el = document.getElementById('photoFileName');
+  if (!el) return;
+  if (appState.originalPhotoName) {
+    el.textContent = `読込済: ${appState.originalPhotoName}`;
+    el.style.display = 'block';
+  } else {
+    el.textContent = '';
+    el.style.display = 'none';
+  }
+}
+function setClipShape(shape) {
+  if (!['none', 'circle', 'rounded', 'heart', 'star'].includes(shape)) return;
+  if (appState.clipShape === shape) return;
+  pushStudioHistory();
+  appState.clipShape = shape;
+  updateClipShapeUI();
+  renderStudioPostProcess();
+}
+function updateClipShapeUI() {
+  document.querySelectorAll('#clipShapeBtns button').forEach(b => {
+    b.classList.toggle('active', b.dataset.shape === (appState.clipShape || 'none'));
+  });
+}
+function traceClipShapePath(ctx, shape, W, H, outlinePx) {
+  const pad = Math.max(24, outlinePx + 14);
+  const cx = W / 2, cy = H / 2;
+  const r = Math.max(80, Math.min(W, H) / 2 - pad);
+  ctx.beginPath();
+  if (shape === 'circle') {
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  } else if (shape === 'rounded') {
+    const side = r * 2;
+    const rad = Math.round(side * 0.22);
+    ctx.roundRect(cx - r, cy - r, side, side, rad);
+  } else if (shape === 'heart') {
+    const s = r * 1.02;
+    const topY = cy - s * 0.28;
+    ctx.moveTo(cx, cy + s * 0.88);
+    ctx.bezierCurveTo(cx - s * 1.12, cy + s * 0.26, cx - s * 1.05, cy - s * 0.88, cx, topY);
+    ctx.bezierCurveTo(cx + s * 1.05, cy - s * 0.88, cx + s * 1.12, cy + s * 0.26, cx, cy + s * 0.88);
+  } else if (shape === 'star') {
+    const outerR = r;
+    const innerR = r * 0.44;
+    const points = 5;
+    for (let i = 0; i < points * 2; i++) {
+      const rad = i % 2 === 0 ? outerR : innerR;
+      const ang = (Math.PI * i) / points - Math.PI / 2;
+      const x = cx + Math.cos(ang) * rad;
+      const y = cy + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+  }
+  ctx.closePath();
+}
+function applyShapeClipToCanvas(workCanvas, shape, outlinePx) {
+  if (!shape || shape === 'none') return;
+  const W = workCanvas.width, H = workCanvas.height;
+  const wctx = workCanvas.getContext('2d');
+  wctx.save();
+  wctx.globalCompositeOperation = 'destination-in';
+  wctx.fillStyle = '#000000';
+  traceClipShapePath(wctx, shape, W, H, outlinePx);
+  wctx.fill();
+  wctx.restore();
+}
+function setOutlineColor(hex, fromPicker = false) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  const norm = hex.toLowerCase();
+  if (!fromPicker) pushStudioHistory();
+  appState.outlineColor = norm;
+  updateOutlineColorUI();
+  renderStudioPostProcess();
+}
+function updateOutlineColorUI() {
+  const cur = (appState.outlineColor || '#ffffff').toLowerCase();
+  document.querySelectorAll('#outlineColorSwatches .outline-swatch').forEach(b => {
+    b.classList.toggle('active', (b.dataset.color || '').toLowerCase() === cur);
+  });
+  const picker = document.getElementById('outlineColorPicker');
+  if (picker && picker.value.toLowerCase() !== cur) picker.value = cur;
+  const hexEl = document.getElementById('outlineColorHex');
+  if (hexEl) hexEl.textContent = cur.toUpperCase();
 }
 function switchAnimModalTab(tab) {
   appState.animModalTab = tab === 'ai' ? 'ai' : 'simple';
@@ -3293,6 +3603,8 @@ function detectFrameSubjectBBox(img) {
 
   let minX = S, maxX = -1, minY = S, maxY = -1;
   let sumX = 0, sumY = 0, count = 0;
+  const xs = new Uint16Array(S * S);
+  const ys = new Uint16Array(S * S);
   for (let y = 0; y < S; y++) {
     const row = y * S;
     for (let x = 0; x < S; x++) {
@@ -3301,6 +3613,8 @@ function detectFrameSubjectBBox(img) {
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
         if (y > maxY) maxY = y;
+        xs[count] = x;
+        ys[count] = y;
         sumX += x;
         sumY += y;
         count++;
@@ -3309,6 +3623,18 @@ function detectFrameSubjectBBox(img) {
   }
 
   const valid = count > 32 && maxX > minX + 8 && maxY > minY + 8;
+  let coreCx = S / 2, coreCy = S / 2, coreW = S, coreH = S;
+  if (valid) {
+    const sortedX = xs.subarray(0, count).sort();
+    const sortedY = ys.subarray(0, count).sort();
+    const idx20 = Math.floor((count - 1) * 0.2);
+    const idx50 = Math.floor((count - 1) * 0.5);
+    const idx80 = Math.floor((count - 1) * 0.8);
+    coreCx = sortedX[idx50];
+    coreCy = sortedY[idx50];
+    coreW = Math.max(1, sortedX[idx80] - sortedX[idx20]);
+    coreH = Math.max(1, sortedY[idx80] - sortedY[idx20]);
+  }
   return {
     canvas: c,
     bgCss,
@@ -3323,6 +3649,10 @@ function detectFrameSubjectBBox(img) {
     cy: valid ? (minY + maxY) / 2 : S / 2,
     massCx: valid ? (sumX / count) : S / 2,
     massCy: valid ? (sumY / count) : S / 2,
+    coreCx,
+    coreCy,
+    coreW,
+    coreH,
     bottomY: valid ? maxY : S - 1
   };
 }
@@ -3334,10 +3664,12 @@ async function alignAiMotionFrames(rawFrames) {
   const ref = infos[0];
   if (!ref.valid) return rawFrames;
 
-  // Center Frame 0 neatly in 512x512 and align Frames 1..3 by pure translation (scale = 1.0) using mass centroid
+  // Core-region percentile (20%-80%) alignment: absorbs subtle AI scale drift [0.92, 1.08] and aligns median coreCx/coreCy
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const refShiftX = clamp(S / 2 - ref.massCx, -96, 96);
-  const refShiftY = clamp(S / 2 - ref.massCy, -96, 96);
+  const refShiftX = Math.round(clamp(S / 2 - ref.coreCx, -96, 96));
+  const refShiftY = Math.round(clamp(S / 2 - ref.coreCy, -96, 96));
+  const targetCx = ref.coreCx + refShiftX;
+  const targetCy = ref.coreCy + refShiftY;
 
   const aligned = [];
   for (let i = 0; i < infos.length; i++) {
@@ -3353,14 +3685,16 @@ async function alignAiMotionFrames(rawFrames) {
     if (!info.valid) {
       octx.drawImage(info.canvas, 0, 0);
     } else if (i === 0) {
-      octx.drawImage(info.canvas, Math.round(refShiftX), Math.round(refShiftY));
+      octx.drawImage(info.canvas, refShiftX, refShiftY);
     } else {
-      // Strictly scale = 1.0 (no zoom pulsing), pure translation to Frame 0 mass centroid with clamped delta
-      const relDx = clamp(ref.massCx - info.massCx, -48, 48);
-      const relDy = clamp(ref.massCy - info.massCy, -48, 48);
-      const shiftX = Math.round(refShiftX + relDx);
-      const shiftY = Math.round(refShiftY + relDy);
-      octx.drawImage(info.canvas, shiftX, shiftY);
+      const rawScale = (ref.coreH / Math.max(1, info.coreH)) * 0.6 + (ref.coreW / Math.max(1, info.coreW)) * 0.4;
+      const scale = clamp(rawScale, 0.92, 1.08);
+      octx.save();
+      octx.translate(targetCx, targetCy);
+      octx.scale(scale, scale);
+      octx.translate(-info.coreCx, -info.coreCy);
+      octx.drawImage(info.canvas, 0, 0);
+      octx.restore();
     }
     aligned.push(await loadImage(out.toDataURL('image/png')));
   }
@@ -3402,6 +3736,7 @@ async function generateAiMotionFrames() {
     'Create a SINGLE square 2x2 animation sprite sheet (4 equal quadrants arranged in 2 rows x 2 columns: top-left = frame 1, top-right = frame 2, bottom-left = frame 3, bottom-right = frame 4) based strictly on the attached sticker illustration.',
     `ANIMATION ACTION: Animate the subject smoothly in a seamless 4-frame loop performing this motion: ${motionDesc}.`,
     "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., blinking eye, winking, waving hand, steam).",
+    "ZERO camera zoom, ZERO scale change, ZERO framing shift. The subject's head height and torso width MUST be the exact same pixel size across all 4 quadrants.",
     'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping.',
     `CRITICAL SPRITE SHEET LAYOUT RULES: The entire image MUST be divided invisibly into 4 exact equal quadrants with ZERO grid lines, ZERO dividing lines, ZERO borders, ZERO frames, ZERO numbers, ZERO labels, and ZERO text. Fill the entire background uniformly with ${bgSpec} with ZERO shadows or gradients.`
   ].join(' ');
@@ -3644,14 +3979,35 @@ async function openDetailModal(e, id, type) {
   const info = document.getElementById('detailSizeInfo');
   info.textContent = `${sizeLbl} / ${appState.outputBg === 'transparent' ? '透過PNG' : '白背景PNG'} / 約 ${kb} KB`;
   info.className = 'file-info-badge ' + (!isWeChatSize || kb <= 500 ? 'ok' : 'warn');
+  const nameRow = document.getElementById('detailNameRow');
   const grpRow = document.getElementById('detailGroupRow');
   if (type === 'custom') {
-    populateGroupSelects(); document.getElementById('detailGroupSelect').value = item.group || '未分類';
-    grpRow.style.display = 'flex'; document.getElementById('detailDeleteBtn').style.display = 'inline-flex';
-  } else { grpRow.style.display = 'none'; document.getElementById('detailDeleteBtn').style.display = 'none'; }
+    populateGroupSelects();
+    document.getElementById('detailNameInput').value = item.label || '';
+    document.getElementById('detailGroupSelect').value = item.group || '未分類';
+    nameRow.style.display = 'flex';
+    grpRow.style.display = 'flex';
+    document.getElementById('detailDeleteBtn').style.display = 'inline-flex';
+  } else {
+    nameRow.style.display = 'none';
+    grpRow.style.display = 'none';
+    document.getElementById('detailDeleteBtn').style.display = 'none';
+  }
   document.getElementById('detailModal').classList.add('open');
 }
 function closeDetailModal() { document.getElementById('detailModal').classList.remove('open'); }
+async function renameDetailSticker() {
+  const item = appState.detailItem;
+  if (!item || item.type !== 'custom') return;
+  const newName = (document.getElementById('detailNameInput').value || '').trim();
+  if (!newName) return showToast('スタンプ名を入力してください');
+  item.label = newName;
+  item.raw.label = newName;
+  await dbPut(item.raw);
+  document.getElementById('detailTitle').textContent = newName;
+  renderPalette();
+  showToast(`名前を「${newName}」に変更しました`);
+}
 async function changeDetailStickerGroup(newGroup) {
   const item = appState.detailItem; if (!item || item.type !== 'custom') return;
   item.raw.group = newGroup; await dbPut(item.raw); renderPalette(); showToast(`グループを「${newGroup}」に変更しました`);
@@ -3688,6 +4044,7 @@ async function detailAction(act) {
 function captureStudioSnapshot() {
   return {
     originalPhotoSrc: appState.originalPhotoImage ? appState.originalPhotoImage.src : null,
+    originalPhotoName: appState.originalPhotoName || '',
     rawImageSrc: appState.rawStudioImage ? appState.rawStudioImage.src : null,
     imgOffsetX: appState.imgOffsetX,
     imgOffsetY: appState.imgOffsetY,
@@ -3696,6 +4053,8 @@ function captureStudioSnapshot() {
     imgRotation: appState.imgRotation,
     imgBrightness: appState.imgBrightness,
     imgContrast: appState.imgContrast,
+    clipShape: appState.clipShape || 'none',
+    outlineColor: appState.outlineColor || '#ffffff',
     studioBgMode: appState.studioBgMode,
     compositeBg: document.getElementById('compositeBgToggle').checked,
     bgRemove: document.getElementById('bgRemoveToggle').checked,
@@ -3705,6 +4064,8 @@ function captureStudioSnapshot() {
     outlineWidth: document.getElementById('outlineWidth').value,
     shadowToggle: document.getElementById('shadowToggle').checked,
     animType: appState.animType,
+    animSpeed: appState.animSpeed || 'normal',
+    animPingPong: !!appState.animPingPong,
     aiMotionFrameSrcs: appState.aiMotionFrames.map(img => img.src),
     texts: JSON.parse(JSON.stringify(appState.texts)),
     activeTextIdx: appState.activeTextIdx,
@@ -3735,6 +4096,9 @@ async function undoStudio() {
   if (snap.originalPhotoSrc !== undefined) {
     appState.originalPhotoImage = snap.originalPhotoSrc ? await loadImage(snap.originalPhotoSrc) : null;
   }
+  appState.originalPhotoName = snap.originalPhotoName || '';
+  updatePhotoFileNameUI();
+
   appState.rawStudioImage = snap.rawImageSrc ? await loadImage(snap.rawImageSrc) : null;
   appState.imgOffsetX = snap.imgOffsetX;
   appState.imgOffsetY = snap.imgOffsetY;
@@ -3744,6 +4108,11 @@ async function undoStudio() {
   appState.imgBrightness = snap.imgBrightness !== undefined ? snap.imgBrightness : 100;
   appState.imgContrast = snap.imgContrast !== undefined ? snap.imgContrast : 100;
   syncImgTransformControls();
+
+  appState.clipShape = snap.clipShape || 'none';
+  updateClipShapeUI();
+  appState.outlineColor = snap.outlineColor || '#ffffff';
+  updateOutlineColorUI();
 
   appState.studioBgMode = snap.studioBgMode;
   document.querySelectorAll('.bg-dot').forEach(b => b.classList.toggle('active', b.dataset.bg === snap.studioBgMode));
@@ -3766,6 +4135,8 @@ async function undoStudio() {
     appState.aiMotionFrames = [];
   }
   appState.animType = (snap.animType === 'ai_motion' && appState.aiMotionFrames.length !== 4) ? 'none' : (snap.animType || 'none');
+  appState.animSpeed = snap.animSpeed || 'normal';
+  appState.animPingPong = !!snap.animPingPong;
   updateAnimTriggerUI();
 
   appState.texts = snap.texts ? JSON.parse(JSON.stringify(snap.texts)) : createDefaultTexts();
@@ -3851,6 +4222,8 @@ function clearStudioImage() {
   stopAnimPreview();
   pushStudioHistory();
   appState.originalPhotoImage = null;
+  appState.originalPhotoName = '';
+  updatePhotoFileNameUI();
   appState.rawStudioImage = null;
   appState.aiMotionFrames = [];
   if (appState.animType === 'ai_motion') {
@@ -3866,7 +4239,6 @@ function clearStudioImage() {
   document.getElementById('studioCanvas').style.display = 'none';
   document.getElementById('studioEmpty').style.display = 'block';
   document.getElementById('studioFileInfo').textContent = '出力プレビュー待機中';
-  document.getElementById('photoFileName').textContent = '選択すると下の編集スタジオに反映されます';
   showToast('画像をクリアしました（「戻す」で復元できます）');
 }
 
@@ -4309,8 +4681,9 @@ async function handlePhotoUpload(e) {
     pushStudioHistory();
     const img = await loadAndResizeFile(file, 1024);
     appState.originalPhotoImage = img;
+    appState.originalPhotoName = file.name;
+    updatePhotoFileNameUI();
     await loadImageObjIntoStudio(img, false);
-    document.getElementById('photoFileName').textContent = `読込済: ${file.name}`;
     showToast('下の編集スタジオに読み込みました！');
   } catch (err) { alert('読み込みエラー: ' + err.message); }
   finally { loading.classList.remove('active'); e.target.value = ''; }
@@ -4782,15 +5155,17 @@ function startAnimPreview() {
   appState.animFrameIdx = 0;
   updateAnimPreviewBtn();
   const isAiMotion = appState.animType === 'ai_motion';
-  const totalFrames = isAiMotion ? 4 : 8;
-  const intervalMs = isAiMotion ? 200 : 115;
-  renderStudioPostProcess(null, { type: appState.animType, frameIdx: 0, totalFrames });
-  appState.animFrameIdx = 1 % totalFrames;
+  const baseTotalFrames = isAiMotion ? 4 : 8;
+  const seq = getAnimFrameSequence(baseTotalFrames);
+  const intervalMs = getAnimDelayCs(isAiMotion) * 10;
+  renderStudioPostProcess(null, { type: appState.animType, frameIdx: seq[0], totalFrames: baseTotalFrames });
+  appState.animFrameIdx = 1 % seq.length;
   appState.animTimerId = setInterval(() => {
     if (!appState.rawStudioImage || appState.animType === 'none') { stopAnimPreview(); return; }
     if (appState.animType === 'ai_motion' && appState.aiMotionFrames.length !== 4) { stopAnimPreview(); return; }
-    renderStudioPostProcess(null, { type: appState.animType, frameIdx: appState.animFrameIdx, totalFrames });
-    appState.animFrameIdx = (appState.animFrameIdx + 1) % totalFrames;
+    const frameNum = seq[appState.animFrameIdx % seq.length];
+    renderStudioPostProcess(null, { type: appState.animType, frameIdx: frameNum, totalFrames: baseTotalFrames });
+    appState.animFrameIdx = (appState.animFrameIdx + 1) % seq.length;
   }, intervalMs);
 }
 function toggleAnimPreview() {
@@ -5187,6 +5562,11 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
 
   wctx.putImageData(imgData, 0, 0);
 
+  // Apply shape clip (circle / rounded / heart / star) before die-cut outline & shadow
+  if (appState.clipShape && appState.clipShape !== 'none') {
+    applyShapeClipToCanvas(work, appState.clipShape, outline);
+  }
+
   // Compose final frame (with optional animation transform)
   const anim = getAnimFrameTransform(animPhase);
   ctx.clearRect(0, 0, W, H);
@@ -5207,7 +5587,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   if (anim.rot) ctx.rotate(anim.rot);
   if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
   ctx.translate(-W / 2, -H / 2);
-  if (outline > 0) applyDieCutOutline(ctx, work, outline, dropShadow);
+  if (outline > 0) applyDieCutOutline(ctx, work, outline, dropShadow, appState.outlineColor || '#ffffff');
   else {
     ctx.save();
     if (dropShadow) { ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
@@ -5255,30 +5635,31 @@ async function exportStudioGif(mode) {
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
   const isAiMotion = appState.animType === 'ai_motion' && appState.aiMotionFrames.length === 4;
   const isAnim = appState.animType && appState.animType !== 'none';
-  showToast(isAiMotion ? 'AIモーション透過GIFを生成中（4フレーム）…' : (isAnim ? 'アニメ透過GIFを生成中（8フレーム）…' : '透過GIFを生成中…'));
+  const baseTotal = isAiMotion ? 4 : 8;
+  const seq = isAnim ? getAnimFrameSequence(baseTotal) : [0, 0];
+  const delayCs = getAnimDelayCs(isAiMotion);
+  showToast(isAiMotion ? `AIモーション透過GIFを生成中（${seq.length}フレーム）…` : (isAnim ? `アニメ透過GIFを生成中（${seq.length}フレーム）…` : '透過GIFを生成中…'));
   await new Promise(r => setTimeout(r, 20));
 
   let gifBlob;
   if (isAiMotion) {
-    const totalFrames = 4;
     const frames = [];
-    for (let i = 0; i < totalFrames; i++) {
+    for (const frameIdx of seq) {
       const fc = document.createElement('canvas');
       fc.width = 512; fc.height = 512;
-      renderStudioPostProcess(fc, { type: 'ai_motion', frameIdx: i, totalFrames });
+      renderStudioPostProcess(fc, { type: 'ai_motion', frameIdx, totalFrames: 4 });
       frames.push(fc);
     }
-    gifBlob = buildAnimatedExportGifBlob(frames, 20);
+    gifBlob = buildAnimatedExportGifBlob(frames, delayCs);
   } else if (isAnim) {
-    const totalFrames = 8;
     const frames = [];
-    for (let i = 0; i < totalFrames; i++) {
+    for (const frameIdx of seq) {
       const fc = document.createElement('canvas');
       fc.width = 512; fc.height = 512;
-      renderStudioPostProcess(fc, { type: appState.animType, frameIdx: i, totalFrames });
+      renderStudioPostProcess(fc, { type: appState.animType, frameIdx, totalFrames: 8 });
       frames.push(fc);
     }
-    gifBlob = buildAnimatedExportGifBlob(frames, 12);
+    gifBlob = buildAnimatedExportGifBlob(frames, delayCs);
   } else {
     const fc = document.createElement('canvas');
     fc.width = 512; fc.height = 512;
@@ -5462,6 +5843,9 @@ async function initApp() {
   document.getElementById('apiKeyInput').value = appState.apiKey;
   updateOutputSizeBtnUI();
   updateAnimTriggerUI();
+  updateClipShapeUI();
+  updateOutlineColorUI();
+  updatePhotoFileNameUI();
   document.getElementById('modeTransBtn').classList.toggle('active', appState.outputBg === 'transparent');
   document.getElementById('modeWhiteBtn').classList.toggle('active', appState.outputBg === 'white');
   document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === appState.presetLang));
