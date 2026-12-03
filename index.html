@@ -1824,6 +1824,11 @@
                 <button type="button" data-shape="star" onclick="setClipShape('star')">★ 星</button>
               </div>
             </div>
+            <div id="clipScaleRow" class="control-row" style="display:none; margin-bottom:8px;">
+              <label>型の大きさ</label>
+              <input type="range" id="clipScaleRange" min="50" max="115" value="100" onpointerdown="pushStudioHistory()" oninput="onClipScaleChange(this.value)">
+              <span class="val-pill" id="clipScaleVal">100%</span>
+            </div>
 
             <!-- Auto Cutout & Die-cut Controls -->
             <div class="toggle-row">
@@ -1876,9 +1881,39 @@
             <div class="toggle-row" style="margin-bottom:0; border-bottom:none;">
               <span>ドロップシャドウ</span>
               <label class="switch">
-                <input type="checkbox" id="shadowToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
+                <input type="checkbox" id="shadowToggle" checked onchange="onShadowToggleChange()">
                 <span class="slider"></span>
               </label>
+            </div>
+            <div id="shadowDetailControls" style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+              <button type="button" class="color-pill-trigger" style="width:100%; margin-bottom:8px;" onclick="openColorModal('shadow')">
+                <span id="shadowColorDot" class="color-dot-preview" style="background:#000000;"></span>
+                <span class="color-pill-info">
+                  <span class="color-pill-lbl">影の色</span>
+                  <span id="shadowColorHex" class="color-pill-hex">#000000</span>
+                </span>
+                <span style="color:var(--secondary); font-size:0.78rem; flex-shrink:0;">▾</span>
+              </button>
+              <div class="control-row">
+                <label>濃さ</label>
+                <input type="range" id="shadowOpacityRange" min="10" max="100" value="55" onpointerdown="pushStudioHistory()" oninput="onShadowParamChange()">
+                <span class="val-pill" id="shadowOpacityVal">55%</span>
+              </div>
+              <div class="control-row">
+                <label>ぼかし</label>
+                <input type="range" id="shadowBlurRange" min="0" max="30" value="12" onpointerdown="pushStudioHistory()" oninput="onShadowParamChange()">
+                <span class="val-pill" id="shadowBlurVal">12px</span>
+              </div>
+              <div class="control-row">
+                <label>横ズレ</label>
+                <input type="range" id="shadowOffsetXRange" min="-20" max="20" value="0" onpointerdown="pushStudioHistory()" oninput="onShadowParamChange()">
+                <span class="val-pill" id="shadowOffsetXVal">0px</span>
+              </div>
+              <div class="control-row" style="margin-bottom:2px;">
+                <label>縦ズレ</label>
+                <input type="range" id="shadowOffsetYRange" min="-20" max="20" value="6" onpointerdown="pushStudioHistory()" oninput="onShadowParamChange()">
+                <span class="val-pill" id="shadowOffsetYVal">6px</span>
+              </div>
             </div>
           </div>
         </div>
@@ -2914,6 +2949,17 @@ function createDefaultTexts() {
     { text: '', dir: 'h', fontKey: 'noto', color: '#3b82f6', stroke: '#ffffff', size: 54, rot: 0, bold: 0, x: 256, y: 68 }
   ];
 }
+function createDefaultShadow() {
+  return { color: '#000000', opacity: 55, blur: 12, offsetX: 0, offsetY: 6 };
+}
+function hexToRgba(hex, alpha01) {
+  const clean = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#000000';
+  const r = parseInt(clean.slice(1, 3), 16);
+  const g = parseInt(clean.slice(3, 5), 16);
+  const b = parseInt(clean.slice(5, 7), 16);
+  const a = Math.max(0, Math.min(1, Number(alpha01)));
+  return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+}
 
 let appState = {
   view: 'palette',
@@ -2986,7 +3032,9 @@ let appState = {
   imgBrightness: 100,
   imgContrast: 100,
   clipShape: 'none',
+  clipScale: 100,
   outlineColor: '#ffffff',
+  shadow: createDefaultShadow(),
   animType: 'none',
   animSpeed: 'normal',
   animPingPong: false,
@@ -3668,7 +3716,7 @@ function saveMeta() {
 /* ==========================================================================
    4. PRESET STICKER RENDERER
    ========================================================================== */
-function applyDieCutOutline(targetCtx, artCanvas, outlinePx = 12, withShadow = true, outlineColor = '#ffffff') {
+function applyDieCutOutline(targetCtx, artCanvas, outlinePx = 12, withShadow = true, outlineColor = '#ffffff', shadowOpts = null) {
   const W = artCanvas.width, H = artCanvas.height;
   const sil = document.createElement('canvas'); sil.width = W; sil.height = H;
   const sctx = sil.getContext('2d');
@@ -3687,7 +3735,19 @@ function applyDieCutOutline(targetCtx, artCanvas, outlinePx = 12, withShadow = t
     octx.drawImage(sil, Math.cos(a) * (outlinePx * 0.5), Math.sin(a) * (outlinePx * 0.5));
   }
   targetCtx.save();
-  if (withShadow) { targetCtx.shadowColor = 'rgba(0, 0, 0, 0.25)'; targetCtx.shadowBlur = 12; targetCtx.shadowOffsetY = 5; }
+  if (withShadow) {
+    if (shadowOpts) {
+      targetCtx.shadowColor = hexToRgba(shadowOpts.color || '#000000', (shadowOpts.opacity !== undefined ? shadowOpts.opacity : 55) / 100);
+      targetCtx.shadowBlur = shadowOpts.blur !== undefined ? shadowOpts.blur : 12;
+      targetCtx.shadowOffsetX = shadowOpts.offsetX !== undefined ? shadowOpts.offsetX : 0;
+      targetCtx.shadowOffsetY = shadowOpts.offsetY !== undefined ? shadowOpts.offsetY : 6;
+    } else {
+      targetCtx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+      targetCtx.shadowBlur = 12;
+      targetCtx.shadowOffsetX = 0;
+      targetCtx.shadowOffsetY = 5;
+    }
+  }
   targetCtx.drawImage(outLayer, 0, 0);
   targetCtx.restore();
   targetCtx.drawImage(artCanvas, 0, 0);
@@ -4564,14 +4624,70 @@ function setClipShape(shape) {
   renderStudioPostProcess();
 }
 function updateClipShapeUI() {
+  const cur = appState.clipShape || 'none';
   document.querySelectorAll('#clipShapeBtns button').forEach(b => {
-    b.classList.toggle('active', b.dataset.shape === (appState.clipShape || 'none'));
+    b.classList.toggle('active', b.dataset.shape === cur);
   });
+  const scaleRow = document.getElementById('clipScaleRow');
+  if (scaleRow) scaleRow.style.display = cur === 'none' ? 'none' : 'flex';
+}
+function updateClipScaleUI() {
+  const v = Math.max(50, Math.min(115, parseInt(appState.clipScale || 100, 10) || 100));
+  appState.clipScale = v;
+  const r = document.getElementById('clipScaleRange');
+  if (r) r.value = String(v);
+  updateRangeVal('clipScaleVal', v + '%');
+}
+function onClipScaleChange(val) {
+  appState.clipScale = Math.max(50, Math.min(115, parseInt(val, 10) || 100));
+  updateRangeVal('clipScaleVal', appState.clipScale + '%');
+  renderStudioPostProcess();
+}
+function syncShadowControlsUI() {
+  if (!appState.shadow) appState.shadow = createDefaultShadow();
+  const sh = appState.shadow;
+  const tog = document.getElementById('shadowToggle');
+  const box = document.getElementById('shadowDetailControls');
+  if (box && tog) box.style.display = tog.checked ? 'block' : 'none';
+  const dot = document.getElementById('shadowColorDot');
+  if (dot) dot.style.background = sh.color;
+  const hex = document.getElementById('shadowColorHex');
+  if (hex) hex.textContent = (sh.color || '#000000').toUpperCase();
+  const op = document.getElementById('shadowOpacityRange');
+  if (op) op.value = String(sh.opacity);
+  updateRangeVal('shadowOpacityVal', sh.opacity + '%');
+  const bl = document.getElementById('shadowBlurRange');
+  if (bl) bl.value = String(sh.blur);
+  updateRangeVal('shadowBlurVal', sh.blur + 'px');
+  const ox = document.getElementById('shadowOffsetXRange');
+  if (ox) ox.value = String(sh.offsetX);
+  updateRangeVal('shadowOffsetXVal', sh.offsetX + 'px');
+  const oy = document.getElementById('shadowOffsetYRange');
+  if (oy) oy.value = String(sh.offsetY);
+  updateRangeVal('shadowOffsetYVal', sh.offsetY + 'px');
+}
+function onShadowToggleChange() {
+  pushStudioHistory();
+  syncShadowControlsUI();
+  renderStudioPostProcess();
+}
+function onShadowParamChange() {
+  if (!appState.shadow) appState.shadow = createDefaultShadow();
+  appState.shadow.opacity = Math.max(10, Math.min(100, parseInt(document.getElementById('shadowOpacityRange').value, 10) || 55));
+  appState.shadow.blur = Math.max(0, Math.min(30, parseInt(document.getElementById('shadowBlurRange').value, 10) || 0));
+  appState.shadow.offsetX = Math.max(-20, Math.min(20, parseInt(document.getElementById('shadowOffsetXRange').value, 10) || 0));
+  appState.shadow.offsetY = Math.max(-20, Math.min(20, parseInt(document.getElementById('shadowOffsetYRange').value, 10) || 0));
+  updateRangeVal('shadowOpacityVal', appState.shadow.opacity + '%');
+  updateRangeVal('shadowBlurVal', appState.shadow.blur + 'px');
+  updateRangeVal('shadowOffsetXVal', appState.shadow.offsetX + 'px');
+  updateRangeVal('shadowOffsetYVal', appState.shadow.offsetY + 'px');
+  renderStudioPostProcess();
 }
 function traceClipShapePath(ctx, shape, W, H, outlinePx) {
   const pad = Math.max(24, outlinePx + 14);
   const cx = W / 2, cy = H / 2;
-  const r = Math.max(80, Math.min(W, H) / 2 - pad);
+  const baseR = Math.max(80, Math.min(W, H) / 2 - pad);
+  const r = baseR * ((appState.clipScale || 100) / 100);
   ctx.beginPath();
   if (shape === 'circle') {
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -4649,10 +4765,14 @@ function resetCutoutAndOutline() {
     activeL.bgTolerance = 38;
     activeL.edgeShrink = 0;
   }
+  appState.clipScale = 100;
+  updateClipScaleUI();
   appState.outlineColor = '#ffffff';
   updateOutlineColorUI();
+  appState.shadow = createDefaultShadow();
+  syncShadowControlsUI();
   if (appState.rawStudioImage) renderStudioPostProcess();
-  showToast('透過・フチ調整を初期値に戻しました');
+  showToast('透過・フチ・影・型サイズを初期値に戻しました');
 }
 function setAiMotionMode(mode) {
   appState.aiMotionMode = mode === 'grid4' ? 'grid4' : 'direct';
@@ -5480,20 +5600,37 @@ async function generateAiMotionFrames() {
   const motionDesc = customText ? customText : preset.prompt;
   const isDirectMode = (appState.aiMotionMode !== 'grid4');
 
-  // Detect if current studio image has chroma-green background
+  // Build cleaned composite canvas applying all layers, auto-bg-remove, chroma-key, edge shrink, and eraser/wand masks
+  const W = 512, H = 512;
+  const outline = parseInt(document.getElementById('outlineWidth').value, 10) || 0;
+  const cleanedWork = document.createElement('canvas');
+  cleanedWork.width = W; cleanedWork.height = H;
+  const cwCtx = cleanedWork.getContext('2d', { willReadFrequently: true });
+  let isGreenBg = false;
+  const layersForMotion = appState.layers.length ? appState.layers : [];
+  for (let i = 0; i < layersForMotion.length; i++) {
+    const layer = layersForMotion[i];
+    if (!layer.visible) continue;
+    const res = renderSingleLayerToCanvas(layer, outline);
+    if (res.isChromaGreen) isGreenBg = true;
+    cwCtx.save();
+    cwCtx.globalAlpha = Math.max(0, Math.min(1, (layer.opacity !== undefined ? layer.opacity : 100) / 100));
+    cwCtx.globalCompositeOperation = layer.blendMode || 'source-over';
+    cwCtx.drawImage(res.canvas, 0, 0);
+    cwCtx.restore();
+  }
   const c = document.createElement('canvas');
-  const maxD = 768;
-  const sc = Math.min(1, maxD / Math.max(appState.rawStudioImage.width, appState.rawStudioImage.height));
-  c.width = Math.round(appState.rawStudioImage.width * sc);
-  c.height = Math.round(appState.rawStudioImage.height * sc);
+  c.width = W; c.height = H;
   const cctx = c.getContext('2d', { willReadFrequently: true });
-  cctx.drawImage(appState.rawStudioImage, 0, 0, c.width, c.height);
-  const tl = cctx.getImageData(2, 2, 1, 1).data;
-  const isGreenBg = (tl[3] >= 128 && tl[1] > 140 && (tl[1] - tl[0]) > 40 && (tl[1] - tl[2]) > 40);
+  cctx.fillStyle = isGreenBg ? '#00FF00' : '#FFFFFF';
+  cctx.fillRect(0, 0, W, H);
+  cctx.drawImage(cleanedWork, 0, 0);
+  const cleanedBaseDataUrl = c.toDataURL('image/png');
+  const cleanedBaseImg = await loadImage(cleanedBaseDataUrl);
   const bgSpec = isGreenBg
     ? 'pure flat solid chroma-key green (#00FF00)'
     : 'pure flat solid white (#FFFFFF)';
-  const b64 = c.toDataURL('image/png').split(',')[1];
+  const b64 = cleanedBaseDataUrl.split(',')[1];
 
   const isWinkRequest = /ウインク|ウィンク|wink|片目/i.test(motionDesc);
   const wantsRightEye = /右目|向かって右|right\s*eye/i.test(motionDesc);
@@ -5566,7 +5703,7 @@ async function generateAiMotionFrames() {
 
     const genMode = isDirectMode ? 'direct' : 'grid4';
     if (isDirectMode) {
-      const normBaseObj = normalizeAiMotionFrame(appState.rawStudioImage, 512);
+      const normBaseObj = normalizeAiMotionFrame(cleanedBaseImg, 512);
       const normBase = await loadImage(normBaseObj.canvas.toDataURL('image/png'));
       const normPeakObj = normalizeAiMotionFrame(returnedImg, 512);
       const alignedPeak = await alignSingleFrameToRef(normBaseObj, normPeakObj, 512);
@@ -5649,14 +5786,16 @@ function updateColorTriggerUI() {
   initColorPresetPairs();
 }
 function openColorModal(target) {
-  appState.colorModalTarget = (target === 'stroke' || target === 'outline') ? target : 'text';
+  appState.colorModalTarget = (target === 'stroke' || target === 'outline' || target === 'shadow') ? target : 'text';
   const t = getActiveTextObj();
   const curHex = (
     appState.colorModalTarget === 'outline'
       ? (appState.outlineColor || '#ffffff')
-      : (appState.colorModalTarget === 'text' ? t.color : t.stroke)
+      : (appState.colorModalTarget === 'shadow'
+        ? ((appState.shadow && appState.shadow.color) || '#000000')
+        : (appState.colorModalTarget === 'text' ? t.color : t.stroke))
   ).toLowerCase();
-  const titleMap = { text: '文字色を選択', stroke: 'フチ色を選択', outline: 'ダイカットフチ色を選択' };
+  const titleMap = { text: '文字色を選択', stroke: 'フチ色を選択', outline: 'ダイカットフチ色を選択', shadow: '影の色を選択' };
   document.getElementById('colorModalTitle').textContent = titleMap[appState.colorModalTarget];
   document.getElementById('modalColorNative').value = /^#[0-9a-f]{6}$/i.test(curHex) ? curHex : '#ffffff';
   document.getElementById('modalColorHexInput').value = curHex.toUpperCase();
@@ -5682,6 +5821,14 @@ function pickModalColor(hex) {
   if (appState.colorModalTarget === 'outline') {
     appState.outlineColor = norm;
     updateOutlineColorUI();
+    closeColorModal();
+    renderStudioPostProcess();
+    return;
+  }
+  if (appState.colorModalTarget === 'shadow') {
+    if (!appState.shadow) appState.shadow = createDefaultShadow();
+    appState.shadow.color = norm;
+    syncShadowControlsUI();
     closeColorModal();
     renderStudioPostProcess();
     return;
@@ -5896,6 +6043,14 @@ async function detailAction(act) {
   if (act === 'use_ref') { setRefImage(item.dataUrl, `参照: ${item.label}`); closeDetailModal(); switchView('studio'); switchStudioSource('ai'); showToast('参照画像にセットしました'); return; }
   if (act === 'to_studio') {
     pushStudioHistory();
+    if (item.raw && item.raw.projectData && Array.isArray(item.raw.projectData.layers) && item.raw.projectData.layers.length) {
+      const ok = await restoreStudioFromProjectData(item.raw.projectData);
+      if (ok) {
+        closeDetailModal(); switchView('studio'); switchStudioSource('edit', true);
+        showToast('文字・レイヤーを編集可能な状態で読み込みました');
+        return;
+      }
+    }
     await loadImageObjIntoStudio(await loadImage(item.dataUrl), false);
     closeDetailModal(); switchView('studio'); switchStudioSource('edit', true); showToast('「編集/仕上げ」タブに読み込みました'); return;
   }
@@ -5952,7 +6107,9 @@ function captureStudioSnapshot() {
     imgBrightness: appState.imgBrightness,
     imgContrast: appState.imgContrast,
     clipShape: appState.clipShape || 'none',
+    clipScale: appState.clipScale || 100,
     outlineColor: appState.outlineColor || '#ffffff',
+    shadow: JSON.parse(JSON.stringify(appState.shadow || createDefaultShadow())),
     studioBgMode: appState.studioBgMode,
     compositeBg: document.getElementById('compositeBgToggle').checked,
     bgRemove: document.getElementById('bgRemoveToggle').checked,
@@ -6026,7 +6183,9 @@ async function undoStudio() {
   }
 
   appState.clipShape = snap.clipShape || 'none';
+  appState.clipScale = snap.clipScale !== undefined ? snap.clipScale : 100;
   updateClipShapeUI();
+  updateClipScaleUI();
   appState.outlineColor = snap.outlineColor || '#ffffff';
   updateOutlineColorUI();
 
@@ -6046,6 +6205,8 @@ async function undoStudio() {
   document.getElementById('outlineWidth').value = snap.outlineWidth;
   updateRangeVal('outlineWidthVal', snap.outlineWidth + 'px');
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
+  appState.shadow = snap.shadow ? { ...createDefaultShadow(), ...snap.shadow } : createDefaultShadow();
+  syncShadowControlsUI();
 
   appState.aiMotionLockStatic = snap.aiMotionLockStatic !== undefined ? !!snap.aiMotionLockStatic : true;
   appState.aiMotionGeneratedMode = snap.aiMotionGeneratedMode || 'direct';
@@ -7904,6 +8065,9 @@ function drawStudioTextItem(ctx, txtObj, textScale = 1) {
 
 function getLayerDrawRect(layer, outline, overrideImg = null) {
   const W = 512, H = 512;
+  if (layer && layer.fullBleed) {
+    return { cx: W / 2, cy: H / 2, dw: W, dh: H, dx: 0, dy: 0, bboxW: W, bboxH: H };
+  }
   const pad = Math.max(24, outline + 12);
   const img = overrideImg || layer.img;
   const rot90 = ((layer.rotation || 0) % 180) !== 0;
@@ -8076,21 +8240,38 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   let anyChromaGreen = false;
   let anyRemoveBg = false;
 
-  const layersToDraw = appState.layers.length ? appState.layers : [];
-  for (let i = 0; i < layersToDraw.length; i++) {
-    const layer = layersToDraw[i];
-    if (!layer.visible) continue;
-    const isMotionTarget = isAiMotionFrame && (activeLayer ? layer.id === activeLayer.id : i === 0);
-    const overrideImg = isMotionTarget ? appState.aiMotionFrames[aiFrameIndex] : null;
-    const lockedBaseImg = (isMotionTarget && useLockedBaseAlpha && aiFrameIndex !== 0) ? appState.aiMotionFrames[0] : null;
-    const res = renderSingleLayerToCanvas(layer, outline, overrideImg, lockedBaseImg);
-    if (res.isChromaGreen) anyChromaGreen = true;
-    if (res.removeBg) anyRemoveBg = true;
-    wctx.save();
-    wctx.globalAlpha = Math.max(0, Math.min(1, (layer.opacity !== undefined ? layer.opacity : 100) / 100));
-    wctx.globalCompositeOperation = layer.blendMode || 'source-over';
+  if (isAiMotionFrame) {
+    // AI Motion frames already contain the cleaned, transformed, masked composite on solid #FFFFFF/#00FF00
+    const motionVirtualLayer = {
+      img: appState.aiMotionFrames[aiFrameIndex],
+      offsetX: 0, offsetY: 0, scale: 1.0, flipX: false, rotation: 0,
+      brightness: 100, contrast: 100, saturate: 100, hueRotate: 0, filterPreset: 'none',
+      removeBg: true,
+      chromaGlobal: activeLayer ? activeLayer.chromaGlobal : true,
+      bgTolerance: activeLayer ? activeLayer.bgTolerance : 38,
+      edgeShrink: activeLayer ? activeLayer.edgeShrink : 0,
+      maskCtx: brushMaskCtx,
+      fullBleed: true
+    };
+    const lockedBaseImg = (useLockedBaseAlpha && aiFrameIndex !== 0) ? appState.aiMotionFrames[0] : null;
+    const res = renderSingleLayerToCanvas(motionVirtualLayer, outline, appState.aiMotionFrames[aiFrameIndex], lockedBaseImg);
+    anyChromaGreen = res.isChromaGreen;
+    anyRemoveBg = res.removeBg;
     wctx.drawImage(res.canvas, 0, 0);
-    wctx.restore();
+  } else {
+    const layersToDraw = appState.layers.length ? appState.layers : [];
+    for (let i = 0; i < layersToDraw.length; i++) {
+      const layer = layersToDraw[i];
+      if (!layer.visible) continue;
+      const res = renderSingleLayerToCanvas(layer, outline, null, null);
+      if (res.isChromaGreen) anyChromaGreen = true;
+      if (res.removeBg) anyRemoveBg = true;
+      wctx.save();
+      wctx.globalAlpha = Math.max(0, Math.min(1, (layer.opacity !== undefined ? layer.opacity : 100) / 100));
+      wctx.globalCompositeOperation = layer.blendMode || 'source-over';
+      wctx.drawImage(res.canvas, 0, 0);
+      wctx.restore();
+    }
   }
 
   // Apply shape clip (circle / rounded / heart / star) before die-cut outline & shadow
@@ -8120,10 +8301,16 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   if (anim.rot) ctx.rotate(anim.rot);
   if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
   ctx.translate(-W / 2, -H / 2);
-  if (outline > 0) applyDieCutOutline(ctx, work, outline, dropShadow, appState.outlineColor || '#ffffff');
+  const shOpts = appState.shadow || createDefaultShadow();
+  if (outline > 0) applyDieCutOutline(ctx, work, outline, dropShadow, appState.outlineColor || '#ffffff', shOpts);
   else {
     ctx.save();
-    if (dropShadow) { ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4; }
+    if (dropShadow) {
+      ctx.shadowColor = hexToRgba(shOpts.color || '#000000', (shOpts.opacity !== undefined ? shOpts.opacity : 55) / 100);
+      ctx.shadowBlur = shOpts.blur !== undefined ? shOpts.blur : 12;
+      ctx.shadowOffsetX = shOpts.offsetX !== undefined ? shOpts.offsetX : 0;
+      ctx.shadowOffsetY = shOpts.offsetY !== undefined ? shOpts.offsetY : 6;
+    }
     ctx.drawImage(work, 0, 0); ctx.restore();
   }
   ctx.restore();
@@ -8206,6 +8393,95 @@ async function exportStudioGif(mode) {
   else await shareStickerBlob(gifBlob, fname, 'image/gif');
 }
 
+function shrinkImageToDataUrl(img, maxDim = 512) {
+  const w = img.naturalWidth || img.width || 512;
+  const h = img.naturalHeight || img.height || 512;
+  const sc = (w > maxDim || h > maxDim) ? Math.min(maxDim / w, maxDim / h) : 1;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * sc));
+  c.height = Math.max(1, Math.round(h * sc));
+  const cctx = c.getContext('2d');
+  cctx.imageSmoothingEnabled = true;
+  cctx.imageSmoothingQuality = 'high';
+  cctx.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}
+
+function canvasHasNonZeroAlpha(c) {
+  const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data;
+  for (let i = 3; i < d.length; i += 4) {
+    if (d[i] > 0) return true;
+  }
+  return false;
+}
+
+async function restoreStudioFromProjectData(pd) {
+  stopAnimPreview();
+  appState.aiMotionFrames = [];
+  appState.aiMotionRawAlignedFrames = [];
+  appState.aiMotionStabilizedFrames = [];
+  if (appState.animType === 'ai_motion') {
+    appState.animType = 'none';
+    updateAnimTriggerUI();
+  }
+
+  const restoredLayers = [];
+  for (const ls of (pd.layers || [])) {
+    if (!ls.imgSrc) continue;
+    const lImg = await loadImage(ls.imgSrc);
+    const lObj = createStudioLayer(lImg, ls);
+    if (ls.maskDataUrl) {
+      try {
+        const mImg = await loadImage(ls.maskDataUrl);
+        lObj.maskCtx.drawImage(mImg, 0, 0, 512, 512);
+      } catch (e) {}
+    }
+    restoredLayers.push(lObj);
+  }
+  if (!restoredLayers.length) return false;
+
+  appState.layers = restoredLayers;
+  appState.activeLayerId = (pd.activeLayerId && restoredLayers.some(x => x.id === pd.activeLayerId))
+    ? pd.activeLayerId
+    : restoredLayers[restoredLayers.length - 1].id;
+
+  appState.texts = Array.isArray(pd.texts) && pd.texts.length ? JSON.parse(JSON.stringify(pd.texts)) : createDefaultTexts();
+  appState.activeTextIdx = pd.activeTextIdx || 0;
+  // Ensure any extra Google Fonts used by restored texts are loaded
+  const langsToLoad = new Set();
+  appState.texts.forEach(t => {
+    const f = FONT_OPTIONS.find(x => x.key === t.fontKey);
+    if (f) langsToLoad.add(f.lang);
+  });
+  for (const lg of langsToLoad) ensureExtraFontStylesheetsLoaded(lg);
+
+  appState.clipShape = pd.clipShape || 'none';
+  appState.clipScale = pd.clipScale !== undefined ? pd.clipScale : 100;
+  updateClipShapeUI();
+  updateClipScaleUI();
+
+  const outW = pd.outlineWidth !== undefined ? pd.outlineWidth : 10;
+  const outEl = document.getElementById('outlineWidth');
+  if (outEl) outEl.value = String(outW);
+  updateRangeVal('outlineWidthVal', outW + 'px');
+  appState.outlineColor = pd.outlineColor || '#ffffff';
+  updateOutlineColorUI();
+
+  const shTog = document.getElementById('shadowToggle');
+  if (shTog && pd.shadowEnabled !== undefined) shTog.checked = !!pd.shadowEnabled;
+  appState.shadow = pd.shadow ? { ...createDefaultShadow(), ...pd.shadow } : createDefaultShadow();
+  syncShadowControlsUI();
+
+  brushMaskCtx.clearRect(0, 0, 512, 512);
+  document.getElementById('studioEmpty').style.display = 'none';
+  document.getElementById('studioCanvas').style.display = 'block';
+  syncActiveLayerToAppState();
+  syncTextControlsFromState();
+  updateStudioImageDependentButtons();
+  renderStudioPostProcess();
+  return true;
+}
+
 async function saveStudioSticker() {
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
   if (appState.animPlaying) { stopAnimPreview(); renderStudioPostProcess(); }
@@ -8215,9 +8491,44 @@ async function saveStudioSticker() {
   const promptTxt = document.getElementById('aiPromptInput').value.trim();
   const group = appState.studioSaveGroup || '未分類';
   const label = t0 || t1 || (promptTxt ? promptTxt.slice(0, 14) : 'マイスタンプ');
-  const item = { id: 'st_' + Date.now(), label, group, tags: `${t0} ${t1} ${promptTxt} ${group}`.trim(), dataUrl: canvas.toDataURL('image/png'), createdAt: Date.now() };
+  const projectData = {
+    version: 1,
+    texts: JSON.parse(JSON.stringify(appState.texts)),
+    activeTextIdx: appState.activeTextIdx,
+    activeLayerId: appState.activeLayerId,
+    layers: appState.layers.map(l => ({
+      id: l.id,
+      name: l.name,
+      imgSrc: shrinkImageToDataUrl(l.img, 512),
+      visible: l.visible,
+      opacity: l.opacity,
+      blendMode: l.blendMode,
+      offsetX: l.offsetX,
+      offsetY: l.offsetY,
+      scale: l.scale,
+      flipX: l.flipX,
+      rotation: l.rotation,
+      brightness: l.brightness,
+      contrast: l.contrast,
+      saturate: l.saturate,
+      hueRotate: l.hueRotate,
+      filterPreset: l.filterPreset,
+      removeBg: l.removeBg,
+      chromaGlobal: l.chromaGlobal,
+      bgTolerance: l.bgTolerance,
+      edgeShrink: l.edgeShrink,
+      maskDataUrl: canvasHasNonZeroAlpha(l.maskCanvas) ? l.maskCanvas.toDataURL('image/png') : null
+    })),
+    clipShape: appState.clipShape || 'none',
+    clipScale: appState.clipScale || 100,
+    outlineWidth: parseInt(document.getElementById('outlineWidth').value, 10) || 0,
+    outlineColor: appState.outlineColor || '#ffffff',
+    shadowEnabled: document.getElementById('shadowToggle').checked,
+    shadow: JSON.parse(JSON.stringify(appState.shadow || createDefaultShadow()))
+  };
+  const item = { id: 'st_' + Date.now(), label, group, tags: `${t0} ${t1} ${promptTxt} ${group}`.trim(), dataUrl: canvas.toDataURL('image/png'), projectData, createdAt: Date.now() };
   await dbPut(item); appState.customStickers.unshift(item);
-  updateStatsUI(); renderPalette(); showToast(`マイスタンプ（${group}）に保存しました`);
+  updateStatsUI(); renderPalette(); showToast(`マイスタンプ（${group}）に保存しました（再編集対応）`);
 }
 
 /* ==========================================================================
@@ -8382,7 +8693,9 @@ async function initApp() {
   updateAnimTriggerUI();
   updateAiMotionModeUI();
   updateClipShapeUI();
+  updateClipScaleUI();
   updateOutlineColorUI();
+  syncShadowControlsUI();
   updatePhotoFileNameUI();
   document.getElementById('modeTransBtn').classList.toggle('active', appState.outputBg === 'transparent');
   document.getElementById('modeWhiteBtn').classList.toggle('active', appState.outputBg === 'white');
