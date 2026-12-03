@@ -6,7 +6,7 @@
 <title>StampFlow - Sticker Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Bebas+Neue&family=Bungee&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=Hachi+Maru+Pop&family=Luckiest+Guy&family=M+PLUS+Rounded+1c:wght@800&family=Ma+Shan+Zheng&family=Noto+Sans+JP:wght@900&family=Noto+Sans+SC:wght@900&family=Noto+Serif+SC:wght@900&family=Pacifico&family=Permanent+Marker&family=Press+Start+2P&family=Rampart+One&family=Reggae+One&family=RocknRoll+One&family=Shippori+Mincho:wght@800&family=Yuji+Syuku&family=Yusei+Magic&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Bungee&family=Comic+Neue:wght@700&family=Creepster&family=Dela+Gothic+One&family=DotGothic16&family=Fredoka:wght@700&family=Hachi+Maru+Pop&family=Kaisei+Decol:wght@700&family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=Kosugi+Maru&family=Liu+Jian+Mao+Cao&family=Lobster&family=Long+Cang&family=Luckiest+Guy&family=M+PLUS+Rounded+1c:wght@800&family=Ma+Shan+Zheng&family=Mochiy+Pop+One&family=Monoton&family=Noto+Sans+JP:wght@900&family=Noto+Sans+SC:wght@900&family=Noto+Sans+TC:wght@900&family=Noto+Serif+SC:wght@900&family=Pacifico&family=Permanent+Marker&family=Potta+One&family=Press+Start+2P&family=Rampart+One&family=Reggae+One&family=Righteous&family=RocknRoll+One&family=Rubik+Bubbles&family=Shippori+Mincho:wght@800&family=Train+One&family=Yomogi&family=Yuji+Syuku&family=Yusei+Magic&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&family=Zen+Maru+Gothic:wght@900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0b0f19;
@@ -76,7 +76,7 @@
   .desktop-nav button.active { background: var(--primary-soft); color: #60a5fa; }
   .desktop-nav button:hover:not(.active) { background: var(--surface-2); color: var(--text); }
 
-  /* Output Mode Pill */
+  /* Output Mode Pill & Stylish Size Trigger */
   .mode-pill {
     display: flex; align-items: center; background: var(--surface-2);
     border-radius: 7px; padding: 2px; border: 1px solid var(--border);
@@ -88,6 +88,17 @@
   }
   .mode-pill button.active { background: var(--primary); color: #fff; }
   .mode-pill .full-lbl { display: none; }
+
+  .size-trigger-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 7px; padding: 5px 8px; font-size: 0.72rem;
+    font-weight: 700; color: var(--text); cursor: pointer; transition: 0.15s;
+    white-space: nowrap;
+  }
+  .size-trigger-btn:hover { border-color: var(--secondary); background: var(--surface-3); }
+  .size-trigger-btn .caret { color: var(--secondary); font-size: 0.7rem; }
+
   .size-select {
     border: 1px solid var(--border); background: var(--surface-2);
     border-radius: 7px; padding: 4px 6px; font-size: 0.72rem;
@@ -97,7 +108,7 @@
   /* Main Container */
   main {
     max-width: 1240px; margin: 0 auto;
-    padding: 14px 12px calc(var(--nav-h) + 24px);
+    padding: 12px 12px calc(var(--nav-h) + 24px);
   }
   .view { display: none; animation: fadeIn 0.18s ease; }
   .view.active { display: block; }
@@ -109,27 +120,27 @@
     gap: 10px; background: rgba(59, 130, 246, 0.1);
     border: 1px solid rgba(59, 130, 246, 0.25); color: #bfdbfe;
     padding: 8px 12px; border-radius: var(--radius-sm);
-    font-size: 0.75rem; line-height: 1.5; margin-bottom: 12px;
+    font-size: 0.75rem; line-height: 1.5; margin-bottom: 10px;
   }
   .hint-bar button {
     border: none; background: transparent; color: #93c5fd;
     font-weight: 700; cursor: pointer; font-size: 1rem; padding: 0 4px;
   }
 
-  /* Toolbar / Filter */
+  /* Compact 2-Row Toolbar / Filter */
   .toolbar {
-    display: flex; flex-direction: column; gap: 10px;
-    margin-bottom: 12px; background: var(--surface); padding: 12px;
+    display: flex; flex-direction: column; gap: 7px;
+    margin-bottom: 10px; background: var(--surface); padding: 9px 10px;
     border-radius: var(--radius); border: 1px solid var(--border);
   }
   .tab-group {
-    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+    display: flex; gap: 5px; overflow-x: auto; padding-bottom: 1px;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
   .tab-group::-webkit-scrollbar { display: none; }
   .tab-btn {
     border: 1px solid var(--border); background: var(--surface-2);
-    padding: 6px 12px; border-radius: 7px; font-size: 0.78rem;
+    padding: 4px 10px; border-radius: 6px; font-size: 0.72rem;
     font-weight: 700; color: var(--text-muted); cursor: pointer;
     white-space: nowrap; transition: 0.15s;
   }
@@ -139,7 +150,7 @@
   /* Group Sub-bar */
   .group-bar {
     display: none; align-items: center; gap: 6px; overflow-x: auto;
-    padding: 8px 12px; margin-bottom: 12px;
+    padding: 7px 10px; margin-bottom: 10px;
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius-sm); scrollbar-width: none;
   }
@@ -157,32 +168,38 @@
   .group-del { opacity: 0.65; font-size: 0.8rem; padding: 0 2px; }
   .group-del:hover { opacity: 1; color: var(--danger); }
 
-  .filter-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%; }
-  .search-box { flex: 1; min-width: 140px; position: relative; }
+  /* Single-Row Filter Bar (Search + Lang + Sort) */
+  .filter-right {
+    display: flex; gap: 5px; align-items: center; flex-wrap: nowrap;
+    width: 100%; min-width: 0;
+  }
+  .search-box { flex: 1 1 auto; min-width: 0; position: relative; }
   .search-box input {
-    width: 100%; padding: 7px 11px 7px 30px; border-radius: 7px;
+    width: 100%; min-width: 0; padding: 5px 8px 5px 24px; border-radius: 6px;
     border: 1px solid var(--border); background: var(--bg);
-    font-size: 0.84rem; color: var(--text); outline: none;
+    font-size: 0.75rem; color: var(--text); outline: none;
   }
   .search-box input:focus { border-color: var(--primary); }
   .search-box::before {
-    content: "⌕"; position: absolute; left: 10px; top: 50%;
-    transform: translateY(-52%); font-size: 1rem; color: var(--text-muted);
+    content: "⌕"; position: absolute; left: 8px; top: 50%;
+    transform: translateY(-52%); font-size: 0.88rem; color: var(--text-muted);
+    pointer-events: none;
   }
   .lang-switch {
-    display: flex; background: var(--bg); border-radius: 7px; padding: 2px;
-    border: 1px solid var(--border);
+    display: flex; background: var(--bg); border-radius: 6px; padding: 2px;
+    border: 1px solid var(--border); flex-shrink: 0;
   }
   .lang-switch button {
-    border: none; background: transparent; padding: 5px 9px;
-    border-radius: 5px; font-size: 0.74rem; font-weight: 700;
-    color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    border: none; background: transparent; padding: 4px 6px;
+    border-radius: 4px; font-size: 0.68rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer; transition: 0.15s; white-space: nowrap;
   }
   .lang-switch button.active { background: var(--secondary); color: #0b0f19; }
   .sort-select {
     border: 1px solid var(--border); background: var(--bg);
-    border-radius: 7px; padding: 6px 9px; font-size: 0.78rem;
-    font-weight: 600; color: var(--text); outline: none;
+    border-radius: 6px; padding: 5px 5px; font-size: 0.7rem;
+    font-weight: 700; color: var(--text); outline: none;
+    flex-shrink: 0; max-width: 86px;
   }
 
   /* Sticker Grid */
@@ -284,6 +301,23 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .subtab-bar button.active { background: var(--primary); color: #fff; }
+
+  /* 3-Step Segment Control (Photo Touch / Deform Level) */
+  .segment-3 {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    background: var(--surface); padding: 3px; border-radius: 8px;
+    border: 1px solid var(--border); margin-top: 6px;
+  }
+  .segment-3 button {
+    border: none; background: transparent; padding: 6px 4px; min-width: 0;
+    border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .segment-3 button.active { background: var(--secondary); color: #0b0f19; }
+  .touch-desc {
+    font-size: 0.69rem; color: var(--text-muted); margin: 5px 0 8px; line-height: 1.4;
+  }
 
   /* Chips */
   .chip-cat-head {
@@ -523,14 +557,133 @@
   }
   .img-adjust-row input[type="range"] { flex: 1; min-width: 50px; accent-color: var(--primary); }
 
-  /* Animation Control Bar */
+  /* Animation Control Bar with Stylish Trigger */
   .anim-box {
-    background: var(--bg); padding: 8px 10px; border-radius: 8px;
+    background: var(--bg); padding: 7px 9px; border-radius: 8px;
     border: 1px solid var(--border); margin-top: 8px; margin-bottom: 8px;
-    display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0;
+    display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; min-width: 0;
   }
-  .anim-box label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
-  .anim-box select { flex: 1; min-width: 0; padding: 5px 7px; font-size: 0.76rem; }
+  .anim-trigger-btn {
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 6px 10px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); cursor: pointer; transition: 0.15s;
+  }
+  .anim-trigger-btn:hover { border-color: var(--secondary); background: var(--surface-3); }
+  .anim-trigger-left {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    font-size: 0.78rem; font-weight: 700; overflow: hidden;
+  }
+  .anim-trigger-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Stylish Unified Modal Choice Cards (Anim / Size) */
+  .choice-card-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  }
+  .choice-card {
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 11px 10px; text-align: left;
+    cursor: pointer; transition: 0.15s; display: flex; flex-direction: column;
+    gap: 4px; min-width: 0; position: relative;
+  }
+  .choice-card:hover { border-color: var(--border-light); background: var(--surface-2); }
+  .choice-card.active {
+    border-color: var(--secondary); background: rgba(6, 182, 212, 0.12);
+    box-shadow: 0 0 0 1px var(--secondary) inset;
+  }
+  .choice-card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .choice-card-title {
+    font-size: 0.84rem; font-weight: 800; color: var(--text);
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .choice-card-sub {
+    font-size: 0.69rem; color: var(--secondary); font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .choice-card-desc {
+    font-size: 0.69rem; color: var(--text-muted); line-height: 1.35;
+  }
+
+  /* Stylish Color Trigger Row + Recommended Color Pair Presets */
+  .color-trigger-row {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    margin-bottom: 8px;
+  }
+  .color-pill-trigger {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); cursor: pointer; transition: 0.15s; min-width: 0;
+  }
+  .color-pill-trigger:hover { border-color: var(--secondary); background: var(--surface-2); }
+  .color-dot-preview {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.35);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .color-pill-info {
+    display: flex; flex-direction: column; min-width: 0; text-align: left; flex: 1;
+  }
+  .color-pill-lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); line-height: 1.2; }
+  .color-pill-hex {
+    font-size: 0.73rem; font-weight: 800; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-transform: uppercase; line-height: 1.25;
+  }
+
+  .color-preset-bar {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 8px; overflow-x: auto; scrollbar-width: none;
+  }
+  .color-preset-bar::-webkit-scrollbar { display: none; }
+  .color-preset-lbl {
+    font-size: 0.68rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
+  }
+  .color-pair-btn {
+    border: 1px solid var(--border); background: var(--surface-2);
+    border-radius: 999px; padding: 4px 7px; cursor: pointer;
+    display: inline-flex; align-items: center; flex-shrink: 0; transition: 0.14s;
+  }
+  .color-pair-btn:hover { border-color: var(--secondary); transform: translateY(-1px); }
+  .color-pair-btn.active { border-color: var(--secondary); background: rgba(6, 182, 212, 0.16); }
+  .pair-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.45); display: inline-block;
+  }
+  .pair-dot-2 { margin-left: -5px; }
+
+  /* Color Picker Modal Swatches */
+  .color-group-title {
+    font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    margin: 10px 0 6px; letter-spacing: 0.03em;
+  }
+  .color-group-title:first-child { margin-top: 0; }
+  .round-swatch-grid {
+    display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px;
+  }
+  .round-swatch {
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2); cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .round-swatch:hover { transform: scale(1.14); }
+  .round-swatch.active {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 2px #0b0f19 inset, 0 0 0 2px rgba(56, 189, 248, 0.5);
+    transform: scale(1.1);
+  }
+  .color-custom-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .color-custom-row input[type="color"] {
+    width: 40px; height: 36px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg); padding: 2px; cursor: pointer; flex-shrink: 0;
+  }
 
   /* IronFlow-style Font Trigger Button & Modal Cards */
   .font-picker-trigger {
@@ -559,15 +712,6 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
   }
   .font-card-name { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
-
-  /* 24-Color Swatch Grid */
-  .swatch-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-bottom: 8px; }
-  .swatch {
-    width: 100%; aspect-ratio: 1 / 1; border-radius: 4px;
-    border: 1.5px solid rgba(255,255,255,0.18); cursor: pointer; transition: transform 0.1s;
-  }
-  .swatch:hover { transform: scale(1.15); z-index: 2; }
-  .swatch.active { border: 2px solid #38bdf8; box-shadow: 0 0 0 1px #0b0f19 inset; }
 
   .control-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -613,8 +757,9 @@
   .model-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; color: var(--secondary); margin-top: 2px; }
   .model-desc { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
   .rec-badge {
-    font-size: 0.64rem; background: rgba(6, 182, 212, 0.2); color: #22d3ee;
+    font-size: 0.62rem; background: rgba(6, 182, 212, 0.2); color: #22d3ee;
     border: 1px solid rgba(6, 182, 212, 0.35); padding: 1px 6px; border-radius: 4px; font-weight: 700;
+    white-space: nowrap;
   }
 
   /* Bottom Nav */
@@ -679,6 +824,7 @@
     display: none; flex-direction: column; align-items: center;
     justify-content: center; gap: 10px; font-weight: 700;
     font-size: 0.84rem; color: var(--secondary); z-index: 10;
+    text-align: center; padding: 12px;
   }
   .loading-overlay.active { display: flex; }
 
@@ -701,8 +847,9 @@
     .canvas-tools button { font-size: 0.64rem; padding: 6px 1px; }
     #photoAiChips { gap: 5px; }
     #photoAiChips .chip { font-size: 0.69rem; padding: 6px 4px; }
-    .anim-box { gap: 5px; padding: 7px 8px; }
+    .anim-box { gap: 5px; padding: 6px 8px; }
     .anim-box .btn { padding: 5px 7px; font-size: 0.69rem; }
+    .segment-3 button { font-size: 0.66rem; padding: 5px 2px; }
   }
 
   @media (min-width: 820px) {
@@ -712,11 +859,13 @@
     .mode-pill .full-lbl { display: inline; }
     .mode-pill .short-lbl { display: none; }
     .mode-pill button { padding: 5px 10px; }
+    .size-trigger-btn { padding: 5px 10px; font-size: 0.75rem; }
     .size-select { padding: 5px 10px; }
     main { padding-bottom: 40px; }
     .toast { bottom: 26px; }
     .toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
-    .filter-right { width: auto; }
+    .filter-right { width: auto; flex-shrink: 0; }
+    .search-box { min-width: 150px; }
     .studio-grid { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); align-items: start; }
     .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
   }
@@ -749,12 +898,10 @@
         <span class="short-lbl">白背景</span><span class="full-lbl">白背景 (LINE)</span>
       </button>
     </div>
-    <select id="outputSizeSelect" class="size-select" onchange="setOutputSize(this.value)" title="出力サイズ">
-      <option value="512">512px</option>
-      <option value="300" selected>300px</option>
-      <option value="240">240px</option>
-      <option value="line">LINE規格</option>
-    </select>
+    <button type="button" id="outputSizeBtn" class="size-trigger-btn" onclick="openSizeModal()" title="出力サイズを選択">
+      <span id="outputSizeBtnLabel">300px</span>
+      <span class="caret">▾</span>
+    </button>
   </div>
 </header>
 
@@ -779,7 +926,7 @@
       </div>
       <div class="filter-right">
         <div class="search-box">
-          <input type="text" id="searchInput" placeholder="検索（了解、ありがとう等）" oninput="renderPalette()">
+          <input type="text" id="searchInput" placeholder="検索…" oninput="renderPalette()">
         </div>
         <div class="lang-switch" title="標準スタンプの言語切替">
           <button class="active" data-lang="ja" onclick="setPresetLang('ja')">日本語</button>
@@ -899,7 +1046,7 @@
           </div>
         </div>
 
-        <!-- SUB-PANEL B: COMPACT PHOTO UPLOAD + AI CONVERT / UPSCALE MODE -->
+        <!-- SUB-PANEL B: COMPACT PHOTO UPLOAD + AI CONVERT / IDENTITY PRESERVATION -->
         <div id="studioSourcePhoto" style="display:none;">
           <div class="photo-pick-row">
             <label class="btn btn-primary btn-sm" for="photoFileInput" style="cursor:pointer;">
@@ -917,6 +1064,25 @@
               <span style="font-size:0.77rem; font-weight:700; color:var(--secondary);">AI変換・高解像度化（任意・API使用）</span>
               <button class="btn btn-outline btn-xs" onclick="clearPhotoAiChips()">選択解除</button>
             </div>
+
+            <!-- Identity Lock Toggle -->
+            <div class="toggle-row" style="padding:5px 0 7px; margin-bottom:6px;">
+              <span>本人特徴を維持（似顔絵ロック）</span>
+              <label class="switch">
+                <input type="checkbox" id="keepIdentityToggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- 3-Step Touch / Deform Level -->
+            <div style="font-size:0.71rem; font-weight:700; color:var(--text-muted);">変換タッチ（デフォルメ度）</div>
+            <div id="photoTouchSegment" class="segment-3">
+              <button type="button" data-touch="photo_base" onclick="setPhotoTouch('photo_base')">写真ベース</button>
+              <button type="button" data-touch="portrait" class="active" onclick="setPhotoTouch('portrait')">似顔絵イラスト</button>
+              <button type="button" data-touch="chibi" onclick="setPhotoTouch('chibi')">ちびキャラ</button>
+            </div>
+            <div id="photoTouchDesc" class="touch-desc">本人の顔の特徴・髪型・眼鏡・服装・体型を忠実に保ったままスタンプ風イラスト化します。</div>
+
             <div id="photoAiChips" style="margin-bottom:8px;"></div>
             <textarea id="photoAiPrompt" class="form-textarea" style="min-height:54px; margin-bottom:8px;" placeholder="追加の加工指示（例：背景の人を消して、少し明るく、笑顔にして 等）"></textarea>
             <button id="photoAiConvertBtn" class="btn btn-accent btn-full btn-sm" style="padding:9px;" onclick="convertPhotoWithAi()">
@@ -1064,16 +1230,16 @@
           </label>
         </div>
 
-        <!-- Animation GIF Controls -->
+        <!-- Stylish Animation GIF Modal Trigger & Preview Toggle -->
         <div class="anim-box">
-          <label for="studioAnimSelect">アニメGIF</label>
-          <select id="studioAnimSelect" class="size-select" onchange="onAnimTypeChange(this.value)">
-            <option value="none">なし（静止）</option>
-            <option value="shake">プルプル震える</option>
-            <option value="bounce">ピョコンと跳ねる</option>
-            <option value="sway">左右に揺れる</option>
-            <option value="blink_text">文字が点滅</option>
-          </select>
+          <button type="button" id="animPickerTrigger" class="anim-trigger-btn" onclick="openAnimModal()">
+            <span class="anim-trigger-left">
+              <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">アニメ</span>
+              <span id="animTriggerIcon">⏹</span>
+              <span id="animTriggerName" class="anim-trigger-name">なし（静止）</span>
+            </span>
+            <span style="color:var(--secondary); font-size:0.76rem;">▾</span>
+          </button>
           <button id="animPreviewBtn" class="btn btn-outline btn-xs" onclick="toggleAnimPreview()">▶ 再生</button>
         </div>
 
@@ -1107,17 +1273,29 @@
           <span style="color:var(--secondary); font-size:0.8rem;">▾</span>
         </button>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-          <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">文字色（24色＋自由色）</span>
-          <input type="color" id="studioTextColor" value="#ef4444" onchange="pushStudioHistory(); onActiveTextColorChange()" style="width:28px;height:22px;border:none;background:none;cursor:pointer;">
+        <!-- Stylish Compact Color Triggers (Text Color & Stroke Color) -->
+        <div class="color-trigger-row">
+          <button type="button" class="color-pill-trigger" onclick="openColorModal('text')">
+            <span id="textColorDot" class="color-dot-preview" style="background:#ef4444;"></span>
+            <span class="color-pill-info">
+              <span class="color-pill-lbl">文字色</span>
+              <span id="textColorHex" class="color-pill-hex">#EF4444</span>
+            </span>
+          </button>
+          <button type="button" class="color-pill-trigger" onclick="openColorModal('stroke')">
+            <span id="strokeColorDot" class="color-dot-preview" style="background:#ffffff;"></span>
+            <span class="color-pill-info">
+              <span class="color-pill-lbl">フチ色</span>
+              <span id="strokeColorHex" class="color-pill-hex">#FFFFFF</span>
+            </span>
+          </button>
         </div>
-        <div id="textColorSwatches" class="swatch-grid"></div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-          <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">フチ色（24色＋自由色）</span>
-          <input type="color" id="studioTextStroke" value="#ffffff" onchange="pushStudioHistory(); onActiveTextColorChange()" style="width:28px;height:22px;border:none;background:none;cursor:pointer;">
+        <!-- Recommended 1-Row Color Pair Presets -->
+        <div class="color-preset-bar">
+          <span class="color-preset-lbl">おすすめ配色</span>
+          <div id="colorPresetPairs" style="display:flex; gap:5px; align-items:center;"></div>
         </div>
-        <div id="strokeColorSwatches" class="swatch-grid"></div>
 
         <div class="control-row">
           <label>サイズ</label>
@@ -1242,17 +1420,58 @@
   </button>
 </nav>
 
-<!-- ==================== MODAL: IRONFLOW-STYLE FONT PICKER (3 TABS) ==================== -->
+<!-- ==================== MODAL: OUTPUT SIZE PICKER ==================== -->
+<div id="sizeModal" class="modal-backdrop" onclick="if(event.target===this) closeSizeModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>出力サイズを選択</h3>
+      <button class="close-btn" onclick="closeSizeModal()">×</button>
+    </div>
+    <div id="sizeCardGrid" class="choice-card-grid"></div>
+    <div class="wechat-note" style="margin-top:10px;">
+      ※透過GIF書き出し時は、大サイズ選択中でもWeChatで確実に送れるよう最大300px（LINE規格は370×320）へ自動最適化されます。
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: GIF ANIMATION PICKER (12 PRESETS) ==================== -->
+<div id="animModal" class="modal-backdrop" onclick="if(event.target===this) closeAnimModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>GIFアニメーションを選択 (12種)</h3>
+      <button class="close-btn" onclick="closeAnimModal()">×</button>
+    </div>
+    <div id="animCardGrid" class="choice-card-grid"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: STYLISH COLOR PICKER ==================== -->
+<div id="colorModal" class="modal-backdrop" onclick="if(event.target===this) closeColorModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="colorModalTitle">文字色を選択</h3>
+      <button class="close-btn" onclick="closeColorModal()">×</button>
+    </div>
+    <div id="colorModalBody"></div>
+    <div class="color-custom-row">
+      <input type="color" id="modalColorNative" value="#ef4444" oninput="onModalNativeColorInput(this.value)">
+      <input type="text" id="modalColorHexInput" class="form-input" maxlength="7" placeholder="#EF4444" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase;" oninput="onModalHexTyping(this.value)">
+      <button type="button" class="btn btn-primary btn-sm" onclick="applyModalCustomColor()">適用</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: IRONFLOW-STYLE FONT PICKER (3 TABS / 46 FONTS) ==================== -->
 <div id="fontModal" class="modal-backdrop" onclick="if(event.target===this) closeFontModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>フォントを選択</h3>
+      <h3>フォントを選択 (46種)</h3>
       <button class="close-btn" onclick="closeFontModal()">×</button>
     </div>
     <div class="subtab-bar" style="margin-bottom:12px;">
-      <button id="fontTabJa" class="active" onclick="switchFontModalTab('ja')">日本語 (11)</button>
-      <button id="fontTabZh" onclick="switchFontModalTab('zh')">中文 (6)</button>
-      <button id="fontTabEn" onclick="switchFontModalTab('en')">EN (9)</button>
+      <button id="fontTabJa" class="active" onclick="switchFontModalTab('ja')">日本語 (20)</button>
+      <button id="fontTabZh" onclick="switchFontModalTab('zh')">中文 (10)</button>
+      <button id="fontTabEn" onclick="switchFontModalTab('en')">EN (16)</button>
     </div>
     <div id="fontCardGrid" class="font-card-grid"></div>
   </div>
@@ -1386,6 +1605,75 @@ const DEFAULT_MODELS = [
   { id: 'gemini-2.5-flash-image', name: 'Nano Banana (2.5)', desc: '従来の高速画像生成モデル（互換用）', estCost: 0.039, recommended: false }
 ];
 
+const SIZE_OPTIONS = [
+  { value: '1024', label: '1024px', dim: '1024×1024', desc: '超高画質・アイコン・保存用', recommended: false },
+  { value: '768',  label: '768px',  dim: '768×768',   desc: '高精細PNG・資料貼付用', recommended: false },
+  { value: '512',  label: '512px',  dim: '512×512',   desc: 'Discord・Telegram・WhatsApp規格', recommended: false },
+  { value: '300',  label: '300px',  dim: '300×300',   desc: 'WeChat推奨・画質と軽さ両立', recommended: true },
+  { value: '240',  label: '240px',  dim: '240×240',   desc: 'WeChat公式軽量サイズ', recommended: false },
+  { value: 'line', label: 'LINE規格', dim: '370×320', desc: 'LINEクリエイターズ規格', recommended: false }
+];
+
+const ANIM_OPTIONS = [
+  { id: 'none',       icon: '⏹', name: 'なし（静止）',     desc: 'WeChat互換の2フレーム静止透過GIF' },
+  { id: 'shake',      icon: '🫨', name: 'プルプル震える',   desc: '小刻みに細かく振動する動き' },
+  { id: 'bounce',     icon: '🦘', name: 'ピョコンと跳ねる', desc: '元気に縦へバウンドする動き' },
+  { id: 'sway',       icon: '🎐', name: '左右に揺れる',     desc: '振り子のようにゆらゆらスイング' },
+  { id: 'pulse',      icon: '💓', name: 'ドキドキ脈動',     desc: '鼓動のように拡大・縮小パルス' },
+  { id: 'float',      icon: '☁️', name: 'フワフワ浮遊',     desc: '上下にゆっくり漂う浮遊感' },
+  { id: 'spin',       icon: '🌀', name: 'くるくる回転',     desc: '360°ぐるっと1回転する動き' },
+  { id: 'bow',        icon: '🙇', name: 'ペコリお辞儀',     desc: '傾きながら上下にペコリと礼' },
+  { id: 'panic',      icon: '⚡', name: 'ガタガタ焦り',     desc: '強めの不規則な焦り振動' },
+  { id: 'zoom_pop',   icon: '💥', name: 'ズーム飛び出し',   desc: '奥からドーンと迫り出す演出' },
+  { id: 'flash',      icon: '✨', name: 'キラッと点滅',     desc: 'スタンプ全体が明滅フラッシュ' },
+  { id: 'blink_text', icon: '💬', name: '文字だけ点滅',     desc: 'キャラ静止でテキストだけ点滅' }
+];
+
+const COLOR_PAIR_PRESETS = [
+  { name: '白×黒',      text: '#ffffff', stroke: '#000000' },
+  { name: '赤×白',      text: '#ef4444', stroke: '#ffffff' },
+  { name: '黄×黒',      text: '#facc15', stroke: '#1e293b' },
+  { name: '水色×白',    text: '#06b6d4', stroke: '#ffffff' },
+  { name: 'ピンク×白',  text: '#ec4899', stroke: '#ffffff' },
+  { name: '黒×白',      text: '#1e293b', stroke: '#ffffff' },
+  { name: 'オレンジ×白',text: '#f97316', stroke: '#ffffff' },
+  { name: '緑×白',      text: '#10b981', stroke: '#ffffff' }
+];
+
+const COLOR_GROUPS = [
+  {
+    name: 'モノトーン',
+    colors: ['#ffffff', '#f8fafc', '#e2e8f0', '#94a3b8', '#64748b', '#334155', '#1e293b', '#000000']
+  },
+  {
+    name: 'ビビッド',
+    colors: ['#ef4444', '#f97316', '#f59e0b', '#facc15', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899']
+  },
+  {
+    name: 'パステル',
+    colors: ['#fecaca', '#fed7aa', '#fef08a', '#bbf7d0', '#a5f3fc', '#bfdbfe', '#ddd6fe', '#fbcfe8']
+  },
+  {
+    name: '和風・くすみ系',
+    colors: ['#b91c1c', '#c2410c', '#a16207', '#4d7c0f', '#0f766e', '#1d4ed8', '#6d28d9', '#9d174d', '#78350f', '#475569']
+  }
+];
+
+const PHOTO_TOUCH_META = {
+  photo_base: {
+    desc: '元の写真・顔立ち・構図をほぼ変えず、イラスト／アニメ調の質感・線画に変換します。',
+    prompt: 'STYLE TRANSFER LEVEL (Photo-faithful): Keep the exact original facial structure, likeness, pose, framing, and proportions from the photo, applying only clean illustration/sticker textures, lighting, and linework without distorting the face.'
+  },
+  portrait: {
+    desc: '本人の顔の特徴・髪型・眼鏡・服装・体型を忠実に保ったままスタンプ風イラスト化します。',
+    prompt: 'STYLE TRANSFER LEVEL (Portrait Illustration): Redraw as a charming stylized portrait sticker while faithfully keeping the specific person\'s distinctive face shape, eyes, nose, mouth, hairstyle, glasses, outfit, and expression clearly recognizable.'
+  },
+  chibi: {
+    desc: '本人の特徴（髪型・眼鏡・服・雰囲気）を引き継ぎつつ2頭身デフォルメ化します。',
+    prompt: 'STYLE TRANSFER LEVEL (Chibi Deformed): Transform into an adorable 2-head-tall chibi sticker while unmistakably keeping the specific person\'s hairstyle, glasses, clothing colors, accessories, and facial likeness.'
+  }
+};
+
 const DEFAULT_AI_STYLES = [
   { label: 'ゆるかわ手描き', prompt: 'cute kawaii Japanese LINE sticker style, soft hand-drawn pastel illustration, chubby round proportions, warm gentle vibe' },
   { label: 'もちもちパステル', prompt: 'ultra cute squishy mochi character style, pastel colors, thick rounded dark brown outlines, minimalist adorable face' },
@@ -1419,24 +1707,25 @@ const DEFAULT_AI_POSES = [
   { label: 'コーヒーで一息', prompt: 'relaxing while holding a steaming warm coffee mug' }
 ];
 
-// AI Photo Conversion Presets (10 items: 2 cols x 5 rows)
+// AI Photo Conversion Presets (10 items: 2 cols x 5 rows, identity-safe phrasing)
 const PHOTO_AI_PRESETS = [
-  { id: 'upscale',    label: '高解像度・鮮明化',             prompt: 'Upscale and enhance this image to ultra-crisp, sharp, high-resolution clarity, removing noise and blur while keeping the subject faithful.' },
+  { id: 'upscale',    label: '高解像度・鮮明化',             prompt: 'Upscale and enhance this image to ultra-crisp, sharp, high-resolution clarity, removing noise and blur while keeping the subject completely faithful.' },
   { id: 'white_bg',   label: '背景を純白化（切り抜き用）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid white (#FFFFFF) with zero shadows or clutter so it can be easily cut out as a sticker.' },
   { id: 'green_bg',   label: '背景を純緑化（白い服向け）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid chroma-key green (#00FF00) with zero shadows, gradients, or clutter so white clothes and bright areas stay intact for cutout.' },
-  { id: 'yuru',       label: 'ゆるキャラ・イラスト化',        prompt: 'Redraw the main subject of this image as a cute Japanese LINE sticker illustration with soft pastel colors and clean thick dark outlines.' },
-  { id: 'anime',      label: 'アニメ調スタンプ化',            prompt: 'Transform the main subject into a vibrant, expressive anime chibi sticker with clean cel shading.' },
-  { id: 'clay',       label: '3Dクレイ風',                    prompt: 'Convert the main subject into a cute 3D claymation figure with smooth soft studio lighting.' },
-  { id: 'chibi',      label: '2頭身ちびキャラ化',             prompt: 'Redraw the main subject as an adorable 2-head-tall super-deformed chibi character sticker with expressive face and clean thick outlines.' },
-  { id: 'watercolor', label: '水彩・パステル風',              prompt: 'Transform the main subject into a soft dreamy pastel watercolor illustration sticker with gentle brushstrokes and warm colors.' },
+  { id: 'yuru',       label: 'ゆるキャラ・イラスト化',        prompt: 'Render the exact subject from this photo in a cute Japanese LINE sticker illustration aesthetic with soft pastel colors and clean thick outlines, preserving the subject\'s recognizable likeness.' },
+  { id: 'anime',      label: 'アニメ調スタンプ化',            prompt: 'Render the exact subject from this photo in a vibrant, expressive Japanese anime sticker style with clean cel shading while keeping their facial features and outfit faithful.' },
+  { id: 'clay',       label: '3Dクレイ風',                    prompt: 'Render the exact subject from this photo as a cute 3D claymation-style figurine with smooth matte texture and soft studio lighting while preserving their recognizable features.' },
+  { id: 'chibi',      label: '2頭身ちびキャラ化',             prompt: 'Stylize the exact subject from this photo into an adorable 2-head-tall chibi sticker with clean thick outlines while keeping their hairstyle, glasses, clothes, and likeness.' },
+  { id: 'watercolor', label: '水彩・パステル風',              prompt: 'Render the exact subject from this photo in a soft dreamy pastel watercolor illustration sticker style with gentle brushstrokes while preserving their likeness.' },
   { id: 'beauty',     label: '美肌・明るく補正',              prompt: 'Retouch and brighten the subject naturally with smooth glowing skin, vibrant healthy tones, and balanced studio lighting while keeping likeness faithful.' },
   { id: 'outline',    label: '輪郭くっきりスタンプ風',        prompt: 'Enhance colors and add a clean bold comic/sticker outline around the main subject so it pops as a chat sticker.' }
 ];
 
 const QUICK_PHRASES = ['了解！', 'ありがとう', 'お疲れ様', 'OK!', '收到！', '谢谢！', '加油！', '承知しました'];
 
+// 46 Fonts Total: JA (20), ZH (10), EN (16)
 const FONT_OPTIONS = [
-  // Japanese (11)
+  // Japanese (20)
   { key: 'noto',      lang: 'ja', name: 'ゴシック極太',     sample: '了解！',     css: '900 {s}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif', family: '"Noto Sans JP", sans-serif' },
   { key: 'rounded',   lang: 'ja', name: '丸ゴシック',       sample: 'ありがとう', css: '800 {s}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif', family: '"M PLUS Rounded 1c", sans-serif' },
   { key: 'dela',      lang: 'ja', name: '極太ポップ',       sample: '最高！！',   css: '400 {s}px "Dela Gothic One", sans-serif', family: '"Dela Gothic One", sans-serif' },
@@ -1448,30 +1737,43 @@ const FONT_OPTIONS = [
   { key: 'reggae',    lang: 'ja', name: 'レゲエ太字',       sample: '最高かよ！', css: '400 {s}px "Reggae One", sans-serif', family: '"Reggae One", sans-serif' },
   { key: 'rampart',   lang: 'ja', name: 'ランパート立体',   sample: '了解！！',   css: '400 {s}px "Rampart One", sans-serif', family: '"Rampart One", sans-serif' },
   { key: 'rocknroll', lang: 'ja', name: 'ロックンロール',   sample: 'やったぜ！', css: '400 {s}px "RocknRoll One", sans-serif', family: '"RocknRoll One", sans-serif' },
-  // Chinese (6)
+  { key: 'mochiypop', lang: 'ja', name: 'もちもちポップ',   sample: 'もちもち♪',  css: '400 {s}px "Mochiy Pop One", sans-serif', family: '"Mochiy Pop One", sans-serif' },
+  { key: 'potta',     lang: 'ja', name: '筆ペンポップ',     sample: 'ありがとう！',css: '400 {s}px "Potta One", cursive', family: '"Potta One", cursive' },
+  { key: 'zenmaru',   lang: 'ja', name: 'モダン極太丸',     sample: '了解です！', css: '900 {s}px "Zen Maru Gothic", sans-serif', family: '"Zen Maru Gothic", sans-serif' },
+  { key: 'kosugi',    lang: 'ja', name: '王道丸ゴシック',   sample: 'お疲れ様',   css: '400 {s}px "Kosugi Maru", sans-serif', family: '"Kosugi Maru", sans-serif' },
+  { key: 'kiwi',      lang: 'ja', name: 'やさしい丸文字',   sample: 'よろしくね', css: '500 {s}px "Kiwi Maru", serif', family: '"Kiwi Maru", serif' },
+  { key: 'klee',      lang: 'ja', name: 'きれい手書き',     sample: '感謝します', css: '600 {s}px "Klee One", cursive', family: '"Klee One", cursive' },
+  { key: 'yomogi',    lang: 'ja', name: 'ゆる手書き',       sample: 'ほっと一息', css: '400 {s}px "Yomogi", cursive', family: '"Yomogi", cursive' },
+  { key: 'train',     lang: 'ja', name: '中抜き二重線',     sample: '最高！！',   css: '400 {s}px "Train One", cursive', family: '"Train One", cursive' },
+  { key: 'kaisei',    lang: 'ja', name: '装飾おしゃれ明朝', sample: '承知致候',   css: '700 {s}px "Kaisei Decol", serif', family: '"Kaisei Decol", serif' },
+  // Chinese (10)
   { key: 'notosc',      lang: 'zh', name: '思源黑体 (极粗)',   sample: '收到！',     css: '900 {s}px "Noto Sans SC", sans-serif', family: '"Noto Sans SC", sans-serif' },
   { key: 'notoserifsc', lang: 'zh', name: '思源宋体 (极粗)',   sample: '非常感谢',   css: '900 {s}px "Noto Serif SC", serif', family: '"Noto Serif SC", serif' },
   { key: 'kuaile',      lang: 'zh', name: '站酷快乐体',        sample: '太棒啦！',   css: '400 {s}px "ZCOOL KuaiLe", sans-serif', family: '"ZCOOL KuaiLe", sans-serif' },
   { key: 'huangyou',    lang: 'zh', name: '站酷庆科黄油体',    sample: '没问题！',   css: '400 {s}px "ZCOOL QingKe HuangYou", sans-serif', family: '"ZCOOL QingKe HuangYou", sans-serif' },
   { key: 'mashan',      lang: 'zh', name: '马善政毛笔楷书',    sample: '加油！！',   css: '400 {s}px "Ma Shan Zheng", cursive', family: '"Ma Shan Zheng", cursive' },
   { key: 'zhimang',     lang: 'zh', name: '志莽行书',          sample: '谢谢你！',   css: '400 {s}px "Zhi Mang Xing", cursive', family: '"Zhi Mang Xing", cursive' },
-  // English (9)
-  { key: 'impact',   lang: 'en', name: 'Impact (極太)',      sample: 'GOT IT!',  css: '900 {s}px Impact, "Arial Black", sans-serif', family: 'Impact, sans-serif' },
-  { key: 'bangers',  lang: 'en', name: 'Bangers (アメコミ)', sample: 'AWESOME!', css: '400 {s}px "Bangers", Impact, cursive', family: '"Bangers", cursive' },
-  { key: 'fredoka',  lang: 'en', name: 'Fredoka (丸ポップ)', sample: 'Thanks!',  css: '700 {s}px "Fredoka", sans-serif', family: '"Fredoka", sans-serif' },
-  { key: 'bebas',    lang: 'en', name: 'Bebas (クール縦長)', sample: 'NICE ONE', css: '400 {s}px "Bebas Neue", Impact, sans-serif', family: '"Bebas Neue", sans-serif' },
-  { key: 'pacifico', lang: 'en', name: 'Pacifico (筆記体)',  sample: 'Cheers!',  css: '400 {s}px "Pacifico", cursive', family: '"Pacifico", cursive' },
-  { key: 'marker',   lang: 'en', name: 'Marker (手書き)',    sample: 'YEAH!!',   css: '400 {s}px "Permanent Marker", cursive', family: '"Permanent Marker", cursive' },
-  { key: 'pixelen',  lang: 'en', name: '8-Bit Retro',        sample: 'GG!',      css: '400 {sp}px "Press Start 2P", monospace', family: '"Press Start 2P", monospace' },
-  { key: 'luckiest', lang: 'en', name: 'Luckiest Guy',       sample: 'BOOM!!',   css: '400 {s}px "Luckiest Guy", cursive', family: '"Luckiest Guy", cursive' },
-  { key: 'bungee',   lang: 'en', name: 'Bungee (看板風)',    sample: 'GREAT!',   css: '400 {s}px "Bungee", sans-serif', family: '"Bungee", sans-serif' }
-];
-
-const COLOR_SWATCHES = [
-  '#ffffff', '#f1f5f9', '#94a3b8', '#475569', '#1e293b', '#000000',
-  '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e',
-  '#10b981', '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1', '#8b5cf6',
-  '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#fb7185', '#92400e'
+  { key: 'xiaowei',     lang: 'zh', name: '站酷小薇LOGO体',    sample: '非常感谢',   css: '400 {s}px "ZCOOL XiaoWei", serif', family: '"ZCOOL XiaoWei", serif' },
+  { key: 'longcang',    lang: 'zh', name: '龙藏毛笔',          sample: '太棒了！',   css: '400 {s}px "Long Cang", cursive', family: '"Long Cang", cursive' },
+  { key: 'liujian',     lang: 'zh', name: '流江草书',          sample: '加油！！',   css: '400 {s}px "Liu Jian Mao Cao", cursive', family: '"Liu Jian Mao Cao", cursive' },
+  { key: 'nototc',      lang: 'zh', name: '繁体字极太ゴシック',sample: '收到囉！',   css: '900 {s}px "Noto Sans TC", sans-serif', family: '"Noto Sans TC", sans-serif' },
+  // English (16)
+  { key: 'impact',       lang: 'en', name: 'Impact (極太)',       sample: 'GOT IT!',   css: '900 {s}px Impact, "Arial Black", sans-serif', family: 'Impact, sans-serif' },
+  { key: 'bangers',      lang: 'en', name: 'Bangers (アメコミ)',  sample: 'AWESOME!',  css: '400 {s}px "Bangers", Impact, cursive', family: '"Bangers", cursive' },
+  { key: 'fredoka',      lang: 'en', name: 'Fredoka (丸ポップ)',  sample: 'Thanks!',   css: '700 {s}px "Fredoka", sans-serif', family: '"Fredoka", sans-serif' },
+  { key: 'bebas',        lang: 'en', name: 'Bebas (クール縦長)',  sample: 'NICE ONE',  css: '400 {s}px "Bebas Neue", Impact, sans-serif', family: '"Bebas Neue", sans-serif' },
+  { key: 'pacifico',     lang: 'en', name: 'Pacifico (筆記体)',   sample: 'Cheers!',   css: '400 {s}px "Pacifico", cursive', family: '"Pacifico", cursive' },
+  { key: 'marker',       lang: 'en', name: 'Marker (手書き)',     sample: 'YEAH!!',    css: '400 {s}px "Permanent Marker", cursive', family: '"Permanent Marker", cursive' },
+  { key: 'pixelen',      lang: 'en', name: '8-Bit Retro',         sample: 'GG!',       css: '400 {sp}px "Press Start 2P", monospace', family: '"Press Start 2P", monospace' },
+  { key: 'luckiest',     lang: 'en', name: 'Luckiest Guy',        sample: 'BOOM!!',    css: '400 {s}px "Luckiest Guy", cursive', family: '"Luckiest Guy", cursive' },
+  { key: 'bungee',       lang: 'en', name: 'Bungee (看板風)',     sample: 'GREAT!',    css: '400 {s}px "Bungee", sans-serif', family: '"Bungee", sans-serif' },
+  { key: 'anton',        lang: 'en', name: 'Anton (極太ポスター)',sample: 'GOT IT!',   css: '400 {s}px "Anton", sans-serif', family: '"Anton", sans-serif' },
+  { key: 'righteous',    lang: 'en', name: 'Righteous (丸未来的)',sample: 'AWESOME',   css: '400 {s}px "Righteous", cursive', family: '"Righteous", cursive' },
+  { key: 'lobster',      lang: 'en', name: 'Lobster (極太筆記)',  sample: 'Thank You', css: '400 {s}px "Lobster", cursive', family: '"Lobster", cursive' },
+  { key: 'rubikbubbles', lang: 'en', name: 'Rubik Bubbles (泡)',  sample: 'POP!!',     css: '400 {s}px "Rubik Bubbles", cursive', family: '"Rubik Bubbles", cursive' },
+  { key: 'creepster',    lang: 'en', name: 'Creepster (ホラー)',  sample: 'SHOCK!!',   css: '400 {s}px "Creepster", cursive', family: '"Creepster", cursive' },
+  { key: 'monoton',      lang: 'en', name: 'Monoton (ネオン)',    sample: 'RETRO',     css: '400 {s}px "Monoton", cursive', family: '"Monoton", cursive' },
+  { key: 'comicneue',    lang: 'en', name: 'Comic Neue (コミック)',sample: 'Nice One!',css: '700 {s}px "Comic Neue", cursive', family: '"Comic Neue", cursive' }
 ];
 
 const FREE_STICKERS = [
@@ -1574,6 +1876,7 @@ let appState = {
   selectedCharIdx: null,
   selectedPoseIdx: null,
   selectedPhotoAiIds: new Set(),
+  photoTouch: 'portrait',
   refImageDataUrl: null,
   // Studio state
   rawStudioImage: null,
@@ -1593,6 +1896,7 @@ let appState = {
   animFrameIdx: 0,
   texts: createDefaultTexts(),
   activeTextIdx: 0,
+  colorModalTarget: 'text',
   fontModalTab: 'ja',
   studioHistory: [], // Global Undo stack (max 20)
   editingPreset: null,
@@ -1741,10 +2045,14 @@ function encodeTransparentGifFromCanvas(srcCanvas) {
 
 function resizeCanvasForGifExport(src) {
   const isLineSpec = appState.outputSize === 'line';
-  const outW = isLineSpec ? 370 : Math.min(300, parseInt(appState.outputSize, 10));
+  const parsed = parseInt(appState.outputSize, 10) || 300;
+  const outW = isLineSpec ? 370 : Math.min(300, parsed);
   const outH = isLineSpec ? 320 : outW;
   const c = document.createElement('canvas'); c.width = outW; c.height = outH;
-  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, outW, outH);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.clearRect(0, 0, outW, outH);
   const sc = Math.min(outW / src.width, outH / src.height);
   const dw = Math.round(src.width * sc), dh = Math.round(src.height * sc);
   ctx.drawImage(src, Math.round((outW - dw) / 2), Math.round((outH - dh) / 2), dw, dh);
@@ -1807,7 +2115,8 @@ function loadSettings() {
   try {
     appState.apiKey = localStorage.getItem('sf_apiKey') || '';
     appState.outputBg = localStorage.getItem('sf_outputBg') || 'transparent';
-    appState.outputSize = localStorage.getItem('sf_outputSize') || '300';
+    const savedSize = localStorage.getItem('sf_outputSize') || '300';
+    appState.outputSize = SIZE_OPTIONS.some(o => o.value === savedSize) ? savedSize : '300';
     appState.presetLang = localStorage.getItem('sf_presetLang') || 'ja';
     appState.showHint = localStorage.getItem('sf_showHint') !== 'false';
     appState.selectedModelId = localStorage.getItem('sf_modelId') || DEFAULT_MODELS[0].id;
@@ -2236,23 +2545,48 @@ function getPresetDataUrl(preset, lang) {
 }
 
 /* ==========================================================================
-   5. CLIPBOARD / SHARE / DOWNLOAD / IMAGE LOADER
+   5. CLIPBOARD / SHARE / DOWNLOAD / IMAGE LOADER / HIGH-RES EXPORT
    ========================================================================== */
 async function buildExportBlob(sourceCanvasOrUrl) {
   const isLineSpec = appState.outputSize === 'line';
-  const outW = isLineSpec ? 370 : parseInt(appState.outputSize, 10), outH = isLineSpec ? 320 : outW;
+  const outW = isLineSpec ? 370 : (parseInt(appState.outputSize, 10) || 300);
+  const outH = isLineSpec ? 320 : outW;
   const outCanvas = document.createElement('canvas'); outCanvas.width = outW; outCanvas.height = outH;
   const ctx = outCanvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   if (appState.outputBg === 'white') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
   else ctx.clearRect(0, 0, outW, outH);
-  const src = typeof sourceCanvasOrUrl === 'string' ? await loadImage(sourceCanvasOrUrl) : sourceCanvasOrUrl;
-  const sc = Math.min(outW / src.width, outH / src.height);
-  const dw = Math.round(src.width * sc), dh = Math.round(src.height * sc);
-  ctx.drawImage(src, Math.round((outW - dw) / 2), Math.round((outH - dh) / 2), dw, dh);
+
+  // If exporting high-res (>=768px) from live studio canvas, render crisp text & high-quality scaling
+  const studioCanvas = document.getElementById('studioCanvas');
+  if (sourceCanvasOrUrl === studioCanvas && appState.rawStudioImage && outW > 512) {
+    // Draw studio subject scaled with high quality, then re-draw vector text crisply at target resolution
+    const subjCanvas = document.createElement('canvas'); subjCanvas.width = 512; subjCanvas.height = 512;
+    renderStudioPostProcess(subjCanvas, null, true); // skipText = true
+    const sc = Math.min(outW / 512, outH / 512);
+    const dw = Math.round(512 * sc), dh = Math.round(512 * sc);
+    const ox = Math.round((outW - dw) / 2), oy = Math.round((outH - dh) / 2);
+    ctx.drawImage(subjCanvas, ox, oy, dw, dh);
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(sc, sc);
+    appState.texts.forEach(txtObj => drawStudioTextItem(ctx, txtObj, 1));
+    ctx.restore();
+  } else {
+    const src = typeof sourceCanvasOrUrl === 'string' ? await loadImage(sourceCanvasOrUrl) : sourceCanvasOrUrl;
+    const sc = Math.min(outW / src.width, outH / src.height);
+    const dw = Math.round(src.width * sc), dh = Math.round(src.height * sc);
+    ctx.drawImage(src, Math.round((outW - dw) / 2), Math.round((outH - dh) / 2), dw, dh);
+  }
+
   let blob = await new Promise(res => outCanvas.toBlob(res, 'image/png'));
-  if (blob.size > 495 * 1024 && !isLineSpec && outW > 240) {
+  // Only auto-downscale for WeChat 300px/240px sizes when > 495KB; never shrink 768px/1024px/512px/line
+  const isWeChatSize = (appState.outputSize === '300' || appState.outputSize === '240');
+  if (isWeChatSize && blob.size > 495 * 1024 && outW > 240) {
     const small = document.createElement('canvas'); small.width = 240; small.height = 240;
     const sctx = small.getContext('2d');
+    sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
     if (appState.outputBg === 'white') { sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, 240, 240); }
     sctx.drawImage(outCanvas, 0, 0, 240, 240);
     blob = await new Promise(res => small.toBlob(res, 'image/png'));
@@ -2277,7 +2611,9 @@ async function loadAndResizeFile(file, maxDim = 1024) {
     const scale = (raw.width > maxDim || raw.height > maxDim) ? Math.min(maxDim / raw.width, maxDim / raw.height) : 1;
     const c = document.createElement('canvas');
     c.width = Math.round(raw.width * scale); c.height = Math.round(raw.height * scale);
-    c.getContext('2d').drawImage(raw, 0, 0, c.width, c.height);
+    const cctx = c.getContext('2d');
+    cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = 'high';
+    cctx.drawImage(raw, 0, 0, c.width, c.height);
     return await loadImage(c.toDataURL('image/png'));
   } finally { URL.revokeObjectURL(objUrl); }
 }
@@ -2422,12 +2758,160 @@ function findStickerItem(id, type) {
 function toggleFavorite(e, id) { e.stopPropagation(); if (appState.favorites[id]) delete appState.favorites[id]; else appState.favorites[id] = true; saveMeta(); renderPalette(); }
 
 /* ==========================================================================
-   7. MODALS (FONT PICKER 3-TAB, EDIT, DETAIL)
+   7. MODALS (SIZE, ANIMATION, COLOR PICKER, FONT 3-TAB, EDIT, DETAIL)
    ========================================================================== */
+/* --- Output Size Modal --- */
+function updateOutputSizeBtnUI() {
+  const opt = SIZE_OPTIONS.find(o => o.value === String(appState.outputSize)) || SIZE_OPTIONS[3];
+  const el = document.getElementById('outputSizeBtnLabel');
+  if (el) el.textContent = opt.label;
+}
+function openSizeModal() {
+  renderSizeModalCards();
+  document.getElementById('sizeModal').classList.add('open');
+}
+function closeSizeModal() { document.getElementById('sizeModal').classList.remove('open'); }
+function renderSizeModalCards() {
+  const grid = document.getElementById('sizeCardGrid');
+  grid.innerHTML = SIZE_OPTIONS.map(o => {
+    const active = o.value === String(appState.outputSize);
+    return `
+      <div class="choice-card ${active ? 'active' : ''}" onclick="selectOutputSize('${o.value}')">
+        <div class="choice-card-head">
+          <span class="choice-card-title">${escapeHtml(o.label)}</span>
+          ${o.recommended ? '<span class="rec-badge">推奨</span>' : ''}
+        </div>
+        <div class="choice-card-sub">${escapeHtml(o.dim)}</div>
+        <div class="choice-card-desc">${escapeHtml(o.desc)}</div>
+      </div>`;
+  }).join('');
+}
+function selectOutputSize(val) {
+  setOutputSize(val);
+  closeSizeModal();
+  const opt = SIZE_OPTIONS.find(o => o.value === val);
+  showToast(`出力サイズを ${opt ? opt.label : val} に変更しました`);
+}
+
+/* --- Animation Picker Modal --- */
+function updateAnimTriggerUI() {
+  const opt = ANIM_OPTIONS.find(a => a.id === appState.animType) || ANIM_OPTIONS[0];
+  const iconEl = document.getElementById('animTriggerIcon');
+  const nameEl = document.getElementById('animTriggerName');
+  if (iconEl) iconEl.textContent = opt.icon;
+  if (nameEl) nameEl.textContent = opt.name;
+}
+function openAnimModal() {
+  renderAnimModalCards();
+  document.getElementById('animModal').classList.add('open');
+}
+function closeAnimModal() { document.getElementById('animModal').classList.remove('open'); }
+function renderAnimModalCards() {
+  const grid = document.getElementById('animCardGrid');
+  grid.innerHTML = ANIM_OPTIONS.map(a => {
+    const active = a.id === appState.animType;
+    return `
+      <div class="choice-card ${active ? 'active' : ''}" onclick="selectAnimType('${a.id}')">
+        <div class="choice-card-title"><span>${a.icon}</span><span>${escapeHtml(a.name)}</span></div>
+        <div class="choice-card-desc">${escapeHtml(a.desc)}</div>
+      </div>`;
+  }).join('');
+}
+function selectAnimType(id) {
+  onAnimTypeChange(id);
+  closeAnimModal();
+}
+
+/* --- Stylish Color Picker Modal & Presets --- */
+function initColorPresetPairs() {
+  const el = document.getElementById('colorPresetPairs');
+  if (!el) return;
+  const activeTxt = getActiveTextObj();
+  el.innerHTML = COLOR_PAIR_PRESETS.map((p, idx) => {
+    const isAct = activeTxt.color.toLowerCase() === p.text.toLowerCase() && activeTxt.stroke.toLowerCase() === p.stroke.toLowerCase();
+    return `
+      <button type="button" class="color-pair-btn ${isAct ? 'active' : ''}" onclick="applyColorPairPreset(${idx})" title="${escapeHtml(p.name)}">
+        <span class="pair-dot" style="background:${p.text};"></span>
+        <span class="pair-dot pair-dot-2" style="background:${p.stroke};"></span>
+      </button>`;
+  }).join('');
+}
+function applyColorPairPreset(idx) {
+  const p = COLOR_PAIR_PRESETS[idx];
+  if (!p) return;
+  pushStudioHistory();
+  const t = getActiveTextObj();
+  t.color = p.text;
+  t.stroke = p.stroke;
+  updateColorTriggerUI();
+  renderStudioPostProcess();
+}
+function updateColorTriggerUI() {
+  const t = getActiveTextObj();
+  const td = document.getElementById('textColorDot');
+  const th = document.getElementById('textColorHex');
+  const sd = document.getElementById('strokeColorDot');
+  const sh = document.getElementById('strokeColorHex');
+  if (td) td.style.background = t.color;
+  if (th) th.textContent = t.color.toUpperCase();
+  if (sd) sd.style.background = t.stroke;
+  if (sh) sh.textContent = t.stroke.toUpperCase();
+  initColorPresetPairs();
+}
+function openColorModal(target) {
+  appState.colorModalTarget = target === 'stroke' ? 'stroke' : 'text';
+  const t = getActiveTextObj();
+  const curHex = (appState.colorModalTarget === 'text' ? t.color : t.stroke).toLowerCase();
+  document.getElementById('colorModalTitle').textContent = appState.colorModalTarget === 'text' ? '文字色を選択' : 'フチ色を選択';
+  document.getElementById('modalColorNative').value = /^#[0-9a-f]{6}$/i.test(curHex) ? curHex : '#ffffff';
+  document.getElementById('modalColorHexInput').value = curHex.toUpperCase();
+  renderColorModalBody(curHex);
+  document.getElementById('colorModal').classList.add('open');
+}
+function closeColorModal() { document.getElementById('colorModal').classList.remove('open'); }
+function renderColorModalBody(curHex) {
+  const body = document.getElementById('colorModalBody');
+  body.innerHTML = COLOR_GROUPS.map(grp => `
+    <div class="color-group-title">${escapeHtml(grp.name)}</div>
+    <div class="round-swatch-grid">
+      ${grp.colors.map(hex => `
+        <button type="button" class="round-swatch ${curHex === hex.toLowerCase() ? 'active' : ''}"
+          style="background:${hex};" onclick="pickModalColor('${hex}')" title="${hex.toUpperCase()}"></button>
+      `).join('')}
+    </div>
+  `).join('');
+}
+function pickModalColor(hex) {
+  pushStudioHistory();
+  const t = getActiveTextObj();
+  if (appState.colorModalTarget === 'text') t.color = hex;
+  else t.stroke = hex;
+  updateColorTriggerUI();
+  closeColorModal();
+  renderStudioPostProcess();
+}
+function onModalNativeColorInput(val) {
+  document.getElementById('modalColorHexInput').value = val.toUpperCase();
+}
+function onModalHexTyping(val) {
+  const cleaned = val.trim();
+  if (/^#[0-9a-f]{6}$/i.test(cleaned)) {
+    document.getElementById('modalColorNative').value = cleaned;
+  }
+}
+function applyModalCustomColor() {
+  let val = document.getElementById('modalColorHexInput').value.trim();
+  if (!val.startsWith('#')) val = '#' + val;
+  if (!/^#[0-9a-f]{6}$/i.test(val)) {
+    val = document.getElementById('modalColorNative').value;
+  }
+  pickModalColor(val.toLowerCase());
+}
+
+/* --- Font Picker Modal (3 Tabs / 46 Fonts) --- */
 function getActiveTextObj() {
   return appState.texts[appState.activeTextIdx] || appState.texts[0];
 }
-
 function openFontModal() {
   const curFont = FONT_OPTIONS.find(x => x.key === getActiveTextObj().fontKey);
   if (curFont) switchFontModalTab(curFont.lang);
@@ -2472,6 +2956,7 @@ function updateSelectedFontPreview() {
   el.style.fontFamily = f.family;
 }
 
+/* --- Preset Quick Edit & Detail Modals --- */
 function openEditModal(e, presetId) {
   if (e) e.stopPropagation();
   const preset = ALL_PRESETS.find(p => p.id === presetId); if (!preset) return;
@@ -2517,9 +3002,10 @@ async function openDetailModal(e, id, type) {
   imgEl.src = url; imgEl.dataset.blobUrl = url;
   const kb = Math.round(blob.size / 1024);
   const sizeLbl = appState.outputSize === 'line' ? '370×320px (LINE)' : `${appState.outputSize}px`;
+  const isWeChatSize = (appState.outputSize === '300' || appState.outputSize === '240');
   const info = document.getElementById('detailSizeInfo');
   info.textContent = `${sizeLbl} / ${appState.outputBg === 'transparent' ? '透過PNG' : '白背景PNG'} / 約 ${kb} KB`;
-  info.className = 'file-info-badge ' + (kb <= 500 ? 'ok' : 'warn');
+  info.className = 'file-info-badge ' + (!isWeChatSize || kb <= 500 ? 'ok' : 'warn');
   const grpRow = document.getElementById('detailGroupRow');
   if (type === 'custom') {
     populateGroupSelects(); document.getElementById('detailGroupSelect').value = item.group || '未分類';
@@ -2627,7 +3113,7 @@ async function undoStudio() {
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
 
   appState.animType = snap.animType || 'none';
-  document.getElementById('studioAnimSelect').value = appState.animType;
+  updateAnimTriggerUI();
 
   appState.texts = snap.texts ? JSON.parse(JSON.stringify(snap.texts)) : createDefaultTexts();
   appState.activeTextIdx = snap.activeTextIdx || 0;
@@ -2665,7 +3151,7 @@ function clearStudioImage() {
 }
 
 /* ==========================================================================
-   9. STUDIO: CHIPS, PHOTO UPLOAD, AI PHOTO CONVERT, AI GENERATION
+   9. STUDIO: CHIPS, PHOTO UPLOAD, 2-STEP IDENTITY AI CONVERT, AI GENERATION
    ========================================================================== */
 function switchStudioSource(mode) {
   document.getElementById('subtabAiBtn').classList.toggle('active', mode === 'ai');
@@ -2673,6 +3159,16 @@ function switchStudioSource(mode) {
   document.getElementById('studioSourceAi').style.display = mode === 'ai' ? 'block' : 'none';
   document.getElementById('studioSourcePhoto').style.display = mode === 'photo' ? 'block' : 'none';
   document.getElementById('photoApiKeyWarn').style.display = (!appState.apiKey && mode === 'photo') ? 'block' : 'none';
+}
+
+function setPhotoTouch(touchKey) {
+  if (!PHOTO_TOUCH_META[touchKey]) return;
+  appState.photoTouch = touchKey;
+  document.querySelectorAll('#photoTouchSegment button').forEach(b => {
+    b.classList.toggle('active', b.dataset.touch === touchKey);
+  });
+  const descEl = document.getElementById('photoTouchDesc');
+  if (descEl) descEl.textContent = PHOTO_TOUCH_META[touchKey].desc;
 }
 
 function initPhotoAiChips() {
@@ -2692,6 +3188,27 @@ function clearPhotoAiChips() {
   initPhotoAiChips();
 }
 
+async function extractPhotoIdentityTraits(b64) {
+  const analyzeEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+  const analyzePrompt = 'Analyze the main person or subject in this photo and list their exact visual identity traits concisely in English bullet points: gender/age group, face shape, eyes/nose/mouth details, hairstyle and hair color, glasses or accessories, clothing colors and style, facial expression, and pose. Keep it factual, objective, and under 120 words.';
+  const resp = await fetch(analyzeEndpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: analyzePrompt }] }]
+    })
+  });
+  if (!resp.ok) throw new Error(`Analyze HTTP ${resp.status}`);
+  const data = await resp.json();
+  const texts = [];
+  for (const cand of (data.candidates || [])) {
+    for (const p of (cand.content?.parts || [])) {
+      if (p.text) texts.push(p.text.trim());
+    }
+  }
+  return texts.join('\n').trim();
+}
+
 async function convertPhotoWithAi() {
   if (!appState.rawStudioImage) return showToast('先に「＋ 写真・画像を選択」から画像を読み込んでください');
   if (!appState.apiKey) {
@@ -2704,6 +3221,9 @@ async function convertPhotoWithAi() {
     return showToast('変換プリセットを選ぶか、加工指示を入力してください');
   }
 
+  const keepIdentity = document.getElementById('keepIdentityToggle').checked;
+  const touchMeta = PHOTO_TOUCH_META[appState.photoTouch] || PHOTO_TOUCH_META.portrait;
+
   // Convert current rawStudioImage to base64 PNG
   const c = document.createElement('canvas');
   const maxD = 768;
@@ -2713,23 +3233,46 @@ async function convertPhotoWithAi() {
   c.getContext('2d').drawImage(appState.rawStudioImage, 0, 0, c.width, c.height);
   const b64 = c.toDataURL('image/png').split(',')[1];
 
-  const fullPrompt = [
-    'Edit and transform the provided image according to these instructions for use as a chat sticker:',
-    ...chosenPrompts,
-    userInst ? `Additional user instruction: ${userInst}.` : '',
-    'Keep the subject centered with clean margin. Do NOT add random text unless explicitly requested.'
-  ].filter(Boolean).join(' ');
-
-  const modelId = appState.selectedModelId;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
-
   const btn = document.getElementById('photoAiConvertBtn');
   const loading = document.getElementById('studioLoading');
   const loadingText = document.getElementById('studioLoadingText');
   btn.disabled = true; loading.classList.add('active');
-  loadingText.textContent = `${modelId} で画像を変換・高解像度化中…`;
 
   try {
+    // Step 1/2: Lightweight multimodal identity trait extraction (safe fallback on any error)
+    let extractedTraits = '';
+    if (keepIdentity) {
+      loadingText.textContent = 'Step 1/2: 人物の特徴を解析中…';
+      try {
+        extractedTraits = await extractPhotoIdentityTraits(b64);
+      } catch (step1Err) {
+        console.warn('Identity extraction failed, safely falling back to Step 2:', step1Err);
+        extractedTraits = '';
+      }
+      loadingText.textContent = 'Step 2/2: 特徴を維持してイラスト化中…';
+    } else {
+      loadingText.textContent = `${appState.selectedModelId} で画像を変換・高解像度化中…`;
+    }
+
+    const promptSegments = [
+      'Edit and transform the provided image according to these instructions for use as a chat sticker:'
+    ];
+    if (keepIdentity) {
+      promptSegments.push('STRICT IDENTITY PRESERVATION: You MUST preserve the exact facial features, face shape, hairstyle, glasses, clothing, body proportions, and pose of the specific person in the provided photo. Do NOT replace them with a generic character.');
+      if (extractedTraits) {
+        promptSegments.push(`Extracted visual traits of the subject to preserve faithfully:\n${extractedTraits}`);
+      }
+    }
+    promptSegments.push(touchMeta.prompt);
+    promptSegments.push(...chosenPrompts);
+    if (userInst) promptSegments.push(`Additional user instruction: ${userInst}.`);
+    promptSegments.push('Keep the subject centered with clean margin. Do NOT add random text unless explicitly requested.');
+
+    const fullPrompt = promptSegments.filter(Boolean).join('\n');
+
+    const modelId = appState.selectedModelId;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+
     const resp = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -2994,7 +3537,7 @@ async function generateAiSticker() {
 }
 
 /* ==========================================================================
-   10. STUDIO CANVAS RENDERING, MAGIC WAND, ANIMATION & INTERACTION
+   10. STUDIO CANVAS RENDERING, MAGIC WAND, 12 ANIMATIONS & INTERACTION
    ========================================================================== */
 function applyStageBgClass(mode) {
   const stage = document.getElementById('studioPreviewStage');
@@ -3094,27 +3637,18 @@ function syncTextControlsFromState() {
   document.getElementById('textTab1').classList.toggle('active', idx === 1);
   document.getElementById('studioOverlayText').value = t.text;
   document.getElementById('studioTextDir').value = t.dir;
-  document.getElementById('studioTextColor').value = t.color;
-  document.getElementById('studioTextStroke').value = t.stroke;
   document.getElementById('studioTextSize').value = t.size;
   updateRangeVal('studioTextSizeVal', t.size);
   document.getElementById('studioTextRot').value = t.rot;
   updateRangeVal('studioTextRotVal', t.rot + '°');
   updateSelectedFontPreview();
-  initColorSwatches();
+  updateColorTriggerUI();
 }
 
 function onActiveTextFieldInput() {
   const t = getActiveTextObj();
   t.text = document.getElementById('studioOverlayText').value;
   t.dir = document.getElementById('studioTextDir').value;
-  renderStudioPostProcess();
-}
-function onActiveTextColorChange() {
-  const t = getActiveTextObj();
-  t.color = document.getElementById('studioTextColor').value;
-  t.stroke = document.getElementById('studioTextStroke').value;
-  initColorSwatches();
   renderStudioPostProcess();
 }
 function onActiveTextSliderInput() {
@@ -3150,27 +3684,11 @@ function insertQuickPhrase(phrase) {
   renderStudioPostProcess();
 }
 
-function initColorSwatches() {
-  const render = (cid, tid, kind) => {
-    const cur = document.getElementById(tid).value.toLowerCase();
-    document.getElementById(cid).innerHTML = COLOR_SWATCHES.map(hex => `
-      <div class="swatch ${cur === hex ? 'active' : ''}" style="background:${hex};" onclick="pickColorSwatch('${kind}', '${hex}')"></div>`).join('');
-  };
-  render('textColorSwatches', 'studioTextColor', 'text');
-  render('strokeColorSwatches', 'studioTextStroke', 'stroke');
-}
-function pickColorSwatch(kind, hex) {
-  pushStudioHistory();
-  const t = getActiveTextObj();
-  if (kind === 'text') { t.color = hex; document.getElementById('studioTextColor').value = hex; }
-  else { t.stroke = hex; document.getElementById('studioTextStroke').value = hex; }
-  initColorSwatches(); renderStudioPostProcess();
-}
-
 /* --- Animation Preview --- */
 function onAnimTypeChange(val) {
   pushStudioHistory();
   appState.animType = val;
+  updateAnimTriggerUI();
   if (val === 'none') {
     stopAnimPreview();
     renderStudioPostProcess();
@@ -3193,7 +3711,7 @@ function toggleAnimPreview() {
     if (!appState.rawStudioImage || appState.animType === 'none') { stopAnimPreview(); return; }
     renderStudioPostProcess(null, { type: appState.animType, frameIdx: appState.animFrameIdx, totalFrames: 8 });
     appState.animFrameIdx = (appState.animFrameIdx + 1) % 8;
-  }, 120);
+  }, 115);
 }
 function stopAnimPreview() {
   if (appState.animTimerId) { clearInterval(appState.animTimerId); appState.animTimerId = null; }
@@ -3231,6 +3749,8 @@ function getStudioImageDrawRect() {
 
 function drawTransformedSourceImage(ctx, img, rect) {
   ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.filter = `brightness(${appState.imgBrightness}%) contrast(${appState.imgContrast}%)`;
   ctx.translate(rect.cx, rect.cy);
   if (appState.imgRotation) ctx.rotate((appState.imgRotation * Math.PI) / 180);
@@ -3380,48 +3900,60 @@ function erodeAlphaChannel(d, W, H, passes) {
   }
 }
 
-/* --- Compute Animation Transform for a Frame --- */
+/* --- Compute Animation Transform for all 12 Presets --- */
 function getAnimFrameTransform(animPhase) {
-  if (!animPhase || !animPhase.type || animPhase.type === 'none') {
-    return { tx: 0, ty: 0, rot: 0, sx: 1, sy: 1, showText: true, textScale: 1 };
-  }
-  const t = animPhase.frameIdx / animPhase.totalFrames;
+  const base = { tx: 0, ty: 0, rot: 0, sx: 1, sy: 1, showText: true, textScale: 1, filter: 'none' };
+  if (!animPhase || !animPhase.type || animPhase.type === 'none') return base;
+  const idx = animPhase.frameIdx % animPhase.totalFrames;
+  const t = idx / animPhase.totalFrames;
   const ang = t * Math.PI * 2;
-  if (animPhase.type === 'shake') {
-    return {
-      tx: Math.round(Math.sin(ang * 2) * 7),
-      ty: Math.round(Math.cos(ang * 3) * 4),
-      rot: Math.sin(ang * 2) * 0.045,
-      sx: 1, sy: 1, showText: true, textScale: 1
-    };
+
+  switch (animPhase.type) {
+    case 'shake':
+      return { ...base, tx: Math.round(Math.sin(ang * 2) * 7), ty: Math.round(Math.cos(ang * 3) * 4), rot: Math.sin(ang * 2) * 0.045 };
+    case 'bounce': {
+      const jump = Math.abs(Math.sin(ang));
+      const sy = 1 + (jump - 0.35) * 0.09;
+      return { ...base, ty: Math.round(-jump * 28 + 10), sx: 1 / sy, sy };
+    }
+    case 'sway':
+      return { ...base, tx: Math.round(Math.sin(ang) * 14), ty: Math.round(Math.abs(Math.sin(ang)) * -4), rot: Math.sin(ang) * 0.14 };
+    case 'pulse': {
+      const s = 1 + Math.sin(ang * 2) * 0.11;
+      return { ...base, sx: s, sy: s };
+    }
+    case 'float':
+      return { ...base, ty: Math.round(Math.sin(ang) * 16), rot: Math.sin(ang) * 0.04 };
+    case 'spin':
+      return { ...base, rot: ang };
+    case 'bow': {
+      const bend = Math.max(0, Math.sin(ang));
+      return { ...base, ty: Math.round(bend * 26), rot: bend * 0.22, sx: 1 + bend * 0.04, sy: 1 - bend * 0.08 };
+    }
+    case 'panic': {
+      const table = [
+        [-13, -7, -0.09], [14, 6, 0.10], [-11, 9, -0.07], [12, -10, 0.09],
+        [-15, 4, -0.11], [10, -8, 0.08], [-9, -11, -0.06], [13, 8, 0.10]
+      ];
+      const [tx, ty, rot] = table[idx % table.length];
+      return { ...base, tx, ty, rot };
+    }
+    case 'zoom_pop': {
+      const scales = [0.56, 0.86, 1.12, 1.04, 1.0, 1.0, 1.0, 0.74];
+      const s = scales[idx % scales.length];
+      return { ...base, sx: s, sy: s };
+    }
+    case 'flash': {
+      const bright = (idx % 2 === 1);
+      return { ...base, sx: bright ? 1.03 : 1, sy: bright ? 1.03 : 1, filter: bright ? 'brightness(1.42) contrast(1.12)' : 'none' };
+    }
+    case 'blink_text': {
+      const visible = (idx % 4) < 2;
+      return { ...base, showText: visible, textScale: (idx % 4 === 0) ? 1.05 : 1.0 };
+    }
+    default:
+      return base;
   }
-  if (animPhase.type === 'bounce') {
-    const jump = Math.abs(Math.sin(ang));
-    const sy = 1 + (jump - 0.35) * 0.09;
-    return {
-      tx: 0,
-      ty: Math.round(-jump * 28 + 10),
-      rot: 0,
-      sx: 1 / sy, sy, showText: true, textScale: 1
-    };
-  }
-  if (animPhase.type === 'sway') {
-    return {
-      tx: Math.round(Math.sin(ang) * 14),
-      ty: Math.round(Math.abs(Math.sin(ang)) * -4),
-      rot: Math.sin(ang) * 0.14,
-      sx: 1, sy: 1, showText: true, textScale: 1
-    };
-  }
-  if (animPhase.type === 'blink_text') {
-    const visible = (animPhase.frameIdx % 4) < 2;
-    return {
-      tx: 0, ty: 0, rot: 0, sx: 1, sy: 1,
-      showText: visible,
-      textScale: (animPhase.frameIdx % 4 === 0) ? 1.04 : 1.0
-    };
-  }
-  return { tx: 0, ty: 0, rot: 0, sx: 1, sy: 1, showText: true, textScale: 1 };
 }
 
 function drawStudioTextItem(ctx, txtObj, textScale = 1) {
@@ -3457,7 +3989,7 @@ function drawStudioTextItem(ctx, txtObj, textScale = 1) {
   ctx.restore();
 }
 
-function renderStudioPostProcess(targetCanvas = null, animPhase = null) {
+function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText = false) {
   if (!appState.rawStudioImage) return;
   const isLivePreview = !targetCanvas;
   const canvas = targetCanvas || document.getElementById('studioCanvas');
@@ -3554,6 +4086,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null) {
 
   // Subject layer (with die-cut outline & shadow + animation transform)
   ctx.save();
+  if (anim.filter && anim.filter !== 'none') ctx.filter = anim.filter;
   ctx.translate(W / 2 + anim.tx, H / 2 + anim.ty);
   if (anim.rot) ctx.rotate(anim.rot);
   if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
@@ -3567,8 +4100,9 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null) {
   ctx.restore();
 
   // Text 1 & Text 2 layers
-  if (anim.showText) {
+  if (!skipText && anim.showText) {
     ctx.save();
+    if (anim.filter && anim.filter !== 'none') ctx.filter = anim.filter;
     if (animPhase && animPhase.type && animPhase.type !== 'none' && animPhase.type !== 'blink_text') {
       ctx.translate(W / 2 + anim.tx, H / 2 + anim.ty);
       if (anim.rot) ctx.rotate(anim.rot);
@@ -3583,11 +4117,12 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null) {
     buildExportBlob(canvas).then(blob => {
       const kb = Math.round(blob.size / 1024);
       const sizeLbl = appState.outputSize === 'line' ? '370×320px (LINE)' : `${appState.outputSize}px`;
+      const isWeChatSize = (appState.outputSize === '300' || appState.outputSize === '240');
       const compLbl = compositeBg && appState.studioBgMode !== 'transparent' ? '・背景合成ON' : '';
       const greenLbl = (removeBg && isChromaGreen) ? '・純緑クロマキー' : '';
       const info = document.getElementById('studioFileInfo');
       info.textContent = `出力: ${sizeLbl} / 約 ${kb} KB${compLbl}${greenLbl}`;
-      info.className = 'file-info-badge ' + (kb <= 500 ? 'ok' : 'warn');
+      info.className = 'file-info-badge ' + (!isWeChatSize || kb <= 500 ? 'ok' : 'warn');
     });
   }
 }
@@ -3692,7 +4227,7 @@ function resetGenStats() { appState.genCount = 0; appState.estCost = 0; saveMeta
 
 function exportBackupJson() {
   const payload = {
-    app: 'StampFlow', version: 5, exportedAt: new Date().toISOString(),
+    app: 'StampFlow', version: 6, exportedAt: new Date().toISOString(),
     favorites: appState.favorites, useCounts: appState.useCounts, selectedModelId: appState.selectedModelId,
     customModels: JSON.parse(localStorage.getItem('sf_customModels') || '[]'),
     customGroups: appState.customGroups, aiStyles: appState.aiStyles, aiChars: appState.aiChars, aiPoses: appState.aiPoses,
@@ -3773,7 +4308,12 @@ function setOutputBg(mode) {
   document.getElementById('modeWhiteBtn').classList.toggle('active', mode === 'white');
   renderPalette(); showToast(mode === 'transparent' ? '透過PNGモード' : '白背景PNGモード');
 }
-function setOutputSize(val) { appState.outputSize = val; saveMeta(); if (appState.rawStudioImage) renderStudioPostProcess(); }
+function setOutputSize(val) {
+  appState.outputSize = val;
+  saveMeta();
+  updateOutputSizeBtnUI();
+  if (appState.rawStudioImage) renderStudioPostProcess();
+}
 function updateRangeVal(id, val) { document.getElementById(id).textContent = val; }
 let toastTimer = null;
 function showToast(msg) {
@@ -3789,7 +4329,8 @@ async function initApp() {
   appState.customStickers = (await dbGetAll()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
   document.getElementById('apiKeyInput').value = appState.apiKey;
-  document.getElementById('outputSizeSelect').value = String(appState.outputSize);
+  updateOutputSizeBtnUI();
+  updateAnimTriggerUI();
   document.getElementById('modeTransBtn').classList.toggle('active', appState.outputBg === 'transparent');
   document.getElementById('modeWhiteBtn').classList.toggle('active', appState.outputBg === 'white');
   document.querySelectorAll('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === appState.presetLang));
@@ -3801,6 +4342,7 @@ async function initApp() {
   initQuickPhraseChips();
   initStudioChips();
   initPhotoAiChips();
+  setPhotoTouch(appState.photoTouch);
   renderMyChars();
   renderModelList();
   updateStatsUI();
