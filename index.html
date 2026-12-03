@@ -468,6 +468,45 @@
     border-top: 1px solid var(--border);
   }
   .studio-accordion.open .studio-acc-body { display: block; }
+  .segment-2.is-disabled { opacity: 0.42; pointer-events: none; }
+  .manage-list {
+    display: flex; flex-direction: column; gap: 7px;
+    max-height: 220px; overflow-y: auto; margin-top: 8px;
+  }
+  .manage-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 9px;
+  }
+  .manage-item img {
+    width: 34px; height: 34px; border-radius: 6px;
+    object-fit: cover; background: var(--surface-2); flex-shrink: 0;
+  }
+  .manage-item-info { flex: 1; min-width: 0; }
+  .manage-item-name {
+    font-size: 0.8rem; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .manage-item-sub {
+    font-size: 0.69rem; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .phrase-edit-row {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 7px;
+  }
+  .phrase-edit-row input { flex: 1; min-width: 0; padding: 7px 9px; font-size: 0.82rem; }
+  .quick-phrase-wrap {
+    display: flex; align-items: flex-start; gap: 6px; margin-bottom: 8px;
+  }
+  .quick-phrase-wrap .phrase-chips { flex: 1; margin-bottom: 0; }
+  .img-tone-toggle-btn {
+    width: 100%; justify-content: space-between; padding: 6px 9px;
+    font-size: 0.72rem;
+  }
+  .img-tone-collapse {
+    display: flex; flex-direction: column; gap: 7px;
+    padding-top: 4px; border-top: 1px dashed var(--border);
+  }
   .btn-full { width: 100%; }
 
   /* 2-Column Action Button Grid (Safe for Mobile) */
@@ -1263,15 +1302,7 @@
   </div>
   <div class="header-controls">
     <button type="button" id="undoStudioBtn" class="header-undo-btn" onclick="undoStudio()" disabled title="1つ前の状態に戻す">↩ 戻す</button>
-    <div class="mode-pill" title="コピー時の背景設定">
-      <button id="modeTransBtn" class="active" onclick="setOutputBg('transparent')">
-        <span class="short-lbl">透過</span><span class="full-lbl">透過 (WeChat)</span>
-      </button>
-      <button id="modeWhiteBtn" onclick="setOutputBg('white')">
-        <span class="short-lbl">白背景</span><span class="full-lbl">白背景 (LINE)</span>
-      </button>
-    </div>
-    <button type="button" id="outputSizeBtn" class="size-trigger-btn" onclick="openSizeModal()" title="出力サイズを選択">
+    <button type="button" id="outputSizeBtn" class="size-trigger-btn" onclick="openSizeModal()" title="出力サイズ・背景を選択">
       <span id="outputSizeBtnLabel">300px</span>
       <span class="caret">▾</span>
     </button>
@@ -1338,7 +1369,7 @@
 
           <h3>
             <span>マイキャラ（シリーズ化用）</span>
-            <button class="btn btn-outline btn-xs" onclick="openMyCharModal()">＋ 登録</button>
+            <button class="btn btn-outline btn-xs" onclick="openMyCharModal()">管理・登録</button>
           </h3>
           <div id="myCharList" class="char-card-list" style="margin-bottom:8px;"></div>
 
@@ -1388,15 +1419,34 @@
             <div class="chip-list" id="poseChips" style="margin-bottom:8px;"></div>
           </div>
 
+          <h3><span>被写体タイプ</span></h3>
+          <div id="aiSubjectSegment" class="segment-3" style="margin-top:0; margin-bottom:6px;">
+            <button type="button" data-subject="person" class="active" onclick="setAiSubject('person')">人物・キャラ</button>
+            <button type="button" data-subject="object" onclick="setAiSubject('object')">小物・料理・ペット</button>
+            <button type="button" data-subject="scenery" onclick="setAiSubject('scenery')">風景・建物</button>
+          </div>
+          <div id="aiSubjectDesc" class="touch-desc" style="margin-top:0;">キャラクター・人物を中心に生き生きと描写します。</div>
+
           <h3><span>プロンプト（日本語OK・チップ未選択可）</span></h3>
           <textarea id="aiPromptInput" class="form-textarea" placeholder="例：赤いマグカップを持つ三毛猫 / 湯気の立つ抹茶ラテ / 富士山のミニチュアアイコン 等"></textarea>
 
           <div class="toggle-row" style="margin-top:4px;">
-            <span>スタンプ化用プロンプト自動付与（白背景・太線）</span>
+            <span>スタンプ化用プロンプト自動付与（単色背景・太線）</span>
             <label class="switch">
               <input type="checkbox" id="autoStickerPrompt" checked>
               <span class="slider"></span>
             </label>
+          </div>
+
+          <div style="padding:7px 0; border-bottom:1px solid var(--border);">
+            <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); display:flex; align-items:center; justify-content:space-between;">
+              <span>生成背景色</span>
+              <span id="aiBgColorHint" style="font-size:0.67rem; color:var(--text-muted); display:none;">（※風景・建物では背景維持）</span>
+            </div>
+            <div id="aiBgColorSegment" class="segment-2" style="margin-bottom:0;">
+              <button type="button" data-bg="white" class="active" onclick="setAiBgColor('white')">純白背景</button>
+              <button type="button" data-bg="green" onclick="setAiBgColor('green')">純緑背景（白キャラ向け）</button>
+            </div>
           </div>
           <div class="toggle-row">
             <span>AI画像内に文字を描かせない（推奨）</span>
@@ -1567,15 +1617,21 @@
             <button id="imgFlipBtn" class="btn btn-outline btn-xs" style="flex:1;" onclick="toggleImgFlip()">⇄ 左右反転</button>
             <button id="imgRotateBtn" class="btn btn-outline btn-xs" style="flex:1;" onclick="rotateImg90()">↻ 90°回転 (0°)</button>
           </div>
-          <div class="img-adjust-row">
-            <label>明るさ</label>
-            <input type="range" id="imgBrightness" min="50" max="150" value="100" onpointerdown="pushStudioHistory()" oninput="onImgToneChange()">
-            <span class="val-pill" id="imgBrightnessVal">100%</span>
-          </div>
-          <div class="img-adjust-row">
-            <label>コントラスト</label>
-            <input type="range" id="imgContrast" min="50" max="150" value="100" onpointerdown="pushStudioHistory()" oninput="onImgToneChange()">
-            <span class="val-pill" id="imgContrastVal">100%</span>
+          <button type="button" id="imgToneToggleBtn" class="btn btn-outline btn-xs img-tone-toggle-btn" onclick="toggleImgTonePanel()">
+            <span>☀ 色調補正（明るさ・コントラスト）</span>
+            <span id="imgToneArrow">▾</span>
+          </button>
+          <div id="imgToneCollapseWrap" class="img-tone-collapse" style="display:none;">
+            <div class="img-adjust-row">
+              <label>明るさ</label>
+              <input type="range" id="imgBrightness" min="50" max="150" value="100" onpointerdown="pushStudioHistory()" oninput="onImgToneChange()">
+              <span class="val-pill" id="imgBrightnessVal">100%</span>
+            </div>
+            <div class="img-adjust-row">
+              <label>コントラスト</label>
+              <input type="range" id="imgContrast" min="50" max="150" value="100" onpointerdown="pushStudioHistory()" oninput="onImgToneChange()">
+              <span class="val-pill" id="imgContrastVal">100%</span>
+            </div>
           </div>
         </div>
 
@@ -1765,7 +1821,10 @@
             </div>
 
             <!-- Quick Phrase Buttons -->
-            <div id="quickPhraseChips" class="phrase-chips"></div>
+            <div class="quick-phrase-wrap">
+              <div id="quickPhraseChips" class="phrase-chips"></div>
+              <button type="button" id="editQuickPhrasesBtn" class="btn btn-outline btn-xs" onclick="openQuickPhraseModal()" title="クイックフレーズを編集">✎ 編集</button>
+            </div>
 
             <!-- IronFlow-Style Font Picker Trigger -->
             <button type="button" class="font-picker-trigger" onclick="openFontModal()">
@@ -1939,9 +1998,17 @@
 <div id="sizeModal" class="modal-backdrop" onclick="if(event.target===this) closeSizeModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>出力サイズを選択</h3>
+      <h3>出力サイズ・背景を選択</h3>
       <button class="close-btn" onclick="closeSizeModal()">×</button>
     </div>
+    <div style="margin-bottom:12px;">
+      <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">出力時の背景</div>
+      <div class="segment-2" style="margin:0;">
+        <button type="button" id="modeTransBtn" class="active" onclick="setOutputBg('transparent')">透過 (WeChat)</button>
+        <button type="button" id="modeWhiteBtn" onclick="setOutputBg('white')">白背景 (LINE)</button>
+      </div>
+    </div>
+    <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">出力サイズ</div>
     <div id="sizeCardGrid" class="choice-card-grid"></div>
     <div class="wechat-note" style="margin-top:10px;">
       ※透過GIF書き出し時は、大サイズ選択中でもWeChatで確実に送れるよう最大300px（LINE規格は370×320）へ自動最適化されます。
@@ -1961,7 +2028,7 @@
 </div>
 
 <!-- ==================== MODAL: GROUP PICKER ==================== -->
-<div id="groupModal" class="modal-backdrop" onclick="if(event.target===this) closeGroupModal()">
+<div id="groupModal" class="modal-backdrop" style="z-index: 220;" onclick="if(event.target===this) closeGroupModal()">
   <div class="modal-box">
     <div class="modal-header">
       <h3 id="groupModalTitle">保存先グループを選択</h3>
@@ -2063,11 +2130,11 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: MY CHARACTER REGISTER ==================== -->
+<!-- ==================== MODAL: MY CHARACTER REGISTER & MANAGE ==================== -->
 <div id="myCharModal" class="modal-backdrop" onclick="if(event.target===this) closeMyCharModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>マイキャラ登録</h3>
+      <h3 id="myCharModalTitle">マイキャラ管理・登録</h3>
       <button class="close-btn" onclick="closeMyCharModal()">×</button>
     </div>
     <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 10px; line-height:1.45; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
@@ -2104,7 +2171,33 @@
         <span class="slider"></span>
       </label>
     </div>
-    <button class="btn btn-primary btn-full" onclick="saveMyCharacter()">マイキャラを保存</button>
+    <div style="display:flex; gap:7px; margin-bottom:14px;">
+      <button type="button" id="mcSaveBtn" class="btn btn-primary" style="flex:1;" onclick="saveMyCharacter()">マイキャラを保存</button>
+      <button type="button" id="mcCancelEditBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="resetMyCharForm()">新規作成に戻る</button>
+    </div>
+    <div style="border-top:1px solid var(--border); padding-top:11px;">
+      <div style="font-size:0.76rem; font-weight:700; color:var(--text-muted);">登録済みマイキャラ一覧</div>
+      <div id="myCharManageList" class="manage-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: QUICK PHRASE EDITOR ==================== -->
+<div id="quickPhraseModal" class="modal-backdrop" style="z-index: 220;" onclick="if(event.target===this) closeQuickPhraseModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>クイックフレーズ編集</h3>
+      <button class="close-btn" onclick="closeQuickPhraseModal()">×</button>
+    </div>
+    <p style="font-size:0.74rem; color:var(--text-muted); margin:0 0 10px; line-height:1.45;">
+      よく使うスタンプ文言を自由に書き換え・追加・削除できます（リロード後も保持されます）。
+    </p>
+    <div id="quickPhraseEditorList" style="max-height:46vh; overflow-y:auto; margin-bottom:10px;"></div>
+    <div style="display:flex; gap:7px; margin-bottom:12px;">
+      <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="addQuickPhraseRow()">＋ フレーズを追加</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="resetQuickPhrasesInModal()">初期値に戻す</button>
+    </div>
+    <button type="button" class="btn btn-primary btn-full" onclick="saveQuickPhrasesFromModal()">保存して反映</button>
   </div>
 </div>
 
@@ -2634,7 +2727,12 @@ let appState = {
   customStickers: [],
   myChars: [],
   activeMyCharId: null,
+  editingMyCharId: null,
   mcPendingThumbUrl: null,
+  aiSubject: 'person',
+  aiBgColor: 'white',
+  imgToneOpen: false,
+  quickPhrases: [...QUICK_PHRASES],
   studioAccordions: { bg: false, cutout: false, anim: false, text: false },
   aiStyles: [],
   aiChars: [],
@@ -2919,6 +3017,8 @@ function loadSettings() {
     appState.estCost = parseFloat(localStorage.getItem('sf_estCost') || '0');
     appState.myChars = JSON.parse(localStorage.getItem('sf_myChars') || '[]');
     appState.customGroups = JSON.parse(localStorage.getItem('sf_customGroups') || '["仕事用","日常","趣味"]');
+    const savedPhrases = JSON.parse(localStorage.getItem('sf_quickPhrases') || 'null');
+    appState.quickPhrases = (Array.isArray(savedPhrases) && savedPhrases.length) ? savedPhrases : [...QUICK_PHRASES];
     appState.aiStyles = JSON.parse(localStorage.getItem('sf_aiStyles') || 'null') || JSON.parse(JSON.stringify(DEFAULT_AI_STYLES));
     appState.aiChars  = JSON.parse(localStorage.getItem('sf_aiChars')  || 'null') || JSON.parse(JSON.stringify(DEFAULT_AI_CHARS));
     appState.aiPoses  = JSON.parse(localStorage.getItem('sf_aiPoses')  || 'null') || JSON.parse(JSON.stringify(DEFAULT_AI_POSES));
@@ -2945,6 +3045,7 @@ function saveMeta() {
     localStorage.setItem('sf_estCost', String(appState.estCost.toFixed(4)));
     localStorage.setItem('sf_myChars', JSON.stringify(appState.myChars));
     localStorage.setItem('sf_customGroups', JSON.stringify(appState.customGroups));
+    localStorage.setItem('sf_quickPhrases', JSON.stringify(appState.quickPhrases));
     localStorage.setItem('sf_aiStyles', JSON.stringify(appState.aiStyles));
     localStorage.setItem('sf_aiChars', JSON.stringify(appState.aiChars));
     localStorage.setItem('sf_aiPoses', JSON.stringify(appState.aiPoses));
@@ -3547,12 +3648,10 @@ function renderGroupBar() {
   bar.innerHTML = groups.map(g => {
     const label = g === 'all' ? 'すべて' : g;
     const isActive = appState.activeGroupFilter === g;
-    const canDel = g !== 'all' && g !== '未分類';
     return `<div class="group-chip ${isActive ? 'active' : ''}" onclick="setGroupFilter('${escapeAttr(g)}')">
       <span>${escapeHtml(label)}</span>
-      ${canDel ? `<span class="group-del" onclick="deleteCustomGroup(event, '${escapeAttr(g)}')">×</span>` : ''}
     </div>`;
-  }).join('') + `<button class="btn btn-outline btn-xs" onclick="promptAddGroup()">＋ グループ追加</button>`;
+  }).join('') + `<button class="btn btn-outline btn-xs" onclick="openGroupModal('manage')">⚙ グループ管理</button>`;
 }
 
 function populateGroupSelects() {
@@ -3602,10 +3701,12 @@ function selectPaletteSort(val) {
 }
 
 function openGroupModal(target) {
-  appState.groupModalTarget = (target === 'edit' || target === 'detail') ? target : 'studio';
+  appState.groupModalTarget = (target === 'edit' || target === 'detail' || target === 'manage') ? target : 'studio';
   const titleEl = document.getElementById('groupModalTitle');
   if (titleEl) {
-    titleEl.textContent = appState.groupModalTarget === 'detail' ? 'グループを変更' : '保存先グループを選択';
+    titleEl.textContent = appState.groupModalTarget === 'manage'
+      ? 'グループ管理'
+      : (appState.groupModalTarget === 'detail' ? 'グループを変更' : '保存先グループを選択');
   }
   renderGroupModalCards();
   document.getElementById('groupModal').classList.add('open');
@@ -3615,27 +3716,36 @@ function renderGroupModalCards() {
   const grid = document.getElementById('groupCardGrid');
   if (!grid) return;
   const groups = ['未分類', ...appState.customGroups];
+  const isManage = appState.groupModalTarget === 'manage';
   let curGroup = '未分類';
   if (appState.groupModalTarget === 'studio') curGroup = appState.studioSaveGroup || '未分類';
   else if (appState.groupModalTarget === 'edit') curGroup = appState.editSaveGroup || '未分類';
   else if (appState.groupModalTarget === 'detail' && appState.detailItem) curGroup = appState.detailItem.group || '未分類';
+  else if (isManage) curGroup = appState.activeGroupFilter || 'all';
 
   grid.innerHTML = groups.map(g => {
     const active = g === curGroup;
     const cnt = appState.customStickers.filter(s => (s.group || '未分類') === g).length;
+    const canDel = isManage && g !== '未分類';
     return `
       <div class="choice-card ${active ? 'active' : ''}" onclick="selectGroupFromModal('${escapeAttr(g)}')">
         <div class="choice-card-head">
           <span class="choice-card-title">📁 ${escapeHtml(g)}</span>
           <span class="choice-card-sub">${cnt}件</span>
         </div>
-        <div class="choice-card-desc">${g === '未分類' ? 'デフォルトの保存先' : 'カスタムグループ'}</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:2px;">
+          <span class="choice-card-desc">${g === '未分類' ? 'デフォルトの保存先' : 'カスタムグループ'}</span>
+          ${canDel ? `<button type="button" class="btn btn-danger btn-xs" style="padding:2px 7px;" onclick="deleteCustomGroup(event, '${escapeAttr(g)}')">削除</button>` : ''}
+        </div>
       </div>`;
   }).join('');
 }
 async function selectGroupFromModal(groupName) {
   const target = appState.groupModalTarget;
-  if (target === 'studio') {
+  if (target === 'manage') {
+    setGroupFilter(groupName);
+    closeGroupModal();
+  } else if (target === 'studio') {
     appState.studioSaveGroup = groupName;
     populateGroupSelects();
     closeGroupModal();
@@ -3658,7 +3768,11 @@ async function promptAddGroupFromModal() {
   populateGroupSelects();
   renderGroupBar();
   showToast(`グループ「${name}」を追加しました`);
-  await selectGroupFromModal(name);
+  if (appState.groupModalTarget === 'manage') {
+    renderGroupModalCards();
+  } else {
+    await selectGroupFromModal(name);
+  }
 }
 function setGroupFilter(g) { appState.activeGroupFilter = g; renderGroupBar(); renderPalette(); }
 function promptAddGroup() {
@@ -3754,6 +3868,8 @@ function updateOutputSizeBtnUI() {
 }
 function openSizeModal() {
   renderSizeModalCards();
+  document.getElementById('modeTransBtn').classList.toggle('active', appState.outputBg === 'transparent');
+  document.getElementById('modeWhiteBtn').classList.toggle('active', appState.outputBg === 'white');
   document.getElementById('sizeModal').classList.add('open');
 }
 function closeSizeModal() { document.getElementById('sizeModal').classList.remove('open'); }
@@ -5853,14 +5969,65 @@ function renderMyChars() {
   el.innerHTML = appState.myChars.map(c => `
     <div class="char-card ${appState.activeMyCharId === c.id ? 'active' : ''}" onclick="toggleMyChar('${c.id}')">
       ${c.thumbUrl ? `<img src="${c.thumbUrl}" alt="">` : ''}<span>${escapeHtml(c.name)}</span>
-      <span onclick="deleteMyChar(event, '${c.id}')" style="opacity:0.6; margin-left:2px;">×</span>
     </div>`).join('');
 }
-function openMyCharModal() {
+function renderMyCharManageList() {
+  const listEl = document.getElementById('myCharManageList');
+  if (!listEl) return;
+  if (!appState.myChars.length) {
+    listEl.innerHTML = `<div style="font-size:0.73rem; color:var(--text-muted); padding:6px 2px;">登録済みのマイキャラはまだありません</div>`;
+    return;
+  }
+  listEl.innerHTML = appState.myChars.map(c => `
+    <div class="manage-item">
+      ${c.thumbUrl ? `<img src="${c.thumbUrl}" alt="">` : `<div style="width:34px;height:34px;border-radius:6px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:0.8rem;color:var(--text-muted);flex-shrink:0;">👤</div>`}
+      <div class="manage-item-info">
+        <div class="manage-item-name">${escapeHtml(c.name)}</div>
+        <div class="manage-item-sub">${escapeHtml(c.prompt || '特徴プロンプトなし')}</div>
+      </div>
+      <button type="button" class="btn btn-outline btn-xs" onclick="editMyChar('${c.id}')">編集</button>
+      <button type="button" class="btn btn-danger btn-xs" onclick="deleteMyChar(event, '${c.id}')">削除</button>
+    </div>`).join('');
+}
+function resetMyCharForm() {
+  appState.editingMyCharId = null;
   document.getElementById('mcNameInput').value = '';
   document.getElementById('mcPromptInput').value = document.getElementById('aiPromptInput').value.trim();
   clearMyCharCustomImg();
   document.getElementById('mcAttachCurrentImg').checked = !!appState.rawStudioImage;
+  const saveBtn = document.getElementById('mcSaveBtn');
+  if (saveBtn) saveBtn.textContent = 'マイキャラを保存';
+  const cancelBtn = document.getElementById('mcCancelEditBtn');
+  if (cancelBtn) cancelBtn.style.display = 'none';
+}
+function editMyChar(id) {
+  const ch = appState.myChars.find(x => x.id === id);
+  if (!ch) return;
+  appState.editingMyCharId = ch.id;
+  document.getElementById('mcNameInput').value = ch.name || '';
+  document.getElementById('mcPromptInput').value = ch.prompt || '';
+  if (ch.thumbUrl) {
+    appState.mcPendingThumbUrl = ch.thumbUrl;
+    const thumb = document.getElementById('mcCustomImgThumb');
+    if (thumb) { thumb.src = ch.thumbUrl; thumb.style.display = 'block'; }
+    const st = document.getElementById('mcCustomImgStatus');
+    if (st) st.textContent = '登録済み画像を読み込み中';
+    const clr = document.getElementById('mcClearCustomImgBtn');
+    if (clr) clr.style.display = 'inline-flex';
+    document.getElementById('mcAttachCurrentImg').checked = false;
+  } else {
+    clearMyCharCustomImg();
+    document.getElementById('mcAttachCurrentImg').checked = false;
+  }
+  const saveBtn = document.getElementById('mcSaveBtn');
+  if (saveBtn) saveBtn.textContent = '変更を上書き保存';
+  const cancelBtn = document.getElementById('mcCancelEditBtn');
+  if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+  showToast(`「${ch.name}」を編集フォームに読み込みました`);
+}
+function openMyCharModal() {
+  resetMyCharForm();
+  renderMyCharManageList();
   document.getElementById('myCharModal').classList.add('open');
 }
 function closeMyCharModal() { document.getElementById('myCharModal').classList.remove('open'); }
@@ -5905,12 +6072,27 @@ function saveMyCharacter() {
     c.getContext('2d').drawImage(document.getElementById('studioCanvas'), 0, 0, 256, 256);
     thumbUrl = c.toDataURL('image/png');
   }
+  if (appState.editingMyCharId) {
+    const existing = appState.myChars.find(x => x.id === appState.editingMyCharId);
+    if (existing) {
+      existing.name = name;
+      existing.prompt = promptTxt;
+      existing.thumbUrl = thumbUrl;
+      if (appState.activeMyCharId === existing.id) {
+        if (thumbUrl) setRefImage(thumbUrl, `マイキャラ: ${name}`);
+        else clearRefImage();
+      }
+      saveMeta(); renderMyChars(); renderMyCharManageList(); resetMyCharForm(); closeMyCharModal();
+      showToast(`マイキャラ「${name}」を更新しました`);
+      return;
+    }
+  }
   const ch = { id: 'mc_' + Date.now(), name, prompt: promptTxt, thumbUrl };
   appState.myChars.unshift(ch); appState.activeMyCharId = ch.id;
   if (thumbUrl) setRefImage(thumbUrl, `マイキャラ: ${name}`);
   else clearRefImage();
-  clearMyCharCustomImg();
-  saveMeta(); renderMyChars(); closeMyCharModal(); showToast(`マイキャラ「${name}」を登録しました`);
+  resetMyCharForm();
+  saveMeta(); renderMyChars(); renderMyCharManageList(); closeMyCharModal(); showToast(`マイキャラ「${name}」を登録しました`);
 }
 function toggleMyChar(id) {
   if (appState.activeMyCharId === id) {
@@ -5925,13 +6107,18 @@ function toggleMyChar(id) {
   renderMyChars();
 }
 function deleteMyChar(e, id) {
-  e.stopPropagation();
+  if (e) e.stopPropagation();
+  const target = appState.myChars.find(x => x.id === id);
+  if (!target) return;
+  if (!confirm(`マイキャラ「${target.name}」を削除しますか？`)) return;
   appState.myChars = appState.myChars.filter(x => x.id !== id);
   if (appState.activeMyCharId === id) {
     appState.activeMyCharId = null;
     clearRefImage();
   }
-  saveMeta(); renderMyChars();
+  if (appState.editingMyCharId === id) resetMyCharForm();
+  saveMeta(); renderMyChars(); renderMyCharManageList();
+  showToast(`マイキャラ「${target.name}」を削除しました`);
 }
 
 function setRefImage(dataUrl, label = '参照画像セット済み') {
@@ -6012,6 +6199,36 @@ async function handleCustomBgUpload(e) {
   e.target.value = '';
 }
 
+const AI_SUBJECT_DESC = {
+  person: 'キャラクター・人物を中心に生き生きと描写します。',
+  object: '雑貨・食べ物・動物を魅力的かつ立体的に描写します。',
+  scenery: '背景を白抜きにせず、風景・建物をまとまりのあるカード/イラスト構図で描写します（自動透過OFF）。'
+};
+function setAiSubject(subjKey) {
+  if (!AI_SUBJECT_DESC[subjKey]) return;
+  appState.aiSubject = subjKey;
+  document.querySelectorAll('#aiSubjectSegment button').forEach(b => {
+    b.classList.toggle('active', b.dataset.subject === subjKey);
+  });
+  const desc = document.getElementById('aiSubjectDesc');
+  if (desc) desc.textContent = AI_SUBJECT_DESC[subjKey];
+  const isScenery = subjKey === 'scenery';
+  const bgSeg = document.getElementById('aiBgColorSegment');
+  if (bgSeg) {
+    bgSeg.classList.toggle('is-disabled', isScenery);
+    bgSeg.querySelectorAll('button').forEach(b => { b.disabled = isScenery; });
+  }
+  const bgHint = document.getElementById('aiBgColorHint');
+  if (bgHint) bgHint.style.display = isScenery ? 'inline' : 'none';
+}
+function setAiBgColor(bgKey) {
+  if (appState.aiSubject === 'scenery') return;
+  appState.aiBgColor = bgKey === 'green' ? 'green' : 'white';
+  document.querySelectorAll('#aiBgColorSegment button').forEach(b => {
+    b.classList.toggle('active', b.dataset.bg === appState.aiBgColor);
+  });
+}
+
 async function generateAiSticker() {
   if (appState.isAiBusy) return;
   if (!appState.apiKey) { document.getElementById('apiKeyWarn').style.display = 'block'; return showToast('先にAPIキーを登録してください'); }
@@ -6026,15 +6243,35 @@ async function generateAiSticker() {
 
   const autoSys = document.getElementById('autoStickerPrompt').checked;
   const noText = document.getElementById('noTextInAi').checked;
+  const aiSubject = appState.aiSubject || 'person';
+  const isScenery = aiSubject === 'scenery';
+  const isGreenBg = !isScenery && appState.aiBgColor === 'green';
+  const bgColorSpec = isGreenBg
+    ? 'Pure flat solid chroma-key green (#00FF00)'
+    : 'Pure solid flat white (#FFFFFF)';
+
   let promptParts = ['Create a chat sticker illustration.'];
+  if (aiSubject === 'person') {
+    promptParts.push('SUBJECT TYPE (Character / Person): Depict the character or person vividly and expressively as the clear central subject.');
+  } else if (aiSubject === 'object') {
+    promptParts.push('SUBJECT TYPE (Object / Food / Pet): Depict the item, food dish, or pet with charming, dimensional, appealing details and lively textures as the clear central subject.');
+  } else if (isScenery) {
+    promptParts.push('SUBJECT TYPE (Scenery / Architecture): Depict the scenery or building as a cohesive, well-composed square or gently rounded-card sticker illustration with full sky and background intact. Do NOT isolate onto a plain white or green cutout background.');
+  }
   if (appState.refImageDataUrl) promptParts.push('Keep the exact same character design, colors, and art style as the provided reference image, and draw a new sticker variation.');
   if (myChar?.prompt) promptParts.push(`Character definition: ${myChar.prompt}.`);
   if (charObj) promptParts.push(`Character: ${charObj.prompt}.`);
   if (pose) promptParts.push(`Pose / Expression: ${pose.prompt}.`);
   if (style) promptParts.push(`Art style: ${style.prompt}.`);
   if (userExtra) promptParts.push(`User instruction: ${userExtra}.`);
-  if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject (character, object, food, pet, icon, or miniature scene) with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
-  promptParts.push(NO_STICKER_BORDER_RULE);
+  if (autoSys) {
+    if (isScenery) {
+      promptParts.push('CRITICAL LAYOUT RULES: Well-balanced cohesive illustration card composition filling the frame cleanly with crisp outlines and rich atmosphere.');
+    } else {
+      promptParts.push(`CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.`);
+    }
+  }
+  if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
 
   const parts = [];
@@ -6070,7 +6307,7 @@ async function generateAiSticker() {
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
-    await loadImageObjIntoStudio(img, true);
+    await loadImageObjIntoStudio(img, !isScenery);
     switchStudioSource('edit', true);
     showToast('スタンプを生成しました');
   } catch (err) { showToast('AI生成エラー: ' + err.message); }
@@ -6099,6 +6336,12 @@ async function regenerateSameTasteSticker() {
   const userExtra = document.getElementById('aiPromptInput').value.trim();
   const autoSys = document.getElementById('autoStickerPrompt').checked;
   const noText = document.getElementById('noTextInAi').checked;
+  const aiSubject = appState.aiSubject || 'person';
+  const isScenery = aiSubject === 'scenery';
+  const isGreenBg = !isScenery && appState.aiBgColor === 'green';
+  const bgColorSpec = isGreenBg
+    ? 'Pure flat solid chroma-key green (#00FF00)'
+    : 'Pure solid flat white (#FFFFFF)';
 
   const hasCustomAdjust = !!(pose || userExtra || style || charObj);
   const promptParts = [
@@ -6114,8 +6357,14 @@ async function regenerateSameTasteSticker() {
   } else {
     promptParts.push('Create a fresh alternate variation with the exact same taste and theme, subtly varying the pose, framing, or facial expression while keeping it unmistakably the same character and style.');
   }
-  if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject (character, object, food, pet, icon, or miniature scene) with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
-  promptParts.push(NO_STICKER_BORDER_RULE);
+  if (autoSys) {
+    if (isScenery) {
+      promptParts.push('SCENERY COMPOSITION RULE: Keep the full scenic background and card composition intact without cutting out to plain white or green.');
+    } else {
+      promptParts.push(`CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.`);
+    }
+  }
+  if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
 
   const modelId = appState.selectedModelId;
@@ -6152,7 +6401,7 @@ async function regenerateSameTasteSticker() {
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
-    await loadImageObjIntoStudio(img, true);
+    await loadImageObjIntoStudio(img, !isScenery);
     switchStudioSource('edit', true);
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
   } catch (err) {
@@ -6275,6 +6524,16 @@ function rotateImg90() {
   appState.imgRotation = (appState.imgRotation + 90) % 360;
   syncImgTransformControls();
   renderStudioPostProcess();
+}
+function toggleImgTonePanel() {
+  appState.imgToneOpen = !appState.imgToneOpen;
+  applyImgTonePanelState();
+}
+function applyImgTonePanelState() {
+  const wrap = document.getElementById('imgToneCollapseWrap');
+  const arrow = document.getElementById('imgToneArrow');
+  if (wrap) wrap.style.display = appState.imgToneOpen ? 'flex' : 'none';
+  if (arrow) arrow.textContent = appState.imgToneOpen ? '▴' : '▾';
 }
 function onImgToneChange() {
   appState.imgBrightness = parseInt(document.getElementById('imgBrightness').value, 10);
@@ -6490,7 +6749,8 @@ function startFreeMoveText() {
 function initQuickPhraseChips() {
   const el = document.getElementById('quickPhraseChips');
   if (!el) return;
-  el.innerHTML = QUICK_PHRASES.map(ph => `
+  const list = Array.isArray(appState.quickPhrases) ? appState.quickPhrases : QUICK_PHRASES;
+  el.innerHTML = list.map(ph => `
     <button type="button" class="phrase-chip" onclick="insertQuickPhrase('${escapeAttr(ph)}')">${escapeHtml(ph)}</button>
   `).join('');
 }
@@ -6499,7 +6759,57 @@ function insertQuickPhrase(phrase) {
   const t = getActiveTextObj();
   t.text = phrase;
   document.getElementById('studioOverlayText').value = phrase;
+  updateAccordionSummaries();
   renderStudioPostProcess();
+}
+function openQuickPhraseModal() {
+  renderQuickPhraseEditorList(appState.quickPhrases);
+  document.getElementById('quickPhraseModal').classList.add('open');
+}
+function closeQuickPhraseModal() {
+  document.getElementById('quickPhraseModal').classList.remove('open');
+}
+function renderQuickPhraseEditorList(phrases) {
+  const listEl = document.getElementById('quickPhraseEditorList');
+  if (!listEl) return;
+  const arr = Array.isArray(phrases) ? phrases : [];
+  if (!arr.length) {
+    listEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); padding:8px 2px;">フレーズがありません。「＋ フレーズを追加」から追加してください。</div>`;
+    return;
+  }
+  listEl.innerHTML = arr.map((ph, idx) => `
+    <div class="phrase-edit-row">
+      <input type="text" class="form-input qp-edit-input" value="${escapeHtml(ph)}" placeholder="フレーズを入力">
+      <button type="button" class="btn btn-danger btn-xs" onclick="removeQuickPhraseRow(${idx})" title="削除">×</button>
+    </div>`).join('');
+}
+function collectQuickPhraseInputs() {
+  const inputs = document.querySelectorAll('#quickPhraseEditorList .qp-edit-input');
+  return Array.from(inputs).map(i => i.value);
+}
+function addQuickPhraseRow() {
+  const current = collectQuickPhraseInputs();
+  current.push('');
+  renderQuickPhraseEditorList(current);
+  const inputs = document.querySelectorAll('#quickPhraseEditorList .qp-edit-input');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+function removeQuickPhraseRow(idx) {
+  const current = collectQuickPhraseInputs();
+  current.splice(idx, 1);
+  renderQuickPhraseEditorList(current);
+}
+function resetQuickPhrasesInModal() {
+  if (!confirm('クイックフレーズを初期値に戻しますか？')) return;
+  renderQuickPhraseEditorList([...QUICK_PHRASES]);
+}
+function saveQuickPhrasesFromModal() {
+  const cleaned = collectQuickPhraseInputs().map(s => s.trim()).filter(Boolean);
+  appState.quickPhrases = cleaned.length ? cleaned : [...QUICK_PHRASES];
+  saveMeta();
+  initQuickPhraseChips();
+  closeQuickPhraseModal();
+  showToast('クイックフレーズを保存しました');
 }
 
 /* --- Animation Preview --- */
@@ -7255,7 +7565,7 @@ function exportBackupJson() {
     favorites: appState.favorites, useCounts: appState.useCounts, selectedModelId: appState.selectedModelId,
     customModels: JSON.parse(localStorage.getItem('sf_customModels') || '[]'),
     customGroups: appState.customGroups, aiStyles: appState.aiStyles, aiChars: appState.aiChars, aiPoses: appState.aiPoses,
-    myChars: appState.myChars, customStickers: appState.customStickers
+    myChars: appState.myChars, quickPhrases: appState.quickPhrases, customStickers: appState.customStickers
   };
   downloadBlob(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `StampFlow_backup_${new Date().toISOString().slice(0, 10)}.json`);
 }
@@ -7272,13 +7582,14 @@ async function importBackupJson(event) {
     if (Array.isArray(data.aiChars)) appState.aiChars = data.aiChars;
     if (Array.isArray(data.aiPoses)) appState.aiPoses = data.aiPoses;
     if (Array.isArray(data.myChars)) appState.myChars = data.myChars;
+    if (Array.isArray(data.quickPhrases) && data.quickPhrases.length) appState.quickPhrases = data.quickPhrases;
     if (data.selectedModelId) appState.selectedModelId = data.selectedModelId;
     let added = 0;
     if (Array.isArray(data.customStickers)) {
       for (const s of data.customStickers) { if (s.id && s.dataUrl) { await dbPut(s); added++; } }
       appState.customStickers = (await dbGetAll()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
-    saveMeta(); populateGroupSelects(); initStudioChips(); renderModelList(); renderMyChars(); updateStatsUI(); renderPalette();
+    saveMeta(); populateGroupSelects(); initStudioChips(); initQuickPhraseChips(); renderModelList(); renderMyChars(); updateStatsUI(); renderPalette();
     showToast(`復元完了（マイスタンプ ${added}件）`);
   } catch (err) { alert('復元エラー: ' + err.message); }
   finally { event.target.value = ''; }
@@ -7372,6 +7683,9 @@ async function initApp() {
   initQuickPhraseChips();
   initStudioChips();
   initPhotoAiChips();
+  setAiSubject(appState.aiSubject);
+  setAiBgColor(appState.aiBgColor);
+  applyImgTonePanelState();
   setPhotoTouch(appState.photoTouch);
   setPhotoConvertSource(appState.photoConvertSource);
   updateCompositeBgToggleState();
