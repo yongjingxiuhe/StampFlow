@@ -302,7 +302,19 @@
   }
   .subtab-bar button.active { background: var(--primary); color: #fff; }
 
-  /* 3-Step Segment Control (Photo Touch / Deform Level) */
+  /* 2-Step & 3-Step Segment Controls */
+  .segment-2 {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+    background: var(--surface); padding: 3px; border-radius: 8px;
+    border: 1px solid var(--border); margin-top: 5px; margin-bottom: 8px;
+  }
+  .segment-2 button {
+    border: none; background: transparent; padding: 6px 4px; min-width: 0;
+    border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer; transition: 0.15s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .segment-2 button.active { background: var(--primary); color: #fff; }
   .segment-3 {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
     background: var(--surface); padding: 3px; border-radius: 8px;
@@ -727,8 +739,12 @@
   .toggle-row {
     display: flex; align-items: center; justify-content: space-between;
     padding: 7px 0; border-bottom: 1px solid var(--border);
-    font-size: 0.79rem; font-weight: 600; gap: 10px;
+    font-size: 0.79rem; font-weight: 600; gap: 10px; transition: opacity 0.15s;
   }
+  .toggle-row.is-disabled { opacity: 0.45; }
+  .toggle-row.is-disabled .switch { pointer-events: none; }
+  .toggle-label-stack { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .toggle-sub-hint { font-size: 0.67rem; font-weight: 500; color: var(--text-muted); }
   .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .slider {
@@ -849,6 +865,7 @@
     #photoAiChips .chip { font-size: 0.69rem; padding: 6px 4px; }
     .anim-box { gap: 5px; padding: 6px 8px; }
     .anim-box .btn { padding: 5px 7px; font-size: 0.69rem; }
+    .segment-2 button { font-size: 0.66rem; padding: 5px 2px; }
     .segment-3 button { font-size: 0.66rem; padding: 5px 2px; }
   }
 
@@ -1036,9 +1053,12 @@
             ※AIは透過PNGを直接出せないため、純白（白い服は純緑）背景で生成してからアプリで透過します。
           </div>
 
-          <div style="margin-top:10px;">
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:7px;">
             <button id="generateBtn" class="btn btn-primary btn-full" onclick="generateAiSticker()">
               Geminiでスタンプを生成
+            </button>
+            <button id="regenSameTasteBtn" class="btn btn-secondary btn-full" onclick="regenerateSameTasteSticker()" disabled>
+              同じテイストで再生成 / 微調整
             </button>
           </div>
           <div id="apiKeyWarn" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(251, 191, 36, 0.12); border:1px solid rgba(251, 191, 36, 0.35); color:#fde68a; font-size:0.76rem; font-weight:600;">
@@ -1056,6 +1076,7 @@
             <span id="photoFileName" style="font-size:0.75rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">
               選択すると下の編集スタジオに反映されます
             </span>
+            <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-xs" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
           </div>
 
           <!-- AI Enhance / Convert Box for Uploaded Photos -->
@@ -1063,6 +1084,13 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
               <span style="font-size:0.77rem; font-weight:700; color:var(--secondary);">AI変換・高解像度化（任意・API使用）</span>
               <button class="btn btn-outline btn-xs" onclick="clearPhotoAiChips()">選択解除</button>
+            </div>
+
+            <!-- Photo Convert Source Selector -->
+            <div style="font-size:0.71rem; font-weight:700; color:var(--text-muted);">変換元の画像</div>
+            <div id="photoSourceSegment" class="segment-2">
+              <button type="button" data-src="original" class="active" onclick="setPhotoConvertSource('original')">元写真から変換（推奨）</button>
+              <button type="button" data-src="current" onclick="setPhotoConvertSource('current')">現在のイラストを追加加工</button>
             </div>
 
             <!-- Identity Lock Toggle -->
@@ -1127,10 +1155,13 @@
           </label>
         </div>
 
-        <div class="toggle-row" style="margin-bottom:8px; padding:4px 0 7px;">
-          <span>下敷き背景を合成して出力</span>
+        <div id="compositeBgRow" class="toggle-row is-disabled" style="margin-bottom:8px; padding:4px 0 7px;">
+          <span class="toggle-label-stack">
+            <span>下敷き背景を合成して出力</span>
+            <span id="compositeBgHint" class="toggle-sub-hint">（※白・ダーク・画像選択時のみ有効）</span>
+          </span>
           <label class="switch">
-            <input type="checkbox" id="compositeBgToggle" onchange="pushStudioHistory(); renderStudioPostProcess()">
+            <input type="checkbox" id="compositeBgToggle" disabled onchange="pushStudioHistory(); renderStudioPostProcess()">
             <span class="slider"></span>
           </label>
         </div>
@@ -1877,8 +1908,10 @@ let appState = {
   selectedPoseIdx: null,
   selectedPhotoAiIds: new Set(),
   photoTouch: 'portrait',
+  photoConvertSource: 'original',
   refImageDataUrl: null,
   // Studio state
+  originalPhotoImage: null,
   rawStudioImage: null,
   studioBgMode: 'transparent',
   customBgImage: null,
@@ -3049,6 +3082,7 @@ async function detailAction(act) {
    ========================================================================== */
 function captureStudioSnapshot() {
   return {
+    originalPhotoSrc: appState.originalPhotoImage ? appState.originalPhotoImage.src : null,
     rawImageSrc: appState.rawStudioImage ? appState.rawStudioImage.src : null,
     imgOffsetX: appState.imgOffsetX,
     imgOffsetY: appState.imgOffsetY,
@@ -3088,6 +3122,9 @@ async function undoStudio() {
   const snap = appState.studioHistory.pop();
   updateUndoBtnState();
 
+  if (snap.originalPhotoSrc !== undefined) {
+    appState.originalPhotoImage = snap.originalPhotoSrc ? await loadImage(snap.originalPhotoSrc) : null;
+  }
   appState.rawStudioImage = snap.rawImageSrc ? await loadImage(snap.rawImageSrc) : null;
   appState.imgOffsetX = snap.imgOffsetX;
   appState.imgOffsetY = snap.imgOffsetY;
@@ -3121,6 +3158,7 @@ async function undoStudio() {
 
   brushMaskCtx.putImageData(snap.maskData, 0, 0);
 
+  updateStudioImageDependentButtons();
   if (appState.rawStudioImage) {
     document.getElementById('studioEmpty').style.display = 'none';
     document.getElementById('studioCanvas').style.display = 'block';
@@ -3133,11 +3171,20 @@ async function undoStudio() {
   showToast('1つ前の状態に戻しました');
 }
 
+function updateStudioImageDependentButtons() {
+  const regenBtn = document.getElementById('regenSameTasteBtn');
+  if (regenBtn) regenBtn.disabled = !appState.rawStudioImage;
+  const restoreBtn = document.getElementById('restoreOrigPhotoBtn');
+  if (restoreBtn) restoreBtn.disabled = !appState.originalPhotoImage;
+}
+
 function clearStudioImage() {
   if (!appState.rawStudioImage) return showToast('クリアする画像がありません');
   stopAnimPreview();
   pushStudioHistory();
+  appState.originalPhotoImage = null;
   appState.rawStudioImage = null;
+  updateStudioImageDependentButtons();
   appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
   appState.imgFlipX = false; appState.imgRotation = 0;
   appState.imgBrightness = 100; appState.imgContrast = 100;
@@ -3159,6 +3206,20 @@ function switchStudioSource(mode) {
   document.getElementById('studioSourceAi').style.display = mode === 'ai' ? 'block' : 'none';
   document.getElementById('studioSourcePhoto').style.display = mode === 'photo' ? 'block' : 'none';
   document.getElementById('photoApiKeyWarn').style.display = (!appState.apiKey && mode === 'photo') ? 'block' : 'none';
+}
+
+function setPhotoConvertSource(srcKey) {
+  appState.photoConvertSource = srcKey === 'current' ? 'current' : 'original';
+  document.querySelectorAll('#photoSourceSegment button').forEach(b => {
+    b.classList.toggle('active', b.dataset.src === appState.photoConvertSource);
+  });
+}
+
+async function restoreOriginalPhoto() {
+  if (!appState.originalPhotoImage) return showToast('元写真が読み込まれていません');
+  pushStudioHistory();
+  await loadImageObjIntoStudio(appState.originalPhotoImage, false);
+  showToast('元の写真に戻しました');
 }
 
 function setPhotoTouch(touchKey) {
@@ -3224,13 +3285,18 @@ async function convertPhotoWithAi() {
   const keepIdentity = document.getElementById('keepIdentityToggle').checked;
   const touchMeta = PHOTO_TOUCH_META[appState.photoTouch] || PHOTO_TOUCH_META.portrait;
 
-  // Convert current rawStudioImage to base64 PNG
+  // Choose source image: original uploaded photo (default) or current studio illustration
+  const useOriginal = appState.photoConvertSource === 'original' && !!appState.originalPhotoImage;
+  const sourceImg = useOriginal ? appState.originalPhotoImage : appState.rawStudioImage;
+  if (!sourceImg) return showToast('先に「＋ 写真・画像を選択」から画像を読み込んでください');
+
+  // Convert chosen source image to base64 PNG
   const c = document.createElement('canvas');
   const maxD = 768;
-  const sc = Math.min(1, maxD / Math.max(appState.rawStudioImage.width, appState.rawStudioImage.height));
-  c.width = Math.round(appState.rawStudioImage.width * sc);
-  c.height = Math.round(appState.rawStudioImage.height * sc);
-  c.getContext('2d').drawImage(appState.rawStudioImage, 0, 0, c.width, c.height);
+  const sc = Math.min(1, maxD / Math.max(sourceImg.width, sourceImg.height));
+  c.width = Math.round(sourceImg.width * sc);
+  c.height = Math.round(sourceImg.height * sc);
+  c.getContext('2d').drawImage(sourceImg, 0, 0, c.width, c.height);
   const b64 = c.toDataURL('image/png').split(',')[1];
 
   const btn = document.getElementById('photoAiConvertBtn');
@@ -3278,7 +3344,7 @@ async function convertPhotoWithAi() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: fullPrompt }] }],
-        generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: 1.0 }
       })
     });
     const data = await resp.json();
@@ -3442,6 +3508,7 @@ async function handlePhotoUpload(e) {
   try {
     pushStudioHistory();
     const img = await loadAndResizeFile(file, 1024);
+    appState.originalPhotoImage = img;
     await loadImageObjIntoStudio(img, false);
     document.getElementById('photoFileName').textContent = `読込済: ${file.name}`;
     showToast('下の編集スタジオに読み込みました！');
@@ -3460,6 +3527,7 @@ async function loadImageObjIntoStudio(img, autoBgRemove = true) {
   brushMaskCtx.clearRect(0, 0, 512, 512);
   document.getElementById('studioEmpty').style.display = 'none';
   document.getElementById('studioCanvas').style.display = 'block';
+  updateStudioImageDependentButtons();
   renderStudioPostProcess();
 }
 
@@ -3533,12 +3601,108 @@ async function generateAiSticker() {
     await loadImageObjIntoStudio(img, true);
     showToast('スタンプを生成しました');
   } catch (err) { alert('AI生成エラー:\n' + err.message); }
-  finally { btn.disabled = false; loading.classList.remove('active'); }
+  finally { btn.disabled = false; loading.classList.remove('active'); updateStudioImageDependentButtons(); }
+}
+
+async function regenerateSameTasteSticker() {
+  if (!appState.rawStudioImage) return showToast('先にスタンプを生成または読み込んでください');
+  if (!appState.apiKey) { document.getElementById('apiKeyWarn').style.display = 'block'; return showToast('先にAPIキーを登録してください'); }
+  document.getElementById('apiKeyWarn').style.display = 'none';
+
+  // Encode current studio image as base64 PNG
+  const c = document.createElement('canvas');
+  const maxD = 768;
+  const sc = Math.min(1, maxD / Math.max(appState.rawStudioImage.width, appState.rawStudioImage.height));
+  c.width = Math.round(appState.rawStudioImage.width * sc);
+  c.height = Math.round(appState.rawStudioImage.height * sc);
+  c.getContext('2d').drawImage(appState.rawStudioImage, 0, 0, c.width, c.height);
+  const b64 = c.toDataURL('image/png').split(',')[1];
+
+  const style = appState.selectedStyleIdx !== null ? appState.aiStyles[appState.selectedStyleIdx] : null;
+  const charObj = appState.selectedCharIdx !== null ? appState.aiChars[appState.selectedCharIdx] : null;
+  const pose = appState.selectedPoseIdx !== null ? appState.aiPoses[appState.selectedPoseIdx] : null;
+  const myChar = appState.activeMyCharId ? appState.myChars.find(x => x.id === appState.activeMyCharId) : null;
+  const userExtra = document.getElementById('aiPromptInput').value.trim();
+  const autoSys = document.getElementById('autoStickerPrompt').checked;
+  const noText = document.getElementById('noTextInAi').checked;
+
+  const hasCustomAdjust = !!(pose || userExtra || style || charObj);
+  const promptParts = [
+    'Use the attached sticker illustration as the strict style and character reference. Faithfully preserve the exact same character design, art style, line thickness, color palette, and overall taste.'
+  ];
+  if (hasCustomAdjust) {
+    promptParts.push('Create a new variation of this sticker while PRIORITIZING the following adjustment instructions:');
+    if (myChar?.prompt) promptParts.push(`Character note: ${myChar.prompt}.`);
+    if (charObj) promptParts.push(`Character detail: ${charObj.prompt}.`);
+    if (pose) promptParts.push(`New pose / expression: ${pose.prompt}.`);
+    if (style) promptParts.push(`Style emphasis: ${style.prompt}.`);
+    if (userExtra) promptParts.push(`User adjustment instruction (HIGHEST PRIORITY): ${userExtra}.`);
+  } else {
+    promptParts.push('Create a fresh alternate variation with the exact same taste and theme, subtly varying the pose, framing, or facial expression while keeping it unmistakably the same character and style.');
+  }
+  if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
+  if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
+
+  const modelId = appState.selectedModelId;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(appState.apiKey)}`;
+  const genBtn = document.getElementById('generateBtn');
+  const regenBtn = document.getElementById('regenSameTasteBtn');
+  const loading = document.getElementById('studioLoading');
+  genBtn.disabled = true; regenBtn.disabled = true;
+  loading.classList.add('active');
+  document.getElementById('studioLoadingText').textContent = '同じテイストでバリエーションを生成中…';
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: promptParts.join(' ') }] }],
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: 1.0 }
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || `HTTP ${resp.status}`);
+    let imgPart = null;
+    for (const cand of (data.candidates || [])) {
+      for (const p of (cand.content?.parts || [])) {
+        if (p.inlineData?.data) { imgPart = p.inlineData; break; }
+        if (p.inline_data?.data) { imgPart = p.inline_data; break; }
+      }
+      if (imgPart) break;
+    }
+    if (!imgPart) throw new Error('画像が返されませんでした。');
+    const mime = imgPart.mimeType || imgPart.mime_type || 'image/png';
+    const img = await loadImage(`data:${mime};base64,${imgPart.data}`);
+    appState.genCount += 1;
+    appState.estCost += (appState.models.find(m => m.id === modelId)?.estCost || 0.035);
+    saveMeta(); updateStatsUI();
+
+    pushStudioHistory();
+    await loadImageObjIntoStudio(img, true);
+    showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
+  } catch (err) {
+    alert('AI再生成エラー:\n' + err.message);
+  } finally {
+    genBtn.disabled = false;
+    loading.classList.remove('active');
+    updateStudioImageDependentButtons();
+  }
 }
 
 /* ==========================================================================
    10. STUDIO CANVAS RENDERING, MAGIC WAND, 12 ANIMATIONS & INTERACTION
    ========================================================================== */
+function updateCompositeBgToggleState() {
+  const isTrans = appState.studioBgMode === 'transparent';
+  const row = document.getElementById('compositeBgRow');
+  const toggle = document.getElementById('compositeBgToggle');
+  const hint = document.getElementById('compositeBgHint');
+  if (row) row.classList.toggle('is-disabled', isTrans);
+  if (toggle) toggle.disabled = isTrans;
+  if (hint) hint.style.display = isTrans ? 'inline' : 'none';
+}
+
 function applyStageBgClass(mode) {
   const stage = document.getElementById('studioPreviewStage');
   stage.style.backgroundImage = '';
@@ -3549,6 +3713,7 @@ function applyStageBgClass(mode) {
     stage.className = 'preview-stage bg-custom-img';
     if (appState.customBgImage) stage.style.backgroundImage = `url(${appState.customBgImage.src})`;
   }
+  updateCompositeBgToggleState();
 }
 
 function setStudioBgMode(mode, btn) {
@@ -4000,7 +4165,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   const shrinkPx = parseInt(document.getElementById('edgeShrink').value, 10) || 0;
   const outline = parseInt(document.getElementById('outlineWidth').value, 10);
   const dropShadow = document.getElementById('shadowToggle').checked;
-  const compositeBg = document.getElementById('compositeBgToggle').checked;
+  const compositeBg = document.getElementById('compositeBgToggle').checked && appState.studioBgMode !== 'transparent';
 
   const { origCanvas, octx, rect } = buildTransformedOrigCanvas();
   const origData = octx.getImageData(0, 0, W, H).data;
@@ -4343,6 +4508,9 @@ async function initApp() {
   initStudioChips();
   initPhotoAiChips();
   setPhotoTouch(appState.photoTouch);
+  setPhotoConvertSource(appState.photoConvertSource);
+  updateCompositeBgToggleState();
+  updateStudioImageDependentButtons();
   renderMyChars();
   renderModelList();
   updateStatsUI();
