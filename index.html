@@ -988,6 +988,7 @@
     .filter-right { width: auto; flex-shrink: 0; }
     .search-box { min-width: 150px; }
     .studio-grid { grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); align-items: start; }
+    .preview-stage { max-width: 420px; }
     .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
   }
 </style>
@@ -1324,7 +1325,7 @@
         <!-- Compact Brush Bar -->
         <div id="brushControlBar" class="compact-bar" style="display:none;">
           <label>太さ</label>
-          <input type="range" id="brushSizeRange" min="6" max="80" value="28" oninput="updateRangeVal('brushSizeVal', this.value + 'px')">
+          <input type="range" id="brushSizeRange" min="2" max="80" value="28" oninput="updateRangeVal('brushSizeVal', this.value + 'px')">
           <span class="val-pill" id="brushSizeVal">28px</span>
           <button class="btn btn-outline btn-xs" onclick="clearBrushMask()">ブラシ消去</button>
         </div>
@@ -1347,6 +1348,14 @@
           <span>自動背景透過（外周フラッドフィル）</span>
           <label class="switch">
             <input type="checkbox" id="bgRemoveToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>クロマキー緑を隙間ごと一括透過（デスピル付）</span>
+          <label class="switch">
+            <input type="checkbox" id="chromaGlobalToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
             <span class="slider"></span>
           </label>
         </div>
@@ -1599,9 +1608,14 @@
       <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px; line-height:1.45; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
         現在のイラストをもとに、AIが1回のAPI呼び出しで4コマ（2×2スプライト）の動きを生成し、透過・白フチ・文字を重ねたアニメーションGIFにします。
       </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:0.72rem; font-weight:700; color:var(--text-muted);">動きプリセット（任意・再タップで解除）</span>
+        <button type="button" id="clearAiMotionPresetBtn" class="btn btn-outline btn-xs" onclick="clearAiMotionPreset()">プリセット解除</button>
+      </div>
       <div id="aiMotionCardGrid" class="choice-card-grid" style="margin-bottom:9px;"></div>
-      <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">動きの自由指定（任意・プリセットより優先）</div>
-      <textarea id="aiMotionCustomPrompt" class="form-textarea" style="min-height:48px; margin-bottom:9px;" placeholder="例：にっこり手を振りながらウインクする、湯気がふわふわ立ち上る 等"></textarea>
+      <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">動きの自由指定（任意・入力するとプリセット自動解除）</div>
+      <textarea id="aiMotionCustomPrompt" class="form-textarea" style="min-height:48px; margin-bottom:9px;" oninput="onAiMotionCustomInput()" placeholder="例：にっこり手を振りながらウインクする、湯気がふわふわ立ち上る 等"></textarea>
+      <div id="aiMotionCustomModeHint" style="display:none; font-size:0.71rem; color:#38bdf8; font-weight:700; margin:-4px 0 8px;">※自由指定のみを使用します（プリセット指示は一切含まれません）</div>
       <button type="button" id="generateAiMotionBtn" class="btn btn-primary btn-full" onclick="generateAiMotionFrames()">
         🎬 AIで4コマ動きを生成（API 1回）
       </button>
@@ -1798,7 +1812,7 @@
     </div>
     <div class="precision-slider-row">
       <label>太さ</label>
-      <input type="range" id="precisionBrushSize" min="6" max="80" value="28" oninput="syncBrushSizeFromPrecision(this.value)">
+      <input type="range" id="precisionBrushSize" min="2" max="80" value="28" oninput="syncBrushSizeFromPrecision(this.value)">
       <span id="precisionBrushSizeVal" class="val-pill" style="min-width:34px;">28px</span>
       <label style="margin-left:4px;">許容値</label>
       <input type="range" id="precisionBgTolerance" min="5" max="95" value="38" onpointerdown="pushStudioHistory()" oninput="syncToleranceFromPrecision(this.value)">
@@ -3142,18 +3156,35 @@ function renderAiMotionCards() {
   const grid = document.getElementById('aiMotionCardGrid');
   if (!grid) return;
   grid.innerHTML = AI_MOTION_PRESETS.map(p => {
-    const active = p.id === appState.selectedAiMotionId;
+    const active = appState.selectedAiMotionId !== null && p.id === appState.selectedAiMotionId;
     return `
       <div class="choice-card ${active ? 'active' : ''}" onclick="selectAiMotionPreset('${p.id}')">
         <div class="choice-card-title"><span>${p.icon}</span><span>${escapeHtml(p.name)}</span></div>
         <div class="choice-card-desc">${escapeHtml(p.desc)}</div>
       </div>`;
   }).join('');
+  const clearBtn = document.getElementById('clearAiMotionPresetBtn');
+  if (clearBtn) clearBtn.disabled = !appState.selectedAiMotionId;
+  const customVal = (document.getElementById('aiMotionCustomPrompt')?.value || '').trim();
+  const hint = document.getElementById('aiMotionCustomModeHint');
+  if (hint) hint.style.display = customVal.length > 0 ? 'block' : 'none';
   const reuseBtn = document.getElementById('useExistingAiMotionBtn');
   if (reuseBtn) reuseBtn.style.display = appState.aiMotionFrames.length === 4 ? 'inline-flex' : 'none';
 }
 function selectAiMotionPreset(id) {
-  appState.selectedAiMotionId = id;
+  appState.selectedAiMotionId = (appState.selectedAiMotionId === id) ? null : id;
+  renderAiMotionCards();
+}
+function clearAiMotionPreset() {
+  appState.selectedAiMotionId = null;
+  renderAiMotionCards();
+  showToast('動きプリセットを解除しました');
+}
+function onAiMotionCustomInput() {
+  const val = (document.getElementById('aiMotionCustomPrompt')?.value || '').trim();
+  if (val.length > 0 && appState.selectedAiMotionId !== null) {
+    appState.selectedAiMotionId = null;
+  }
   renderAiMotionCards();
 }
 function applyExistingAiMotion() {
@@ -3261,6 +3292,7 @@ function detectFrameSubjectBBox(img) {
   }
 
   let minX = S, maxX = -1, minY = S, maxY = -1;
+  let sumX = 0, sumY = 0, count = 0;
   for (let y = 0; y < S; y++) {
     const row = y * S;
     for (let x = 0; x < S; x++) {
@@ -3269,11 +3301,14 @@ function detectFrameSubjectBBox(img) {
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
         if (y > maxY) maxY = y;
+        sumX += x;
+        sumY += y;
+        count++;
       }
     }
   }
 
-  const valid = maxX > minX + 8 && maxY > minY + 8;
+  const valid = count > 32 && maxX > minX + 8 && maxY > minY + 8;
   return {
     canvas: c,
     bgCss,
@@ -3286,6 +3321,8 @@ function detectFrameSubjectBBox(img) {
     h: valid ? (maxY - minY + 1) : S,
     cx: valid ? (minX + maxX) / 2 : S / 2,
     cy: valid ? (minY + maxY) / 2 : S / 2,
+    massCx: valid ? (sumX / count) : S / 2,
+    massCy: valid ? (sumY / count) : S / 2,
     bottomY: valid ? maxY : S - 1
   };
 }
@@ -3297,11 +3334,10 @@ async function alignAiMotionFrames(rawFrames) {
   const ref = infos[0];
   if (!ref.valid) return rawFrames;
 
-  // Center Frame 0 neatly in 512x512 and align Frames 1..3 to Frame 0's exact anchor & scale
-  const targetCx = S / 2;
-  const targetCy = S / 2;
-  const refShiftY = targetCy - ref.cy;
-  const targetBottomY = ref.bottomY + refShiftY;
+  // Center Frame 0 neatly in 512x512 and align Frames 1..3 by pure translation (scale = 1.0) using mass centroid
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const refShiftX = clamp(S / 2 - ref.massCx, -96, 96);
+  const refShiftY = clamp(S / 2 - ref.massCy, -96, 96);
 
   const aligned = [];
   for (let i = 0; i < infos.length; i++) {
@@ -3317,26 +3353,14 @@ async function alignAiMotionFrames(rawFrames) {
     if (!info.valid) {
       octx.drawImage(info.canvas, 0, 0);
     } else if (i === 0) {
-      const shiftX = targetCx - ref.cx;
-      const shiftY = refShiftY;
-      octx.drawImage(info.canvas, shiftX, shiftY);
+      octx.drawImage(info.canvas, Math.round(refShiftX), Math.round(refShiftY));
     } else {
-      // Gentle scale compensation clamped to [0.90, 1.12] so limb motion doesn't shrink/grow body
-      const ratioH = ref.h / Math.max(1, info.h);
-      const ratioW = ref.w / Math.max(1, info.w);
-      const rawScale = ratioH * 0.65 + ratioW * 0.35;
-      const scale = Math.max(0.90, Math.min(1.12, rawScale));
-
-      // Anchor X to center and Y to bottom-weighted center so character stays rock-steady
-      const anchorY = info.bottomY * 0.65 + info.cy * 0.35;
-      const targetAnchorY = targetBottomY * 0.65 + targetCy * 0.35;
-
-      octx.save();
-      octx.translate(targetCx, targetAnchorY);
-      octx.scale(scale, scale);
-      octx.translate(-info.cx, -anchorY);
-      octx.drawImage(info.canvas, 0, 0);
-      octx.restore();
+      // Strictly scale = 1.0 (no zoom pulsing), pure translation to Frame 0 mass centroid with clamped delta
+      const relDx = clamp(ref.massCx - info.massCx, -48, 48);
+      const relDy = clamp(ref.massCy - info.massCy, -48, 48);
+      const shiftX = Math.round(refShiftX + relDx);
+      const shiftY = Math.round(refShiftY + relDy);
+      octx.drawImage(info.canvas, shiftX, shiftY);
     }
     aligned.push(await loadImage(out.toDataURL('image/png')));
   }
@@ -3352,8 +3376,11 @@ async function generateAiMotionFrames() {
     return showToast('設定画面でGemini APIキーを登録してください');
   }
 
-  const preset = AI_MOTION_PRESETS.find(p => p.id === appState.selectedAiMotionId) || AI_MOTION_PRESETS[0];
   const customText = (document.getElementById('aiMotionCustomPrompt')?.value || '').trim();
+  const preset = appState.selectedAiMotionId ? AI_MOTION_PRESETS.find(p => p.id === appState.selectedAiMotionId) : null;
+  if (!customText && !preset) {
+    return showToast('動きのプリセットを選ぶか、自由指定を入力してください');
+  }
   const motionDesc = customText ? customText : preset.prompt;
 
   // Detect if current studio image has chroma-green background
@@ -3672,6 +3699,7 @@ function captureStudioSnapshot() {
     studioBgMode: appState.studioBgMode,
     compositeBg: document.getElementById('compositeBgToggle').checked,
     bgRemove: document.getElementById('bgRemoveToggle').checked,
+    chromaGlobal: document.getElementById('chromaGlobalToggle').checked,
     bgTolerance: document.getElementById('bgTolerance').value,
     edgeShrink: document.getElementById('edgeShrink').value,
     outlineWidth: document.getElementById('outlineWidth').value,
@@ -3723,6 +3751,7 @@ async function undoStudio() {
 
   document.getElementById('compositeBgToggle').checked = snap.compositeBg;
   document.getElementById('bgRemoveToggle').checked = snap.bgRemove;
+  if (snap.chromaGlobal !== undefined) document.getElementById('chromaGlobalToggle').checked = !!snap.chromaGlobal;
   document.getElementById('bgTolerance').value = snap.bgTolerance;
   updateRangeVal('bgToleranceVal', snap.bgTolerance);
   document.getElementById('edgeShrink').value = snap.edgeShrink || '0';
@@ -4560,6 +4589,7 @@ function centerStudioSubject() {
 
   const W = 512, H = 512;
   const removeBg = document.getElementById('bgRemoveToggle').checked;
+  const chromaGlobal = document.getElementById('chromaGlobalToggle') ? document.getElementById('chromaGlobalToggle').checked : true;
   const tol = parseInt(document.getElementById('bgTolerance').value, 10);
   const shrinkPx = parseInt(document.getElementById('edgeShrink').value, 10) || 0;
 
@@ -5055,6 +5085,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   const ctx = canvas.getContext('2d');
   const W = 512, H = 512;
   const removeBg = document.getElementById('bgRemoveToggle').checked;
+  const chromaGlobal = document.getElementById('chromaGlobalToggle') ? document.getElementById('chromaGlobalToggle').checked : true;
   const tol = parseInt(document.getElementById('bgTolerance').value, 10);
   const shrinkPx = parseInt(document.getElementById('edgeShrink').value, 10) || 0;
   const outline = parseInt(document.getElementById('outlineWidth').value, 10);
@@ -5117,6 +5148,27 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
         if (x < W - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
         if (y > 0) { const n = p - W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
         if (y < H - 1) { const n = p + W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      }
+    }
+
+    // Global chroma-green pass for closed interior gaps (between hair, hands, etc.) + green despill
+    if (isChromaGreen && chromaGlobal) {
+      const globalTolSq = tolSq * 1.35;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] === 0) continue;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (g > 110 && (g - r) > 35 && (g - b) > 35) {
+          const dr = r - bgR, dg = g - bgG, db = b - bgB;
+          if (dr * dr + dg * dg + db * db <= globalTolSq) {
+            d[i + 3] = 0;
+            continue;
+          }
+        }
+        // Green spill suppression (despill) on remaining edge/subject pixels
+        const maxRB = Math.max(r, b);
+        if (g > maxRB + 15) {
+          d[i + 1] = Math.round(maxRB + (g - maxRB) * 0.15);
+        }
       }
     }
   }
@@ -5506,13 +5558,17 @@ function setPrecisionTool(tool) {
 }
 
 function clampPrecisionZoom(z) {
-  return Math.max(1.0, Math.min(4.0, Math.round(z * 100) / 100));
+  return Math.max(1.0, Math.min(8.0, Math.round(z * 100) / 100));
 }
 
 function applyPrecisionTransform() {
   const stage = document.getElementById('precisionCanvasStage');
   if (stage) {
     stage.style.transform = `translate(${appState.precisionPanX}px, ${appState.precisionPanY}px) scale(${appState.precisionZoom})`;
+  }
+  const canvas = document.getElementById('precisionCanvas');
+  if (canvas) {
+    canvas.style.imageRendering = appState.precisionZoom >= 3.0 ? 'pixelated' : 'auto';
   }
   const pct = Math.round(appState.precisionZoom * 100) + '%';
   const zBadge = document.getElementById('precisionZoomBadge');
@@ -5523,7 +5579,10 @@ function applyPrecisionTransform() {
 
 function stepPrecisionZoom(delta) {
   const prevZoom = appState.precisionZoom;
-  const nextZoom = clampPrecisionZoom(prevZoom + delta);
+  let step;
+  if (delta > 0) step = prevZoom < 3.0 ? 0.5 : 1.0;
+  else step = prevZoom <= 3.0 ? -0.5 : -1.0;
+  const nextZoom = clampPrecisionZoom(prevZoom + step);
   if (nextZoom === 1.0) {
     appState.precisionPanX = 0;
     appState.precisionPanY = 0;
