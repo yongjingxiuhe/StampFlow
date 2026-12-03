@@ -3638,13 +3638,14 @@ async function splitSpriteSheet2x2(sheetImg) {
     splitY = Math.floor(H / 2);
   }
 
-  // Minimal inset (2-3px) along the interior divider only to avoid seam artifacts without clipping subject edges
+  // Trim both interior divider seams and outer 4 edges (4px) to eliminate AI-drawn thin frame/bottom border lines
   const inset = Math.min(3, Math.max(2, Math.round(Math.min(W, H) * 0.003)));
+  const outer = Math.min(4, Math.max(2, Math.floor(Math.min(W, H) * 0.005)));
   const rects = [
-    { x: 0,              y: 0,              w: Math.max(16, splitX - inset),     h: Math.max(16, splitY - inset) },
-    { x: splitX + inset, y: 0,              w: Math.max(16, W - splitX - inset), h: Math.max(16, splitY - inset) },
-    { x: 0,              y: splitY + inset, w: Math.max(16, splitX - inset),     h: Math.max(16, H - splitY - inset) },
-    { x: splitX + inset, y: splitY + inset, w: Math.max(16, W - splitX - inset), h: Math.max(16, H - splitY - inset) }
+    { x: outer,          y: outer,          w: Math.max(16, splitX - inset - outer),     h: Math.max(16, splitY - inset - outer) },
+    { x: splitX + inset, y: outer,          w: Math.max(16, W - splitX - inset - outer), h: Math.max(16, splitY - inset - outer) },
+    { x: outer,          y: splitY + inset, w: Math.max(16, splitX - inset - outer),     h: Math.max(16, H - splitY - inset - outer) },
+    { x: splitX + inset, y: splitY + inset, w: Math.max(16, W - splitX - inset - outer), h: Math.max(16, H - splitY - inset - outer) }
   ];
 
   const frames = [];
@@ -3675,6 +3676,13 @@ function normalizeAiMotionFrame(img, S = 512) {
   const dx = Math.round((S - dw) / 2);
   const dy = Math.round((S - dh) / 2);
   ctx.drawImage(img, dx, dy, dw, dh);
+  // Clean 3px outer border on all 4 edges with background color to strip residual AI frame/bottom lines
+  const borderClean = 3;
+  ctx.fillStyle = bgCss;
+  ctx.fillRect(0, 0, S, borderClean);
+  ctx.fillRect(0, S - borderClean, S, borderClean);
+  ctx.fillRect(0, 0, borderClean, S);
+  ctx.fillRect(S - borderClean, 0, borderClean, S);
   return { canvas: c, bgCss, rect: { dx, dy, dw, dh } };
 }
 
@@ -3968,6 +3976,36 @@ async function alignAiMotionFrames(rawFrames) {
   return aligned;
 }
 
+function erodeBinaryMask1D(src, w, h, radius) {
+  const tmp = new Uint8Array(w * h);
+  const dst = new Uint8Array(w * h);
+  const win = radius * 2 + 1;
+  // Horizontal erosion via running count
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let count = 0;
+    for (let x = 0; x < Math.min(w, win); x++) count += src[row + x];
+    for (let x = radius; x < w - radius; x++) {
+      if (count === win) tmp[row + x] = 1;
+      const outX = x - radius;
+      const inX = x + radius + 1;
+      if (inX < w) count += src[row + inX] - src[row + outX];
+    }
+  }
+  // Vertical erosion via running count
+  for (let x = 0; x < w; x++) {
+    let count = 0;
+    for (let y = 0; y < Math.min(h, win); y++) count += tmp[y * w + x];
+    for (let y = radius; y < h - radius; y++) {
+      if (count === win) dst[y * w + x] = 1;
+      const outY = y - radius;
+      const inY = y + radius + 1;
+      if (inY < h) count += tmp[inY * w + x] - tmp[outY * w + x];
+    }
+  }
+  return dst;
+}
+
 function dilateBinaryMask1D(src, w, h, radius) {
   const tmp = new Uint8Array(w * h);
   const dst = new Uint8Array(w * h);
@@ -4030,33 +4068,33 @@ function boxBlurFloatMask(src, w, h, radius) {
   return dst;
 }
 
-function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 26, dilateRadius = 7, featherRadius = 9) {
+function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 36, erodeRadius = 2, dilateRadius = 8, featherRadius = 9) {
   const total = w * h;
   const raw = new Uint8Array(total);
-  for (let i = 0; i < total; i++) {
-    const p = i * 4;
-    let dr = curData[p] - baseData[p]; if (dr < 0) dr = -dr;
-    let dg = curData[p + 1] - baseData[p + 1]; if (dg < 0) dg = -dg;
-    let db = curData[p + 2] - baseData[p + 2]; if (db < 0) db = -db;
-    const diff = dr > dg ? (dr > db ? dr : db) : (dg > db ? dg : db);
-    if (diff >= diffThresh) raw[i] = 1;
-  }
-
-  // Remove isolated 1-2px speck/contour-boiling noise via 3x3 neighborhood density (>= 5 of 9)
-  const denoised = new Uint8Array(total);
-  for (let y = 1; y < h - 1; y++) {
-    const r = y * w, pr = r - w, nr = r + w;
-    for (let x = 1; x < w - 1; x++) {
-      if (!raw[r + x]) continue;
-      const sum = raw[pr + x - 1] + raw[pr + x] + raw[pr + x + 1]
-                + raw[r + x - 1]  + raw[r + x]  + raw[r + x + 1]
-                + raw[nr + x - 1] + raw[nr + x] + raw[nr + x + 1];
-      if (sum >= 5) denoised[r + x] = 1;
+  const borderLock = 5;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    const yInBorder = (y < borderLock || y >= h - borderLock);
+    for (let x = 0; x < w; x++) {
+      const i = row + x;
+      if (yInBorder || x < borderLock || x >= w - borderLock) {
+        raw[i] = 0;
+        continue;
+      }
+      const p = i * 4;
+      let dr = curData[p] - baseData[p]; if (dr < 0) dr = -dr;
+      let dg = curData[p + 1] - baseData[p + 1]; if (dg < 0) dg = -dg;
+      let db = curData[p + 2] - baseData[p + 2]; if (db < 0) db = -db;
+      const diff = dr > dg ? (dr > db ? dr : db) : (dg > db ? dg : db);
+      if (diff >= diffThresh) raw[i] = 1;
     }
   }
 
-  // Dilate motion region to cover anti-aliased boundaries, then apply 3-pass Gaussian-approx feathering
-  const dilated = dilateBinaryMask1D(denoised, w, h, dilateRadius);
+  // Morphological opening: 5x5 erosion (radius 2px) removes thin 1-3px outline jitter, keeping real moving regions
+  const eroded = erodeBinaryMask1D(raw, w, h, erodeRadius);
+
+  // Dilate surviving moving regions (radius 8px) and apply 3-pass Gaussian-approx feathering
+  const dilated = dilateBinaryMask1D(eroded, w, h, dilateRadius);
   let mask = new Float32Array(total);
   for (let i = 0; i < total; i++) mask[i] = dilated[i];
   const passR = Math.max(2, Math.round(featherRadius * 0.55));
@@ -4088,7 +4126,7 @@ async function stabilizeAiMotionFrames(alignedFrames) {
     wctx.drawImage(alignedFrames[i], 0, 0, S, S);
     const curData = wctx.getImageData(0, 0, S, S).data;
 
-    const mask = buildMotionFeatherMask(baseData, curData, S, S, 26, 7, 9);
+    const mask = buildMotionFeatherMask(baseData, curData, S, S, 36, 2, 8, 9);
     const outImgData = wctx.createImageData(S, S);
     const out = outImgData.data;
 
@@ -4152,10 +4190,23 @@ async function generateAiMotionFrames() {
     : 'pure flat solid white (#FFFFFF)';
   const b64 = c.toDataURL('image/png').split(',')[1];
 
+  const winkRules = [];
+  if (/ウインク|ウィンク|wink|片目/i.test(motionDesc)) {
+    winkRules.push('STRICT ONE-EYE WINK RULE: Close ONLY ONE eye smoothly while keeping the OTHER eye WIDE OPEN and completely unchanged across all 4 frames. NEVER close both eyes at the same time.');
+    const wantsRightEye = /右目|向かって右|right\s*eye/i.test(motionDesc);
+    const wantsLeftEye = /左目|向かって左|left\s*eye/i.test(motionDesc);
+    if (wantsRightEye && !wantsLeftEye) {
+      winkRules.push("Specifically close ONLY the eye on the RIGHT side of the image (viewer's right), while keeping the eye on the LEFT side of the image (viewer's left) completely OPEN.");
+    } else if (wantsLeftEye && !wantsRightEye) {
+      winkRules.push("Specifically close ONLY the eye on the LEFT side of the image (viewer's left), while keeping the eye on the RIGHT side of the image (viewer's right) completely OPEN.");
+    }
+  }
+
   const prompt = [
     'Create a SINGLE square 2x2 animation sprite sheet (4 equal quadrants arranged in 2 rows x 2 columns: top-left = frame 1, top-right = frame 2, bottom-left = frame 3, bottom-right = frame 4) based strictly on the attached sticker illustration.',
     `ANIMATION ACTION: Animate the subject smoothly in a seamless 4-frame loop performing this motion: ${motionDesc}.`,
-    "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., blinking eye, winking, waving hand, steam).",
+    ...winkRules,
+    "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., winking, waving hand, steam).",
     "ZERO camera zoom, ZERO scale change, ZERO framing shift. The subject's head height and torso width MUST be the exact same pixel size across all 4 quadrants.",
     'Treat all 4 panels as a locked-camera tripod shot. Copy the exact same head size, shoulder width, and framing across all 4 panels pixel-for-pixel, changing ONLY the moving parts requested in ANIMATION ACTION.',
     'STATIC LOCK RULE: Every single part NOT explicitly mentioned in ANIMATION ACTION (such as hair strands, face outline, nose, clothes folds, ears, accessories, pets, and outer silhouette) MUST remain 100% FROZEN and PIXEL-IDENTICAL to Frame 1. Do NOT redraw or shift unmentioned parts.',
