@@ -3506,196 +3506,421 @@ function applyExistingAiMotion() {
   startAnimPreview();
   showToast('生成済みのAIモーション（4コマ）を適用しました');
 }
-async function splitSpriteSheet2x2(sheetImg) {
-  const halfW = Math.floor(sheetImg.width / 2);
-  const halfH = Math.floor(sheetImg.height / 2);
-  const insetX = Math.max(1, Math.round(halfW * 0.015));
-  const insetY = Math.max(1, Math.round(halfH * 0.015));
-  const cropW = Math.max(16, halfW - insetX * 2);
-  const cropH = Math.max(16, halfH - insetY * 2);
-  const coords = [
-    [0, 0],
-    [halfW, 0],
-    [0, halfH],
-    [halfW, halfH]
+function sampleCornerBgColor(img) {
+  const w = img.width, h = img.height;
+  const sc = document.createElement('canvas');
+  sc.width = w; sc.height = h;
+  const sctx = sc.getContext('2d', { willReadFrequently: true });
+  sctx.drawImage(img, 0, 0);
+  const sdata = sctx.getImageData(0, 0, w, h).data;
+  const corners = [
+    [2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]
   ];
+  let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+  for (const [px, py] of corners) {
+    const sx = Math.max(0, Math.min(w - 1, px));
+    const sy = Math.max(0, Math.min(h - 1, py));
+    const si = (sy * w + sx) * 4;
+    if (sdata[si + 3] >= 128) {
+      rSum += sdata[si]; gSum += sdata[si + 1]; bSum += sdata[si + 2];
+      cnt++;
+    }
+  }
+  const bgR = cnt ? Math.round(rSum / cnt) : 255;
+  const bgG = cnt ? Math.round(gSum / cnt) : 255;
+  const bgB = cnt ? Math.round(bSum / cnt) : 255;
+  const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
+  const bgCss = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
+  return { bgR, bgG, bgB, isChromaGreen, bgCss, data: sdata };
+}
+
+async function splitSpriteSheet2x2(sheetImg) {
+  const W = sheetImg.width, H = sheetImg.height;
+  let splitX = Math.floor(W / 2);
+  let splitY = Math.floor(H / 2);
+
+  // Auto-detect cleanest background split line within 46%..54% band; safely fall back to W/2, H/2
+  try {
+    if (W >= 64 && H >= 64) {
+      const { bgR, bgG, bgB, data } = sampleCornerBgColor(sheetImg);
+      const xStart = Math.max(16, Math.floor(W * 0.46));
+      const xEnd = Math.min(W - 17, Math.ceil(W * 0.54));
+      const yStart = Math.max(16, Math.floor(H * 0.46));
+      const yEnd = Math.min(H - 17, Math.ceil(H * 0.54));
+
+      const yPad = Math.max(2, Math.floor(H * 0.02));
+      const xPad = Math.max(2, Math.floor(W * 0.02));
+      const stepY = Math.max(1, Math.floor(H / 256));
+      const stepX = Math.max(1, Math.floor(W / 256));
+
+      let bestX = splitX, bestXScore = Infinity;
+      for (let x = xStart; x <= xEnd; x++) {
+        let sum = 0, cnt = 0;
+        for (let y = yPad; y < H - yPad; y += stepY) {
+          const idx = (y * W + x) * 4;
+          if (data[idx + 3] >= 32) {
+            sum += Math.abs(data[idx] - bgR) + Math.abs(data[idx + 1] - bgG) + Math.abs(data[idx + 2] - bgB);
+          }
+          cnt++;
+        }
+        const score = (cnt > 0 ? sum / cnt : Infinity) + Math.abs(x - W * 0.5) * 0.05;
+        if (score < bestXScore) {
+          bestXScore = score;
+          bestX = x;
+        }
+      }
+
+      let bestY = splitY, bestYScore = Infinity;
+      for (let y = yStart; y <= yEnd; y++) {
+        let sum = 0, cnt = 0;
+        const rowOff = y * W;
+        for (let x = xPad; x < W - xPad; x += stepX) {
+          const idx = (rowOff + x) * 4;
+          if (data[idx + 3] >= 32) {
+            sum += Math.abs(data[idx] - bgR) + Math.abs(data[idx + 1] - bgG) + Math.abs(data[idx + 2] - bgB);
+          }
+          cnt++;
+        }
+        const score = (cnt > 0 ? sum / cnt : Infinity) + Math.abs(y - H * 0.5) * 0.05;
+        if (score < bestYScore) {
+          bestYScore = score;
+          bestY = y;
+        }
+      }
+
+      if (bestX > 16 && bestX < W - 16) splitX = bestX;
+      if (bestY > 16 && bestY < H - 16) splitY = bestY;
+    }
+  } catch (e) {
+    splitX = Math.floor(W / 2);
+    splitY = Math.floor(H / 2);
+  }
+
+  // Minimal inset (2-3px) along the interior divider only to avoid seam artifacts without clipping subject edges
+  const inset = Math.min(3, Math.max(2, Math.round(Math.min(W, H) * 0.003)));
+  const rects = [
+    { x: 0,              y: 0,              w: Math.max(16, splitX - inset),     h: Math.max(16, splitY - inset) },
+    { x: splitX + inset, y: 0,              w: Math.max(16, W - splitX - inset), h: Math.max(16, splitY - inset) },
+    { x: 0,              y: splitY + inset, w: Math.max(16, splitX - inset),     h: Math.max(16, H - splitY - inset) },
+    { x: splitX + inset, y: splitY + inset, w: Math.max(16, W - splitX - inset), h: Math.max(16, H - splitY - inset) }
+  ];
+
   const frames = [];
-  for (const [ox, oy] of coords) {
+  for (const r of rects) {
     const fc = document.createElement('canvas');
-    fc.width = cropW;
-    fc.height = cropH;
+    fc.width = r.w;
+    fc.height = r.h;
     const fctx = fc.getContext('2d');
-    fctx.drawImage(sheetImg, ox + insetX, oy + insetY, cropW, cropH, 0, 0, cropW, cropH);
+    fctx.drawImage(sheetImg, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
     frames.push(await loadImage(fc.toDataURL('image/png')));
   }
   return frames;
 }
-function detectFrameSubjectBBox(img) {
-  const S = 512;
+
+function normalizeAiMotionFrame(img, S = 512) {
+  const { bgCss } = sampleCornerBgColor(img);
   const c = document.createElement('canvas');
   c.width = S; c.height = S;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = bgCss;
+  ctx.fillRect(0, 0, S, S);
+
+  const fit = Math.min(S / img.width, S / img.height);
+  const dw = Math.round(img.width * fit);
+  const dh = Math.round(img.height * fit);
+  const dx = Math.round((S - dw) / 2);
+  const dy = Math.round((S - dh) / 2);
+  ctx.drawImage(img, dx, dy, dw, dh);
+  return { canvas: c, bgCss, rect: { dx, dy, dw, dh } };
+}
+
+function smoothFeatureBuffer(src, size) {
+  const dst = new Float32Array(size * size);
+  for (let y = 1; y < size - 1; y++) {
+    const r = y * size;
+    for (let x = 1; x < size - 1; x++) {
+      const i = r + x;
+      dst[i] = (
+        src[i - size - 1] + 2 * src[i - size] + src[i - size + 1] +
+        2 * src[i - 1]    + 4 * src[i]        + 2 * src[i + 1] +
+        src[i + size - 1] + 2 * src[i + size] + src[i + size + 1]
+      ) * 0.0625;
+    }
+  }
+  return dst;
+}
+
+function buildFeatureMap(srcCanvas, size, smoothPasses = 0) {
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  const fit = Math.min(S / img.width, S / img.height);
-  const dw = Math.round(img.width * fit), dh = Math.round(img.height * fit);
-  const dx = Math.round((S - dw) / 2), dy = Math.round((S - dh) / 2);
+  ctx.drawImage(srcCanvas, 0, 0, size, size);
 
-  // Sample corner background color from source image
-  const sc = document.createElement('canvas');
-  sc.width = img.width; sc.height = img.height;
-  const sctx = sc.getContext('2d', { willReadFrequently: true });
-  sctx.drawImage(img, 0, 0);
-  const sdata = sctx.getImageData(0, 0, img.width, img.height).data;
-  let bgR = 255, bgG = 255, bgB = 255;
-  const corners = [
-    [2, 2], [img.width - 3, 2], [2, img.height - 3], [img.width - 3, img.height - 3]
-  ];
-  for (const [px, py] of corners) {
-    const sx = Math.max(0, Math.min(img.width - 1, px));
-    const sy = Math.max(0, Math.min(img.height - 1, py));
-    const si = (sy * img.width + sx) * 4;
-    if (sdata[si + 3] >= 128) {
-      bgR = sdata[si]; bgG = sdata[si + 1]; bgB = sdata[si + 2];
-      break;
-    }
-  }
-  const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
-  const bgCss = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
+  const d = ctx.getImageData(0, 0, size, size).data;
+  const total = size * size;
+  let L = new Float32Array(total);
+  let E = new Float32Array(total);
 
-  ctx.fillStyle = bgCss;
-  ctx.fillRect(0, 0, S, S);
-  ctx.drawImage(img, dx, dy, dw, dh);
+  for (let i = 0; i < total; i++) {
+    const p = i * 4;
+    L[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+  }
 
-  const d = ctx.getImageData(0, 0, S, S).data;
-  const visited = new Uint8Array(S * S);
-  const isBg = new Uint8Array(S * S);
-  const queue = new Int32Array(S * S);
-  let head = 0, tail = 0;
-  for (let x = 0; x < S; x++) {
-    queue[tail++] = x; visited[x] = 1;
-    const b = (S - 1) * S + x; queue[tail++] = b; visited[b] = 1;
-  }
-  for (let y = 1; y < S - 1; y++) {
-    const l = y * S; queue[tail++] = l; visited[l] = 1;
-    const r = y * S + (S - 1); queue[tail++] = r; visited[r] = 1;
-  }
-  const tol = parseInt(document.getElementById('bgTolerance')?.value || '38', 10) || 38;
-  const tolSq = (tol * 1.75) * (tol * 1.75);
-  while (head < tail) {
-    const p = queue[head++];
-    const pi = p * 4;
-    const dr = d[pi] - bgR, dg = d[pi + 1] - bgG, db = d[pi + 2] - bgB;
-    let match = (dr * dr + dg * dg + db * db <= tolSq);
-    if (!match && !isChromaGreen) {
-      const drW = d[pi] - 255, dgW = d[pi + 1] - 255, dbW = d[pi + 2] - 255;
-      match = (drW * drW + dgW * dgW + dbW * dbW <= tolSq);
-    }
-    if (match) {
-      isBg[p] = 1;
-      const x = p % S, y = (p - x) / S;
-      if (x > 0) { const n = p - 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
-      if (x < S - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
-      if (y > 0) { const n = p - S; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
-      if (y < S - 1) { const n = p + S; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+  for (let y = 1; y < size - 1; y++) {
+    const row = y * size;
+    const prevRow = row - size;
+    const nextRow = row + size;
+    for (let x = 1; x < size - 1; x++) {
+      const tl = L[prevRow + x - 1], tc = L[prevRow + x], tr = L[prevRow + x + 1];
+      const ml = L[row + x - 1],                          mr = L[row + x + 1];
+      const bl = L[nextRow + x - 1], bc = L[nextRow + x], br = L[nextRow + x + 1];
+      const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+      const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+      const mag = (Math.abs(gx) + Math.abs(gy)) * 0.25;
+      E[row + x] = mag > 255 ? 255 : mag;
     }
   }
 
-  let minX = S, maxX = -1, minY = S, maxY = -1;
-  let sumX = 0, sumY = 0, count = 0;
-  const xs = new Uint16Array(S * S);
-  const ys = new Uint16Array(S * S);
-  for (let y = 0; y < S; y++) {
-    const row = y * S;
-    for (let x = 0; x < S; x++) {
-      if (!isBg[row + x]) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-        xs[count] = x;
-        ys[count] = y;
-        sumX += x;
-        sumY += y;
-        count++;
+  for (let p = 0; p < smoothPasses; p++) {
+    L = smoothFeatureBuffer(L, size);
+    E = smoothFeatureBuffer(E, size);
+  }
+  return { size, L, E };
+}
+
+function evalAlignmentError(refMap, tgtMap, scale, dx, dy, step = 1) {
+  const size = refMap.size;
+  const L0 = refMap.L, E0 = refMap.E;
+  const L1 = tgtMap.L, E1 = tgtMap.E;
+  const half = size * 0.5;
+  const invScale = 1 / scale;
+  const margin = Math.max(2, Math.floor(size * 0.08));
+  const maxCoord = size - 2.001;
+  const end = size - margin;
+
+  let errSum = 0;
+  let validCount = 0;
+  let totalPoints = 0;
+
+  for (let y = margin; y < end; y += step) {
+    const sy = (y - half - dy) * invScale + half;
+    if (sy < 1 || sy >= maxCoord) {
+      totalPoints += Math.ceil((end - margin) / step);
+      continue;
+    }
+    const y0 = sy | 0;
+    const fy = sy - y0;
+    const fy1 = 1 - fy;
+    const row0 = y * size;
+    const sRow0 = y0 * size;
+    const sRow1 = sRow0 + size;
+
+    for (let x = margin; x < end; x += step) {
+      totalPoints++;
+      const sx = (x - half - dx) * invScale + half;
+      if (sx < 1 || sx >= maxCoord) continue;
+      const x0 = sx | 0;
+      const fx = sx - x0;
+      const fx1 = 1 - fx;
+
+      const w00 = fx1 * fy1;
+      const w10 = fx * fy1;
+      const w01 = fx1 * fy;
+      const w11 = fx * fy;
+
+      const i00 = sRow0 + x0;
+      const i10 = i00 + 1;
+      const i01 = sRow1 + x0;
+      const i11 = i01 + 1;
+
+      const l1 = L1[i00] * w00 + L1[i10] * w10 + L1[i01] * w01 + L1[i11] * w11;
+      const e1 = E1[i00] * w00 + E1[i10] * w10 + E1[i01] * w01 + E1[i11] * w11;
+
+      const idx0 = row0 + x;
+      let dl = L0[idx0] - l1;
+      if (dl < 0) dl = -dl;
+      if (dl > 28) dl = 28;
+
+      let de = E0[idx0] - e1;
+      if (de < 0) de = -de;
+      if (de > 40) de = 40;
+
+      errSum += dl + de * 1.5;
+      validCount++;
+    }
+  }
+
+  if (validCount < totalPoints * 0.6 || validCount === 0) return Infinity;
+  return errSum / validCount;
+}
+
+function registerFrameToRef(ref128, ref256, tgt128, tgt256) {
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // Stage 1A: Coarse search on smoothed 128x128 map (scale 0.86..1.14 step 0.02, dx/dy -18..+18 step 2)
+  // Track the best (dx, dy) per scale so every scale gets a fair 1px refinement before selecting Stage 1 winner
+  const scaleBest = [];
+  for (let si = 0; si <= 14; si++) {
+    const s = Math.round((0.86 + si * 0.02) * 1000) / 1000;
+    let sBestErr = Infinity, sBestDx = 0, sBestDy = 0;
+    for (let dy = -18; dy <= 18; dy += 2) {
+      for (let dx = -18; dx <= 18; dx += 2) {
+        const err = evalAlignmentError(ref128, tgt128, s, dx, dy, 3);
+        if (err < sBestErr) {
+          sBestErr = err;
+          sBestDx = dx;
+          sBestDy = dy;
+        }
+      }
+    }
+    scaleBest.push({ s, dx: sBestDx, dy: sBestDy, err: sBestErr });
+  }
+
+  // Stage 1B: 1px refinement around each scale's coarse optimum on 128x128 to eliminate 2px-grid aliasing
+  let bestScale1 = 1.0, bestDx1 = 0, bestDy1 = 0;
+  let bestErr1 = evalAlignmentError(ref128, tgt128, 1.0, 0, 0, 2);
+  for (const cand of scaleBest) {
+    for (let dy = cand.dy - 2; dy <= cand.dy + 2; dy += 1) {
+      for (let dx = cand.dx - 2; dx <= cand.dx + 2; dx += 1) {
+        const err = evalAlignmentError(ref128, tgt128, cand.s, dx, dy, 2);
+        if (err < bestErr1) {
+          bestErr1 = err;
+          bestScale1 = cand.s;
+          bestDx1 = dx;
+          bestDy1 = dy;
+        }
       }
     }
   }
 
-  const valid = count > 32 && maxX > minX + 8 && maxY > minY + 8;
-  let coreCx = S / 2, coreCy = S / 2, coreW = S, coreH = S;
-  if (valid) {
-    const sortedX = xs.subarray(0, count).sort();
-    const sortedY = ys.subarray(0, count).sort();
-    const idx20 = Math.floor((count - 1) * 0.2);
-    const idx50 = Math.floor((count - 1) * 0.5);
-    const idx80 = Math.floor((count - 1) * 0.8);
-    coreCx = sortedX[idx50];
-    coreCy = sortedY[idx50];
-    coreW = Math.max(1, sortedX[idx80] - sortedX[idx20]);
-    coreH = Math.max(1, sortedY[idx80] - sortedY[idx20]);
+  // Stage 2A: Fine search on 256x256 map around Stage 1 optimum
+  const baseDx2 = bestDx1 * 2;
+  const baseDy2 = bestDy1 * 2;
+  let bestScale2 = clamp(bestScale1, 0.85, 1.15);
+  let bestDx2 = baseDx2;
+  let bestDy2 = baseDy2;
+  let bestErr2 = evalAlignmentError(ref256, tgt256, bestScale2, bestDx2, bestDy2, 3);
+
+  for (let si = -5; si <= 5; si++) {
+    const s = clamp(Math.round((bestScale1 + si * 0.005) * 10000) / 10000, 0.85, 1.15);
+    for (let dy = baseDy2 - 4; dy <= baseDy2 + 4; dy += 1) {
+      for (let dx = baseDx2 - 4; dx <= baseDx2 + 4; dx += 1) {
+        const err = evalAlignmentError(ref256, tgt256, s, dx, dy, 3);
+        if (err < bestErr2) {
+          bestErr2 = err;
+          bestScale2 = s;
+          bestDx2 = dx;
+          bestDy2 = dy;
+        }
+      }
+    }
+  }
+
+  // Stage 2B: Sub-pixel refinement (0.5px translation, 0.0025 scale) at full 256x256 resolution
+  let finalScale = bestScale2;
+  let finalDx2 = bestDx2;
+  let finalDy2 = bestDy2;
+  let finalErr = evalAlignmentError(ref256, tgt256, finalScale, finalDx2, finalDy2, 1);
+
+  for (let si = -1; si <= 1; si++) {
+    const s = clamp(Math.round((bestScale2 + si * 0.0025) * 10000) / 10000, 0.85, 1.15);
+    for (let dyi = -1; dyi <= 1; dyi++) {
+      const dy = bestDy2 + dyi * 0.5;
+      for (let dxi = -1; dxi <= 1; dxi++) {
+        const dx = bestDx2 + dxi * 0.5;
+        const err = evalAlignmentError(ref256, tgt256, s, dx, dy, 1);
+        if (err < finalErr) {
+          finalErr = err;
+          finalScale = s;
+          finalDx2 = dx;
+          finalDy2 = dy;
+        }
+      }
+    }
+  }
+
+  // Safety guard: apply only if strictly better than identity (scale=1.0, dx=0, dy=0)
+  const identityErr = evalAlignmentError(ref256, tgt256, 1.0, 0, 0, 1);
+  if (!(finalErr < identityErr)) {
+    return { scale: 1.0, dx512: 0, dy512: 0 };
   }
   return {
-    canvas: c,
-    bgCss,
-    valid,
-    minX: valid ? minX : 0,
-    maxX: valid ? maxX : S - 1,
-    minY: valid ? minY : 0,
-    maxY: valid ? maxY : S - 1,
-    w: valid ? (maxX - minX + 1) : S,
-    h: valid ? (maxY - minY + 1) : S,
-    cx: valid ? (minX + maxX) / 2 : S / 2,
-    cy: valid ? (minY + maxY) / 2 : S / 2,
-    massCx: valid ? (sumX / count) : S / 2,
-    massCy: valid ? (sumY / count) : S / 2,
-    coreCx,
-    coreCy,
-    coreW,
-    coreH,
-    bottomY: valid ? maxY : S - 1
+    scale: clamp(finalScale, 0.85, 1.15),
+    dx512: finalDx2 * 2,
+    dy512: finalDy2 * 2
   };
 }
 
 async function alignAiMotionFrames(rawFrames) {
   if (!Array.isArray(rawFrames) || rawFrames.length !== 4) return rawFrames;
   const S = 512;
-  const infos = rawFrames.map(img => detectFrameSubjectBBox(img));
-  const ref = infos[0];
-  if (!ref.valid) return rawFrames;
+  const half = S / 2;
 
-  // Core-region percentile (20%-80%) alignment: absorbs subtle AI scale drift [0.92, 1.08] and aligns median coreCx/coreCy
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const refShiftX = Math.round(clamp(S / 2 - ref.coreCx, -96, 96));
-  const refShiftY = Math.round(clamp(S / 2 - ref.coreCy, -96, 96));
-  const targetCx = ref.coreCx + refShiftX;
-  const targetCy = ref.coreCy + refShiftY;
+  // Normalize all 4 frames to 512x512 without relying on background cutout
+  const norms = rawFrames.map(img => normalizeAiMotionFrame(img, S));
+  const ref128 = buildFeatureMap(norms[0].canvas, 128, 1);
+  const ref256 = buildFeatureMap(norms[0].canvas, 256, 0);
+
+  const transforms = [{ scale: 1.0, dx512: 0, dy512: 0 }];
+  for (let i = 1; i < norms.length; i++) {
+    await new Promise(r => setTimeout(r, 0)); // Keep UI responsive between frames
+    const tgt128 = buildFeatureMap(norms[i].canvas, 128, 1);
+    const tgt256 = buildFeatureMap(norms[i].canvas, 256, 0);
+    transforms.push(registerFrameToRef(ref128, ref256, tgt128, tgt256));
+  }
+
+  // Compute common valid inscribed rectangle across all 4 warped frames to eliminate 1-2px edge flicker
+  let commonLeft = 0, commonTop = 0, commonRight = S, commonBottom = S;
+  for (let i = 0; i < norms.length; i++) {
+    const { rect } = norms[i];
+    const { scale, dx512, dy512 } = transforms[i];
+    const xMin = (rect.dx - half) * scale + half + dx512;
+    const xMax = (rect.dx + rect.dw - half) * scale + half + dx512;
+    const yMin = (rect.dy - half) * scale + half + dy512;
+    const yMax = (rect.dy + rect.dh - half) * scale + half + dy512;
+    if (xMin > commonLeft) commonLeft = xMin;
+    if (yMin > commonTop) commonTop = yMin;
+    if (xMax < commonRight) commonRight = xMax;
+    if (yMax < commonBottom) commonBottom = yMax;
+  }
+  const clipL = Math.max(0, Math.ceil(commonLeft) + 1);
+  const clipT = Math.max(0, Math.ceil(commonTop) + 1);
+  const clipR = Math.min(S, Math.floor(commonRight) - 1);
+  const clipB = Math.min(S, Math.floor(commonBottom) - 1);
+  const useCommonClip = (clipR - clipL) >= S * 0.5 && (clipB - clipT) >= S * 0.5;
 
   const aligned = [];
-  for (let i = 0; i < infos.length; i++) {
-    const info = infos[i];
+  for (let i = 0; i < norms.length; i++) {
+    const { canvas, bgCss } = norms[i];
+    const { scale, dx512, dy512 } = transforms[i];
     const out = document.createElement('canvas');
     out.width = S; out.height = S;
     const octx = out.getContext('2d');
     octx.imageSmoothingEnabled = true;
     octx.imageSmoothingQuality = 'high';
-    octx.fillStyle = info.bgCss;
+    octx.fillStyle = bgCss;
     octx.fillRect(0, 0, S, S);
 
-    if (!info.valid) {
-      octx.drawImage(info.canvas, 0, 0);
-    } else if (i === 0) {
-      octx.drawImage(info.canvas, refShiftX, refShiftY);
-    } else {
-      const rawScale = (ref.coreH / Math.max(1, info.coreH)) * 0.6 + (ref.coreW / Math.max(1, info.coreW)) * 0.4;
-      const scale = clamp(rawScale, 0.92, 1.08);
-      octx.save();
-      octx.translate(targetCx, targetCy);
-      octx.scale(scale, scale);
-      octx.translate(-info.coreCx, -info.coreCy);
-      octx.drawImage(info.canvas, 0, 0);
-      octx.restore();
+    octx.save();
+    if (useCommonClip) {
+      octx.beginPath();
+      octx.rect(clipL, clipT, clipR - clipL, clipB - clipT);
+      octx.clip();
     }
+    if (i === 0) {
+      octx.drawImage(canvas, 0, 0);
+    } else {
+      octx.translate(half + dx512, half + dy512);
+      octx.scale(scale, scale);
+      octx.translate(-half, -half);
+      octx.drawImage(canvas, 0, 0);
+    }
+    octx.restore();
+
     aligned.push(await loadImage(out.toDataURL('image/png')));
   }
   return aligned;
@@ -3737,6 +3962,7 @@ async function generateAiMotionFrames() {
     `ANIMATION ACTION: Animate the subject smoothly in a seamless 4-frame loop performing this motion: ${motionDesc}.`,
     "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., blinking eye, winking, waving hand, steam).",
     "ZERO camera zoom, ZERO scale change, ZERO framing shift. The subject's head height and torso width MUST be the exact same pixel size across all 4 quadrants.",
+    'Treat all 4 panels as a locked-camera tripod shot. Copy the exact same head size, shoulder width, and framing across all 4 panels pixel-for-pixel, changing ONLY the moving parts requested in ANIMATION ACTION.',
     'STRICT CONSISTENCY RULES: Keep the exact same subject design, art style, line weight, colors, proportions, scale, and centered position across all 4 quadrants so the animation loops smoothly without jumping.',
     `CRITICAL SPRITE SHEET LAYOUT RULES: The entire image MUST be divided invisibly into 4 exact equal quadrants with ZERO grid lines, ZERO dividing lines, ZERO borders, ZERO frames, ZERO numbers, ZERO labels, and ZERO text. Fill the entire background uniformly with ${bgSpec} with ZERO shadows or gradients.`
   ].join(' ');
@@ -3756,7 +3982,7 @@ async function generateAiMotionFrames() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: prompt }] }],
-        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: 1.0 }
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: 0.4 }
       })
     });
     const data = await resp.json();
