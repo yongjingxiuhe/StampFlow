@@ -2380,7 +2380,6 @@ let appState = {
   aiMotionRawAlignedFrames: [],
   aiMotionStabilizedFrames: [],
   aiMotionLockStatic: true,
-  aiMotionLockHalf: null,
   aiMotionMode: 'direct',
   selectedAiMotionId: 'wave',
   animModalTab: 'simple',
@@ -3348,7 +3347,7 @@ async function applyAiMotionLockState() {
   if (appState.aiMotionRawAlignedFrames.length !== 4) return;
   if (appState.aiMotionLockStatic) {
     if (appState.aiMotionStabilizedFrames.length !== 4) {
-      appState.aiMotionStabilizedFrames = await stabilizeAiMotionFrames(appState.aiMotionRawAlignedFrames, appState.aiMotionLockHalf);
+      appState.aiMotionStabilizedFrames = await stabilizeAiMotionFrames(appState.aiMotionRawAlignedFrames);
     }
     appState.aiMotionFrames = appState.aiMotionStabilizedFrames;
   } else {
@@ -4101,10 +4100,10 @@ function boxBlurFloatMask(src, w, h, radius) {
   return dst;
 }
 
-function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 34, erodeRadius = 1, dilateRadius = 6, featherRadius = 7, lockHalf = null) {
+function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 24, erodeRadius = 1, dilateRadius = 8, featherRadius = 8) {
   const total = w * h;
   const raw = new Uint8Array(total);
-  const borderLock = 5;
+  const borderLock = 4;
   for (let y = 0; y < h; y++) {
     const row = y * w;
     const yInBorder = (y < borderLock || y >= h - borderLock);
@@ -4123,7 +4122,7 @@ function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 34, erodeR
     }
   }
 
-  // Morphological opening: erosion removes thin outline jitter while preserving real moving regions
+  // Morphological opening: 3x3 erosion removes 1-2px noise while preserving fine eyelash/wink lines
   const eroded = erodeBinaryMask1D(raw, w, h, erodeRadius);
 
   // Dilate surviving moving regions and apply 3-pass Gaussian-approx feathering
@@ -4135,11 +4134,7 @@ function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 34, erodeR
   mask = boxBlurFloatMask(mask, w, h, passR);
   mask = boxBlurFloatMask(mask, w, h, passR);
 
-  // Final post-blur enforcement: hard zero on outer 6px border + smooth linear fade over 6px..16px, plus optional one-eye half-face lock
-  const lockLeftEnd = w * 0.46;
-  const lockMid = w * 0.50;
-  const lockRightStart = w * 0.54;
-  const lockFadeSpan = w * 0.04;
+  // Post-blur outer canvas border fade (0..4px = 0, 4..10px = linear fade) without clipping interior features
   for (let y = 0; y < h; y++) {
     const row = y * w;
     const distY = y < h - 1 - y ? y : h - 1 - y;
@@ -4147,32 +4142,57 @@ function buildMotionFeatherMask(baseData, curData, w, h, diffThresh = 34, erodeR
       const i = row + x;
       const distX = x < w - 1 - x ? x : w - 1 - x;
       const distFromEdge = distX < distY ? distX : distY;
-      if (distFromEdge < 6) {
+      if (distFromEdge < 4) {
         mask[i] = 0;
-        continue;
-      }
-      if (distFromEdge < 16) {
-        mask[i] *= Math.min(1, (distFromEdge - 6) / 10);
-      }
-      if (lockHalf === 'left') {
-        if (x <= lockLeftEnd) {
-          mask[i] = 0;
-        } else if (x < lockMid) {
-          mask[i] *= (x - lockLeftEnd) / lockFadeSpan;
-        }
-      } else if (lockHalf === 'right') {
-        if (x >= lockRightStart) {
-          mask[i] = 0;
-        } else if (x > lockMid) {
-          mask[i] *= (lockRightStart - x) / lockFadeSpan;
-        }
+      } else if (distFromEdge < 10) {
+        mask[i] *= Math.min(1, (distFromEdge - 4) / 6);
       }
     }
   }
   return mask;
 }
 
-async function stabilizeAiMotionFrames(alignedFrames, lockHalf = null) {
+function buildBaseExteriorLockMask(baseData, w, h, bgR, bgG, bgB, isChromaGreen, inwardPx = 8) {
+  const total = w * h;
+  const bgMask = new Uint8Array(total);
+  const visited = new Uint8Array(total);
+  const queue = new Int32Array(total);
+  let head = 0, tail = 0;
+  for (let x = 0; x < w; x++) {
+    queue[tail++] = x; visited[x] = 1;
+    const b = (h - 1) * w + x; queue[tail++] = b; visited[b] = 1;
+  }
+  for (let y = 1; y < h - 1; y++) {
+    const l = y * w; queue[tail++] = l; visited[l] = 1;
+    const r = y * w + (w - 1); queue[tail++] = r; visited[r] = 1;
+  }
+  const tolSq = 48 * 48;
+  while (head < tail) {
+    const p = queue[head++];
+    const pi = p * 4;
+    let match = (baseData[pi + 3] < 128);
+    if (!match) {
+      const dr = baseData[pi] - bgR, dg = baseData[pi + 1] - bgG, db = baseData[pi + 2] - bgB;
+      match = (dr * dr + dg * dg + db * db <= tolSq);
+      if (!match && !isChromaGreen) {
+        const drW = baseData[pi] - 255, dgW = baseData[pi + 1] - 255, dbW = baseData[pi + 2] - 255;
+        match = (drW * drW + dgW * dgW + dbW * dbW <= tolSq);
+      }
+    }
+    if (match) {
+      bgMask[p] = 1;
+      const x = p % w, y = (p - x) / w;
+      if (x > 0) { const n = p - 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (x < w - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (y > 0) { const n = p - w; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+      if (y < h - 1) { const n = p + w; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+    }
+  }
+  // Expand exterior background inward by inwardPx (8px) to lock background + outer contour rim 100% to Frame 0
+  return dilateBinaryMask1D(bgMask, w, h, inwardPx);
+}
+
+async function stabilizeAiMotionFrames(alignedFrames) {
   if (!Array.isArray(alignedFrames) || alignedFrames.length < 2) return alignedFrames;
   const S = 512;
 
@@ -4182,6 +4202,9 @@ async function stabilizeAiMotionFrames(alignedFrames, lockHalf = null) {
   bctx.drawImage(alignedFrames[0], 0, 0, S, S);
   const baseImgData = bctx.getImageData(0, 0, S, S);
   const baseData = baseImgData.data;
+
+  const { bgR, bgG, bgB, isChromaGreen } = sampleCornerBgColor(alignedFrames[0]);
+  const outerLock = buildBaseExteriorLockMask(baseData, S, S, bgR, bgG, bgB, isChromaGreen, 8);
 
   const stabilized = [alignedFrames[0]];
   const workCanvas = document.createElement('canvas');
@@ -4194,12 +4217,13 @@ async function stabilizeAiMotionFrames(alignedFrames, lockHalf = null) {
     wctx.drawImage(alignedFrames[i], 0, 0, S, S);
     const curData = wctx.getImageData(0, 0, S, S).data;
 
-    const mask = buildMotionFeatherMask(baseData, curData, S, S, 34, 1, 6, 7, lockHalf);
+    const mask = buildMotionFeatherMask(baseData, curData, S, S, 24, 1, 8, 8);
     const outImgData = wctx.createImageData(S, S);
     const out = outImgData.data;
 
     for (let idx = 0; idx < S * S; idx++) {
-      const m = mask[idx];
+      // Force Frame 0 background and 8px inward outer contour band to 0 (zero contour/background flicker)
+      const m = outerLock[idx] ? 0 : mask[idx];
       const p = idx * 4;
       if (m <= 0.002) {
         // 100% pixel-identical to Frame 0 (zero boiling)
@@ -4284,32 +4308,31 @@ async function generateAiMotionFrames() {
     : 'pure flat solid white (#FFFFFF)';
   const b64 = c.toDataURL('image/png').split(',')[1];
 
-  const winkRules = [];
-  let lockHalf = null;
-  if (/ウインク|ウィンク|wink|片目/i.test(motionDesc)) {
-    winkRules.push('STRICT ONE-EYE WINK RULE: Close ONLY ONE eye smoothly while keeping the OTHER eye WIDE OPEN and completely unchanged across all 4 frames. NEVER close both eyes at the same time.');
-    const wantsRightEye = /右目|向かって右|right\s*eye/i.test(motionDesc);
-    const wantsLeftEye = /左目|向かって左|left\s*eye/i.test(motionDesc);
+  const isWinkRequest = /ウインク|ウィンク|wink|片目/i.test(motionDesc);
+  const wantsRightEye = /右目|向かって右|right\s*eye/i.test(motionDesc);
+  const wantsLeftEye = /左目|向かって左|left\s*eye/i.test(motionDesc);
+  const winkSideRule = [];
+  if (isWinkRequest) {
     if (wantsRightEye && !wantsLeftEye) {
-      lockHalf = 'left';
-      winkRules.push("Specifically close ONLY the eye on the RIGHT side of the image (viewer's right), while keeping the eye on the LEFT side of the image (viewer's left) completely OPEN.");
+      winkSideRule.push("Specifically close ONLY the eye on the RIGHT side of the image (viewer's right), while keeping the eye on the LEFT side of the image (viewer's left) completely OPEN.");
     } else if (wantsLeftEye && !wantsRightEye) {
-      lockHalf = 'right';
-      winkRules.push("Specifically close ONLY the eye on the LEFT side of the image (viewer's left), while keeping the eye on the RIGHT side of the image (viewer's right) completely OPEN.");
+      winkSideRule.push("Specifically close ONLY the eye on the LEFT side of the image (viewer's left), while keeping the eye on the RIGHT side of the image (viewer's right) completely OPEN.");
     }
   }
 
   const prompt = isDirectMode
     ? [
-        `Edit ONLY the requested part of this exact sticker illustration to show the peak moment of this action: ${motionDesc}.`,
-        'CRITICAL SINGLE-IMAGE EDIT RULE: Output a SINGLE image (NOT a 2x2 grid, NOT multiple panels, NOT a sprite sheet). Keep the EXACT same framing, camera zoom, crop, background color, face contour, hair, clothes, pets, accessories, and every unmentioned part 100% IDENTICAL pixel-for-pixel to the attached image. ONLY modify the specific part needed for the action.',
-        ...winkRules,
+        `PRIORITY 1 (ACTION): Clearly and unmistakably edit this illustration to show the peak moment of: ${motionDesc}.`,
+        ...(isWinkRequest ? ['WINK DETAIL: Draw ONE eye COMPLETELY and CLEARLY CLOSED into a cute curved winking line (shut eyelid), while keeping the other eye open. Make the closed winking eye unmistakable.'] : []),
+        ...winkSideRule,
+        'PRIORITY 2 (CONSISTENCY): Output a SINGLE image (NOT a 2x2 grid). Keep the same camera framing, zoom, crop, head position, clothes, and pets as the attached image.',
         `Fill the background uniformly with ${bgSpec} with ZERO shadows, ZERO gradients, ZERO borders, and ZERO text.`
       ].join(' ')
     : [
         'Create a SINGLE square 2x2 animation sprite sheet (4 equal quadrants arranged in 2 rows x 2 columns: top-left = frame 1, top-right = frame 2, bottom-left = frame 3, bottom-right = frame 4) based strictly on the attached sticker illustration.',
         `ANIMATION ACTION: Animate the subject smoothly in a seamless 4-frame loop performing this motion: ${motionDesc}.`,
-        ...winkRules,
+        ...(isWinkRequest ? ['STRICT ONE-EYE WINK RULE: Close ONLY ONE eye smoothly while keeping the OTHER eye WIDE OPEN and completely unchanged across all 4 frames. NEVER close both eyes at the same time.'] : []),
+        ...winkSideRule,
         "STRICT POSITION LOCK: Keep the subject's body silhouette, head position, and anchor point strictly LOCKED at the exact same (x, y) center coordinate in all 4 quadrants. Do NOT shift the character left or right between frames; ONLY animate the specifically requested moving parts (e.g., winking, waving hand, steam).",
         "ZERO camera zoom, ZERO scale change, ZERO framing shift. The subject's head height and torso width MUST be the exact same pixel size across all 4 quadrants.",
         'Treat all 4 panels as a locked-camera tripod shot. Copy the exact same head size, shoulder width, and framing across all 4 panels pixel-for-pixel, changing ONLY the moving parts requested in ANIMATION ACTION.',
@@ -4335,7 +4358,7 @@ async function generateAiMotionFrames() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ inline_data: { mime_type: 'image/png', data: b64 } }, { text: prompt }] }],
-        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: isDirectMode ? 0.35 : 0.4 }
+        generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature: isDirectMode ? 0.6 : 0.4 }
       })
     });
     const data = await resp.json();
@@ -4360,7 +4383,7 @@ async function generateAiMotionFrames() {
       const normBase = await loadImage(normBaseObj.canvas.toDataURL('image/png'));
       const normPeakObj = normalizeAiMotionFrame(returnedImg, 512);
       const alignedPeak = await alignSingleFrameToRef(normBaseObj, normPeakObj, 512);
-      const lockedPair = await stabilizeAiMotionFrames([normBase, alignedPeak], lockHalf);
+      const lockedPair = await stabilizeAiMotionFrames([normBase, alignedPeak]);
       const lockedPeak = lockedPair[1];
 
       const isBlinkOrWink = /ウインク|ウィンク|wink|まばたき|blink/i.test(motionDesc);
@@ -4373,7 +4396,7 @@ async function generateAiMotionFrames() {
     } else {
       const rawFrames = await splitSpriteSheet2x2(returnedImg);
       alignedFrames = await alignAiMotionFrames(rawFrames);
-      stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames, lockHalf);
+      stabilizedFrames = await stabilizeAiMotionFrames(alignedFrames);
     }
 
     appState.genCount += 1;
@@ -4381,7 +4404,6 @@ async function generateAiMotionFrames() {
     saveMeta(); updateStatsUI();
 
     pushStudioHistory();
-    appState.aiMotionLockHalf = lockHalf;
     appState.aiMotionRawAlignedFrames = alignedFrames;
     appState.aiMotionStabilizedFrames = stabilizedFrames;
     appState.aiMotionFrames = appState.aiMotionLockStatic ? stabilizedFrames : alignedFrames;
@@ -4674,7 +4696,6 @@ function captureStudioSnapshot() {
     animSpeed: appState.animSpeed || 'normal',
     animPingPong: !!appState.animPingPong,
     aiMotionLockStatic: !!appState.aiMotionLockStatic,
-    aiMotionLockHalf: appState.aiMotionLockHalf || null,
     aiMotionRawAlignedFrameSrcs: appState.aiMotionRawAlignedFrames.map(img => img.src),
     aiMotionFrameSrcs: appState.aiMotionFrames.map(img => img.src),
     texts: JSON.parse(JSON.stringify(appState.texts)),
@@ -4740,7 +4761,6 @@ async function undoStudio() {
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
 
   appState.aiMotionLockStatic = snap.aiMotionLockStatic !== undefined ? !!snap.aiMotionLockStatic : true;
-  appState.aiMotionLockHalf = snap.aiMotionLockHalf || null;
   appState.aiMotionStabilizedFrames = [];
   if (Array.isArray(snap.aiMotionRawAlignedFrameSrcs) && snap.aiMotionRawAlignedFrameSrcs.length === 4) {
     appState.aiMotionRawAlignedFrames = await Promise.all(snap.aiMotionRawAlignedFrameSrcs.map(s => loadImage(s)));
@@ -6090,11 +6110,14 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   const compositeBg = document.getElementById('compositeBgToggle').checked && appState.studioBgMode !== 'transparent';
 
   const isAiMotionFrame = !!(animPhase && animPhase.type === 'ai_motion' && appState.aiMotionFrames.length === 4);
+  const aiFrameIndex = isAiMotionFrame ? (animPhase.frameIdx % 4) : 0;
+  const useLockedBaseAlpha = isAiMotionFrame && !!appState.aiMotionLockStatic;
   const frameSourceImg = isAiMotionFrame
-    ? appState.aiMotionFrames[animPhase.frameIdx % 4]
+    ? appState.aiMotionFrames[aiFrameIndex]
     : appState.rawStudioImage;
+  const alphaSourceImg = useLockedBaseAlpha ? appState.aiMotionFrames[0] : frameSourceImg;
 
-  const { origCanvas, octx, rect } = buildTransformedOrigCanvas(frameSourceImg);
+  const { origCanvas, octx, rect } = buildTransformedOrigCanvas(alphaSourceImg);
   const origData = octx.getImageData(0, 0, W, H).data;
 
   // Sample background color from drawn image corners (for chroma green detection)
@@ -6122,7 +6145,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
     wctx.fillStyle = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
     wctx.fillRect(0, 0, W, H);
   }
-  drawTransformedSourceImage(wctx, frameSourceImg, rect);
+  drawTransformedSourceImage(wctx, alphaSourceImg, rect);
 
   const imgData = wctx.getImageData(0, 0, W, H), d = imgData.data;
   if (removeBg) {
@@ -6187,6 +6210,26 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   // Apply shape clip (circle / rounded / heart / star) before die-cut outline & shadow
   if (appState.clipShape && appState.clipShape !== 'none') {
     applyShapeClipToCanvas(work, appState.clipShape, outline);
+  }
+
+  // When AI Motion static-lock is ON and rendering Frames 1..3, reuse Frame 0's exact alpha silhouette on Frame i's RGB
+  if (useLockedBaseAlpha && aiFrameIndex !== 0) {
+    const baseAlpha = wctx.getImageData(0, 0, W, H).data;
+    const { octx: fctx } = buildTransformedOrigCanvas(frameSourceImg);
+    const frameImgData = fctx.getImageData(0, 0, W, H);
+    const fd = frameImgData.data;
+    const applyDespill = (removeBg && isChromaGreen && chromaGlobal);
+    for (let i = 0; i < fd.length; i += 4) {
+      const a = baseAlpha[i + 3];
+      fd[i + 3] = a;
+      if (a > 0 && applyDespill) {
+        const maxRB = Math.max(fd[i], fd[i + 2]);
+        if (fd[i + 1] > maxRB + 15) {
+          fd[i + 1] = Math.round(maxRB + (fd[i + 1] - maxRB) * 0.15);
+        }
+      }
+    }
+    wctx.putImageData(frameImgData, 0, 0);
   }
 
   // Compose final frame (with optional animation transform)
