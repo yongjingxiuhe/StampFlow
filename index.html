@@ -476,16 +476,41 @@
   }
   .photo-file-name {
     display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     font-size: 0.72rem;
     font-weight: 600;
     color: var(--secondary);
     background: rgba(6, 182, 212, 0.08);
-    border: 1px solid rgba(6, 182, 212, 0.24);
+    border: 1px solid rgba(6, 182, 212, 0.28);
     border-radius: 6px;
-    padding: 4px 9px;
+    padding: 5px 9px;
     margin: -4px 0 10px;
+    cursor: pointer;
+    transition: 0.15s;
+    min-width: 0;
+  }
+  .photo-file-name:hover {
+    background: rgba(6, 182, 212, 0.16);
+    border-color: var(--secondary);
+  }
+  .photo-file-name-text {
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1;
+  }
+  .photo-file-preview-badge {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #e0f2fe;
+    background: rgba(6, 182, 212, 0.24);
+    border: 1px solid rgba(6, 182, 212, 0.45);
+    border-radius: 4px;
+    padding: 1px 6px;
     white-space: nowrap;
   }
 
@@ -1314,10 +1339,10 @@
             <label class="btn btn-primary btn-sm" for="photoFileInput" style="cursor:pointer; flex:1; min-width:0;">
               ＋ 写真・画像を選択
             </label>
-            <input id="photoFileInput" type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+            <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="display:none;" onchange="handlePhotoUpload(event)">
             <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-sm" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
           </div>
-          <div id="photoFileName" class="photo-file-name"></div>
+          <div id="photoFileName" class="photo-file-name" role="button" tabindex="0" onclick="openOrigPhotoModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOrigPhotoModal();}" title="タップして元写真をプレビュー確認"></div>
 
           <!-- AI Enhance / Convert Box for Uploaded Photos -->
           <div class="photo-ai-box">
@@ -1375,7 +1400,7 @@
             </div>
           </div>
           <div style="font-size:0.71rem; color:var(--text-muted); margin-top:7px;">
-            💡 APIを使わずそのまま加工する場合は、写真を選択後に自動で開く「編集/仕上げ」タブで透過・ワンド・消しゴム・白フチを行ってください。
+            💡 APIを使わずそのまま加工する場合は、写真を選択後に「編集/仕上げ」タブで透過・ワンド・消しゴム・白フチを行ってください。
           </div>
         </div>
       </div>
@@ -1989,6 +2014,21 @@
       <button class="btn btn-outline" onclick="detailAction('to_studio')">スタジオで編集</button>
       <button id="detailDeleteBtn" class="btn btn-danger" style="display:none;" onclick="detailAction('delete')">削除</button>
     </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: ORIGINAL PHOTO PREVIEW ==================== -->
+<div id="origPhotoModal" class="modal-backdrop" onclick="if(event.target===this) closeOrigPhotoModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>元写真プレビュー</h3>
+      <button class="close-btn" onclick="closeOrigPhotoModal()">×</button>
+    </div>
+    <div class="preview-stage bg-checker" style="max-width:100%; margin-bottom:10px;">
+      <img id="origPhotoModalImg" src="" alt="元写真" style="max-width:100%; max-height:100%; object-fit:contain;">
+    </div>
+    <div id="origPhotoModalMeta" class="file-info-badge" style="margin-bottom:10px;"></div>
+    <button type="button" class="btn btn-outline btn-full" onclick="closeOrigPhotoModal()">閉じる</button>
   </div>
 </div>
 
@@ -3182,18 +3222,113 @@ function loadImage(src) {
   });
 }
 
-async function loadAndResizeFile(file, maxDim = 1024) {
-  const objUrl = URL.createObjectURL(file);
+let heic2anyLoadPromise = null;
+function ensureHeic2AnyLoaded() {
+  if (typeof window.heic2any === 'function') return Promise.resolve(window.heic2any);
+  if (heic2anyLoadPromise) return heic2anyLoadPromise;
+  heic2anyLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+    s.async = true;
+    s.onload = () => {
+      if (typeof window.heic2any === 'function') resolve(window.heic2any);
+      else { heic2anyLoadPromise = null; reject(new Error('heic2any の初期化に失敗しました')); }
+    };
+    s.onerror = () => {
+      heic2anyLoadPromise = null;
+      reject(new Error('HEIC変換ライブラリの読み込みに失敗しました（ネットワーク接続を確認してください）'));
+    };
+    document.head.appendChild(s);
+  });
+  return heic2anyLoadPromise;
+}
+
+function readBlobAsDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(new Error('FileReader での読み込みに失敗しました'));
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function decodeAndResizeBlob(blob, maxDim) {
+  const renderSourceToResizedImg = async (src, w, h) => {
+    const scale = (w > maxDim || h > maxDim) ? Math.min(maxDim / w, maxDim / h) : 1;
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * scale));
+    c.height = Math.max(1, Math.round(h * scale));
+    const cctx = c.getContext('2d');
+    cctx.imageSmoothingEnabled = true;
+    cctx.imageSmoothingQuality = 'high';
+    cctx.drawImage(src, 0, 0, c.width, c.height);
+    return await loadImage(c.toDataURL('image/png'));
+  };
+
+  // Stage A: Low-memory high-speed decode via createImageBitmap
+  if (typeof createImageBitmap === 'function') {
+    let bitmap = null;
+    try {
+      bitmap = await createImageBitmap(blob);
+      return await renderSourceToResizedImg(bitmap, bitmap.width, bitmap.height);
+    } catch (e) {
+      // Fall through to ObjectURL / FileReader
+    } finally {
+      if (bitmap && typeof bitmap.close === 'function') {
+        try { bitmap.close(); } catch {}
+      }
+    }
+  }
+
+  // Stage B: ObjectURL -> Image
+  const objUrl = URL.createObjectURL(blob);
   try {
     const raw = await loadImage(objUrl);
-    const scale = (raw.width > maxDim || raw.height > maxDim) ? Math.min(maxDim / raw.width, maxDim / raw.height) : 1;
-    const c = document.createElement('canvas');
-    c.width = Math.round(raw.width * scale); c.height = Math.round(raw.height * scale);
-    const cctx = c.getContext('2d');
-    cctx.imageSmoothingEnabled = true; cctx.imageSmoothingQuality = 'high';
-    cctx.drawImage(raw, 0, 0, c.width, c.height);
-    return await loadImage(c.toDataURL('image/png'));
-  } finally { URL.revokeObjectURL(objUrl); }
+    return await renderSourceToResizedImg(raw, raw.naturalWidth || raw.width, raw.naturalHeight || raw.height);
+  } catch (e) {
+    // Fall through to FileReader
+  } finally {
+    URL.revokeObjectURL(objUrl);
+  }
+
+  // Stage C: FileReader.readAsDataURL -> Image
+  const dataUrl = await readBlobAsDataUrl(blob);
+  const rawFromFr = await loadImage(dataUrl);
+  return await renderSourceToResizedImg(rawFromFr, rawFromFr.naturalWidth || rawFromFr.width, rawFromFr.naturalHeight || rawFromFr.height);
+}
+
+async function loadAndResizeFile(file, maxDim = 1024) {
+  const fname = file?.name || '不明なファイル';
+  const ftype = (file?.type || '').toLowerCase();
+  const fsizeMb = file?.size ? (file.size / (1024 * 1024)).toFixed(2) : '?';
+  const isHeif = /\.hei[cf]$/i.test(fname) || ftype === 'image/heic' || ftype === 'image/heif' || ftype === 'image/heic-sequence' || ftype === 'image/heif-sequence';
+
+  const convertViaHeic2Any = async (targetBlob) => {
+    const heic2anyFn = await ensureHeic2AnyLoaded();
+    const converted = await heic2anyFn({ blob: targetBlob, toType: 'image/jpeg', quality: 0.92 });
+    return Array.isArray(converted) ? converted[0] : converted;
+  };
+
+  try {
+    if (isHeif) {
+      const jpegBlob = await convertViaHeic2Any(file);
+      return await decodeAndResizeBlob(jpegBlob, maxDim);
+    }
+    try {
+      return await decodeAndResizeBlob(file, maxDim);
+    } catch (normalErr) {
+      // Fallback: some phones (e.g. OPPO / Android HEIF) save HEIC/HEIF without standard MIME/extension
+      try {
+        const jpegBlob = await convertViaHeic2Any(file);
+        return await decodeAndResizeBlob(jpegBlob, maxDim);
+      } catch (heicErr) {
+        throw normalErr;
+      }
+    }
+  } catch (err) {
+    const typeDisp = file?.type || '不明';
+    throw new Error(`画像の読み込みに失敗しました（ファイル: ${fname} / 形式: ${typeDisp} / サイズ: ${fsizeMb}MB）。高画素写真やHEIF形式の場合は、スクリーンショットやJPEGに変換してからお試しください。`);
+  }
 }
 
 async function copyStickerBlob(blob, stickerId = null) {
@@ -3560,12 +3695,27 @@ function updatePhotoFileNameUI() {
   const el = document.getElementById('photoFileName');
   if (!el) return;
   if (appState.originalPhotoName) {
-    el.textContent = `読込済: ${appState.originalPhotoName}`;
-    el.style.display = 'block';
+    el.innerHTML = `<span class="photo-file-name-text">読込済: ${escapeHtml(appState.originalPhotoName)}</span><span class="photo-file-preview-badge">👁 確認</span>`;
+    el.style.display = 'flex';
   } else {
-    el.textContent = '';
+    el.innerHTML = '';
     el.style.display = 'none';
   }
+}
+function openOrigPhotoModal() {
+  if (!appState.originalPhotoImage) return showToast('元写真が読み込まれていません');
+  const imgEl = document.getElementById('origPhotoModalImg');
+  const metaEl = document.getElementById('origPhotoModalMeta');
+  if (imgEl) imgEl.src = appState.originalPhotoImage.src;
+  if (metaEl) {
+    const w = appState.originalPhotoImage.naturalWidth || appState.originalPhotoImage.width;
+    const h = appState.originalPhotoImage.naturalHeight || appState.originalPhotoImage.height;
+    metaEl.textContent = `${appState.originalPhotoName || '元写真'}（${w} × ${h}px）`;
+  }
+  document.getElementById('origPhotoModal').classList.add('open');
+}
+function closeOrigPhotoModal() {
+  document.getElementById('origPhotoModal').classList.remove('open');
 }
 function setClipShape(shape) {
   if (!['none', 'circle', 'rounded', 'heart', 'star'].includes(shape)) return;
@@ -5226,6 +5376,8 @@ async function extractPhotoIdentityTraits(b64, subjectKey = 'person') {
   return texts.join('\n').trim();
 }
 
+const NO_STICKER_BORDER_RULE = "NO STICKER BORDER RULE: Do NOT draw any white sticker border, white die-cut outline, white halo, or drop shadow around the subject. The subject's actual edges (hair, skin, clothes, objects) MUST touch the flat solid background color directly, because the app will add optional borders later.";
+
 async function convertPhotoWithAi() {
   if (appState.isAiBusy) return;
   if (!appState.rawStudioImage) return showToast('先に「＋ 写真・画像を選択」から画像を読み込んでください');
@@ -5296,6 +5448,7 @@ async function convertPhotoWithAi() {
       promptSegments.push('SCENERY COMPOSITION RULE: Do NOT erase the sky, ground, or background to plain white. Preserve the full scenic environment as a cohesive square or gently rounded-card sticker illustration.');
     }
     if (userInst) promptSegments.push(`Additional user instruction: ${userInst}.`);
+    if (!isSceneryNoCutout) promptSegments.push(NO_STICKER_BORDER_RULE);
     promptSegments.push(isSceneryNoCutout
       ? 'Keep the scenic composition balanced and appealing. Do NOT add random text unless explicitly requested.'
       : 'Keep the subject centered with clean margin. Do NOT add random text unless explicitly requested.');
@@ -5390,6 +5543,7 @@ async function regeneratePhotoSameTaste() {
     promptSegments.push('SCENERY COMPOSITION RULE: Do NOT erase the sky, ground, or background to plain white. Preserve the full scenic composition.');
   } else {
     promptSegments.push('Keep the subject cleanly centered with generous margin and a clean uniform background (matching the source white or chroma-key green background if present).');
+    promptSegments.push(NO_STICKER_BORDER_RULE);
   }
   promptSegments.push('Do NOT add random text unless explicitly requested.');
 
@@ -5571,8 +5725,7 @@ async function handlePhotoUpload(e) {
     appState.originalPhotoName = file.name;
     updatePhotoFileNameUI();
     await loadImageObjIntoStudio(img, false);
-    switchStudioSource('edit', true);
-    showToast('「編集/仕上げ」タブに読み込みました！');
+    showToast('写真を読み込みました（このままAI変換するか、「編集/仕上げ」タブで加工できます）');
   } catch (err) { alert('読み込みエラー: ' + err.message); }
   finally { loading.classList.remove('active'); e.target.value = ''; }
 }
@@ -5633,6 +5786,7 @@ async function generateAiSticker() {
   if (style) promptParts.push(`Art style: ${style.prompt}.`);
   if (userExtra) promptParts.push(`User instruction: ${userExtra}.`);
   if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject (character, object, food, pet, icon, or miniature scene) with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
+  promptParts.push(NO_STICKER_BORDER_RULE);
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
 
   const parts = [];
@@ -5713,6 +5867,7 @@ async function regenerateSameTasteSticker() {
     promptParts.push('Create a fresh alternate variation with the exact same taste and theme, subtly varying the pose, framing, or facial expression while keeping it unmistakably the same character and style.');
   }
   if (autoSys) promptParts.push('CRITICAL LAYOUT RULES: Single centered subject (character, object, food, pet, icon, or miniature scene) with generous clean margin around all sides. Pure solid flat white (#FFFFFF) background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.');
+  promptParts.push(NO_STICKER_BORDER_RULE);
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
 
   const modelId = appState.selectedModelId;
