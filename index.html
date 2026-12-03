@@ -507,6 +507,87 @@
     display: flex; flex-direction: column; gap: 7px;
     padding-top: 4px; border-top: 1px dashed var(--border);
   }
+  /* Layer Management UI */
+  .layer-add-row {
+    display: flex; align-items: center; gap: 5px; margin-bottom: 8px; flex-wrap: nowrap;
+  }
+  .layer-list {
+    display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;
+  }
+  .layer-row {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 6px 8px; cursor: pointer; transition: 0.14s;
+  }
+  .layer-row:hover { border-color: var(--border-light); }
+  .layer-row.active {
+    border-color: var(--secondary); background: rgba(6, 182, 212, 0.12);
+  }
+  .layer-row.is-hidden { opacity: 0.55; }
+  .layer-thumb {
+    width: 36px; height: 36px; border-radius: 6px; object-fit: contain; flex-shrink: 0;
+    border: 1px solid var(--border);
+    background-image:
+      linear-gradient(45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(-45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b2234 75%),
+      linear-gradient(-45deg, transparent 75%, #1b2234 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    background-color: #131926;
+  }
+  .layer-info { flex: 1; min-width: 0; }
+  .layer-name {
+    font-size: 0.76rem; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .layer-meta {
+    font-size: 0.66rem; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .layer-actions {
+    display: flex; align-items: center; gap: 3px; flex-shrink: 0;
+  }
+  .layer-icon-btn {
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); border-radius: 5px; width: 25px; height: 25px;
+    font-size: 0.72rem; cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center; padding: 0; transition: 0.12s;
+  }
+  .layer-icon-btn:hover:not(:disabled) { border-color: var(--secondary); background: var(--surface-3); }
+  .layer-icon-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+  .layer-icon-btn.is-off { opacity: 0.45; }
+  .layer-icon-btn.danger:hover:not(:disabled) { border-color: var(--danger); color: #f87171; }
+  .segment-4 {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;
+    background: var(--surface); padding: 3px; border-radius: 8px;
+    border: 1px solid var(--border); margin: 4px 0 8px;
+  }
+  .segment-4 button {
+    border: none; background: transparent; padding: 6px 2px; min-width: 0;
+    border-radius: 6px; font-size: 0.68rem; font-weight: 700;
+    color: var(--text-muted); cursor: pointer; transition: 0.14s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .segment-4 button.active { background: var(--primary); color: #fff; }
+  .layer-sticker-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    max-height: 52vh; overflow-y: auto;
+  }
+  .layer-sticker-item {
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 9px; padding: 6px; cursor: pointer; text-align: center;
+    transition: 0.14s;
+  }
+  .layer-sticker-item:hover { border-color: var(--secondary); background: var(--surface-2); }
+  .layer-sticker-item img {
+    width: 100%; aspect-ratio: 1 / 1; object-fit: contain; display: block;
+    border-radius: 6px;
+  }
+  .layer-sticker-item span {
+    display: block; margin-top: 4px; font-size: 0.68rem; font-weight: 700;
+    color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .btn-full { width: 100%; }
 
   /* 2-Column Action Button Grid (Safe for Mobile) */
@@ -1325,7 +1406,6 @@
         <button class="tab-btn" data-tab="fav" onclick="setPaletteTab('fav')">★ お気に入り</button>
         <button class="tab-btn" data-tab="custom" onclick="setPaletteTab('custom')">マイスタンプ <span id="customCountBadge"></span></button>
         <button class="tab-btn" data-tab="free" onclick="setPaletteTab('free')">自由シルエット (12)</button>
-        <button class="tab-btn" data-tab="typo" onclick="setPaletteTab('typo')">吹き出し・文字 (12)</button>
         <button class="tab-btn" data-tab="circle" onclick="setPaletteTab('circle')">丸ゆるキャラ (30)</button>
       </div>
       <div class="filter-right">
@@ -1663,6 +1743,66 @@
 
         <div id="studioFileInfo" class="file-info-badge">出力プレビュー待機中</div>
 
+        <!-- Accordion: Layer Management (Multi-Layer Composition, Default: Closed) -->
+        <div id="accLayers" class="studio-accordion">
+          <button type="button" class="studio-acc-header" onclick="toggleStudioAccordion('layers')">
+            <span class="studio-acc-title">レイヤー管理（複数画像合成）</span>
+            <span class="studio-acc-right">
+              <span id="accSummaryLayers" class="studio-acc-summary">未読込</span>
+              <span id="accArrowLayers" class="studio-acc-arrow">▾</span>
+            </span>
+          </button>
+          <div class="studio-acc-body">
+            <div class="layer-add-row">
+              <label class="btn btn-primary btn-xs" style="cursor:pointer; flex:1;">
+                ＋ 画像を追加
+                <input type="file" id="addLayerFileInput" accept="image/*,.heic,.heif" style="display:none;" onchange="handleAddLayerImageUpload(event)">
+              </label>
+              <button type="button" class="btn btn-secondary btn-xs" style="flex:1;" onclick="openLayerStickerModal()">＋ スタンプから追加</button>
+              <button type="button" id="dupLayerBtn" class="btn btn-outline btn-xs" onclick="duplicateActiveLayer()" disabled>❐ 複製</button>
+            </div>
+
+            <div id="layerList" class="layer-list">
+              <div style="font-size:0.73rem; color:var(--text-muted); padding:6px 2px;">画像またはスタンプを読み込むとレイヤーが表示されます（最大5枚）</div>
+            </div>
+
+            <div id="activeLayerControls" style="border-top:1px solid var(--border); padding-top:8px;">
+              <div class="section-mini-label">
+                <span>選択中レイヤーの合成・フィルター</span>
+                <span id="activeLayerNameBadge" style="color:var(--secondary);">-</span>
+              </div>
+
+              <div class="control-row">
+                <label>不透明度</label>
+                <input type="range" id="layerOpacityRange" min="0" max="100" value="100" onpointerdown="pushStudioHistory()" oninput="onLayerOpacityChange(this.value)">
+                <span class="val-pill" id="layerOpacityVal">100%</span>
+              </div>
+
+              <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted);">合成モード</div>
+              <div id="layerBlendSegment" class="segment-4">
+                <button type="button" data-blend="source-over" class="active" onclick="setActiveLayerBlend('source-over')">通常</button>
+                <button type="button" data-blend="multiply" onclick="setActiveLayerBlend('multiply')">乗算</button>
+                <button type="button" data-blend="screen" onclick="setActiveLayerBlend('screen')">スクリーン</button>
+                <button type="button" data-blend="overlay" onclick="setActiveLayerBlend('overlay')">オーバーレイ</button>
+              </div>
+
+              <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">フィルタープリセット</div>
+              <div id="layerFilterChips" class="chip-list" style="margin-bottom:8px;"></div>
+
+              <div class="control-row">
+                <label>彩度</label>
+                <input type="range" id="imgSaturate" min="0" max="200" value="100" onpointerdown="pushStudioHistory()" oninput="onImgToneChange()">
+                <span class="val-pill" id="imgSaturateVal">100%</span>
+              </div>
+              <div class="control-row" style="margin-bottom:2px;">
+                <label>色相</label>
+                <input type="range" id="imgHueRotate" min="-180" max="180" value="0" onpointerdown="pushStudioHistory()" oninput="onImgToneChange()">
+                <span class="val-pill" id="imgHueRotateVal">0°</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Accordion 2: Shape Clip, Cutout, Outline & Shadow (Default: Closed) -->
         <div id="accCutout" class="studio-accordion">
           <button type="button" class="studio-acc-header" onclick="toggleStudioAccordion('cutout')">
@@ -1689,7 +1829,7 @@
             <div class="toggle-row">
               <span>自動背景透過（外周フラッドフィル）</span>
               <label class="switch">
-                <input type="checkbox" id="bgRemoveToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
+                <input type="checkbox" id="bgRemoveToggle" checked onchange="onActiveLayerCutoutChange(true)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -1697,7 +1837,7 @@
             <div class="toggle-row">
               <span>クロマキー緑を隙間ごと一括透過（デスピル付）</span>
               <label class="switch">
-                <input type="checkbox" id="chromaGlobalToggle" checked onchange="pushStudioHistory(); renderStudioPostProcess()">
+                <input type="checkbox" id="chromaGlobalToggle" checked onchange="onActiveLayerCutoutChange(true)">
                 <span class="slider"></span>
               </label>
             </div>
@@ -1709,13 +1849,13 @@
 
             <div class="control-row">
               <label>透過許容値</label>
-              <input type="range" id="bgTolerance" min="5" max="95" value="38" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('bgToleranceVal', this.value); renderStudioPostProcess()">
+              <input type="range" id="bgTolerance" min="5" max="95" value="38" onpointerdown="pushStudioHistory()" oninput="onActiveLayerCutoutChange(false)">
               <span class="val-pill" id="bgToleranceVal">38</span>
             </div>
 
             <div class="control-row">
               <label>エッジ収縮（フリンジ除去）</label>
-              <input type="range" id="edgeShrink" min="0" max="3" step="1" value="0" onpointerdown="pushStudioHistory()" oninput="updateRangeVal('edgeShrinkVal', this.value + 'px'); renderStudioPostProcess()">
+              <input type="range" id="edgeShrink" min="0" max="3" step="1" value="0" onpointerdown="pushStudioHistory()" oninput="onActiveLayerCutoutChange(false)">
               <span class="val-pill" id="edgeShrinkVal">0px</span>
             </div>
 
@@ -2095,17 +2235,17 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: IRONFLOW-STYLE FONT PICKER (3 TABS / 68 FONTS) ==================== -->
+<!-- ==================== MODAL: IRONFLOW-STYLE FONT PICKER (3 TABS / 125 FONTS) ==================== -->
 <div id="fontModal" class="modal-backdrop" onclick="if(event.target===this) closeFontModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>フォントを選択 (68種)</h3>
+      <h3>フォントを選択 (125種)</h3>
       <button class="close-btn" onclick="closeFontModal()">×</button>
     </div>
     <div class="subtab-bar" style="margin-bottom:12px;">
-      <button id="fontTabJa" class="active" onclick="switchFontModalTab('ja')">日本語 (30)</button>
-      <button id="fontTabZh" onclick="switchFontModalTab('zh')">中文 (14)</button>
-      <button id="fontTabEn" onclick="switchFontModalTab('en')">EN (24)</button>
+      <button id="fontTabJa" class="active" onclick="switchFontModalTab('ja')">日本語 (45)</button>
+      <button id="fontTabZh" onclick="switchFontModalTab('zh')">中文 (20)</button>
+      <button id="fontTabEn" onclick="switchFontModalTab('en')">EN (60)</button>
     </div>
     <div id="fontCardGrid" class="font-card-grid"></div>
   </div>
@@ -2278,6 +2418,21 @@
       <button class="btn btn-outline" onclick="detailAction('to_studio')">スタジオで編集</button>
       <button id="detailDeleteBtn" class="btn btn-danger" style="display:none;" onclick="detailAction('delete')">削除</button>
     </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: ADD STICKER AS LAYER ==================== -->
+<div id="layerStickerModal" class="modal-backdrop" style="z-index: 220;" onclick="if(event.target===this) closeLayerStickerModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>スタンプをレイヤー追加</h3>
+      <button class="close-btn" onclick="closeLayerStickerModal()">×</button>
+    </div>
+    <div class="subtab-bar" style="margin-bottom:10px;">
+      <button type="button" id="layerStickerTabCustom" class="active" onclick="switchLayerStickerTab('custom')">マイスタンプ</button>
+      <button type="button" id="layerStickerTabPreset" onclick="switchLayerStickerTab('preset')">標準スタンプ</button>
+    </div>
+    <div id="layerStickerGrid" class="layer-sticker-grid"></div>
   </div>
 </div>
 
@@ -2589,7 +2744,22 @@ const FONT_OPTIONS = [
   { key: 'kaiseitokumin',     lang: 'ja', name: '極太特明朝',             sample: '了解！！',   css: '800 {s}px "Kaisei Tokumin", serif', family: '"Kaisei Tokumin", serif' },
   { key: 'stick',             lang: 'ja', name: '棒線ゆるポップ',         sample: 'よろしく♪',  css: '400 {s}px "Stick", sans-serif', family: '"Stick", sans-serif' },
   { key: 'chokokutai',        lang: 'ja', name: '彫刻刀インパクト',       sample: '神対応！',   css: '400 {s}px "Chokokutai", cursive', family: '"Chokokutai", cursive' },
-  // Chinese (14)
+  { key: 'notoserifjp',       lang: 'ja', name: '王道極太明朝',           sample: '承知致候',   css: '900 {s}px "Noto Serif JP", serif', family: '"Noto Serif JP", serif' },
+  { key: 'mplus1p',           lang: 'ja', name: 'M PLUS 極太ゴシック',    sample: '了解です！', css: '800 {s}px "M PLUS 1p", sans-serif', family: '"M PLUS 1p", sans-serif' },
+  { key: 'mplus2',            lang: 'ja', name: 'M PLUS 2 モダン太字',    sample: 'お疲れ様',   css: '800 {s}px "M PLUS 2", sans-serif', family: '"M PLUS 2", sans-serif' },
+  { key: 'sawarabigothic',    lang: 'ja', name: 'さわらびゴシック',       sample: 'ありがとう', css: '400 {s}px "Sawarabi Gothic", sans-serif', family: '"Sawarabi Gothic", sans-serif' },
+  { key: 'sawarabimincho',    lang: 'ja', name: 'さわらび明朝',           sample: '感謝します', css: '400 {s}px "Sawarabi Mincho", serif', family: '"Sawarabi Mincho", serif' },
+  { key: 'bizudpgothic',      lang: 'ja', name: 'BIZ UDゴシック',         sample: '確認済！',   css: '700 {s}px "BIZ UDPGothic", sans-serif', family: '"BIZ UDPGothic", sans-serif' },
+  { key: 'bizudpmincho',      lang: 'ja', name: 'BIZ UD明朝',             sample: '承知です',   css: '700 {s}px "BIZ UDPMincho", serif', family: '"BIZ UDPMincho", serif' },
+  { key: 'ibmplexsansjp',     lang: 'ja', name: 'IBM Plex モダン',        sample: 'スマート！', css: '700 {s}px "IBM Plex Sans JP", sans-serif', family: '"IBM Plex Sans JP", sans-serif' },
+  { key: 'yujiboku',          lang: 'ja', name: '雄渾な筆文字（墨）',     sample: '必勝！！',   css: '400 {s}px "Yuji Boku", serif', family: '"Yuji Boku", serif' },
+  { key: 'yujimai',           lang: 'ja', name: '優雅な筆文字（舞）',     sample: '感謝感激',   css: '400 {s}px "Yuji Mai", serif', family: '"Yuji Mai", serif' },
+  { key: 'zenantique',        lang: 'ja', name: 'レトロ昭和アンチック',   sample: 'まじか！',   css: '400 {s}px "Zen Antique", serif', family: '"Zen Antique", serif' },
+  { key: 'zenoldmincho',      lang: 'ja', name: 'クラシック極太明朝',     sample: '恐れ入ります',css: '700 {s}px "Zen Old Mincho", serif', family: '"Zen Old Mincho", serif' },
+  { key: 'hinamincho',        lang: 'ja', name: 'ひな明朝（やわらか）',   sample: 'ありがとう', css: '400 {s}px "Hina Mincho", serif', family: '"Hina Mincho", serif' },
+  { key: 'newtegomin',        lang: 'ja', name: '手書き風てごみん',       sample: 'ほっこり♪',  css: '400 {s}px "New Tegomin", serif', family: '"New Tegomin", serif' },
+  { key: 'tsukimirounded',    lang: 'ja', name: '月見丸ゴシック',         sample: 'おつかれ！', css: '700 {s}px "Tsukimi Rounded", sans-serif', family: '"Tsukimi Rounded", sans-serif' },
+  // Chinese (20)
   { key: 'notosc',        lang: 'zh', name: '思源黑体 (极粗)',       sample: '收到！',   css: '900 {s}px "Noto Sans SC", sans-serif', family: '"Noto Sans SC", sans-serif' },
   { key: 'notoserifsc',   lang: 'zh', name: '思源宋体 (极粗)',       sample: '非常感谢', css: '900 {s}px "Noto Serif SC", serif', family: '"Noto Serif SC", serif' },
   { key: 'kuaile',        lang: 'zh', name: '站酷快乐体',            sample: '太棒啦！', css: '400 {s}px "ZCOOL KuaiLe", sans-serif', family: '"ZCOOL KuaiLe", sans-serif' },
@@ -2604,7 +2774,13 @@ const FONT_OPTIONS = [
   { key: 'lxgwwenkaitc',  lang: 'zh', name: '霞鶩文楷・手書き風楷書',sample: '謝謝你！', css: '700 {s}px "LXGW WenKai TC", cursive', family: '"LXGW WenKai TC", cursive' },
   { key: 'cactusserif',   lang: 'zh', name: 'クラシック明朝',        sample: '收到囉！', css: '400 {s}px "Cactus Classical Serif", serif', family: '"Cactus Classical Serif", serif' },
   { key: 'chocolatesans', lang: 'zh', name: 'クラシック黒体',        sample: '沒問題！', css: '400 {s}px "Chocolate Classical Sans", sans-serif', family: '"Chocolate Classical Sans", sans-serif' },
-  // English (24)
+  { key: 'notosanshk',    lang: 'zh', name: '思源黑体 香港 (极粗)',   sample: '收到晒！', css: '900 {s}px "Noto Sans HK", sans-serif', family: '"Noto Sans HK", sans-serif' },
+  { key: 'lxgwwenkaimono',lang: 'zh', name: '霞鶩文楷 等幅楷書',     sample: '非常感謝', css: '700 {s}px "LXGW WenKai Mono TC", monospace', family: '"LXGW WenKai Mono TC", monospace' },
+  { key: 'iansui',        lang: 'zh', name: '芫荽 (やわらか楷書)',   sample: '辛苦啦！', css: '400 {s}px "Iansui", cursive', family: '"Iansui", cursive' },
+  { key: 'huninn',        lang: 'zh', name: '粉圓体 (ポップ丸文字)', sample: '太棒囉！', css: '400 {s}px "Huninn", sans-serif', family: '"Huninn", sans-serif' },
+  { key: 'lxgwmarker',    lang: 'zh', name: '霞鶩マーカーゴシック',  sample: '加油！！', css: '400 {s}px "LXGW Marker Gothic", sans-serif', family: '"LXGW Marker Gothic", sans-serif' },
+  { key: 'chirongoround', lang: 'zh', name: '昭源丸ゴシック (TC)',   sample: '沒問題！', css: '700 {s}px "Chiron GoRound TC", sans-serif', family: '"Chiron GoRound TC", sans-serif' },
+  // English (60)
   { key: 'impact',       lang: 'en', name: 'Impact (極太)',           sample: 'GOT IT!',    css: '900 {s}px Impact, "Arial Black", sans-serif', family: 'Impact, sans-serif' },
   { key: 'bangers',      lang: 'en', name: 'Bangers (アメコミ)',      sample: 'AWESOME!',   css: '400 {s}px "Bangers", Impact, cursive', family: '"Bangers", cursive' },
   { key: 'fredoka',      lang: 'en', name: 'Fredoka (丸ポップ)',      sample: 'Thanks!',    css: '700 {s}px "Fredoka", sans-serif', family: '"Fredoka", sans-serif' },
@@ -2628,8 +2804,59 @@ const FONT_OPTIONS = [
   { key: 'boogaloo',     lang: 'en', name: 'Boogaloo (コミカル手描)', sample: 'NICE ONE!',  css: '400 {s}px "Boogaloo", cursive', family: '"Boogaloo", cursive' },
   { key: 'audiowide',    lang: 'en', name: 'Audiowide (サイバーSF)',  sample: 'LEVEL UP',   css: '400 {s}px "Audiowide", sans-serif', family: '"Audiowide", sans-serif' },
   { key: 'caveat',       lang: 'en', name: 'Caveat (ナチュラル手書)', sample: 'Thank you!', css: '700 {s}px "Caveat", cursive', family: '"Caveat", cursive' },
-  { key: 'russoone',     lang: 'en', name: 'Russo One (スポーツ極太)',sample: 'GO! GO!',    css: '400 {s}px "Russo One", sans-serif', family: '"Russo One", sans-serif' }
+  { key: 'russoone',     lang: 'en', name: 'Russo One (スポーツ極太)',sample: 'GO! GO!',    css: '400 {s}px "Russo One", sans-serif', family: '"Russo One", sans-serif' },
+  { key: 'abrilfatface', lang: 'en', name: 'Abril Fatface (雑誌風)',  sample: 'CLASSY!',    css: '400 {s}px "Abril Fatface", serif', family: '"Abril Fatface", serif' },
+  { key: 'alfaslabone',  lang: 'en', name: 'Alfa Slab (超極太)',      sample: 'BOOM!!',     css: '400 {s}px "Alfa Slab One", serif', family: '"Alfa Slab One", serif' },
+  { key: 'amaticsc',     lang: 'en', name: 'Amatic SC (細手書き)',    sample: 'HELLO!',     css: '700 {s}px "Amatic SC", cursive', family: '"Amatic SC", cursive' },
+  { key: 'archivoblack', lang: 'en', name: 'Archivo Black (極太)',    sample: 'GOT IT!',    css: '400 {s}px "Archivo Black", sans-serif', family: '"Archivo Black", sans-serif' },
+  { key: 'bungeeshade',  lang: 'en', name: 'Bungee Shade (影立体)',   sample: 'NICE!!',     css: '400 {s}px "Bungee Shade", cursive', family: '"Bungee Shade", cursive' },
+  { key: 'carterone',    lang: 'en', name: 'Carter One (太丸ロゴ)',   sample: 'THANKS!',    css: '400 {s}px "Carter One", cursive', family: '"Carter One", cursive' },
+  { key: 'cinzel',       lang: 'en', name: 'Cinzel (エレガント)',     sample: 'LEGEND',     css: '800 {s}px "Cinzel", serif', family: '"Cinzel", serif' },
+  { key: 'concertone',   lang: 'en', name: 'Concert One (ポップ太)',  sample: 'YES!!',      css: '400 {s}px "Concert One", cursive', family: '"Concert One", cursive' },
+  { key: 'dancingscript',lang: 'en', name: 'Dancing Script (流麗)',   sample: 'Thank you!', css: '700 {s}px "Dancing Script", cursive', family: '"Dancing Script", cursive' },
+  { key: 'fugazone',     lang: 'en', name: 'Fugaz One (疾走斜体)',    sample: 'GO! GO!',    css: '400 {s}px "Fugaz One", cursive', family: '"Fugaz One", cursive' },
+  { key: 'gloria',       lang: 'en', name: 'Gloria (ゆる手書き)',     sample: 'Nice one!',  css: '400 {s}px "Gloria Hallelujah", cursive', family: '"Gloria Hallelujah", cursive' },
+  { key: 'greatvibes',   lang: 'en', name: 'Great Vibes (王道筆記)',  sample: 'Cheers!',    css: '400 {s}px "Great Vibes", cursive', family: '"Great Vibes", cursive' },
+  { key: 'indieflower',  lang: 'en', name: 'Indie Flower (ペン字)',   sample: 'Hello!',     css: '400 {s}px "Indie Flower", cursive', family: '"Indie Flower", cursive' },
+  { key: 'kaushan',      lang: 'en', name: 'Kaushan Script (筆筆記)', sample: 'Awesome!',   css: '400 {s}px "Kaushan Script", cursive', family: '"Kaushan Script", cursive' },
+  { key: 'lilitaone',    lang: 'en', name: 'Lilita One (ぷっくり太)', sample: 'SUPER!',     css: '400 {s}px "Lilita One", cursive', family: '"Lilita One", cursive' },
+  { key: 'modak',        lang: 'en', name: 'Modak (超バルーン)',      sample: 'POP!!',      css: '400 {s}px "Modak", cursive', family: '"Modak", cursive' },
+  { key: 'orbitron',     lang: 'en', name: 'Orbitron (未来SF)',       sample: 'NEXT LVL',   css: '800 {s}px "Orbitron", sans-serif', family: '"Orbitron", sans-serif' },
+  { key: 'oswald',       lang: 'en', name: 'Oswald (スマート縦長)',   sample: 'APPROVED',   css: '700 {s}px "Oswald", sans-serif', family: '"Oswald", sans-serif' },
+  { key: 'passionone',   lang: 'en', name: 'Passion One (力強い)',    sample: 'YEAH!!',     css: '700 {s}px "Passion One", cursive', family: '"Passion One", cursive' },
+  { key: 'patuaone',     lang: 'en', name: 'Patua One (太セリフ)',    sample: 'GREAT!',     css: '400 {s}px "Patua One", serif', family: '"Patua One", serif' },
+  { key: 'playfair',     lang: 'en', name: 'Playfair (高級明朝)',     sample: 'Bravo!',     css: '800 {s}px "Playfair Display", serif', family: '"Playfair Display", serif' },
+  { key: 'poetsenone',   lang: 'en', name: 'Poetsen One (丸ポップ)',  sample: 'COOL!!',     css: '400 {s}px "Poetsen One", sans-serif', family: '"Poetsen One", sans-serif' },
+  { key: 'racingsans',   lang: 'en', name: 'Racing Sans (スピード)',  sample: 'ON MY WAY',  css: '400 {s}px "Racing Sans One", sans-serif', family: '"Racing Sans One", sans-serif' },
+  { key: 'rubikmono',    lang: 'en', name: 'Rubik Mono (極太角)',     sample: 'OK!!',       css: '400 {s}px "Rubik Mono One", monospace', family: '"Rubik Mono One", monospace' },
+  { key: 'sacramento',   lang: 'en', name: 'Sacramento (繊細筆記)',   sample: 'Lovely',     css: '400 {s}px "Sacramento", cursive', family: '"Sacramento", cursive' },
+  { key: 'satisfy',      lang: 'en', name: 'Satisfy (カジュアル筆)',  sample: 'Thanks!',    css: '400 {s}px "Satisfy", cursive', family: '"Satisfy", cursive' },
+  { key: 'shadowslight', lang: 'en', name: 'Shadows Into Light',      sample: 'Got it!',    css: '400 {s}px "Shadows Into Light", cursive', family: '"Shadows Into Light", cursive' },
+  { key: 'sigmar',       lang: 'en', name: 'Sigmar (超太ポップ)',     sample: 'WOW!!',      css: '400 {s}px "Sigmar", cursive', family: '"Sigmar", cursive' },
+  { key: 'silkscreen',   lang: 'en', name: 'Silkscreen (ドット)',     sample: 'GG WP!',     css: '700 {sp}px "Silkscreen", monospace', family: '"Silkscreen", monospace' },
+  { key: 'specialelite', lang: 'en', name: 'Special Elite (タイプ)',  sample: 'SECRET',     css: '400 {s}px "Special Elite", monospace', family: '"Special Elite", monospace' },
+  { key: 'spicyrice',    lang: 'en', name: 'Spicy Rice (陽気レトロ)', sample: 'PARTY!!',    css: '400 {s}px "Spicy Rice", cursive', family: '"Spicy Rice", cursive' },
+  { key: 'staatliches',  lang: 'en', name: 'Staatliches (ポスター)',  sample: 'DONE!!',     css: '400 {s}px "Staatliches", sans-serif', family: '"Staatliches", sans-serif' },
+  { key: 'teko',         lang: 'en', name: 'Teko (縦長太字)',         sample: "LET'S GO",  css: '700 {s}px "Teko", sans-serif', family: '"Teko", sans-serif' },
+  { key: 'ultra',        lang: 'en', name: 'Ultra (極重スラブ)',      sample: 'EPIC!!',     css: '400 {s}px "Ultra", serif', family: '"Ultra", serif' },
+  { key: 'vt323',        lang: 'en', name: 'VT323 (レトロ端末)',      sample: 'LOADING',    css: '400 {s}px "VT323", monospace', family: '"VT323", monospace' },
+  { key: 'yellowtail',   lang: 'en', name: 'Yellowtail (レトロ筆記)', sample: 'Sweet!',     css: '400 {s}px "Yellowtail", cursive', family: '"Yellowtail", cursive' }
 ];
+
+// On-demand Google Fonts stylesheets for the 57 additional fonts (15-18 per chunk)
+const EXTRA_FONT_STYLESHEETS = {
+  ja: [
+    'https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@700&family=BIZ+UDPMincho:wght@700&family=Hina+Mincho&family=IBM+Plex+Sans+JP:wght@700&family=M+PLUS+1p:wght@800&family=M+PLUS+2:wght@800&family=New+Tegomin&family=Noto+Serif+JP:wght@900&family=Sawarabi+Gothic&family=Sawarabi+Mincho&family=Tsukimi+Rounded:wght@700&family=Yuji+Boku&family=Yuji+Mai&family=Zen+Antique&family=Zen+Old+Mincho:wght@700&display=swap'
+  ],
+  zh: [
+    'https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@700&family=Huninn&family=Iansui&family=LXGW+Marker+Gothic&family=LXGW+WenKai+Mono+TC:wght@700&family=Noto+Sans+HK:wght@900&display=swap'
+  ],
+  en: [
+    'https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Amatic+SC:wght@700&family=Archivo+Black&family=Bungee+Shade&family=Carter+One&family=Cinzel:wght@800&family=Concert+One&family=Dancing+Script:wght@700&family=Fugaz+One&family=Gloria+Hallelujah&family=Great+Vibes&family=Indie+Flower&family=Kaushan+Script&family=Lilita+One&family=Modak&family=Orbitron:wght@800&family=Oswald:wght@700&display=swap',
+    'https://fonts.googleapis.com/css2?family=Passion+One:wght@700&family=Patua+One&family=Playfair+Display:wght@800&family=Poetsen+One&family=Racing+Sans+One&family=Rubik+Mono+One&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Sigmar&family=Silkscreen:wght@700&family=Special+Elite&family=Spicy+Rice&family=Staatliches&family=Teko:wght@700&family=Ultra&family=VT323&family=Yellowtail&display=swap'
+  ]
+};
+const loadedExtraFontLangs = new Set();
 
 const FREE_STICKERS = [
   { id: 'f01', series: 'free', pose: 'peek',     char: 'cat',     accent: '#f97316', ja: 'チラッ…',     zh: '偷偷看…',   en: 'Peeking...',  tags: '自由 覗く チラッ 猫' },
@@ -2644,21 +2871,6 @@ const FREE_STICKERS = [
   { id: 'f10', series: 'free', pose: 'sleep_flat',char: 'bunny',  accent: '#6366f1', ja: 'ぐーすか…',   zh: '呼呼大睡',  en: 'Zzz...',      tags: '自由 寝る うさぎ 睡眠' },
   { id: 'f11', series: 'free', pose: 'salute',   char: 'penguin', accent: '#10b981', ja: '了解です！',   zh: '收到！',    en: 'Roger that!', tags: '自由 敬礼 了解 ビジネス ペンギン' },
   { id: 'f12', series: 'free', pose: 'shock_fly',char: 'panda',   accent: '#f59e0b', ja: 'まじで！？',   zh: '真的假的！？', en: 'No way?!',  tags: '自由 驚き びっくり パンダ' }
-];
-
-const TYPO_STICKERS = [
-  { id: 't01', series: 'typo', shape: 'burst',  bg: '#ef4444', fg: '#ffffff', ja: '了解！！',     zh: '收到！！',   en: 'GOT IT!!',    tags: '吹き出し 了解 ビジネス' },
-  { id: 't02', series: 'typo', shape: 'ribbon', bg: '#2563eb', fg: '#ffffff', ja: 'ありがとう！', zh: '非常感谢！', en: 'THANK YOU!',  tags: 'リボン 感謝 お礼' },
-  { id: 't03', series: 'typo', shape: 'stamp',  bg: '#dc2626', fg: '#dc2626', ja: '承認済',       zh: '已批准',     en: 'APPROVED',    tags: 'ハンコ 承認 OK ビジネス' },
-  { id: 't04', series: 'typo', shape: 'cloud',  bg: '#0ea5e9', fg: '#ffffff', ja: 'ちょっと待って',zh: '稍等一下',   en: 'HOLD ON!',    tags: '雲 待つ ビジネス' },
-  { id: 't05', series: 'typo', shape: 'bolt',   bg: '#eab308', fg: '#1e293b', ja: '神対応！！',   zh: '太神了！！', en: 'LEGEND!!',    tags: '稲妻 すごい 最高' },
-  { id: 't06', series: 'typo', shape: 'heart',  bg: '#ec4899', fg: '#ffffff', ja: '感謝♡',       zh: '爱你♡',     en: 'LOVE IT!',    tags: 'ハート 感謝 好き' },
-  { id: 't07', series: 'typo', shape: 'speech', bg: '#10b981', fg: '#ffffff', ja: '問題なし！',   zh: '没问题！',   en: 'NO PROBLEM',  tags: '吹き出し OK 承知' },
-  { id: 't08', series: 'typo', shape: 'burst',  bg: '#f97316', fg: '#ffffff', ja: 'ナイス！！',   zh: '太棒了！！', en: 'NICE ONE!',   tags: '爆発 いいね ナイス' },
-  { id: 't09', series: 'typo', shape: 'ticket', bg: '#8b5cf6', fg: '#ffffff', ja: 'お疲れ様！',   zh: '辛苦啦！',   en: 'GREAT JOB!',  tags: 'チケット お疲れ様 仕事' },
-  { id: 't10', series: 'typo', shape: 'speech', bg: '#334155', fg: '#ffffff', ja: '確認します',   zh: '我确认一下', en: 'CHECKING...', tags: '吹き出し 確認 ビジネス' },
-  { id: 't11', series: 'typo', shape: 'cloud',  bg: '#64748b', fg: '#ffffff', ja: 'すみません…',  zh: '不好意思…',  en: 'SO SORRY...', tags: '雲 謝罪 すみません' },
-  { id: 't12', series: 'typo', shape: 'ribbon', bg: '#f59e0b', fg: '#1e293b', ja: '乾杯🍻',      zh: '干杯🍻',    en: 'CHEERS!🍻',   tags: 'リボン 乾杯 飲み会' }
 ];
 
 const CIRCLE_STICKERS = [
@@ -2694,7 +2906,7 @@ const CIRCLE_STICKERS = [
   { id: 'p30', series: 'circle', char: 'bunny', expr: 'star', prop: 'bigheart', bg: '#f3e5f5', accent: '#ab47bc', ja: '尊い…✨', zh: '太神仙了…', en: 'Precious✨', tags: '推し 感動 キラキラ' }
 ];
 
-const ALL_PRESETS = [...FREE_STICKERS, ...TYPO_STICKERS, ...CIRCLE_STICKERS];
+const ALL_PRESETS = [...FREE_STICKERS, ...CIRCLE_STICKERS];
 
 function createDefaultTexts() {
   return [
@@ -2733,7 +2945,10 @@ let appState = {
   aiBgColor: 'white',
   imgToneOpen: false,
   quickPhrases: [...QUICK_PHRASES],
-  studioAccordions: { bg: false, cutout: false, anim: false, text: false },
+  studioAccordions: { bg: false, layers: false, cutout: false, anim: false, text: false },
+  layers: [],
+  activeLayerId: null,
+  layerStickerTab: 'custom',
   aiStyles: [],
   aiChars: [],
   aiPoses: [],
@@ -2799,6 +3014,404 @@ const brushMaskCanvas = document.createElement('canvas');
 brushMaskCanvas.width = 512;
 brushMaskCanvas.height = 512;
 const brushMaskCtx = brushMaskCanvas.getContext('2d', { willReadFrequently: true });
+
+const MAX_STUDIO_LAYERS = 5;
+const LAYER_BLEND_LABELS = {
+  'source-over': '通常',
+  'multiply': '乗算',
+  'screen': 'スクリーン',
+  'overlay': 'オーバーレイ'
+};
+const LAYER_FILTER_PRESETS = [
+  { id: 'none',   label: 'なし',     css: '' },
+  { id: 'vivid',  label: '鮮やか',   css: 'saturate(145%) contrast(112%)' },
+  { id: 'pastel', label: 'パステル', css: 'brightness(112%) saturate(82%) contrast(90%)' },
+  { id: 'mono',   label: 'モノクロ', css: 'grayscale(100%)' },
+  { id: 'sepia',  label: 'セピア',   css: 'sepia(85%)' },
+  { id: 'warm',   label: '暖色',     css: 'sepia(28%) saturate(120%) hue-rotate(-8deg)' },
+  { id: 'cool',   label: '寒色',     css: 'saturate(110%) hue-rotate(18deg) brightness(103%)' }
+];
+
+function createStudioLayer(img, opts = {}) {
+  const mc = document.createElement('canvas');
+  mc.width = 512;
+  mc.height = 512;
+  const mctx = mc.getContext('2d', { willReadFrequently: true });
+  return {
+    id: opts.id || ('lyr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    name: opts.name || `レイヤー ${appState.layers.length + 1}`,
+    img,
+    visible: opts.visible !== undefined ? !!opts.visible : true,
+    opacity: opts.opacity !== undefined ? opts.opacity : 100,
+    blendMode: opts.blendMode || 'source-over',
+    offsetX: opts.offsetX || 0,
+    offsetY: opts.offsetY || 0,
+    scale: opts.scale !== undefined ? opts.scale : 1.0,
+    flipX: !!opts.flipX,
+    rotation: opts.rotation || 0,
+    brightness: opts.brightness !== undefined ? opts.brightness : 100,
+    contrast: opts.contrast !== undefined ? opts.contrast : 100,
+    saturate: opts.saturate !== undefined ? opts.saturate : 100,
+    hueRotate: opts.hueRotate !== undefined ? opts.hueRotate : 0,
+    filterPreset: opts.filterPreset || 'none',
+    removeBg: opts.removeBg !== undefined ? !!opts.removeBg : true,
+    chromaGlobal: opts.chromaGlobal !== undefined ? !!opts.chromaGlobal : true,
+    bgTolerance: opts.bgTolerance !== undefined ? opts.bgTolerance : 38,
+    edgeShrink: opts.edgeShrink !== undefined ? opts.edgeShrink : 0,
+    maskCanvas: mc,
+    maskCtx: mctx
+  };
+}
+
+function getActiveLayer() {
+  if (!appState.layers.length) return null;
+  let l = appState.layers.find(x => x.id === appState.activeLayerId);
+  if (!l) {
+    l = appState.layers[appState.layers.length - 1];
+    appState.activeLayerId = l.id;
+  }
+  return l;
+}
+
+function getActiveMaskCtx() {
+  const l = getActiveLayer();
+  return l ? l.maskCtx : brushMaskCtx;
+}
+
+function buildLayerCssFilter(layer) {
+  const b = layer.brightness !== undefined ? layer.brightness : 100;
+  const c = layer.contrast !== undefined ? layer.contrast : 100;
+  const s = layer.saturate !== undefined ? layer.saturate : 100;
+  const h = layer.hueRotate !== undefined ? layer.hueRotate : 0;
+  const presetObj = LAYER_FILTER_PRESETS.find(p => p.id === (layer.filterPreset || 'none'));
+  const parts = [`brightness(${b}%)`, `contrast(${c}%)`, `saturate(${s}%)`];
+  if (h !== 0) parts.push(`hue-rotate(${h}deg)`);
+  if (presetObj && presetObj.css) parts.push(presetObj.css);
+  return parts.join(' ');
+}
+
+function syncActiveLayerToAppState() {
+  const l = getActiveLayer();
+  appState.rawStudioImage = l ? l.img : null;
+  if (l) {
+    appState.imgOffsetX = l.offsetX;
+    appState.imgOffsetY = l.offsetY;
+    appState.imgScale = l.scale;
+    appState.imgFlipX = l.flipX;
+    appState.imgRotation = l.rotation;
+    appState.imgBrightness = l.brightness;
+    appState.imgContrast = l.contrast;
+
+    const bgRem = document.getElementById('bgRemoveToggle');
+    if (bgRem) bgRem.checked = !!l.removeBg;
+    const chroma = document.getElementById('chromaGlobalToggle');
+    if (chroma) chroma.checked = !!l.chromaGlobal;
+    const tol = document.getElementById('bgTolerance');
+    if (tol) tol.value = String(l.bgTolerance);
+    updateRangeVal('bgToleranceVal', String(l.bgTolerance));
+    const pTol = document.getElementById('precisionBgTolerance');
+    if (pTol) pTol.value = String(l.bgTolerance);
+    const pTolVal = document.getElementById('precisionBgToleranceVal');
+    if (pTolVal) pTolVal.textContent = String(l.bgTolerance);
+    const sh = document.getElementById('edgeShrink');
+    if (sh) sh.value = String(l.edgeShrink);
+    updateRangeVal('edgeShrinkVal', l.edgeShrink + 'px');
+
+    const op = document.getElementById('layerOpacityRange');
+    if (op) op.value = String(l.opacity);
+    updateRangeVal('layerOpacityVal', l.opacity + '%');
+    document.querySelectorAll('#layerBlendSegment button').forEach(b => {
+      b.classList.toggle('active', b.dataset.blend === (l.blendMode || 'source-over'));
+    });
+    const sat = document.getElementById('imgSaturate');
+    if (sat) sat.value = String(l.saturate);
+    updateRangeVal('imgSaturateVal', l.saturate + '%');
+    const hue = document.getElementById('imgHueRotate');
+    if (hue) hue.value = String(l.hueRotate);
+    updateRangeVal('imgHueRotateVal', l.hueRotate + '°');
+    const nameBadge = document.getElementById('activeLayerNameBadge');
+    if (nameBadge) nameBadge.textContent = l.name;
+  } else {
+    const nameBadge = document.getElementById('activeLayerNameBadge');
+    if (nameBadge) nameBadge.textContent = '-';
+  }
+  syncImgTransformControls();
+  renderLayerFilterChips();
+  renderLayerListUI();
+  updateAccordionSummaries();
+}
+
+function renderLayerFilterChips() {
+  const el = document.getElementById('layerFilterChips');
+  if (!el) return;
+  const l = getActiveLayer();
+  const cur = l ? (l.filterPreset || 'none') : 'none';
+  el.innerHTML = LAYER_FILTER_PRESETS.map(p => `
+    <button type="button" class="chip ${cur === p.id ? 'active' : ''}" onclick="setActiveLayerFilter('${p.id}')">${escapeHtml(p.label)}</button>
+  `).join('');
+}
+
+function renderLayerListUI() {
+  const el = document.getElementById('layerList');
+  const dupBtn = document.getElementById('dupLayerBtn');
+  if (dupBtn) dupBtn.disabled = !appState.layers.length || appState.layers.length >= MAX_STUDIO_LAYERS;
+  if (!el) return;
+  if (!appState.layers.length) {
+    el.innerHTML = `<div style="font-size:0.73rem; color:var(--text-muted); padding:6px 2px;">画像またはスタンプを読み込むとレイヤーが表示されます（最大${MAX_STUDIO_LAYERS}枚）</div>`;
+    return;
+  }
+  const activeId = appState.activeLayerId;
+  const rows = [];
+  for (let i = appState.layers.length - 1; i >= 0; i--) {
+    const l = appState.layers[i];
+    const isAct = l.id === activeId;
+    const isTop = i === appState.layers.length - 1;
+    const isBottom = i === 0;
+    const blendLbl = LAYER_BLEND_LABELS[l.blendMode] || '通常';
+    const filterObj = LAYER_FILTER_PRESETS.find(f => f.id === l.filterPreset);
+    const filterLbl = (filterObj && filterObj.id !== 'none') ? ` / ${filterObj.label}` : '';
+    const meta = `${l.visible ? '' : '非表示 / '}不透明度${l.opacity}% / ${blendLbl}${filterLbl}`;
+    rows.push(`
+      <div class="layer-row ${isAct ? 'active' : ''} ${l.visible ? '' : 'is-hidden'}" onclick="selectStudioLayer('${l.id}')">
+        <img class="layer-thumb" src="${l.img.src}" alt="">
+        <div class="layer-info">
+          <div class="layer-name">${escapeHtml(l.name)}</div>
+          <div class="layer-meta">${escapeHtml(meta)}</div>
+        </div>
+        <div class="layer-actions">
+          <button type="button" class="layer-icon-btn ${l.visible ? '' : 'is-off'}" onclick="toggleLayerVisibility(event, '${l.id}')" title="表示/非表示">👁</button>
+          <button type="button" class="layer-icon-btn" onclick="moveLayerOrder(event, '${l.id}', 1)" ${isTop ? 'disabled' : ''} title="前面へ">▲</button>
+          <button type="button" class="layer-icon-btn" onclick="moveLayerOrder(event, '${l.id}', -1)" ${isBottom ? 'disabled' : ''} title="背面へ">▼</button>
+          <button type="button" class="layer-icon-btn danger" onclick="deleteStudioLayer(event, '${l.id}')" ${appState.layers.length <= 1 ? 'disabled' : ''} title="削除">🗑</button>
+        </div>
+      </div>`);
+  }
+  el.innerHTML = rows.join('');
+}
+
+function selectStudioLayer(id) {
+  if (!appState.layers.some(l => l.id === id)) return;
+  appState.activeLayerId = id;
+  syncActiveLayerToAppState();
+  updateStudioImageDependentButtons();
+}
+
+function toggleLayerVisibility(e, id) {
+  if (e) e.stopPropagation();
+  const l = appState.layers.find(x => x.id === id);
+  if (!l) return;
+  pushStudioHistory();
+  l.visible = !l.visible;
+  renderLayerListUI();
+  renderStudioPostProcess();
+}
+
+function moveLayerOrder(e, id, dir) {
+  if (e) e.stopPropagation();
+  const idx = appState.layers.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const targetIdx = idx + dir;
+  if (targetIdx < 0 || targetIdx >= appState.layers.length) return;
+  pushStudioHistory();
+  const [moved] = appState.layers.splice(idx, 1);
+  appState.layers.splice(targetIdx, 0, moved);
+  renderLayerListUI();
+  renderStudioPostProcess();
+}
+
+function deleteStudioLayer(e, id) {
+  if (e) e.stopPropagation();
+  if (appState.layers.length <= 1) return showToast('最後の1レイヤーは削除できません');
+  const idx = appState.layers.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  pushStudioHistory();
+  const [removed] = appState.layers.splice(idx, 1);
+  if (appState.activeLayerId === id) {
+    const nextIdx = Math.min(idx, appState.layers.length - 1);
+    appState.activeLayerId = appState.layers[nextIdx].id;
+  }
+  syncActiveLayerToAppState();
+  updateStudioImageDependentButtons();
+  renderStudioPostProcess();
+  showToast(`「${removed.name}」を削除しました`);
+}
+
+function duplicateActiveLayer() {
+  const src = getActiveLayer();
+  if (!src) return showToast('複製するレイヤーがありません');
+  if (appState.layers.length >= MAX_STUDIO_LAYERS) return showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
+  pushStudioHistory();
+  const dup = createStudioLayer(src.img, {
+    name: `${src.name} コピー`,
+    visible: src.visible,
+    opacity: src.opacity,
+    blendMode: src.blendMode,
+    offsetX: src.offsetX + 18,
+    offsetY: src.offsetY + 18,
+    scale: src.scale,
+    flipX: src.flipX,
+    rotation: src.rotation,
+    brightness: src.brightness,
+    contrast: src.contrast,
+    saturate: src.saturate,
+    hueRotate: src.hueRotate,
+    filterPreset: src.filterPreset,
+    removeBg: src.removeBg,
+    chromaGlobal: src.chromaGlobal,
+    bgTolerance: src.bgTolerance,
+    edgeShrink: src.edgeShrink
+  });
+  dup.maskCtx.drawImage(src.maskCanvas, 0, 0);
+  const idx = appState.layers.findIndex(x => x.id === src.id);
+  appState.layers.splice(idx + 1, 0, dup);
+  appState.activeLayerId = dup.id;
+  syncActiveLayerToAppState();
+  renderStudioPostProcess();
+  showToast(`「${dup.name}」を複製しました`);
+}
+
+async function addNewLayerFromImage(img, name, autoBgRemove = false, initialScale = null) {
+  if (appState.layers.length >= MAX_STUDIO_LAYERS) {
+    showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
+    return;
+  }
+  if (appState.animPlaying) stopAnimPreview();
+  pushStudioHistory();
+  const isFirst = appState.layers.length === 0;
+  const sc = initialScale !== null ? initialScale : (isFirst ? 1.0 : 0.78);
+  const layer = createStudioLayer(img, {
+    name: name || `レイヤー ${appState.layers.length + 1}`,
+    scale: sc,
+    removeBg: autoBgRemove
+  });
+  appState.layers.push(layer);
+  appState.activeLayerId = layer.id;
+  document.getElementById('studioEmpty').style.display = 'none';
+  document.getElementById('studioCanvas').style.display = 'block';
+  syncActiveLayerToAppState();
+  updateStudioImageDependentButtons();
+  renderStudioPostProcess();
+  showToast(`「${layer.name}」を追加しました`);
+}
+
+async function handleAddLayerImageUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  if (appState.layers.length >= MAX_STUDIO_LAYERS) {
+    e.target.value = '';
+    return showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
+  }
+  const loading = document.getElementById('studioLoading');
+  loading.classList.add('active');
+  document.getElementById('studioLoadingText').textContent = 'レイヤー画像を読み込んでいます…';
+  try {
+    const img = await loadAndResizeFile(file, 1024);
+    const shortName = (file.name || '').replace(/\.[^.]+$/, '').slice(0, 14) || `レイヤー ${appState.layers.length + 1}`;
+    await addNewLayerFromImage(img, shortName, false);
+  } catch (err) {
+    alert('読み込みエラー: ' + err.message);
+  } finally {
+    loading.classList.remove('active');
+    e.target.value = '';
+  }
+}
+
+function openLayerStickerModal() {
+  if (appState.layers.length >= MAX_STUDIO_LAYERS) {
+    return showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
+  }
+  switchLayerStickerTab(appState.customStickers.length ? 'custom' : 'preset');
+  document.getElementById('layerStickerModal').classList.add('open');
+}
+function closeLayerStickerModal() {
+  document.getElementById('layerStickerModal').classList.remove('open');
+}
+function switchLayerStickerTab(tab) {
+  appState.layerStickerTab = tab === 'preset' ? 'preset' : 'custom';
+  document.getElementById('layerStickerTabCustom').classList.toggle('active', appState.layerStickerTab === 'custom');
+  document.getElementById('layerStickerTabPreset').classList.toggle('active', appState.layerStickerTab === 'preset');
+  renderLayerStickerModalGrid();
+}
+function renderLayerStickerModalGrid() {
+  const grid = document.getElementById('layerStickerGrid');
+  if (!grid) return;
+  if (appState.layerStickerTab === 'custom') {
+    if (!appState.customStickers.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px 8px; font-size:0.76rem; color:var(--text-muted);">マイスタンプがありません。「標準スタンプ」タブから選べます。</div>`;
+      return;
+    }
+    grid.innerHTML = appState.customStickers.map(s => `
+      <div class="layer-sticker-item" onclick="addStickerAsLayer('${escapeAttr(s.id)}', 'custom')">
+        <img src="${s.dataUrl}" alt="">
+        <span>${escapeHtml(s.label || 'マイスタンプ')}</span>
+      </div>`).join('');
+  } else {
+    grid.innerHTML = ALL_PRESETS.map(p => {
+      const url = getPresetDataUrl(p, appState.presetLang);
+      const lbl = p[appState.presetLang];
+      return `
+        <div class="layer-sticker-item" onclick="addStickerAsLayer('${escapeAttr(p.id)}', 'preset')">
+          <img src="${url}" alt="">
+          <span>${escapeHtml(lbl)}</span>
+        </div>`;
+    }).join('');
+  }
+}
+async function addStickerAsLayer(id, type) {
+  const item = findStickerItem(id, type);
+  if (!item) return;
+  closeLayerStickerModal();
+  const img = await loadImage(item.dataUrl);
+  await addNewLayerFromImage(img, (item.label || 'スタンプ').slice(0, 14), false, 0.72);
+}
+
+function onLayerOpacityChange(val) {
+  const l = getActiveLayer();
+  if (!l) return;
+  l.opacity = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+  updateRangeVal('layerOpacityVal', l.opacity + '%');
+  renderLayerListUI();
+  renderStudioPostProcess();
+}
+
+function setActiveLayerBlend(mode) {
+  const l = getActiveLayer();
+  if (!l) return;
+  if (l.blendMode === mode) return;
+  pushStudioHistory();
+  l.blendMode = mode;
+  document.querySelectorAll('#layerBlendSegment button').forEach(b => {
+    b.classList.toggle('active', b.dataset.blend === mode);
+  });
+  renderLayerListUI();
+  renderStudioPostProcess();
+}
+
+function setActiveLayerFilter(presetId) {
+  const l = getActiveLayer();
+  if (!l) return;
+  if (l.filterPreset === presetId) return;
+  pushStudioHistory();
+  l.filterPreset = presetId;
+  renderLayerFilterChips();
+  renderLayerListUI();
+  renderStudioPostProcess();
+}
+
+function onActiveLayerCutoutChange(withHistory) {
+  const l = getActiveLayer();
+  if (withHistory) pushStudioHistory();
+  const tolVal = parseInt(document.getElementById('bgTolerance').value, 10);
+  const shrinkVal = parseInt(document.getElementById('edgeShrink').value, 10) || 0;
+  updateRangeVal('bgToleranceVal', String(tolVal));
+  updateRangeVal('edgeShrinkVal', shrinkVal + 'px');
+  if (l) {
+    l.removeBg = document.getElementById('bgRemoveToggle').checked;
+    l.chromaGlobal = document.getElementById('chromaGlobalToggle').checked;
+    l.bgTolerance = tolVal;
+    l.edgeShrink = shrinkVal;
+  }
+  renderStudioPostProcess();
+}
 
 /* ==========================================================================
    2. PURE-JS MULTI-FRAME TRANSPARENT GIF89a ENCODER (WECHAT COMPATIBLE)
@@ -3086,7 +3699,6 @@ function drawPresetStickerToCanvas(canvas, preset, opts = {}) {
   ctx.clearRect(0, 0, W, H);
   if (opts.whiteBg) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); }
   if (preset.series === 'free') drawFreeFormYuruSticker(ctx, W, H, preset, opts);
-  else if (preset.series === 'typo') drawTypoShapeSticker(ctx, W, H, preset, opts);
   else drawCircleYuruSticker(ctx, W, H, preset, opts);
 }
 
@@ -3208,73 +3820,6 @@ function drawFreeFormYuruSticker(ctx, W, H, preset, opts = {}) {
   actx.restore();
   applyDieCutOutline(ctx, art, 13, true);
   if (text && text.trim()) drawStickerText(ctx, text.trim(), W, H, textPos, textSize, textColor);
-}
-
-function drawTypoShapeSticker(ctx, W, H, preset, opts = {}) {
-  const text = opts.text !== undefined ? opts.text : preset[appState.presetLang];
-  const textColor = opts.textColor || preset.fg, textSize = opts.textSize || 66, shape = preset.shape;
-  const art = document.createElement('canvas'); art.width = W; art.height = H;
-  const actx = art.getContext('2d'), cx = W / 2, cy = H / 2;
-  actx.save(); actx.lineWidth = 10; actx.lineJoin = 'round'; actx.lineCap = 'round'; actx.strokeStyle = '#1e293b';
-  if (shape === 'burst') {
-    actx.beginPath();
-    for (let i = 0; i < 32; i++) {
-      const a = (Math.PI * i) / 16, rx = i % 2 === 0 ? 216 : 158, ry = i % 2 === 0 ? 156 : 108;
-      const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
-      if (i === 0) actx.moveTo(x, y); else actx.lineTo(x, y);
-    }
-    actx.closePath(); actx.fillStyle = preset.bg; actx.fill(); actx.stroke();
-  } else if (shape === 'ribbon') {
-    actx.save(); actx.translate(cx, cy); actx.rotate(-0.07);
-    actx.fillStyle = '#1e293b';
-    actx.beginPath(); actx.moveTo(-175, 22); actx.lineTo(-215, 62); actx.lineTo(-165, 66); actx.lineTo(-140, 32); actx.closePath(); actx.fill();
-    actx.beginPath(); actx.moveTo(175, 22); actx.lineTo(215, 62); actx.lineTo(165, 66); actx.lineTo(140, 32); actx.closePath(); actx.fill();
-    actx.fillStyle = preset.bg; actx.beginPath(); actx.roundRect(-195, -66, 390, 132, 18); actx.fill(); actx.stroke();
-    actx.strokeStyle = 'rgba(255,255,255,0.45)'; actx.lineWidth = 4; actx.setLineDash([10, 8]);
-    actx.beginPath(); actx.roundRect(-180, -52, 360, 104, 12); actx.stroke(); actx.restore();
-  } else if (shape === 'stamp') {
-    actx.save(); actx.translate(cx, cy); actx.rotate(-0.14);
-    actx.fillStyle = '#fff5f5'; actx.strokeStyle = preset.bg; actx.lineWidth = 14;
-    actx.beginPath(); actx.roundRect(-185, -86, 370, 172, 18); actx.fill(); actx.stroke();
-    actx.lineWidth = 5; actx.beginPath(); actx.roundRect(-166, -68, 332, 136, 10); actx.stroke(); actx.restore();
-  } else if (shape === 'cloud') {
-    actx.fillStyle = preset.bg; actx.beginPath();
-    actx.arc(cx - 105, cy + 10, 74, 0, Math.PI * 2); actx.arc(cx - 38, cy - 42, 82, 0, Math.PI * 2);
-    actx.arc(cx + 52, cy - 36, 78, 0, Math.PI * 2); actx.arc(cx + 112, cy + 16, 68, 0, Math.PI * 2);
-    actx.arc(cx + 38, cy + 56, 70, 0, Math.PI * 2); actx.arc(cx - 46, cy + 56, 72, 0, Math.PI * 2); actx.fill();
-    actx.beginPath(); actx.arc(cx - 125, cy + 115, 22, 0, Math.PI * 2); actx.fill();
-    actx.beginPath(); actx.arc(cx - 160, cy + 145, 13, 0, Math.PI * 2); actx.fill();
-  } else if (shape === 'bolt') {
-    actx.save(); actx.translate(cx, cy); actx.transform(1, -0.06, -0.22, 1, 0, 0);
-    actx.fillStyle = preset.bg; actx.beginPath(); actx.roundRect(-185, -74, 370, 148, 16); actx.fill(); actx.stroke(); actx.restore();
-    drawMiniStar(actx, cx - 168, cy - 92, 26, '#38bdf8', '#1e293b'); drawMiniStar(actx, cx + 172, cy + 88, 22, '#f43f5e', '#1e293b');
-  } else if (shape === 'heart') { actx.fillStyle = preset.bg; drawMiniHeart(actx, cx, cy + 12, 195, true); }
-  else if (shape === 'speech') {
-    actx.fillStyle = preset.bg; actx.beginPath(); actx.roundRect(cx - 196, cy - 94, 392, 164, 32); actx.fill(); actx.stroke();
-    actx.beginPath(); actx.moveTo(cx - 88, cy + 66); actx.lineTo(cx - 134, cy + 124); actx.lineTo(cx - 32, cy + 66); actx.closePath(); actx.fill(); actx.stroke();
-    actx.fillRect(cx - 94, cy + 54, 68, 20);
-  } else if (shape === 'ticket') {
-    actx.save(); actx.translate(cx, cy); actx.rotate(0.04);
-    actx.fillStyle = preset.bg; actx.beginPath(); actx.roundRect(-195, -76, 390, 152, 18); actx.fill(); actx.stroke();
-    actx.globalCompositeOperation = 'destination-out';
-    actx.beginPath(); actx.arc(-195, 0, 26, 0, Math.PI * 2); actx.fill();
-    actx.beginPath(); actx.arc(195, 0, 26, 0, Math.PI * 2); actx.fill(); actx.restore();
-  }
-  actx.restore();
-  applyDieCutOutline(ctx, art, 12, true);
-  if (text && text.trim()) {
-    ctx.save();
-    if (shape === 'stamp') { ctx.translate(cx, cy); ctx.rotate(-0.14); ctx.translate(-cx, -cy); }
-    else if (shape === 'ribbon') { ctx.translate(cx, cy); ctx.rotate(-0.07); ctx.translate(-cx, -cy); }
-    else if (shape === 'ticket') { ctx.translate(cx, cy); ctx.rotate(0.04); ctx.translate(-cx, -cy); }
-    let size = textSize;
-    ctx.font = `900 ${size}px -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif`;
-    while (ctx.measureText(text.trim()).width > 325 && size > 26) { size -= 3; ctx.font = `900 ${size}px -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif`; }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const ty = shape === 'speech' ? cy - 10 : cy + 2;
-    if (shape !== 'stamp') { ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)'; ctx.strokeText(text.trim(), cx, ty); }
-    ctx.fillStyle = textColor; ctx.fillText(text.trim(), cx, ty); ctx.restore();
-  }
 }
 
 function drawCircleYuruSticker(ctx, W, H, preset, opts = {}) {
@@ -3805,10 +4350,9 @@ function renderPalette() {
       items.push({ id: s.id, type: 'custom', label: s.label || 'マイスタンプ', group: grp, search: `${s.label || ''} ${s.tags || ''} ${grp}`.toLowerCase(), dataUrl: s.dataUrl, createdAt: s.createdAt || 0, raw: s });
     });
   }
-  if (tab === 'all' || tab === 'fav' || tab === 'free' || tab === 'typo' || tab === 'circle') {
+  if (tab === 'all' || tab === 'fav' || tab === 'free' || tab === 'circle') {
     ALL_PRESETS.forEach((p, idx) => {
       if (tab === 'free' && p.series !== 'free') return;
-      if (tab === 'typo' && p.series !== 'typo') return;
       if (tab === 'circle' && p.series !== 'circle') return;
       items.push({ id: p.id, type: 'preset', label: p[appState.presetLang], search: `${p.ja} ${p.zh} ${p.en} ${p.tags}`.toLowerCase(), dataUrl: getPresetDataUrl(p, appState.presetLang), createdAt: idx, raw: p });
     });
@@ -4100,6 +4644,11 @@ function resetCutoutAndOutline() {
   if (outEl) outEl.value = '10';
   updateRangeVal('outlineWidthVal', '10px');
 
+  const activeL = getActiveLayer();
+  if (activeL) {
+    activeL.bgTolerance = 38;
+    activeL.edgeShrink = 0;
+  }
   appState.outlineColor = '#ffffff';
   updateOutlineColorUI();
   if (appState.rawStudioImage) renderStudioPostProcess();
@@ -5166,7 +5715,21 @@ function applyModalCustomColor() {
 function getActiveTextObj() {
   return appState.texts[appState.activeTextIdx] || appState.texts[0];
 }
+function ensureExtraFontStylesheetsLoaded(lang) {
+  const urls = EXTRA_FONT_STYLESHEETS[lang];
+  if (!urls || loadedExtraFontLangs.has(lang)) return Promise.resolve();
+  loadedExtraFontLangs.add(lang);
+  return Promise.all(urls.map(url => new Promise(resolve => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = url;
+    link.onload = resolve;
+    link.onerror = resolve;
+    document.head.appendChild(link);
+  })));
+}
 async function preloadFontTab(lang) {
+  await ensureExtraFontStylesheetsLoaded(lang);
   if (!document.fonts || typeof document.fonts.load !== 'function') return;
   const activeTxt = getActiveTextObj();
   const userText = (activeTxt.text || '').trim();
@@ -5205,7 +5768,7 @@ function renderFontModalCards() {
   grid.innerHTML = list.map(f => {
     const active = f.key === activeTxt.fontKey;
     const sample = userText ? userText.slice(0, 8) : f.sample;
-    const fsize = f.key === 'pixelen' ? '0.95rem' : '1.3rem';
+    const fsize = (f.key === 'pixelen' || f.key === 'silkscreen') ? '0.95rem' : '1.3rem';
     const safeFamily = f.family.replace(/"/g, "'");
     return `
       <div class="font-card ${active ? 'active' : ''}" onclick="selectStudioFont('${f.key}')">
@@ -5241,9 +5804,9 @@ function openEditModal(e, presetId) {
   const preset = ALL_PRESETS.find(p => p.id === presetId); if (!preset) return;
   appState.editingPreset = preset;
   document.getElementById('editTextInput').value = preset[appState.presetLang];
-  document.getElementById('editTextPos').value = preset.series === 'typo' ? 'center' : 'bottom';
-  document.getElementById('editTextColor').value = preset.series === 'typo' ? preset.fg : (preset.accent || '#1e293b');
-  document.getElementById('editTextSize').value = preset.series === 'typo' ? 66 : 62;
+  document.getElementById('editTextPos').value = 'bottom';
+  document.getElementById('editTextColor').value = preset.accent || '#1e293b';
+  document.getElementById('editTextSize').value = 62;
   populateGroupSelects(); renderEditModalCanvas();
   document.getElementById('editModal').classList.add('open');
 }
@@ -5357,6 +5920,30 @@ function captureStudioSnapshot() {
     originalPhotoSrc: appState.originalPhotoImage ? appState.originalPhotoImage.src : null,
     originalPhotoName: appState.originalPhotoName || '',
     rawImageSrc: appState.rawStudioImage ? appState.rawStudioImage.src : null,
+    activeLayerId: appState.activeLayerId,
+    layers: appState.layers.map(l => ({
+      id: l.id,
+      name: l.name,
+      imgSrc: l.img.src,
+      visible: l.visible,
+      opacity: l.opacity,
+      blendMode: l.blendMode,
+      offsetX: l.offsetX,
+      offsetY: l.offsetY,
+      scale: l.scale,
+      flipX: l.flipX,
+      rotation: l.rotation,
+      brightness: l.brightness,
+      contrast: l.contrast,
+      saturate: l.saturate,
+      hueRotate: l.hueRotate,
+      filterPreset: l.filterPreset,
+      removeBg: l.removeBg,
+      chromaGlobal: l.chromaGlobal,
+      bgTolerance: l.bgTolerance,
+      edgeShrink: l.edgeShrink,
+      maskData: l.maskCtx.getImageData(0, 0, 512, 512)
+    })),
     imgOffsetX: appState.imgOffsetX,
     imgOffsetY: appState.imgOffsetY,
     imgScale: appState.imgScale,
@@ -5413,15 +6000,30 @@ async function undoStudio() {
   appState.originalPhotoName = snap.originalPhotoName || '';
   updatePhotoFileNameUI();
 
-  appState.rawStudioImage = snap.rawImageSrc ? await loadImage(snap.rawImageSrc) : null;
-  appState.imgOffsetX = snap.imgOffsetX;
-  appState.imgOffsetY = snap.imgOffsetY;
-  appState.imgScale = snap.imgScale;
-  appState.imgFlipX = !!snap.imgFlipX;
-  appState.imgRotation = snap.imgRotation || 0;
-  appState.imgBrightness = snap.imgBrightness !== undefined ? snap.imgBrightness : 100;
-  appState.imgContrast = snap.imgContrast !== undefined ? snap.imgContrast : 100;
-  syncImgTransformControls();
+  if (Array.isArray(snap.layers) && snap.layers.length) {
+    const restoredLayers = [];
+    for (const ls of snap.layers) {
+      const lImg = await loadImage(ls.imgSrc);
+      const lObj = createStudioLayer(lImg, ls);
+      if (ls.maskData) lObj.maskCtx.putImageData(ls.maskData, 0, 0);
+      restoredLayers.push(lObj);
+    }
+    appState.layers = restoredLayers;
+    appState.activeLayerId = snap.activeLayerId || restoredLayers[0].id;
+    syncActiveLayerToAppState();
+  } else {
+    appState.layers = [];
+    appState.activeLayerId = null;
+    appState.rawStudioImage = snap.rawImageSrc ? await loadImage(snap.rawImageSrc) : null;
+    appState.imgOffsetX = snap.imgOffsetX;
+    appState.imgOffsetY = snap.imgOffsetY;
+    appState.imgScale = snap.imgScale;
+    appState.imgFlipX = !!snap.imgFlipX;
+    appState.imgRotation = snap.imgRotation || 0;
+    appState.imgBrightness = snap.imgBrightness !== undefined ? snap.imgBrightness : 100;
+    appState.imgContrast = snap.imgContrast !== undefined ? snap.imgContrast : 100;
+    syncActiveLayerToAppState();
+  }
 
   appState.clipShape = snap.clipShape || 'none';
   updateClipShapeUI();
@@ -5433,12 +6035,14 @@ async function undoStudio() {
   applyStageBgClass(snap.studioBgMode);
 
   document.getElementById('compositeBgToggle').checked = snap.compositeBg;
-  document.getElementById('bgRemoveToggle').checked = snap.bgRemove;
-  if (snap.chromaGlobal !== undefined) document.getElementById('chromaGlobalToggle').checked = !!snap.chromaGlobal;
-  document.getElementById('bgTolerance').value = snap.bgTolerance;
-  updateRangeVal('bgToleranceVal', snap.bgTolerance);
-  document.getElementById('edgeShrink').value = snap.edgeShrink || '0';
-  updateRangeVal('edgeShrinkVal', (snap.edgeShrink || '0') + 'px');
+  if (!Array.isArray(snap.layers) || !snap.layers.length) {
+    document.getElementById('bgRemoveToggle').checked = snap.bgRemove;
+    if (snap.chromaGlobal !== undefined) document.getElementById('chromaGlobalToggle').checked = !!snap.chromaGlobal;
+    document.getElementById('bgTolerance').value = snap.bgTolerance;
+    updateRangeVal('bgToleranceVal', snap.bgTolerance);
+    document.getElementById('edgeShrink').value = snap.edgeShrink || '0';
+    updateRangeVal('edgeShrinkVal', (snap.edgeShrink || '0') + 'px');
+  }
   document.getElementById('outlineWidth').value = snap.outlineWidth;
   updateRangeVal('outlineWidthVal', snap.outlineWidth + 'px');
   document.getElementById('shadowToggle').checked = snap.shadowToggle;
@@ -5551,6 +6155,8 @@ function clearStudioImage() {
   appState.originalPhotoImage = null;
   appState.originalPhotoName = '';
   updatePhotoFileNameUI();
+  appState.layers = [];
+  appState.activeLayerId = null;
   appState.rawStudioImage = null;
   appState.aiMotionFrames = [];
   appState.aiMotionRawAlignedFrames = [];
@@ -5568,6 +6174,7 @@ function clearStudioImage() {
   document.getElementById('studioCanvas').style.display = 'none';
   document.getElementById('studioEmpty').style.display = 'block';
   document.getElementById('studioFileInfo').textContent = '出力プレビュー待機中';
+  syncActiveLayerToAppState();
   showToast('画像をクリアしました（「戻す」で復元できます）');
 }
 
@@ -6167,7 +6774,6 @@ async function handlePhotoUpload(e) {
 
 async function loadImageObjIntoStudio(img, autoBgRemove = true) {
   stopAnimPreview();
-  appState.rawStudioImage = img;
   appState.aiMotionFrames = [];
   appState.aiMotionRawAlignedFrames = [];
   appState.aiMotionStabilizedFrames = [];
@@ -6175,14 +6781,20 @@ async function loadImageObjIntoStudio(img, autoBgRemove = true) {
     appState.animType = 'none';
     updateAnimTriggerUI();
   }
-  appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
-  appState.imgFlipX = false; appState.imgRotation = 0;
-  appState.imgBrightness = 100; appState.imgContrast = 100;
-  syncImgTransformControls();
-  document.getElementById('bgRemoveToggle').checked = autoBgRemove;
+  appState.layers = [];
+  const baseLayer = createStudioLayer(img, {
+    name: 'レイヤー 1',
+    removeBg: autoBgRemove,
+    chromaGlobal: true,
+    bgTolerance: 38,
+    edgeShrink: 0
+  });
+  appState.layers.push(baseLayer);
+  appState.activeLayerId = baseLayer.id;
   brushMaskCtx.clearRect(0, 0, 512, 512);
   document.getElementById('studioEmpty').style.display = 'none';
   document.getElementById('studioCanvas').style.display = 'block';
+  syncActiveLayerToAppState();
   updateStudioImageDependentButtons();
   renderStudioPostProcess();
 }
@@ -6509,19 +7121,26 @@ function syncImgTransformControls() {
 }
 
 function onImgScaleChange(val) {
-  appState.imgScale = parseInt(val, 10) / 100;
+  const sc = parseInt(val, 10) / 100;
+  appState.imgScale = sc;
+  const l = getActiveLayer();
+  if (l) l.scale = sc;
   updateRangeVal('imgScaleVal', val + '%');
   renderStudioPostProcess();
 }
 function toggleImgFlip() {
   pushStudioHistory();
   appState.imgFlipX = !appState.imgFlipX;
+  const l = getActiveLayer();
+  if (l) l.flipX = appState.imgFlipX;
   syncImgTransformControls();
   renderStudioPostProcess();
 }
 function rotateImg90() {
   pushStudioHistory();
   appState.imgRotation = (appState.imgRotation + 90) % 360;
+  const l = getActiveLayer();
+  if (l) l.rotation = appState.imgRotation;
   syncImgTransformControls();
   renderStudioPostProcess();
 }
@@ -6538,8 +7157,21 @@ function applyImgTonePanelState() {
 function onImgToneChange() {
   appState.imgBrightness = parseInt(document.getElementById('imgBrightness').value, 10);
   appState.imgContrast = parseInt(document.getElementById('imgContrast').value, 10);
+  const satEl = document.getElementById('imgSaturate');
+  const hueEl = document.getElementById('imgHueRotate');
+  const satVal = satEl ? parseInt(satEl.value, 10) : 100;
+  const hueVal = hueEl ? parseInt(hueEl.value, 10) : 0;
+  const l = getActiveLayer();
+  if (l) {
+    l.brightness = appState.imgBrightness;
+    l.contrast = appState.imgContrast;
+    l.saturate = satVal;
+    l.hueRotate = hueVal;
+  }
   updateRangeVal('imgBrightnessVal', appState.imgBrightness + '%');
   updateRangeVal('imgContrastVal', appState.imgContrast + '%');
+  if (satEl) updateRangeVal('imgSaturateVal', satVal + '%');
+  if (hueEl) updateRangeVal('imgHueRotateVal', hueVal + '°');
   renderStudioPostProcess();
 }
 function centerStudioSubject() {
@@ -6607,7 +7239,7 @@ function centerStudioSubject() {
     }
   }
 
-  const maskData = brushMaskCtx.getImageData(0, 0, W, H).data;
+  const maskData = getActiveMaskCtx().getImageData(0, 0, W, H).data;
   for (let i = 0; i < d.length; i += 4) {
     if (maskData[i + 3] > 20) {
       if (maskData[i] > 128) d[i + 3] = 0;
@@ -6639,6 +7271,11 @@ function centerStudioSubject() {
     appState.imgOffsetX = Math.round(appState.imgOffsetX + (256 - visCx));
     appState.imgOffsetY = Math.round(appState.imgOffsetY + (256 - visCy));
   }
+  const activeL = getActiveLayer();
+  if (activeL) {
+    activeL.offsetX = appState.imgOffsetX;
+    activeL.offsetY = appState.imgOffsetY;
+  }
   renderStudioPostProcess();
   showToast('被写体を中央に揃えました');
 }
@@ -6649,13 +7286,21 @@ function resetImgTransform() {
   appState.imgOffsetX = 0; appState.imgOffsetY = 0; appState.imgScale = 1.0;
   appState.imgFlipX = false; appState.imgRotation = 0;
   appState.imgBrightness = 100; appState.imgContrast = 100;
-  syncImgTransformControls();
+  const activeL = getActiveLayer();
+  if (activeL) {
+    activeL.offsetX = 0; activeL.offsetY = 0; activeL.scale = 1.0;
+    activeL.flipX = false; activeL.rotation = 0;
+    activeL.brightness = 100; activeL.contrast = 100;
+    activeL.saturate = 100; activeL.hueRotate = 0;
+    activeL.filterPreset = 'none';
+  }
+  syncActiveLayerToAppState();
   renderStudioPostProcess();
   showToast('位置・サイズ・色調をリセットしました');
 }
 function clearBrushMask() {
   pushStudioHistory();
-  brushMaskCtx.clearRect(0, 0, 512, 512);
+  getActiveMaskCtx().clearRect(0, 0, 512, 512);
   renderStudioPostProcess(); showToast('透過マスクを消去しました');
 }
 
@@ -6939,7 +7584,8 @@ function applyMagicWandAt(px, py) {
   queue[tail++] = startP;
   visited[startP] = 1;
 
-  const maskImg = brushMaskCtx.getImageData(0, 0, W, H);
+  const activeMaskCtx = getActiveMaskCtx();
+  const maskImg = activeMaskCtx.getImageData(0, 0, W, H);
   const md = maskImg.data;
   let filledCount = 0;
 
@@ -6960,7 +7606,7 @@ function applyMagicWandAt(px, py) {
   }
 
   if (filledCount > 0) {
-    brushMaskCtx.putImageData(maskImg, 0, 0);
+    activeMaskCtx.putImageData(maskImg, 0, 0);
     renderStudioPostProcess();
     showToast('タップ領域を透過しました');
   }
@@ -6984,10 +7630,11 @@ function initCanvasPointerEvents() {
   };
   const paintBrush = (p1, p2) => {
     const size = parseInt(document.getElementById('brushSizeRange').value, 10);
-    brushMaskCtx.save(); brushMaskCtx.lineCap = 'round'; brushMaskCtx.lineJoin = 'round'; brushMaskCtx.lineWidth = size;
-    brushMaskCtx.strokeStyle = appState.canvasTool === 'erase' ? '#ff0000' : '#00ff00';
-    brushMaskCtx.beginPath(); brushMaskCtx.moveTo(p1.x, p1.y); brushMaskCtx.lineTo(p2.x, p2.y); brushMaskCtx.stroke();
-    brushMaskCtx.restore(); renderStudioPostProcess();
+    const mctx = getActiveMaskCtx();
+    mctx.save(); mctx.lineCap = 'round'; mctx.lineJoin = 'round'; mctx.lineWidth = size;
+    mctx.strokeStyle = appState.canvasTool === 'erase' ? '#ff0000' : '#00ff00';
+    mctx.beginPath(); mctx.moveTo(p1.x, p1.y); mctx.lineTo(p2.x, p2.y); mctx.stroke();
+    mctx.restore(); renderStudioPostProcess();
   };
 
   // Lock canvas again when tapping outside #studioPreviewStage
@@ -7063,6 +7710,8 @@ function initCanvasPointerEvents() {
         appState.imgScale = nextScale;
         appState.imgOffsetX += (mid.x - prevPinchMid.x);
         appState.imgOffsetY += (mid.y - prevPinchMid.y);
+        const l = getActiveLayer();
+        if (l) { l.scale = appState.imgScale; l.offsetX = appState.imgOffsetX; l.offsetY = appState.imgOffsetY; }
         const pct = Math.round(nextScale * 100);
         const scaleRange = document.getElementById('imgScaleRange');
         if (scaleRange) scaleRange.value = pct;
@@ -7078,6 +7727,8 @@ function initCanvasPointerEvents() {
     if (appState.canvasTool === 'img_move') {
       appState.imgOffsetX += (pt.x - lastPt.x);
       appState.imgOffsetY += (pt.y - lastPt.y);
+      const l = getActiveLayer();
+      if (l) { l.offsetX = appState.imgOffsetX; l.offsetY = appState.imgOffsetY; }
       renderStudioPostProcess();
     } else if (appState.canvasTool === 'erase' || appState.canvasTool === 'restore') {
       paintBrush(lastPt, pt);
@@ -7251,32 +7902,49 @@ function drawStudioTextItem(ctx, txtObj, textScale = 1) {
   ctx.restore();
 }
 
-function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText = false) {
-  if (!appState.rawStudioImage) return;
-  const isLivePreview = !targetCanvas;
-  const canvas = targetCanvas || document.getElementById('studioCanvas');
-  const ctx = canvas.getContext('2d');
+function getLayerDrawRect(layer, outline, overrideImg = null) {
   const W = 512, H = 512;
-  const removeBg = document.getElementById('bgRemoveToggle').checked;
-  const chromaGlobal = document.getElementById('chromaGlobalToggle') ? document.getElementById('chromaGlobalToggle').checked : true;
-  const tol = parseInt(document.getElementById('bgTolerance').value, 10);
-  const shrinkPx = parseInt(document.getElementById('edgeShrink').value, 10) || 0;
-  const outline = parseInt(document.getElementById('outlineWidth').value, 10);
-  const dropShadow = document.getElementById('shadowToggle').checked;
-  const compositeBg = document.getElementById('compositeBgToggle').checked && appState.studioBgMode !== 'transparent';
+  const pad = Math.max(24, outline + 12);
+  const img = overrideImg || layer.img;
+  const rot90 = ((layer.rotation || 0) % 180) !== 0;
+  const effW = rot90 ? img.height : img.width;
+  const effH = rot90 ? img.width : img.height;
+  const baseScale = Math.min((W - pad * 2) / effW, (H - pad * 2) / effH);
+  const dw = Math.round(img.width * baseScale * (layer.scale || 1.0));
+  const dh = Math.round(img.height * baseScale * (layer.scale || 1.0));
+  const cx = Math.round(W / 2 + (layer.offsetX || 0));
+  const cy = Math.round(H / 2 + (layer.offsetY || 0));
+  const bboxW = rot90 ? dh : dw;
+  const bboxH = rot90 ? dw : dh;
+  const dx = Math.round(cx - bboxW / 2);
+  const dy = Math.round(cy - bboxH / 2);
+  return { cx, cy, dw, dh, dx, dy, bboxW, bboxH };
+}
 
-  const isAiMotionFrame = !!(animPhase && animPhase.type === 'ai_motion' && appState.aiMotionFrames.length === 4);
-  const aiFrameIndex = isAiMotionFrame ? (animPhase.frameIdx % 4) : 0;
-  const useLockedBaseAlpha = isAiMotionFrame && !!appState.aiMotionLockStatic && appState.aiMotionGeneratedMode === 'direct';
-  const frameSourceImg = isAiMotionFrame
-    ? appState.aiMotionFrames[aiFrameIndex]
-    : appState.rawStudioImage;
-  const alphaSourceImg = useLockedBaseAlpha ? appState.aiMotionFrames[0] : frameSourceImg;
+function drawLayerSourceImage(ctx, img, layer, rect) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.filter = buildLayerCssFilter(layer);
+  ctx.translate(rect.cx, rect.cy);
+  if (layer.rotation) ctx.rotate((layer.rotation * Math.PI) / 180);
+  if (layer.flipX) ctx.scale(-1, 1);
+  ctx.drawImage(img, -rect.dw / 2, -rect.dh / 2, rect.dw, rect.dh);
+  ctx.restore();
+}
 
-  const { origCanvas, octx, rect } = buildTransformedOrigCanvas(alphaSourceImg);
+function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlphaFrameImg = null) {
+  const W = 512, H = 512;
+  const alphaSourceImg = lockedAlphaFrameImg || overrideImg || layer.img;
+  const frameSourceImg = overrideImg || layer.img;
+  const rect = getLayerDrawRect(layer, outline, alphaSourceImg);
+
+  const origCanvas = document.createElement('canvas');
+  origCanvas.width = W; origCanvas.height = H;
+  const octx = origCanvas.getContext('2d', { willReadFrequently: true });
+  drawLayerSourceImage(octx, alphaSourceImg, layer, rect);
   const origData = octx.getImageData(0, 0, W, H).data;
 
-  // Sample background color from drawn image corners (for chroma green detection)
   let bgR = 255, bgG = 255, bgB = 255;
   const samplePts = [
     [rect.dx + 2, rect.dy + 2],
@@ -7294,16 +7962,21 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
     }
   }
   const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
+  const removeBg = !!layer.removeBg;
+  const chromaGlobal = !!layer.chromaGlobal;
+  const tol = layer.bgTolerance !== undefined ? layer.bgTolerance : 38;
+  const shrinkPx = layer.edgeShrink || 0;
 
-  const work = document.createElement('canvas'); work.width = W; work.height = H;
-  const wctx = work.getContext('2d', { willReadFrequently: true });
+  const layerCanvas = document.createElement('canvas');
+  layerCanvas.width = W; layerCanvas.height = H;
+  const lctx = layerCanvas.getContext('2d', { willReadFrequently: true });
   if (removeBg) {
-    wctx.fillStyle = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
-    wctx.fillRect(0, 0, W, H);
+    lctx.fillStyle = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
+    lctx.fillRect(0, 0, W, H);
   }
-  drawTransformedSourceImage(wctx, alphaSourceImg, rect);
+  drawLayerSourceImage(lctx, alphaSourceImg, layer, rect);
 
-  const imgData = wctx.getImageData(0, 0, W, H), d = imgData.data;
+  const imgData = lctx.getImageData(0, 0, W, H), d = imgData.data;
   if (removeBg) {
     const visited = new Uint8Array(W * H), queue = new Int32Array(W * H);
     let head = 0, tail = 0;
@@ -7327,7 +8000,6 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
       }
     }
 
-    // Global chroma-green pass for closed interior gaps (between hair, hands, etc.) + green despill
     if (isChromaGreen && chromaGlobal) {
       const globalTolSq = tolSq * 1.35;
       for (let i = 0; i < d.length; i += 4) {
@@ -7340,7 +8012,6 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
             continue;
           }
         }
-        // Green spill suppression (despill) on remaining edge/subject pixels
         const maxRB = Math.max(r, b);
         if (g > maxRB + 15) {
           d[i + 1] = Math.round(maxRB + (g - maxRB) * 0.15);
@@ -7349,8 +8020,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
     }
   }
 
-  // Apply manual brush / magic wand mask
-  const maskData = brushMaskCtx.getImageData(0, 0, W, H).data;
+  const maskData = (layer.maskCtx || brushMaskCtx).getImageData(0, 0, W, H).data;
   for (let i = 0; i < d.length; i += 4) {
     if (maskData[i + 3] > 20) {
       if (maskData[i] > 128) d[i + 3] = 0;
@@ -7358,20 +8028,14 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
     }
   }
 
-  // Apply edge shrink (fringe removal) before die-cut outline
   if (shrinkPx > 0) erodeAlphaChannel(d, W, H, shrinkPx);
+  lctx.putImageData(imgData, 0, 0);
 
-  wctx.putImageData(imgData, 0, 0);
-
-  // Apply shape clip (circle / rounded / heart / star) before die-cut outline & shadow
-  if (appState.clipShape && appState.clipShape !== 'none') {
-    applyShapeClipToCanvas(work, appState.clipShape, outline);
-  }
-
-  // When AI Motion static-lock is ON and rendering Frames 1..3, reuse Frame 0's exact alpha silhouette on Frame i's RGB
-  if (useLockedBaseAlpha && aiFrameIndex !== 0) {
-    const baseAlpha = wctx.getImageData(0, 0, W, H).data;
-    const { octx: fctx } = buildTransformedOrigCanvas(frameSourceImg);
+  if (lockedAlphaFrameImg && frameSourceImg !== lockedAlphaFrameImg) {
+    const baseAlpha = lctx.getImageData(0, 0, W, H).data;
+    const fc = document.createElement('canvas'); fc.width = W; fc.height = H;
+    const fctx = fc.getContext('2d', { willReadFrequently: true });
+    drawLayerSourceImage(fctx, frameSourceImg, layer, rect);
     const frameImgData = fctx.getImageData(0, 0, W, H);
     const fd = frameImgData.data;
     const applyDespill = (removeBg && isChromaGreen && chromaGlobal);
@@ -7385,8 +8049,56 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
         }
       }
     }
-    wctx.putImageData(frameImgData, 0, 0);
+    lctx.putImageData(frameImgData, 0, 0);
   }
+
+  return { canvas: layerCanvas, isChromaGreen, removeBg };
+}
+
+function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText = false) {
+  if (!appState.layers.length && !appState.rawStudioImage) return;
+  const isLivePreview = !targetCanvas;
+  const canvas = targetCanvas || document.getElementById('studioCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 512, H = 512;
+  const outline = parseInt(document.getElementById('outlineWidth').value, 10);
+  const dropShadow = document.getElementById('shadowToggle').checked;
+  const compositeBg = document.getElementById('compositeBgToggle').checked && appState.studioBgMode !== 'transparent';
+
+  const isAiMotionFrame = !!(animPhase && animPhase.type === 'ai_motion' && appState.aiMotionFrames.length === 4);
+  const aiFrameIndex = isAiMotionFrame ? (animPhase.frameIdx % 4) : 0;
+  const useLockedBaseAlpha = isAiMotionFrame && !!appState.aiMotionLockStatic && appState.aiMotionGeneratedMode === 'direct';
+  const activeLayer = getActiveLayer();
+
+  const work = document.createElement('canvas'); work.width = W; work.height = H;
+  const wctx = work.getContext('2d', { willReadFrequently: true });
+
+  let anyChromaGreen = false;
+  let anyRemoveBg = false;
+
+  const layersToDraw = appState.layers.length ? appState.layers : [];
+  for (let i = 0; i < layersToDraw.length; i++) {
+    const layer = layersToDraw[i];
+    if (!layer.visible) continue;
+    const isMotionTarget = isAiMotionFrame && (activeLayer ? layer.id === activeLayer.id : i === 0);
+    const overrideImg = isMotionTarget ? appState.aiMotionFrames[aiFrameIndex] : null;
+    const lockedBaseImg = (isMotionTarget && useLockedBaseAlpha && aiFrameIndex !== 0) ? appState.aiMotionFrames[0] : null;
+    const res = renderSingleLayerToCanvas(layer, outline, overrideImg, lockedBaseImg);
+    if (res.isChromaGreen) anyChromaGreen = true;
+    if (res.removeBg) anyRemoveBg = true;
+    wctx.save();
+    wctx.globalAlpha = Math.max(0, Math.min(1, (layer.opacity !== undefined ? layer.opacity : 100) / 100));
+    wctx.globalCompositeOperation = layer.blendMode || 'source-over';
+    wctx.drawImage(res.canvas, 0, 0);
+    wctx.restore();
+  }
+
+  // Apply shape clip (circle / rounded / heart / star) before die-cut outline & shadow
+  if (appState.clipShape && appState.clipShape !== 'none') {
+    applyShapeClipToCanvas(work, appState.clipShape, outline);
+  }
+  const removeBg = anyRemoveBg;
+  const isChromaGreen = anyChromaGreen;
 
   // Compose final frame (with optional animation transform)
   const anim = getAnimFrameTransform(animPhase);
@@ -7694,6 +8406,8 @@ async function initApp() {
   renderModelList();
   updateStatsUI();
   renderPalette();
+  renderLayerFilterChips();
+  renderLayerListUI();
   applyStudioAccordionState();
   updateAccordionSummaries();
   initCanvasPointerEvents();
@@ -7713,6 +8427,7 @@ function toggleStudioAccordion(key) {
 function applyStudioAccordionState() {
   const map = [
     ['bg',     'accBg',     'accArrowBg'],
+    ['layers', 'accLayers', 'accArrowLayers'],
     ['cutout', 'accCutout', 'accArrowCutout'],
     ['anim',   'accAnim',   'accArrowAnim'],
     ['text',   'accText',   'accArrowText']
@@ -7733,6 +8448,14 @@ function updateAccordionSummaries() {
   const compOn = !!(document.getElementById('compositeBgToggle')?.checked && appState.studioBgMode !== 'transparent');
   const sumBg = document.getElementById('accSummaryBg');
   if (sumBg) sumBg.textContent = compOn ? `${bgLbl}・合成ON` : bgLbl;
+
+  // 1.5 Layers summary
+  const sumLayers = document.getElementById('accSummaryLayers');
+  if (sumLayers) {
+    const cnt = appState.layers.length;
+    const actL = getActiveLayer();
+    sumLayers.textContent = cnt ? `${cnt}枚 / ${actL ? actL.name : ''}` : '未読込';
+  }
 
   // 2. Cutout / shape / outline / shadow summary
   const shapeNames = { none: '', circle: '丸 / ', rounded: '角丸 / ', heart: 'ハート / ', star: '星 / ' };
@@ -7936,6 +8659,8 @@ function syncToleranceFromPrecision(val) {
   document.getElementById('precisionBgToleranceVal').textContent = val;
   document.getElementById('bgTolerance').value = val;
   updateRangeVal('bgToleranceVal', val);
+  const l = getActiveLayer();
+  if (l) l.bgTolerance = parseInt(val, 10) || 38;
   renderStudioPostProcess();
 }
 
@@ -7962,16 +8687,17 @@ function initPrecisionEditorEvents() {
 
   const paintPrecisionBrush = (p1, p2) => {
     const size = parseInt(document.getElementById('precisionBrushSize').value, 10) || 28;
-    brushMaskCtx.save();
-    brushMaskCtx.lineCap = 'round';
-    brushMaskCtx.lineJoin = 'round';
-    brushMaskCtx.lineWidth = size;
-    brushMaskCtx.strokeStyle = appState.precisionTool === 'erase' ? '#ff0000' : '#00ff00';
-    brushMaskCtx.beginPath();
-    brushMaskCtx.moveTo(p1.x, p1.y);
-    brushMaskCtx.lineTo(p2.x, p2.y);
-    brushMaskCtx.stroke();
-    brushMaskCtx.restore();
+    const mctx = getActiveMaskCtx();
+    mctx.save();
+    mctx.lineCap = 'round';
+    mctx.lineJoin = 'round';
+    mctx.lineWidth = size;
+    mctx.strokeStyle = appState.precisionTool === 'erase' ? '#ff0000' : '#00ff00';
+    mctx.beginPath();
+    mctx.moveTo(p1.x, p1.y);
+    mctx.lineTo(p2.x, p2.y);
+    mctx.stroke();
+    mctx.restore();
     renderStudioPostProcess();
   };
 
