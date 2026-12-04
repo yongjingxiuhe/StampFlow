@@ -1981,7 +1981,10 @@
             </button>
 
             <div class="toggle-row" style="margin-bottom:0; border-bottom:none;">
-              <span>ドロップシャドウ</span>
+              <span class="toggle-label-stack">
+                <span>ドロップシャドウ</span>
+                <span class="toggle-sub-hint">※透過GIF書き出し時は半透明の影が点線になるのを防ぐため自動で影を省いて綺麗に最適化します（PNGや背景合成時は反映）</span>
+              </span>
               <label class="switch">
                 <input type="checkbox" id="shadowToggle" checked onchange="onShadowToggleChange()">
                 <span class="slider"></span>
@@ -4062,7 +4065,7 @@ function encodeAnimatedTransparentGif(canvases, delayCs = 12) {
   for (let f = 0; f < frameRgbas.length; f++) {
     const rgba = frameRgbas[f];
     for (let i = 0; i < totalPx; i++) {
-      if (rgba[i * 4 + 3] < 128) continue;
+      if (rgba[i * 4 + 3] < 200) continue;
       const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
       const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
       let e = hist.get(key);
@@ -4086,7 +4089,7 @@ function encodeAnimatedTransparentGif(canvases, delayCs = 12) {
   const mapFrameToIndices = (rgba) => {
     const indices = new Uint8Array(totalPx);
     for (let i = 0; i < totalPx; i++) {
-      if (rgba[i * 4 + 3] < 128) { indices[i] = 255; continue; }
+      if (rgba[i * 4 + 3] < 200) { indices[i] = 255; continue; }
       const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
       const ck = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
       let best = colorCache.get(ck);
@@ -8724,9 +8727,10 @@ function getAnimFrameTransform(animPhase) {
   }
 }
 
-function drawStudioTextItem(ctx, txtObj, textScale = 1) {
+function drawStudioTextItem(ctx, txtObj, textScale = 1, opts = null) {
   const content = (txtObj.text || '').trim();
   if (!content) return;
+  const disableShadow = !!(opts && opts.disableShadowForGif);
   const size = txtObj.size;
   const bold = Math.max(0, Number(txtObj.bold) || 0);
   const boldExtra = bold * 1.4;
@@ -8747,9 +8751,15 @@ function drawStudioTextItem(ctx, txtObj, textScale = 1) {
   const drawSingleGlyph = (str, yPos) => {
     ctx.lineWidth = outerLineWidth;
     ctx.strokeStyle = txtObj.stroke;
-    ctx.shadowColor = 'rgba(0,0,0,0.28)';
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 2;
+    if (disableShadow) {
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+    } else {
+      ctx.shadowColor = 'rgba(0,0,0,0.28)';
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+    }
     ctx.strokeText(str, 0, yPos);
 
     ctx.shadowColor = 'transparent';
@@ -8970,15 +8980,16 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
   return { canvas: layerCanvas, isChromaGreen, removeBg };
 }
 
-function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText = false, skipBg = false) {
+function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText = false, skipBg = false, opts = null) {
   if (!appState.layers.length && !appState.rawStudioImage) return;
   const isLivePreview = !targetCanvas;
   const canvas = targetCanvas || document.getElementById('studioCanvas');
   const ctx = canvas.getContext('2d');
   const W = 512, H = 512;
   const outline = parseInt(document.getElementById('outlineWidth').value, 10);
-  const dropShadow = document.getElementById('shadowToggle').checked;
   const compositeBg = !skipBg && document.getElementById('compositeBgToggle').checked && appState.studioBgMode !== 'transparent';
+  const disableShadowForGif = !!(opts && opts.disableShadowForGif) && !compositeBg;
+  const dropShadow = document.getElementById('shadowToggle').checked && !disableShadowForGif;
 
   const isAiMotionFrame = !!(animPhase && animPhase.type === 'ai_motion' && appState.aiMotionFrames.length === 4);
   const aiFrameIndex = isAiMotionFrame ? (animPhase.frameIdx % 4) : 0;
@@ -9076,7 +9087,8 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
       if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
       ctx.translate(-W / 2, -H / 2);
     }
-    appState.texts.forEach(txtObj => drawStudioTextItem(ctx, txtObj, anim.textScale));
+    const textOpts = disableShadowForGif ? { disableShadowForGif: true } : null;
+    appState.texts.forEach(txtObj => drawStudioTextItem(ctx, txtObj, anim.textScale, textOpts));
     ctx.restore();
   }
 
@@ -9121,12 +9133,13 @@ async function exportStudioGif(mode) {
   await new Promise(r => setTimeout(r, 20));
 
   let gifBlob;
+  const gifRenderOpts = { disableShadowForGif: true };
   if (isAiMotion) {
     const frames = [];
     for (const frameIdx of seq) {
       const fc = document.createElement('canvas');
       fc.width = 512; fc.height = 512;
-      renderStudioPostProcess(fc, { type: 'ai_motion', frameIdx, totalFrames: 4 });
+      renderStudioPostProcess(fc, { type: 'ai_motion', frameIdx, totalFrames: 4 }, false, false, gifRenderOpts);
       frames.push(fc);
     }
     gifBlob = buildAnimatedExportGifBlob(frames, delayCs);
@@ -9135,14 +9148,14 @@ async function exportStudioGif(mode) {
     for (const frameIdx of seq) {
       const fc = document.createElement('canvas');
       fc.width = 512; fc.height = 512;
-      renderStudioPostProcess(fc, { type: appState.animType, frameIdx, totalFrames: 8 });
+      renderStudioPostProcess(fc, { type: appState.animType, frameIdx, totalFrames: 8 }, false, false, gifRenderOpts);
       frames.push(fc);
     }
     gifBlob = buildAnimatedExportGifBlob(frames, delayCs);
   } else {
     const fc = document.createElement('canvas');
     fc.width = 512; fc.height = 512;
-    renderStudioPostProcess(fc, null);
+    renderStudioPostProcess(fc, null, false, false, gifRenderOpts);
     gifBlob = buildAnimatedExportGifBlob([fc, fc], 50);
   }
 
@@ -9203,7 +9216,8 @@ async function buildProjectDataAnimatedGifBlob(pd) {
   const W = 512, H = 512;
   const outline = pd.outlineWidth !== undefined ? pd.outlineWidth : 10;
   const outlineColor = pd.outlineColor || '#ffffff';
-  const dropShadow = pd.shadowEnabled !== undefined ? !!pd.shadowEnabled : true;
+  // Transparent GIF output: suppress semi-transparent drop shadow to prevent dotted black edge artifacts
+  const dropShadow = false;
   const shOpts = pd.shadow ? { ...createDefaultShadow(), ...pd.shadow } : createDefaultShadow();
   const clipShape = pd.clipShape || 'none';
   const prevClipScale = appState.clipScale;
@@ -9264,7 +9278,7 @@ async function buildProjectDataAnimatedGifBlob(pd) {
         if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
         ctx.translate(-W / 2, -H / 2);
       }
-      texts.forEach(txtObj => drawStudioTextItem(ctx, txtObj, anim.textScale));
+      texts.forEach(txtObj => drawStudioTextItem(ctx, txtObj, anim.textScale, { disableShadowForGif: true }));
       ctx.restore();
     }
     return fc;
