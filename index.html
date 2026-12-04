@@ -537,13 +537,21 @@
     box-shadow: 0 0 0 2px #0b0f19 inset, 0 0 0 2px rgba(56, 189, 248, 0.55);
     transform: scale(1.1);
   }
-  .deco-color-native {
-    width: 28px; height: 26px; border: 1px solid var(--border);
-    border-radius: 6px; background: var(--surface-2); padding: 1px; cursor: pointer; flex-shrink: 0;
+  .deco-cat-tabs {
+    display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px;
+    margin-bottom: 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
+  .deco-cat-tabs::-webkit-scrollbar { display: none; }
+  .deco-cat-tab {
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text-muted); border-radius: 7px; padding: 5px 10px;
+    font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.14s;
+  }
+  .deco-cat-tab:hover { border-color: var(--border-light); color: var(--text); }
+  .deco-cat-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
   .deco-part-grid {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-    max-height: 52vh; overflow-y: auto;
+    max-height: 46vh; overflow-y: auto;
   }
   .deco-part-item {
     background: var(--bg); border: 1.5px solid var(--border);
@@ -1072,7 +1080,8 @@
   .color-preset-bar {
     display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
     background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 8px; overflow-x: auto; scrollbar-width: none;
+    border-radius: 8px; padding: 7px 9px; overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
   .color-preset-bar::-webkit-scrollbar { display: none; }
   .color-preset-lbl {
@@ -1111,13 +1120,51 @@
     box-shadow: 0 0 0 2px #0b0f19 inset, 0 0 0 2px rgba(56, 189, 248, 0.5);
     transform: scale(1.1);
   }
-  .color-custom-row {
-    display: flex; align-items: center; gap: 8px;
+  .color-custom-box {
     margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 9px;
   }
-  .color-custom-row input[type="color"] {
-    width: 40px; height: 36px; border: 1px solid var(--border);
-    border-radius: 8px; background: var(--bg); padding: 2px; cursor: pointer; flex-shrink: 0;
+  .color-custom-top {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .color-live-circle {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    border: 2.5px solid rgba(255,255,255,0.45);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    background: #ef4444;
+  }
+  .color-hsl-sliders {
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .hsl-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hsl-row label {
+    font-size: 0.71rem; font-weight: 700; color: var(--text-muted);
+    min-width: 34px; white-space: nowrap;
+  }
+  .hsl-row .hsl-val {
+    font-size: 0.7rem; font-weight: 700; color: var(--secondary);
+    min-width: 34px; text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .hsl-range {
+    -webkit-appearance: none; appearance: none; flex: 1; height: 10px;
+    border-radius: 999px; outline: none; border: 1px solid rgba(255,255,255,0.16);
+    cursor: pointer;
+  }
+  .hsl-range.hue-track {
+    background: linear-gradient(90deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+  }
+  .hsl-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #ffffff; border: 2px solid #0b0f19;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.55); cursor: pointer;
+  }
+  .hsl-range::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #ffffff; border: 2px solid #0b0f19;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.55); cursor: pointer;
   }
 
   /* IronFlow-style Font Trigger Button & Modal Cards */
@@ -2310,17 +2357,37 @@
 </div>
 
 <!-- ==================== MODAL: STYLISH COLOR PICKER ==================== -->
-<div id="colorModal" class="modal-backdrop" onclick="if(event.target===this) closeColorModal()">
+<div id="colorModal" class="modal-backdrop" style="z-index: 240;" onclick="if(event.target===this) closeColorModal()">
   <div class="modal-box">
     <div class="modal-header">
       <h3 id="colorModalTitle">文字色を選択</h3>
       <button class="close-btn" onclick="closeColorModal()">×</button>
     </div>
     <div id="colorModalBody"></div>
-    <div class="color-custom-row">
-      <input type="color" id="modalColorNative" value="#ef4444" oninput="onModalNativeColorInput(this.value)">
-      <input type="text" id="modalColorHexInput" class="form-input" maxlength="7" placeholder="#EF4444" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase;" oninput="onModalHexTyping(this.value)">
-      <button type="button" class="btn btn-primary btn-sm" onclick="applyModalCustomColor()">適用</button>
+    <div class="color-custom-box">
+      <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted);">カスタム色を作成</div>
+      <div class="color-hsl-sliders">
+        <div class="hsl-row">
+          <label>色相</label>
+          <input type="range" id="modalHueRange" class="hsl-range hue-track" min="0" max="360" value="0" oninput="onModalHslInput()">
+          <span id="modalHueVal" class="hsl-val">0°</span>
+        </div>
+        <div class="hsl-row">
+          <label>彩度</label>
+          <input type="range" id="modalSatRange" class="hsl-range" min="0" max="100" value="84" oninput="onModalHslInput()">
+          <span id="modalSatVal" class="hsl-val">84%</span>
+        </div>
+        <div class="hsl-row">
+          <label>明度</label>
+          <input type="range" id="modalLightRange" class="hsl-range" min="0" max="100" value="60" oninput="onModalHslInput()">
+          <span id="modalLightVal" class="hsl-val">60%</span>
+        </div>
+      </div>
+      <div class="color-custom-top">
+        <span id="modalColorLivePreview" class="color-live-circle"></span>
+        <input type="text" id="modalColorHexInput" class="form-input" maxlength="7" placeholder="#EF4444" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase;" oninput="onModalHexTyping(this.value)" onkeydown="if(event.key==='Enter'){applyModalCustomColor();}">
+        <button type="button" class="btn btn-primary btn-sm" onclick="applyModalCustomColor()">適用</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2452,8 +2519,13 @@
         <option value="top">上</option>
         <option value="center">中央</option>
       </select>
-      <label>文字色</label>
-      <input type="color" id="editTextColor" value="#1e293b" onchange="renderEditModalCanvas()" style="width:34px;height:26px;border:none;background:none;cursor:pointer;">
+      <button type="button" id="editTextColorBtn" class="color-pill-trigger" style="padding:4px 9px; flex:1;" onclick="openColorModal('edit_text')">
+        <span id="editTextColorDot" class="color-dot-preview" style="width:18px; height:18px; background:#1e293b;"></span>
+        <span class="color-pill-info">
+          <span class="color-pill-lbl" style="font-size:0.65rem;">文字色</span>
+          <span id="editTextColorHex" class="color-pill-hex" style="font-size:0.68rem;">#1E293B</span>
+        </span>
+      </button>
     </div>
     <div class="control-row">
       <label>サイズ</label>
@@ -2530,11 +2602,24 @@
 <div id="decoPartsModal" class="modal-backdrop" style="z-index: 220;" onclick="if(event.target===this) closeDecoPartsModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h3>デコパーツを追加</h3>
+      <h3>デコパーツを追加 (24種)</h3>
       <button class="close-btn" onclick="closeDecoPartsModal()">×</button>
     </div>
-    <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">パーツの色を選択</div>
+    <button type="button" class="color-pill-trigger" style="width:100%; margin-bottom:8px;" onclick="openColorModal('deco')">
+      <span id="decoColorDot" class="color-dot-preview" style="background:#facc15;"></span>
+      <span class="color-pill-info">
+        <span class="color-pill-lbl">パーツ色（クリックで詳細カラー）</span>
+        <span id="decoColorHex" class="color-pill-hex">#FACC15</span>
+      </span>
+      <span style="color:var(--secondary); font-size:0.78rem; flex-shrink:0;">▾</span>
+    </button>
     <div id="decoColorBar" class="deco-color-bar"></div>
+    <div id="decoCatTabs" class="deco-cat-tabs">
+      <button type="button" class="deco-cat-tab active" data-cat="all" onclick="setDecoPartCategory('all')">すべて (24)</button>
+      <button type="button" class="deco-cat-tab" data-cat="speech" onclick="setDecoPartCategory('speech')">吹き出し (4)</button>
+      <button type="button" class="deco-cat-tab" data-cat="emotion" onclick="setDecoPartCategory('emotion')">感情・記号 (11)</button>
+      <button type="button" class="deco-cat-tab" data-cat="decor" onclick="setDecoPartCategory('decor')">キラキラ・飾り (9)</button>
+    </div>
     <div id="decoPartGrid" class="deco-part-grid"></div>
   </div>
 </div>
@@ -2648,20 +2733,36 @@ const ANIM_OPTIONS = [
 ];
 
 const COLOR_PAIR_PRESETS = [
-  { name: '白×黒',      text: '#ffffff', stroke: '#000000' },
-  { name: '赤×白',      text: '#ef4444', stroke: '#ffffff' },
-  { name: '黄×黒',      text: '#facc15', stroke: '#1e293b' },
-  { name: '水色×白',    text: '#06b6d4', stroke: '#ffffff' },
-  { name: 'ピンク×白',  text: '#ec4899', stroke: '#ffffff' },
-  { name: '黒×白',      text: '#1e293b', stroke: '#ffffff' },
-  { name: 'オレンジ×白',text: '#f97316', stroke: '#ffffff' },
-  { name: '緑×白',      text: '#10b981', stroke: '#ffffff' }
+  { name: '白×黒（王道）',      text: '#ffffff', stroke: '#000000' },
+  { name: '赤×白（強調）',      text: '#ef4444', stroke: '#ffffff' },
+  { name: '黄×黒（ポップ）',    text: '#facc15', stroke: '#1e293b' },
+  { name: '水色×白（爽やか）',  text: '#06b6d4', stroke: '#ffffff' },
+  { name: 'ピンク×白（可愛い）',text: '#ec4899', stroke: '#ffffff' },
+  { name: '黒×白（くっきり）',  text: '#1e293b', stroke: '#ffffff' },
+  { name: 'オレンジ×白（元気）',text: '#f97316', stroke: '#ffffff' },
+  { name: '緑×白（安心）',      text: '#10b981', stroke: '#ffffff' },
+  { name: '青×白（ビジネス）',  text: '#3b82f6', stroke: '#ffffff' },
+  { name: '紫×白（おしゃれ）',  text: '#8b5cf6', stroke: '#ffffff' },
+  { name: '黄×赤（インパクト）',text: '#facc15', stroke: '#dc2626' },
+  { name: '白×赤（コミック）',  text: '#ffffff', stroke: '#ef4444' },
+  { name: '白×青（クール）',    text: '#ffffff', stroke: '#2563eb' },
+  { name: '白×ピンク（ラブリー）',text: '#ffffff', stroke: '#ec4899' },
+  { name: '桜ピンク×茶（ゆるかわ）',text: '#fbcfe8', stroke: '#78350f' },
+  { name: 'ミント×濃紺（爽快）',text: '#a7f3d0', stroke: '#1e3a8a' },
+  { name: 'レモン×茶（カフェ）',text: '#fef08a', stroke: '#78350f' },
+  { name: 'ラベンダー×紫（夢かわ）',text: '#ddd6fe', stroke: '#5b21b6' },
+  { name: 'ネオンシアン×黒',    text: '#00e5ff', stroke: '#090c14' },
+  { name: 'ネオンピンク×黒',    text: '#ff2e93', stroke: '#090c14' },
+  { name: 'ライム×黒（蛍光）',  text: '#a3e635', stroke: '#0f172a' },
+  { name: '抹茶×白（和風）',    text: '#4d7c0f', stroke: '#ffffff' },
+  { name: '臙脂×生成り（和モダン）',text: '#9f1239', stroke: '#fef3c7' },
+  { name: '濃紺×ゴールド（高級）',text: '#1e3a8a', stroke: '#facc15' }
 ];
 
 const COLOR_GROUPS = [
   {
     name: 'モノトーン',
-    colors: ['#ffffff', '#f8fafc', '#e2e8f0', '#94a3b8', '#64748b', '#334155', '#1e293b', '#000000']
+    colors: ['#ffffff', '#f8fafc', '#e2e8f0', '#cbd5e1', '#94a3b8', '#64748b', '#334155', '#000000']
   },
   {
     name: 'ビビッド',
@@ -2669,11 +2770,19 @@ const COLOR_GROUPS = [
   },
   {
     name: 'パステル',
-    colors: ['#fecaca', '#fed7aa', '#fef08a', '#bbf7d0', '#a5f3fc', '#bfdbfe', '#ddd6fe', '#fbcfe8']
+    colors: ['#fecaca', '#fed7aa', '#fef08a', '#d9f99d', '#bbf7d0', '#a5f3fc', '#bfdbfe', '#ddd6fe', '#fbcfe8', '#ffe4e6']
+  },
+  {
+    name: 'ネオン・ポップ',
+    colors: ['#ff1e56', '#ff5f1f', '#ffdd00', '#a3e635', '#00f5a0', '#00e5ff', '#38bdf8', '#6366f1', '#d946ef', '#ff4d94']
   },
   {
     name: '和風・くすみ系',
-    colors: ['#b91c1c', '#c2410c', '#a16207', '#4d7c0f', '#0f766e', '#1d4ed8', '#6d28d9', '#9d174d', '#78350f', '#475569']
+    colors: ['#b91c1c', '#c2410c', '#b45309', '#65a30d', '#0f766e', '#1d4ed8', '#6d28d9', '#9d174d', '#be185d', '#475569']
+  },
+  {
+    name: 'アース・ダーク',
+    colors: ['#7f1d1d', '#78350f', '#713f12', '#365314', '#134e4a', '#1e3a8a', '#4c1d95', '#1e293b']
   }
 ];
 
@@ -3064,6 +3173,8 @@ let appState = {
   activeLayerId: null,
   layerStickerTab: 'custom',
   decoPartColor: '#facc15',
+  decoPartCat: 'all',
+  editTextColor: '#1e293b',
   aiStyles: [],
   aiChars: [],
   aiPoses: [],
@@ -3487,63 +3598,149 @@ const DECO_PART_COLORS = [
 ];
 
 const DECO_PARTS = [
-  { id: 'speech_round', name: '丸吹き出し',     defaultScale: 0.78 },
-  { id: 'speech_spiky', name: 'トゲ吹き出し',   defaultScale: 0.80 },
-  { id: 'speed_lines',  name: '集中線',         defaultScale: 1.00 },
-  { id: 'sparkles',     name: 'キラキラ',       defaultScale: 0.82 },
-  { id: 'hearts',       name: 'ハート',         defaultScale: 0.72 },
-  { id: 'sweat',        name: '汗マーク',       defaultScale: 0.56 },
-  { id: 'anger',        name: '怒りマーク',     defaultScale: 0.54 },
-  { id: 'notes',        name: '音符',           defaultScale: 0.64 },
-  { id: 'crown',        name: '王冠',           defaultScale: 0.56 },
-  { id: 'exclamation',  name: 'びっくり！？',   defaultScale: 0.62 }
+  // 吹き出し (4)
+  { id: 'speech_round',   cat: 'speech',  name: '丸吹き出し',     defaultScale: 0.78 },
+  { id: 'speech_spiky',   cat: 'speech',  name: 'トゲ吹き出し',   defaultScale: 0.80 },
+  { id: 'speech_cloud',   cat: 'speech',  name: 'モクモク思考',   defaultScale: 0.80 },
+  { id: 'speech_rounded', cat: 'speech',  name: '角丸吹き出し',   defaultScale: 0.78 },
+  // 感情・記号 (11)
+  { id: 'sweat',          cat: 'emotion', name: '汗マーク',       defaultScale: 0.54 },
+  { id: 'teardrop',       cat: 'emotion', name: '涙しずく',       defaultScale: 0.56 },
+  { id: 'anger',          cat: 'emotion', name: '怒りマーク',     defaultScale: 0.52 },
+  { id: 'flame',          cat: 'emotion', name: '炎・メラメラ',   defaultScale: 0.74 },
+  { id: 'lightning',      cat: 'emotion', name: '雷・ショック線', defaultScale: 0.68 },
+  { id: 'exclamation',    cat: 'emotion', name: 'びっくり！？',   defaultScale: 0.62 },
+  { id: 'bang',           cat: 'emotion', name: 'ビックリ！',     defaultScale: 0.56 },
+  { id: 'question',       cat: 'emotion', name: 'ハテナ？',       defaultScale: 0.56 },
+  { id: 'zzz',            cat: 'emotion', name: 'Zzz',            defaultScale: 0.62 },
+  { id: 'like_badge',     cat: 'emotion', name: 'いいねバッジ',   defaultScale: 0.60 },
+  { id: 'check_ok',       cat: 'emotion', name: 'チェック/OK',    defaultScale: 0.58 },
+  // キラキラ・飾り (9)
+  { id: 'speed_lines',    cat: 'decor',   name: '集中線',         defaultScale: 1.00 },
+  { id: 'sparkles',       cat: 'decor',   name: 'キラキラ',       defaultScale: 0.82 },
+  { id: 'shooting_star',  cat: 'decor',   name: '星・流れ星',     defaultScale: 0.76 },
+  { id: 'hearts',         cat: 'decor',   name: 'ハート',         defaultScale: 0.72 },
+  { id: 'double_heart',   cat: 'decor',   name: 'ダブルハート',   defaultScale: 0.74 },
+  { id: 'notes',          cat: 'decor',   name: '音符',           defaultScale: 0.64 },
+  { id: 'crown',          cat: 'decor',   name: '王冠',           defaultScale: 0.56 },
+  { id: 'ribbon',         cat: 'decor',   name: 'リボン',         defaultScale: 0.64 },
+  { id: 'sakura',         cat: 'decor',   name: '花・桜',         defaultScale: 0.64 }
 ];
+
+function isDarkHexColor(hex) {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+  if (!m) return false;
+  const r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) < 72;
+}
 
 function renderDecoPartCanvas(partId, colorHex = '#facc15', size = 512) {
   const c = document.createElement('canvas');
   c.width = size; c.height = size;
   const ctx = c.getContext('2d');
   const s = size / 512;
-  const strokeCol = (colorHex || '').toLowerCase() === '#1e293b' ? '#ffffff' : '#1e293b';
+  const strokeCol = isDarkHexColor(colorHex) ? '#ffffff' : '#1e293b';
   ctx.save();
   ctx.scale(s, s);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
+  const drawFourPoint = (x, y, r) => {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? r : r * 0.3;
+      const a = (Math.PI / 4) * i - Math.PI / 2;
+      const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  };
+  const drawFiveStar = (x, y, r, rot = 0) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const rad = i % 2 === 0 ? r : r * 0.44;
+      const a = (Math.PI * i) / 5 - Math.PI / 2;
+      const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  };
+  const drawHeart = (x, y, sz, rot = 0) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol;
+    ctx.beginPath();
+    ctx.moveTo(0, sz * 0.42);
+    ctx.bezierCurveTo(-sz * 1.1, -sz * 0.35, -sz * 0.62, -sz * 1.18, 0, -sz * 0.34);
+    ctx.bezierCurveTo(sz * 0.62, -sz * 1.18, sz * 1.1, -sz * 0.35, 0, sz * 0.42);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath(); ctx.ellipse(-sz * 0.34, -sz * 0.36, sz * 0.16, sz * 0.1, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+  const drawDropShape = (x, y, rx, ry, rot = 0) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol;
+    ctx.beginPath();
+    ctx.moveTo(0, -ry);
+    ctx.bezierCurveTo(rx * 1.25, ry * 0.2, rx * 0.95, ry, 0, ry);
+    ctx.bezierCurveTo(-rx * 0.95, ry, -rx * 1.25, ry * 0.2, 0, -ry);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.beginPath(); ctx.ellipse(-rx * 0.28, ry * 0.22, rx * 0.18, ry * 0.28, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
   if (partId === 'speech_round') {
-    ctx.fillStyle = colorHex;
-    ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 14;
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 14;
     ctx.beginPath();
     ctx.moveTo(120, 340);
     ctx.bezierCurveTo(42, 300, 36, 150, 128, 102);
     ctx.bezierCurveTo(212, 58, 358, 66, 424, 124);
     ctx.bezierCurveTo(486, 180, 476, 304, 386, 346);
     ctx.bezierCurveTo(324, 376, 240, 376, 184, 360);
-    ctx.lineTo(106, 424);
-    ctx.lineTo(136, 348);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.lineTo(106, 424); ctx.lineTo(136, 348); ctx.closePath();
+    ctx.fill(); ctx.stroke();
   } else if (partId === 'speech_spiky') {
-    ctx.fillStyle = colorHex;
-    ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 12;
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 12;
     const cx = 256, cy = 250, pts = 16;
     ctx.beginPath();
     for (let i = 0; i < pts * 2; i++) {
       const ang = (Math.PI * i) / pts - Math.PI / 2;
       const isOuter = i % 2 === 0;
-      const rx = isOuter ? 216 : 148;
-      const ry = isOuter ? 186 : 124;
-      const x = cx + Math.cos(ang) * rx;
-      const y = cy + Math.sin(ang) * ry;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      const x = cx + Math.cos(ang) * (isOuter ? 216 : 148);
+      const y = cy + Math.sin(ang) * (isOuter ? 186 : 124);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (partId === 'speech_cloud') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 13;
+    const puffs = [
+      [152, 212, 74], [228, 154, 84], [326, 168, 78],
+      [382, 242, 68], [326, 306, 70], [228, 316, 74], [140, 286, 62]
+    ];
+    ctx.fillStyle = strokeCol;
+    puffs.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r + 13, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = colorHex;
+    puffs.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); });
+    ctx.beginPath(); ctx.arc(146, 386, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(100, 434, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (partId === 'speech_rounded') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(114, 96);
+    ctx.lineTo(398, 96);
+    ctx.quadraticCurveTo(454, 96, 454, 152);
+    ctx.lineTo(454, 296);
+    ctx.quadraticCurveTo(454, 352, 398, 352);
+    ctx.lineTo(222, 352);
+    ctx.lineTo(138, 424);
+    ctx.lineTo(162, 352);
+    ctx.lineTo(114, 352);
+    ctx.quadraticCurveTo(58, 352, 58, 296);
+    ctx.lineTo(58, 152);
+    ctx.quadraticCurveTo(58, 96, 114, 96);
     ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.fill(); ctx.stroke();
   } else if (partId === 'speed_lines') {
     ctx.fillStyle = colorHex;
     const cx = 256, cy = 256, count = 28;
@@ -3556,154 +3753,202 @@ function renderDecoPartCanvas(partId, colorHex = '#facc15', size = 512) {
       ctx.moveTo(cx + Math.cos(ang) * innerR, cy + Math.sin(ang) * innerR);
       ctx.lineTo(cx + Math.cos(ang - spread) * outerR, cy + Math.sin(ang - spread) * outerR);
       ctx.lineTo(cx + Math.cos(ang + spread) * outerR, cy + Math.sin(ang + spread) * outerR);
-      ctx.closePath();
-      ctx.fill();
+      ctx.closePath(); ctx.fill();
     }
   } else if (partId === 'sparkles') {
-    const drawFourPoint = (x, y, r) => {
-      ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const rad = i % 2 === 0 ? r : r * 0.3;
-        const a = (Math.PI / 4) * i - Math.PI / 2;
-        const px = x + Math.cos(a) * rad;
-        const py = y + Math.sin(a) * rad;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    };
-    ctx.fillStyle = colorHex;
-    ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 10;
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 10;
     drawFourPoint(256, 224, 118);
     drawFourPoint(112, 134, 56);
     drawFourPoint(398, 152, 64);
     drawFourPoint(138, 376, 48);
     drawFourPoint(382, 360, 52);
+  } else if (partId === 'shooting_star') {
+    ctx.strokeStyle = strokeCol; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.moveTo(74, 386); ctx.quadraticCurveTo(186, 336, 294, 222); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(120, 424); ctx.quadraticCurveTo(222, 370, 316, 266); ctx.stroke();
+    ctx.strokeStyle = colorHex; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(74, 386); ctx.quadraticCurveTo(186, 336, 294, 222); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(120, 424); ctx.quadraticCurveTo(222, 370, 316, 266); ctx.stroke();
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 12;
+    drawFiveStar(342, 184, 112, 0.2);
+    drawFourPoint(168, 170, 42);
+    drawFourPoint(382, 356, 36);
   } else if (partId === 'hearts') {
-    const drawHeart = (x, y, sz, rot) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      ctx.moveTo(0, sz * 0.42);
-      ctx.bezierCurveTo(-sz * 1.1, -sz * 0.35, -sz * 0.62, -sz * 1.18, 0, -sz * 0.34);
-      ctx.bezierCurveTo(sz * 0.62, -sz * 1.18, sz * 1.1, -sz * 0.35, 0, sz * 0.42);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.beginPath();
-      ctx.ellipse(-sz * 0.34, -sz * 0.36, sz * 0.16, sz * 0.1, -0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    };
-    ctx.fillStyle = colorHex;
-    ctx.strokeStyle = strokeCol;
     ctx.lineWidth = 12;
     drawHeart(236, 286, 128, -0.1);
-    ctx.fillStyle = colorHex;
     drawHeart(384, 146, 62, 0.22);
-    ctx.fillStyle = colorHex;
     drawHeart(112, 162, 46, -0.28);
+  } else if (partId === 'double_heart') {
+    ctx.lineWidth = 12;
+    drawHeart(196, 296, 116, -0.18);
+    drawHeart(328, 224, 108, 0.16);
   } else if (partId === 'sweat') {
-    const drawSweatDrop = (x, y, rx, ry, rot) => {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.fillStyle = colorHex;
-      ctx.strokeStyle = strokeCol;
-      ctx.lineWidth = 12;
-      ctx.beginPath();
-      ctx.moveTo(0, -ry);
-      ctx.bezierCurveTo(rx * 1.25, ry * 0.2, rx * 0.95, ry, 0, ry);
-      ctx.bezierCurveTo(-rx * 0.95, ry, -rx * 1.25, ry * 0.2, 0, -ry);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.beginPath();
-      ctx.ellipse(-rx * 0.28, ry * 0.22, rx * 0.18, ry * 0.28, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    };
-    drawSweatDrop(214, 248, 72, 120, -0.12);
-    drawSweatDrop(344, 324, 46, 76, 0.14);
+    ctx.lineWidth = 12;
+    drawDropShape(214, 248, 72, 120, -0.12);
+    drawDropShape(344, 324, 46, 76, 0.14);
+  } else if (partId === 'teardrop') {
+    ctx.lineWidth = 12;
+    drawDropShape(168, 210, 52, 86, -0.45);
+    drawDropShape(342, 226, 48, 80, 0.45);
+    drawDropShape(256, 344, 40, 66, 0.05);
   } else if (partId === 'anger') {
-    ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 34;
+    ctx.strokeStyle = strokeCol; ctx.lineWidth = 34;
     const drawArcs = () => {
-      // 4 inward-curving comic anger arcs
       ctx.beginPath(); ctx.moveTo(148, 86); ctx.quadraticCurveTo(212, 184, 114, 232); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(364, 86); ctx.quadraticCurveTo(300, 184, 398, 232); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(114, 286); ctx.quadraticCurveTo(212, 332, 152, 426); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(398, 286); ctx.quadraticCurveTo(300, 332, 360, 426); ctx.stroke();
     };
     drawArcs();
-    ctx.strokeStyle = colorHex;
-    ctx.lineWidth = 18;
+    ctx.strokeStyle = colorHex; ctx.lineWidth = 18;
     drawArcs();
+  } else if (partId === 'flame') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(256, 62);
+    ctx.bezierCurveTo(324, 146, 394, 198, 394, 304);
+    ctx.bezierCurveTo(394, 394, 332, 444, 256, 444);
+    ctx.bezierCurveTo(180, 444, 118, 394, 118, 304);
+    ctx.bezierCurveTo(118, 224, 170, 178, 182, 126);
+    ctx.bezierCurveTo(206, 156, 212, 182, 222, 194);
+    ctx.bezierCurveTo(222, 142, 236, 98, 256, 62);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.moveTo(256, 228);
+    ctx.bezierCurveTo(298, 276, 322, 316, 312, 368);
+    ctx.bezierCurveTo(302, 404, 280, 418, 256, 418);
+    ctx.bezierCurveTo(232, 418, 210, 404, 200, 368);
+    ctx.bezierCurveTo(190, 316, 214, 276, 256, 228);
+    ctx.closePath(); ctx.fill();
+  } else if (partId === 'lightning') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(296, 56);
+    ctx.lineTo(138, 266);
+    ctx.lineTo(246, 266);
+    ctx.lineTo(198, 456);
+    ctx.lineTo(378, 224);
+    ctx.lineTo(270, 224);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
   } else if (partId === 'notes') {
-    ctx.fillStyle = colorHex;
-    ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 12;
-    // Beamed eighth notes (♫)
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 12;
     ctx.beginPath();
     ctx.moveTo(186, 330); ctx.lineTo(186, 134); ctx.lineTo(362, 102); ctx.lineTo(362, 294);
     ctx.lineTo(334, 294); ctx.lineTo(334, 150); ctx.lineTo(214, 172); ctx.lineTo(214, 330);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
+    ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(166, 344, 46, 32, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(316, 308, 46, 32, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Small accent note
     ctx.beginPath(); ctx.moveTo(418, 220); ctx.lineTo(418, 128); ctx.quadraticCurveTo(456, 146, 444, 182); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(400, 230, 24, 18, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else if (partId === 'crown') {
-    ctx.fillStyle = colorHex;
-    ctx.strokeStyle = strokeCol;
-    ctx.lineWidth = 14;
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 14;
     ctx.beginPath();
-    ctx.moveTo(94, 366);
-    ctx.lineTo(74, 168);
-    ctx.lineTo(176, 248);
-    ctx.lineTo(256, 124);
-    ctx.lineTo(336, 248);
-    ctx.lineTo(438, 168);
-    ctx.lineTo(418, 366);
-    ctx.closePath();
+    ctx.moveTo(94, 366); ctx.lineTo(74, 168); ctx.lineTo(176, 248); ctx.lineTo(256, 124);
+    ctx.lineTo(336, 248); ctx.lineTo(438, 168); ctx.lineTo(418, 366); ctx.closePath();
     ctx.fill(); ctx.stroke();
-    // Base band
-    ctx.beginPath();
-    ctx.roundRect(92, 344, 328, 44, 16);
-    ctx.fill(); ctx.stroke();
-    // Top pearls
+    ctx.beginPath(); ctx.roundRect(92, 344, 328, 44, 16); ctx.fill(); ctx.stroke();
     [[74, 154], [256, 110], [438, 154]].forEach(([x, y]) => {
       ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
-    // Center gem
     ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.moveTo(256, 260); ctx.lineTo(286, 294); ctx.lineTo(256, 328); ctx.lineTo(226, 294);
+    ctx.beginPath(); ctx.moveTo(256, 260); ctx.lineTo(286, 294); ctx.lineTo(256, 328); ctx.lineTo(226, 294);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (partId === 'exclamation') {
-    ctx.fillStyle = colorHex;
-    ctx.strokeStyle = strokeCol;
+  } else if (partId === 'ribbon') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(232, 266); ctx.lineTo(148, 424); ctx.lineTo(208, 396); ctx.lineTo(246, 434); ctx.lineTo(260, 286); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(280, 266); ctx.lineTo(364, 424); ctx.lineTo(304, 396); ctx.lineTo(266, 434); ctx.lineTo(252, 286); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(232, 246); ctx.bezierCurveTo(106, 112, 46, 214, 92, 294); ctx.bezierCurveTo(130, 356, 206, 298, 232, 266); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(280, 246); ctx.bezierCurveTo(406, 112, 466, 214, 420, 294); ctx.bezierCurveTo(382, 356, 306, 298, 280, 266); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(216, 210, 80, 80, 26); ctx.fill(); ctx.stroke();
+  } else if (partId === 'sakura') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 12;
+    for (let i = 0; i < 5; i++) {
+      ctx.save(); ctx.translate(256, 256); ctx.rotate((Math.PI * 2 * i) / 5 - Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.bezierCurveTo(-68, -64, -76, -162, -16, -190);
+      ctx.lineTo(0, -160);
+      ctx.lineTo(16, -190);
+      ctx.bezierCurveTo(76, -162, 68, -64, 0, -18);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(256, 256, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (partId === 'exclamation' || partId === 'bang' || partId === 'question') {
+    const sym = partId === 'exclamation' ? '!?' : (partId === 'bang' ? '!' : '?');
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 24;
+    ctx.font = `900 ${sym.length > 1 ? 286 : 330}px "Dela Gothic One", "Noto Sans JP", Impact, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeText(sym, 256, 268);
+    ctx.fillText(sym, 256, 268);
+  } else if (partId === 'zzz') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const items = [[148, 354, 152, 18], [262, 248, 126, 16], [358, 154, 98, 14]];
+    items.forEach(([x, y, fs, lw]) => {
+      ctx.font = `900 ${fs}px "Fredoka", "Noto Sans JP", sans-serif`;
+      ctx.lineWidth = lw;
+      ctx.strokeText('Z', x, y);
+      ctx.fillText('Z', x, y);
+    });
+  } else if (partId === 'like_badge') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.arc(256, 256, 186, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.roundRect(142, 236, 56, 118, 12);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(206, 246);
+    ctx.lineTo(246, 154);
+    ctx.quadraticCurveTo(260, 126, 286, 138);
+    ctx.quadraticCurveTo(304, 150, 292, 186);
+    ctx.lineTo(282, 222);
+    ctx.lineTo(346, 222);
+    ctx.quadraticCurveTo(378, 222, 374, 254);
+    ctx.lineTo(358, 330);
+    ctx.quadraticCurveTo(352, 356, 322, 356);
+    ctx.lineTo(206, 356);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (partId === 'check_ok') {
+    ctx.fillStyle = colorHex; ctx.strokeStyle = strokeCol; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.arc(256, 256, 186, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = isDarkHexColor(colorHex) ? '#ffffff' : '#1e293b';
+    ctx.lineWidth = 38;
+    ctx.beginPath(); ctx.moveTo(154, 260); ctx.lineTo(226, 334); ctx.lineTo(364, 182); ctx.stroke();
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 22;
-    ctx.font = '900 290px "Dela Gothic One", "Noto Sans JP", Impact, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeText('!?', 256, 266);
-    ctx.fillText('!?', 256, 266);
+    ctx.beginPath(); ctx.moveTo(154, 260); ctx.lineTo(226, 334); ctx.lineTo(364, 182); ctx.stroke();
   }
   ctx.restore();
   return c;
+}
+
+function updateDecoColorTriggerUI() {
+  const cur = (appState.decoPartColor || '#facc15').toLowerCase();
+  const dot = document.getElementById('decoColorDot');
+  if (dot) dot.style.background = cur;
+  const hexEl = document.getElementById('decoColorHex');
+  if (hexEl) hexEl.textContent = cur.toUpperCase();
+}
+
+function setDecoPartCategory(cat) {
+  appState.decoPartCat = ['all', 'speech', 'emotion', 'decor'].includes(cat) ? cat : 'all';
+  document.querySelectorAll('#decoCatTabs .deco-cat-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === appState.decoPartCat);
+  });
+  renderDecoPartsModalUI();
 }
 
 function openDecoPartsModal() {
   if (appState.layers.length >= MAX_STUDIO_LAYERS) {
     return showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
   }
+  updateDecoColorTriggerUI();
   renderDecoPartsModalUI();
   document.getElementById('decoPartsModal').classList.add('open');
 }
@@ -3715,6 +3960,7 @@ function closeDecoPartsModal() {
 function setDecoPartColor(hex) {
   if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return;
   appState.decoPartColor = hex.toLowerCase();
+  updateDecoColorTriggerUI();
   renderDecoPartsModalUI();
 }
 
@@ -3723,13 +3969,16 @@ function renderDecoPartsModalUI() {
   const grid = document.getElementById('decoPartGrid');
   if (!bar || !grid) return;
   const cur = (appState.decoPartColor || '#facc15').toLowerCase();
+  updateDecoColorTriggerUI();
   bar.innerHTML = DECO_PART_COLORS.map(hex => `
     <button type="button" class="deco-color-dot ${cur === hex ? 'active' : ''}"
       style="background:${hex};" onclick="setDecoPartColor('${hex}')" title="${hex.toUpperCase()}"></button>
-  `).join('') + `<input type="color" class="deco-color-native" value="${cur}" onchange="setDecoPartColor(this.value)" title="カスタム色">`;
+  `).join('');
 
-  grid.innerHTML = DECO_PARTS.map(p => {
-    const thumbUrl = renderDecoPartCanvas(p.id, cur, 160).toDataURL('image/png');
+  const cat = appState.decoPartCat || 'all';
+  const filtered = cat === 'all' ? DECO_PARTS : DECO_PARTS.filter(p => p.cat === cat);
+  grid.innerHTML = filtered.map(p => {
+    const thumbUrl = renderDecoPartCanvas(p.id, cur, 140).toDataURL('image/png');
     return `
       <div class="deco-part-item" onclick="addDecoPartAsLayer('${p.id}')">
         <img class="deco-part-thumb" src="${thumbUrl}" alt="${escapeHtml(p.name)}">
@@ -5829,7 +6078,39 @@ function buildBaseExteriorLockMask(baseData, w, h, bgR, bgG, bgB, isChromaGreen,
     }
   }
   // Expand exterior background inward by inwardPx (8px) to lock background + outer contour rim 100% to Frame 0
-  return dilateBinaryMask1D(bgMask, w, h, inwardPx);
+  const extLocked = dilateBinaryMask1D(bgMask, w, h, inwardPx);
+
+  // When chroma-key green background is used, also lock enclosed interior chroma-key green gaps
+  // (e.g. gap between arm and bag/torso) so they never flicker green on frame transitions.
+  if (isChromaGreen) {
+    const innerGreenMask = new Uint8Array(total);
+    const innerTolSq = 68 * 68;
+    let hasInnerGreen = false;
+    for (let p = 0; p < total; p++) {
+      if (extLocked[p]) continue;
+      const pi = p * 4;
+      if (baseData[pi + 3] < 128) {
+        innerGreenMask[p] = 1;
+        hasInnerGreen = true;
+        continue;
+      }
+      const r = baseData[pi], g = baseData[pi + 1], b = baseData[pi + 2];
+      if (g > 110 && (g - r) > 35 && (g - b) > 35) {
+        const dr = r - bgR, dg = g - bgG, db = b - bgB;
+        if (dr * dr + dg * dg + db * db <= innerTolSq) {
+          innerGreenMask[p] = 1;
+          hasInnerGreen = true;
+        }
+      }
+    }
+    if (hasInnerGreen) {
+      const innerLocked = dilateBinaryMask1D(innerGreenMask, w, h, Math.min(inwardPx, 5));
+      for (let p = 0; p < total; p++) {
+        if (innerLocked[p]) extLocked[p] = 1;
+      }
+    }
+  }
+  return extLocked;
 }
 
 async function stabilizeAiMotionFrames(alignedFrames, mode = 'direct') {
@@ -6126,20 +6407,113 @@ function updateColorTriggerUI() {
   if (sh) sh.textContent = t.stroke.toUpperCase();
   initColorPresetPairs();
 }
+function hexToHsl(hex) {
+  const clean = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : '#ef4444';
+  const r = parseInt(clean.slice(1, 3), 16) / 255;
+  const g = parseInt(clean.slice(3, 5), 16) / 255;
+  const b = parseInt(clean.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+  }
+  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+function hslToHex(h, s, l) {
+  const hh = ((Number(h) % 360) + 360) % 360;
+  const ss = Math.max(0, Math.min(100, Number(s))) / 100;
+  const ll = Math.max(0, Math.min(100, Number(l))) / 100;
+  const c = (1 - Math.abs(2 * ll - 1)) * ss;
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+  const m = ll - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (hh < 60) { r = c; g = x; b = 0; }
+  else if (hh < 120) { r = x; g = c; b = 0; }
+  else if (hh < 180) { r = 0; g = c; b = x; }
+  else if (hh < 240) { r = 0; g = x; b = c; }
+  else if (hh < 300) { r = x; g = 0; b = c; }
+  else { r = c; g = 0; b = x; }
+  const toHex = v => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function syncColorModalHslFromHex(hex, updateHexInput = true) {
+  const norm = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex.toLowerCase() : '#ef4444';
+  const { h, s, l } = hexToHsl(norm);
+  const hEl = document.getElementById('modalHueRange');
+  const sEl = document.getElementById('modalSatRange');
+  const lEl = document.getElementById('modalLightRange');
+  if (hEl) hEl.value = String(h);
+  if (sEl) sEl.value = String(s);
+  if (lEl) lEl.value = String(l);
+  updateModalHslTrackStyles(h, s, l, norm, updateHexInput);
+}
+
+function updateModalHslTrackStyles(h, s, l, hex, updateHexInput = true) {
+  const hVal = document.getElementById('modalHueVal');
+  const sVal = document.getElementById('modalSatVal');
+  const lVal = document.getElementById('modalLightVal');
+  if (hVal) hVal.textContent = `${h}°`;
+  if (sVal) sVal.textContent = `${s}%`;
+  if (lVal) lVal.textContent = `${l}%`;
+
+  const sEl = document.getElementById('modalSatRange');
+  const lEl = document.getElementById('modalLightRange');
+  if (sEl) sEl.style.background = `linear-gradient(90deg, hsl(${h}, 0%, ${l}%), hsl(${h}, 100%, ${l}%))`;
+  if (lEl) lEl.style.background = `linear-gradient(90deg, #000000 0%, hsl(${h}, ${s}%, 50%) 50%, #ffffff 100%)`;
+
+  const prev = document.getElementById('modalColorLivePreview');
+  if (prev) prev.style.background = hex;
+  if (updateHexInput) {
+    const hexIn = document.getElementById('modalColorHexInput');
+    if (hexIn) hexIn.value = hex.toUpperCase();
+  }
+}
+
+function onModalHslInput() {
+  const h = parseInt(document.getElementById('modalHueRange').value, 10) || 0;
+  const s = parseInt(document.getElementById('modalSatRange').value, 10) || 0;
+  const l = parseInt(document.getElementById('modalLightRange').value, 10) || 0;
+  const hex = hslToHex(h, s, l);
+  updateModalHslTrackStyles(h, s, l, hex, true);
+}
+
+function updateEditTextColorUI() {
+  const cur = (appState.editTextColor || '#1e293b').toLowerCase();
+  const dot = document.getElementById('editTextColorDot');
+  if (dot) dot.style.background = cur;
+  const hexEl = document.getElementById('editTextColorHex');
+  if (hexEl) hexEl.textContent = cur.toUpperCase();
+}
+
 function openColorModal(target) {
-  appState.colorModalTarget = (target === 'stroke' || target === 'outline' || target === 'shadow') ? target : 'text';
+  const validTargets = ['text', 'stroke', 'outline', 'shadow', 'deco', 'edit_text'];
+  appState.colorModalTarget = validTargets.includes(target) ? target : 'text';
   const t = getActiveTextObj();
-  const curHex = (
-    appState.colorModalTarget === 'outline'
-      ? (appState.outlineColor || '#ffffff')
-      : (appState.colorModalTarget === 'shadow'
-        ? ((appState.shadow && appState.shadow.color) || '#000000')
-        : (appState.colorModalTarget === 'text' ? t.color : t.stroke))
-  ).toLowerCase();
-  const titleMap = { text: '文字色を選択', stroke: 'フチ色を選択', outline: 'ダイカットフチ色を選択', shadow: '影の色を選択' };
+  let curHex = t.color;
+  if (appState.colorModalTarget === 'stroke') curHex = t.stroke;
+  else if (appState.colorModalTarget === 'outline') curHex = appState.outlineColor || '#ffffff';
+  else if (appState.colorModalTarget === 'shadow') curHex = (appState.shadow && appState.shadow.color) || '#000000';
+  else if (appState.colorModalTarget === 'deco') curHex = appState.decoPartColor || '#facc15';
+  else if (appState.colorModalTarget === 'edit_text') curHex = appState.editTextColor || '#1e293b';
+  curHex = (curHex || '#ffffff').toLowerCase();
+
+  const titleMap = {
+    text: '文字色を選択',
+    stroke: '文字のフチ色を選択',
+    outline: 'ダイカットフチ色を選択',
+    shadow: '影の色を選択',
+    deco: 'デコパーツの色を選択',
+    edit_text: 'スタンプ文字色を選択'
+  };
   document.getElementById('colorModalTitle').textContent = titleMap[appState.colorModalTarget];
-  document.getElementById('modalColorNative').value = /^#[0-9a-f]{6}$/i.test(curHex) ? curHex : '#ffffff';
-  document.getElementById('modalColorHexInput').value = curHex.toUpperCase();
+  syncColorModalHslFromHex(curHex, true);
   renderColorModalBody(curHex);
   document.getElementById('colorModal').classList.add('open');
 }
@@ -6158,6 +6532,18 @@ function renderColorModalBody(curHex) {
 }
 function pickModalColor(hex) {
   const norm = hex.toLowerCase();
+  if (appState.colorModalTarget === 'deco') {
+    setDecoPartColor(norm);
+    closeColorModal();
+    return;
+  }
+  if (appState.colorModalTarget === 'edit_text') {
+    appState.editTextColor = norm;
+    updateEditTextColorUI();
+    closeColorModal();
+    renderEditModalCanvas();
+    return;
+  }
   pushStudioHistory();
   if (appState.colorModalTarget === 'outline') {
     appState.outlineColor = norm;
@@ -6181,20 +6567,21 @@ function pickModalColor(hex) {
   closeColorModal();
   renderStudioPostProcess();
 }
-function onModalNativeColorInput(val) {
-  document.getElementById('modalColorHexInput').value = val.toUpperCase();
-}
 function onModalHexTyping(val) {
-  const cleaned = val.trim();
+  let cleaned = val.trim();
+  if (cleaned && !cleaned.startsWith('#')) cleaned = '#' + cleaned;
   if (/^#[0-9a-f]{6}$/i.test(cleaned)) {
-    document.getElementById('modalColorNative').value = cleaned;
+    syncColorModalHslFromHex(cleaned, false);
   }
 }
 function applyModalCustomColor() {
   let val = document.getElementById('modalColorHexInput').value.trim();
-  if (!val.startsWith('#')) val = '#' + val;
+  if (val && !val.startsWith('#')) val = '#' + val;
   if (!/^#[0-9a-f]{6}$/i.test(val)) {
-    val = document.getElementById('modalColorNative').value;
+    const h = parseInt(document.getElementById('modalHueRange').value, 10) || 0;
+    const s = parseInt(document.getElementById('modalSatRange').value, 10) || 0;
+    const l = parseInt(document.getElementById('modalLightRange').value, 10) || 0;
+    val = hslToHex(h, s, l);
   }
   pickModalColor(val.toLowerCase());
 }
@@ -6293,7 +6680,8 @@ function openEditModal(e, presetId) {
   appState.editingPreset = preset;
   document.getElementById('editTextInput').value = preset[appState.presetLang];
   document.getElementById('editTextPos').value = 'bottom';
-  document.getElementById('editTextColor').value = preset.accent || '#1e293b';
+  appState.editTextColor = (preset.accent || '#1e293b').toLowerCase();
+  updateEditTextColorUI();
   document.getElementById('editTextSize').value = 62;
   populateGroupSelects(); renderEditModalCanvas();
   document.getElementById('editModal').classList.add('open');
@@ -6304,7 +6692,7 @@ function renderEditModalCanvas() {
   drawPresetStickerToCanvas(document.getElementById('editCanvas'), appState.editingPreset, {
     text: document.getElementById('editTextInput').value,
     textPos: document.getElementById('editTextPos').value,
-    textColor: document.getElementById('editTextColor').value,
+    textColor: appState.editTextColor || '#1e293b',
     textSize: parseInt(document.getElementById('editTextSize').value, 10)
   });
 }
@@ -8523,14 +8911,57 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
     const frameImgData = fctx.getImageData(0, 0, W, H);
     const fd = frameImgData.data;
     const applyDespill = (removeBg && isChromaGreen && chromaGlobal);
-    for (let i = 0; i < fd.length; i += 4) {
+    const frameTolSq = (tol * 1.75) * (tol * 1.75) * 1.65;
+    for (let p = 0; p < W * H; p++) {
+      const i = p * 4;
       const a = baseAlpha[i + 3];
       fd[i + 3] = a;
-      if (a > 0 && applyDespill) {
-        const maxRB = Math.max(fd[i], fd[i + 2]);
-        if (fd[i + 1] > maxRB + 15) {
-          fd[i + 1] = Math.round(maxRB + (fd[i + 1] - maxRB) * 0.15);
+      if (a === 0 || !applyDespill) continue;
+
+      const r = fd[i], g = fd[i + 1], b = fd[i + 2];
+      const maxRB = Math.max(r, b);
+      const greenExcess = g - maxRB;
+
+      // Detect chroma-key green background or strong green spill in frame 2+:
+      // fall back safely to Frame 0's already-cleaned RGB to prevent green/dark flicker.
+      let isFrameChromaGreen = false;
+      if (g > 105 && greenExcess > 32) {
+        const dr = r - bgR, dg = g - bgG, db = b - bgB;
+        if ((dr * dr + dg * dg + db * db <= frameTolSq) || (g > 130 && greenExcess > 48)) {
+          isFrameChromaGreen = true;
         }
+      }
+      if (isFrameChromaGreen) {
+        fd[i] = baseAlpha[i];
+        fd[i + 1] = baseAlpha[i + 1];
+        fd[i + 2] = baseAlpha[i + 2];
+        continue;
+      }
+
+      // Check if pixel is semi-transparent or on a 1px alpha edge next to transparency
+      let isEdgePx = (a < 250);
+      if (!isEdgePx) {
+        const x = p % W, y = (p - x) / W;
+        if ((x > 0 && baseAlpha[(p - 1) * 4 + 3] < 128) ||
+            (x < W - 1 && baseAlpha[(p + 1) * 4 + 3] < 128) ||
+            (y > 0 && baseAlpha[(p - W) * 4 + 3] < 128) ||
+            (y < H - 1 && baseAlpha[(p + W) * 4 + 3] < 128)) {
+          isEdgePx = true;
+        }
+      }
+
+      if (isEdgePx) {
+        if (greenExcess > 18) {
+          // Strong edge green fringe: blend toward Frame 0's clean edge color & clamp green
+          fd[i] = Math.round((r + baseAlpha[i]) * 0.5);
+          fd[i + 2] = Math.round((b + baseAlpha[i + 2]) * 0.5);
+          const cleanMaxRB = Math.max(fd[i], fd[i + 2]);
+          fd[i + 1] = Math.min(Math.round((g + baseAlpha[i + 1]) * 0.5), cleanMaxRB + 4);
+        } else if (greenExcess > 4) {
+          fd[i + 1] = Math.round(maxRB + greenExcess * 0.05);
+        }
+      } else if (greenExcess > 12) {
+        fd[i + 1] = Math.round(maxRB + greenExcess * 0.10);
       }
     }
     lctx.putImageData(frameImgData, 0, 0);
