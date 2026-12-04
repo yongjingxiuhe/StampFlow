@@ -266,6 +266,13 @@
     border-radius: 4px; background: rgba(139, 92, 246, 0.9); color: #fff;
     max-width: 72%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  .anim-badge {
+    position: absolute; bottom: 5px; left: 5px; z-index: 2;
+    font-size: 0.58rem; font-weight: 800; padding: 2px 5px;
+    border-radius: 4px; background: rgba(6, 182, 212, 0.94); color: #0b0f19;
+    letter-spacing: 0.02em; pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
   .copy-flash {
     position: absolute; inset: 0; border-radius: var(--radius);
     background: rgba(6, 182, 212, 0.22); border: 2px solid var(--secondary);
@@ -509,7 +516,54 @@
   }
   /* Layer Management UI */
   .layer-add-row {
-    display: flex; align-items: center; gap: 5px; margin-bottom: 8px; flex-wrap: nowrap;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px;
+  }
+  .layer-add-row .btn {
+    width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
+  .deco-color-bar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 10px; margin-bottom: 10px;
+  }
+  .deco-color-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; flex-shrink: 0;
+  }
+  .deco-color-dot:hover { transform: scale(1.14); }
+  .deco-color-dot.active {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 2px #0b0f19 inset, 0 0 0 2px rgba(56, 189, 248, 0.55);
+    transform: scale(1.1);
+  }
+  .deco-color-native {
+    width: 28px; height: 26px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--surface-2); padding: 1px; cursor: pointer; flex-shrink: 0;
+  }
+  .deco-part-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    max-height: 52vh; overflow-y: auto;
+  }
+  .deco-part-item {
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 8px; cursor: pointer; text-align: center;
+    transition: 0.14s; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .deco-part-item:hover { border-color: var(--secondary); background: var(--surface-2); }
+  .deco-part-thumb {
+    width: 84px; height: 84px; border-radius: 8px; object-fit: contain; display: block;
+    background-image:
+      linear-gradient(45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(-45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b2234 75%),
+      linear-gradient(-45deg, transparent 75%, #1b2234 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    background-color: #131926;
+  }
+  .deco-part-name {
+    font-size: 0.74rem; font-weight: 700; color: var(--text);
   }
   .layer-list {
     display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px;
@@ -1754,11 +1808,12 @@
           </button>
           <div class="studio-acc-body">
             <div class="layer-add-row">
-              <label class="btn btn-primary btn-xs" style="cursor:pointer; flex:1;">
+              <label class="btn btn-primary btn-xs" style="cursor:pointer;">
                 ＋ 画像を追加
                 <input type="file" id="addLayerFileInput" accept="image/*,.heic,.heif" style="display:none;" onchange="handleAddLayerImageUpload(event)">
               </label>
-              <button type="button" class="btn btn-secondary btn-xs" style="flex:1;" onclick="openLayerStickerModal()">＋ スタンプから追加</button>
+              <button type="button" class="btn btn-secondary btn-xs" onclick="openLayerStickerModal()">＋ スタンプから追加</button>
+              <button type="button" class="btn btn-accent btn-xs" onclick="openDecoPartsModal()">＋ デコパーツ</button>
               <button type="button" id="dupLayerBtn" class="btn btn-outline btn-xs" onclick="duplicateActiveLayer()" disabled>❐ 複製</button>
             </div>
 
@@ -2471,6 +2526,19 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: ADD DECO PART AS LAYER ==================== -->
+<div id="decoPartsModal" class="modal-backdrop" style="z-index: 220;" onclick="if(event.target===this) closeDecoPartsModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>デコパーツを追加</h3>
+      <button class="close-btn" onclick="closeDecoPartsModal()">×</button>
+    </div>
+    <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">パーツの色を選択</div>
+    <div id="decoColorBar" class="deco-color-bar"></div>
+    <div id="decoPartGrid" class="deco-part-grid"></div>
+  </div>
+</div>
+
 <!-- ==================== MODAL: ORIGINAL PHOTO PREVIEW ==================== -->
 <div id="origPhotoModal" class="modal-backdrop" onclick="if(event.target===this) closeOrigPhotoModal()">
   <div class="modal-box">
@@ -2995,6 +3063,7 @@ let appState = {
   layers: [],
   activeLayerId: null,
   layerStickerTab: 'custom',
+  decoPartColor: '#facc15',
   aiStyles: [],
   aiChars: [],
   aiPoses: [],
@@ -3410,6 +3479,275 @@ async function addStickerAsLayer(id, type) {
   closeLayerStickerModal();
   const img = await loadImage(item.dataUrl);
   await addNewLayerFromImage(img, (item.label || 'スタンプ').slice(0, 14), false, 0.72);
+}
+
+const DECO_PART_COLORS = [
+  '#ffffff', '#facc15', '#ef4444', '#ec4899', '#06b6d4',
+  '#3b82f6', '#10b981', '#f97316', '#8b5cf6', '#1e293b'
+];
+
+const DECO_PARTS = [
+  { id: 'speech_round', name: '丸吹き出し',     defaultScale: 0.78 },
+  { id: 'speech_spiky', name: 'トゲ吹き出し',   defaultScale: 0.80 },
+  { id: 'speed_lines',  name: '集中線',         defaultScale: 1.00 },
+  { id: 'sparkles',     name: 'キラキラ',       defaultScale: 0.82 },
+  { id: 'hearts',       name: 'ハート',         defaultScale: 0.72 },
+  { id: 'sweat',        name: '汗マーク',       defaultScale: 0.56 },
+  { id: 'anger',        name: '怒りマーク',     defaultScale: 0.54 },
+  { id: 'notes',        name: '音符',           defaultScale: 0.64 },
+  { id: 'crown',        name: '王冠',           defaultScale: 0.56 },
+  { id: 'exclamation',  name: 'びっくり！？',   defaultScale: 0.62 }
+];
+
+function renderDecoPartCanvas(partId, colorHex = '#facc15', size = 512) {
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const s = size / 512;
+  const strokeCol = (colorHex || '').toLowerCase() === '#1e293b' ? '#ffffff' : '#1e293b';
+  ctx.save();
+  ctx.scale(s, s);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  if (partId === 'speech_round') {
+    ctx.fillStyle = colorHex;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(120, 340);
+    ctx.bezierCurveTo(42, 300, 36, 150, 128, 102);
+    ctx.bezierCurveTo(212, 58, 358, 66, 424, 124);
+    ctx.bezierCurveTo(486, 180, 476, 304, 386, 346);
+    ctx.bezierCurveTo(324, 376, 240, 376, 184, 360);
+    ctx.lineTo(106, 424);
+    ctx.lineTo(136, 348);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (partId === 'speech_spiky') {
+    ctx.fillStyle = colorHex;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 12;
+    const cx = 256, cy = 250, pts = 16;
+    ctx.beginPath();
+    for (let i = 0; i < pts * 2; i++) {
+      const ang = (Math.PI * i) / pts - Math.PI / 2;
+      const isOuter = i % 2 === 0;
+      const rx = isOuter ? 216 : 148;
+      const ry = isOuter ? 186 : 124;
+      const x = cx + Math.cos(ang) * rx;
+      const y = cy + Math.sin(ang) * ry;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (partId === 'speed_lines') {
+    ctx.fillStyle = colorHex;
+    const cx = 256, cy = 256, count = 28;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count;
+      const innerR = (i % 3 === 0) ? 168 : (i % 2 === 0 ? 196 : 212);
+      const outerR = 355;
+      const spread = (i % 3 === 0) ? 0.055 : 0.036;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * innerR, cy + Math.sin(ang) * innerR);
+      ctx.lineTo(cx + Math.cos(ang - spread) * outerR, cy + Math.sin(ang - spread) * outerR);
+      ctx.lineTo(cx + Math.cos(ang + spread) * outerR, cy + Math.sin(ang + spread) * outerR);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (partId === 'sparkles') {
+    const drawFourPoint = (x, y, r) => {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.3;
+        const a = (Math.PI / 4) * i - Math.PI / 2;
+        const px = x + Math.cos(a) * rad;
+        const py = y + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+    ctx.fillStyle = colorHex;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 10;
+    drawFourPoint(256, 224, 118);
+    drawFourPoint(112, 134, 56);
+    drawFourPoint(398, 152, 64);
+    drawFourPoint(138, 376, 48);
+    drawFourPoint(382, 360, 52);
+  } else if (partId === 'hearts') {
+    const drawHeart = (x, y, sz, rot) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.moveTo(0, sz * 0.42);
+      ctx.bezierCurveTo(-sz * 1.1, -sz * 0.35, -sz * 0.62, -sz * 1.18, 0, -sz * 0.34);
+      ctx.bezierCurveTo(sz * 0.62, -sz * 1.18, sz * 1.1, -sz * 0.35, 0, sz * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(-sz * 0.34, -sz * 0.36, sz * 0.16, sz * 0.1, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+    ctx.fillStyle = colorHex;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 12;
+    drawHeart(236, 286, 128, -0.1);
+    ctx.fillStyle = colorHex;
+    drawHeart(384, 146, 62, 0.22);
+    ctx.fillStyle = colorHex;
+    drawHeart(112, 162, 46, -0.28);
+  } else if (partId === 'sweat') {
+    const drawSweatDrop = (x, y, rx, ry, rot) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = colorHex;
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(0, -ry);
+      ctx.bezierCurveTo(rx * 1.25, ry * 0.2, rx * 0.95, ry, 0, ry);
+      ctx.bezierCurveTo(-rx * 0.95, ry, -rx * 1.25, ry * 0.2, 0, -ry);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.28, ry * 0.22, rx * 0.18, ry * 0.28, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+    drawSweatDrop(214, 248, 72, 120, -0.12);
+    drawSweatDrop(344, 324, 46, 76, 0.14);
+  } else if (partId === 'anger') {
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 34;
+    const drawArcs = () => {
+      // 4 inward-curving comic anger arcs
+      ctx.beginPath(); ctx.moveTo(148, 86); ctx.quadraticCurveTo(212, 184, 114, 232); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(364, 86); ctx.quadraticCurveTo(300, 184, 398, 232); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(114, 286); ctx.quadraticCurveTo(212, 332, 152, 426); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(398, 286); ctx.quadraticCurveTo(300, 332, 360, 426); ctx.stroke();
+    };
+    drawArcs();
+    ctx.strokeStyle = colorHex;
+    ctx.lineWidth = 18;
+    drawArcs();
+  } else if (partId === 'notes') {
+    ctx.fillStyle = colorHex;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 12;
+    // Beamed eighth notes (♫)
+    ctx.beginPath();
+    ctx.moveTo(186, 330); ctx.lineTo(186, 134); ctx.lineTo(362, 102); ctx.lineTo(362, 294);
+    ctx.lineTo(334, 294); ctx.lineTo(334, 150); ctx.lineTo(214, 172); ctx.lineTo(214, 330);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(166, 344, 46, 32, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(316, 308, 46, 32, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Small accent note
+    ctx.beginPath(); ctx.moveTo(418, 220); ctx.lineTo(418, 128); ctx.quadraticCurveTo(456, 146, 444, 182); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(400, 230, 24, 18, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (partId === 'crown') {
+    ctx.fillStyle = colorHex;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.moveTo(94, 366);
+    ctx.lineTo(74, 168);
+    ctx.lineTo(176, 248);
+    ctx.lineTo(256, 124);
+    ctx.lineTo(336, 248);
+    ctx.lineTo(438, 168);
+    ctx.lineTo(418, 366);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Base band
+    ctx.beginPath();
+    ctx.roundRect(92, 344, 328, 44, 16);
+    ctx.fill(); ctx.stroke();
+    // Top pearls
+    [[74, 154], [256, 110], [438, 154]].forEach(([x, y]) => {
+      ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    // Center gem
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(256, 260); ctx.lineTo(286, 294); ctx.lineTo(256, 328); ctx.lineTo(226, 294);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (partId === 'exclamation') {
+    ctx.fillStyle = colorHex;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 22;
+    ctx.font = '900 290px "Dela Gothic One", "Noto Sans JP", Impact, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.strokeText('!?', 256, 266);
+    ctx.fillText('!?', 256, 266);
+  }
+  ctx.restore();
+  return c;
+}
+
+function openDecoPartsModal() {
+  if (appState.layers.length >= MAX_STUDIO_LAYERS) {
+    return showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
+  }
+  renderDecoPartsModalUI();
+  document.getElementById('decoPartsModal').classList.add('open');
+}
+
+function closeDecoPartsModal() {
+  document.getElementById('decoPartsModal').classList.remove('open');
+}
+
+function setDecoPartColor(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return;
+  appState.decoPartColor = hex.toLowerCase();
+  renderDecoPartsModalUI();
+}
+
+function renderDecoPartsModalUI() {
+  const bar = document.getElementById('decoColorBar');
+  const grid = document.getElementById('decoPartGrid');
+  if (!bar || !grid) return;
+  const cur = (appState.decoPartColor || '#facc15').toLowerCase();
+  bar.innerHTML = DECO_PART_COLORS.map(hex => `
+    <button type="button" class="deco-color-dot ${cur === hex ? 'active' : ''}"
+      style="background:${hex};" onclick="setDecoPartColor('${hex}')" title="${hex.toUpperCase()}"></button>
+  `).join('') + `<input type="color" class="deco-color-native" value="${cur}" onchange="setDecoPartColor(this.value)" title="カスタム色">`;
+
+  grid.innerHTML = DECO_PARTS.map(p => {
+    const thumbUrl = renderDecoPartCanvas(p.id, cur, 160).toDataURL('image/png');
+    return `
+      <div class="deco-part-item" onclick="addDecoPartAsLayer('${p.id}')">
+        <img class="deco-part-thumb" src="${thumbUrl}" alt="${escapeHtml(p.name)}">
+        <span class="deco-part-name">${escapeHtml(p.name)}</span>
+      </div>`;
+  }).join('');
+}
+
+async function addDecoPartAsLayer(partId) {
+  const part = DECO_PARTS.find(p => p.id === partId);
+  if (!part) return;
+  if (appState.layers.length >= MAX_STUDIO_LAYERS) {
+    return showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
+  }
+  closeDecoPartsModal();
+  const dataUrl = renderDecoPartCanvas(part.id, appState.decoPartColor || '#facc15', 512).toDataURL('image/png');
+  const img = await loadImage(dataUrl);
+  await addNewLayerFromImage(img, part.name, false, part.defaultScale);
 }
 
 function onLayerOpacityChange(val) {
@@ -4429,12 +4767,15 @@ function renderPalette() {
   const bgClass = appState.outputBg === 'white' ? 'bg-white' : '';
   grid.innerHTML = items.map(it => {
     const isFav = !!appState.favorites[it.id], count = appState.useCounts[it.id] || 0;
+    const isAnim = it.type === 'custom' && hasStickerAnimation(it.raw);
+    const animBadgeLabel = isAnim ? (it.raw.projectData.animType === 'ai_motion' ? '🎬 GIF' : 'GIF') : '';
     return `
       <div class="sticker-card" onclick="handleCardTap(event, '${it.id}', '${it.type}')">
         <span class="count-badge" data-count-id="${it.id}" style="${count ? '' : 'display:none;'}">${count}回</span>
         <button class="fav-badge ${isFav ? 'is-fav' : ''}" onclick="toggleFavorite(event, '${it.id}')">${isFav ? '★' : '☆'}</button>
         <div class="sticker-thumb-wrap ${bgClass}">
           <img src="${it.dataUrl}" alt="${escapeHtml(it.label)}" loading="lazy">
+          ${isAnim ? `<span class="anim-badge">${animBadgeLabel}</span>` : ''}
           ${it.type === 'custom' ? `<span class="type-tag">${escapeHtml(it.group || 'CUSTOM')}</span>` : ''}
         </div>
         <div class="sticker-label">${escapeHtml(it.label)}</div>
@@ -5993,7 +6334,9 @@ async function openDetailModal(e, id, type) {
   const sizeLbl = appState.outputSize === 'line' ? '370×320px (LINE)' : `${appState.outputSize}px`;
   const isWeChatSize = (appState.outputSize === '300' || appState.outputSize === '240');
   const info = document.getElementById('detailSizeInfo');
-  info.textContent = `${sizeLbl} / ${appState.outputBg === 'transparent' ? '透過PNG' : '白背景PNG'} / 約 ${kb} KB`;
+  const hasAnim = type === 'custom' && hasStickerAnimation(item.raw);
+  const animNote = hasAnim ? (item.raw.projectData.animType === 'ai_motion' ? ' / 🎬 AIモーション保存済' : ' / 🎬 アニメ保存済') : '';
+  info.textContent = `${sizeLbl} / ${appState.outputBg === 'transparent' ? '透過PNG' : '白背景PNG'} / 約 ${kb} KB${animNote}`;
   info.className = 'file-info-badge ' + (!isWeChatSize || kb <= 500 ? 'ok' : 'warn');
   const nameRow = document.getElementById('detailNameRow');
   const grpRow = document.getElementById('detailGroupRow');
@@ -6012,7 +6355,15 @@ async function openDetailModal(e, id, type) {
   }
   document.getElementById('detailModal').classList.add('open');
 }
-function closeDetailModal() { document.getElementById('detailModal').classList.remove('open'); }
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('open');
+  const imgEl = document.getElementById('detailImg');
+  if (imgEl && imgEl.dataset.blobUrl) {
+    URL.revokeObjectURL(imgEl.dataset.blobUrl);
+    delete imgEl.dataset.blobUrl;
+    imgEl.src = '';
+  }
+}
 async function renameDetailSticker() {
   const item = appState.detailItem;
   if (!item || item.type !== 'custom') return;
@@ -6044,10 +6395,14 @@ async function detailAction(act) {
   if (act === 'to_studio') {
     pushStudioHistory();
     if (item.raw && item.raw.projectData && Array.isArray(item.raw.projectData.layers) && item.raw.projectData.layers.length) {
+      const hasAnim = hasStickerAnimation(item.raw);
+      if (hasAnim && item.raw.projectData.animType === 'ai_motion') {
+        showToast('AIモーションを含めてスタジオへ復元中…');
+      }
       const ok = await restoreStudioFromProjectData(item.raw.projectData);
       if (ok) {
         closeDetailModal(); switchView('studio'); switchStudioSource('edit', true);
-        showToast('文字・レイヤーを編集可能な状態で読み込みました');
+        showToast(hasAnim ? '文字・レイヤー・アニメーションを編集可能な状態で読み込みました' : '文字・レイヤーを編集可能な状態で読み込みました');
         return;
       }
     }
@@ -6055,10 +6410,15 @@ async function detailAction(act) {
     closeDetailModal(); switchView('studio'); switchStudioSource('edit', true); showToast('「編集/仕上げ」タブに読み込みました'); return;
   }
   if (act === 'gif_download' || act === 'gif_share') {
-    showToast('透過GIFを生成中…');
-    const gifBlob = await buildExportGifBlob(item.dataUrl);
-    if (act === 'gif_download') downloadBlob(gifBlob, `${item.id}_wechat.gif`);
-    else await shareStickerBlob(gifBlob, `${item.id}_wechat.gif`, 'image/gif');
+    const hasAnim = item.type === 'custom' && hasStickerAnimation(item.raw);
+    showToast(hasAnim ? 'アニメーション透過GIFを生成中…' : '透過GIFを生成中…');
+    await new Promise(r => setTimeout(r, 20));
+    const gifBlob = hasAnim
+      ? await buildProjectDataAnimatedGifBlob(item.raw.projectData)
+      : await buildExportGifBlob(item.dataUrl);
+    const suffix = hasAnim ? (item.raw.projectData.animType === 'ai_motion' ? 'ai_motion' : item.raw.projectData.animType) : 'wechat';
+    if (act === 'gif_download') downloadBlob(gifBlob, `${item.id}_${suffix}.gif`);
+    else await shareStickerBlob(gifBlob, `${item.id}_${suffix}.gif`, 'image/gif');
     return;
   }
   const blob = await buildExportBlob(item.dataUrl);
@@ -6218,6 +6578,9 @@ async function undoStudio() {
   }
   if (Array.isArray(snap.aiMotionFrameSrcs) && snap.aiMotionFrameSrcs.length === 4) {
     appState.aiMotionFrames = await Promise.all(snap.aiMotionFrameSrcs.map(s => loadImage(s)));
+    if (appState.aiMotionLockStatic) {
+      appState.aiMotionStabilizedFrames = appState.aiMotionFrames;
+    }
   } else {
     appState.aiMotionFrames = [];
   }
@@ -6238,6 +6601,7 @@ async function undoStudio() {
     document.getElementById('studioCanvas').style.display = 'block';
     renderStudioPostProcess();
   } else {
+    if (appState.precisionOpen) closePrecisionEditor();
     document.getElementById('studioEmpty').style.display = 'block';
     document.getElementById('studioCanvas').style.display = 'none';
     document.getElementById('studioFileInfo').textContent = '出力プレビュー待機中';
@@ -6835,10 +7199,8 @@ function saveMyCharacter() {
   let thumbUrl = null;
   if (appState.mcPendingThumbUrl) {
     thumbUrl = appState.mcPendingThumbUrl;
-  } else if (document.getElementById('mcAttachCurrentImg').checked && appState.rawStudioImage) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    c.getContext('2d').drawImage(document.getElementById('studioCanvas'), 0, 0, 256, 256);
-    thumbUrl = c.toDataURL('image/png');
+  } else if (document.getElementById('mcAttachCurrentImg').checked && (appState.layers.length || appState.rawStudioImage)) {
+    thumbUrl = captureStudioBaseImageDataUrl(256);
   }
   if (appState.editingMyCharId) {
     const existing = appState.myChars.find(x => x.id === appState.editingMyCharId);
@@ -6910,11 +7272,29 @@ async function handleRefImageUpload(e) {
   } catch { showToast('参照画像の読み込みに失敗しました'); }
   e.target.value = '';
 }
+function captureStudioBaseImageDataUrl(size = 384) {
+  if (!appState.layers.length && !appState.rawStudioImage) return null;
+  const base512 = document.createElement('canvas');
+  base512.width = 512;
+  base512.height = 512;
+  // Always render static base state (animPhase = null), without text (skipText = true), without composite background (skipBg = true)
+  renderStudioPostProcess(base512, null, true, true);
+  const out = document.createElement('canvas');
+  out.width = size;
+  out.height = size;
+  const octx = out.getContext('2d');
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  octx.clearRect(0, 0, size, size);
+  octx.drawImage(base512, 0, 0, size, size);
+  return out.toDataURL('image/png');
+}
 function useCurrentStudioAsRef() {
-  if (!appState.rawStudioImage) return showToast('先にスタジオへ画像を読み込んでください');
-  const c = document.createElement('canvas'); c.width = 384; c.height = 384;
-  c.getContext('2d').drawImage(document.getElementById('studioCanvas'), 0, 0, 384, 384);
-  setRefImage(c.toDataURL('image/png'), '参照: 現在のスタジオ画像'); showToast('参照画像にセットしました');
+  if (!appState.layers.length && !appState.rawStudioImage) return showToast('先にスタジオへ画像を読み込んでください');
+  const dataUrl = captureStudioBaseImageDataUrl(384);
+  if (!dataUrl) return showToast('参照画像の抽出に失敗しました');
+  setRefImage(dataUrl, '参照: 現在のスタジオ画像（文字なし）');
+  showToast('文字・アニメを除いたベース画像を参照にセットしました');
 }
 
 async function handlePhotoUpload(e) {
@@ -7031,7 +7411,7 @@ async function generateAiSticker() {
   } else if (isScenery) {
     promptParts.push('SUBJECT TYPE (Scenery / Architecture): Depict the scenery or building as a cohesive, well-composed square or gently rounded-card sticker illustration with full sky and background intact. Do NOT isolate onto a plain white or green cutout background.');
   }
-  if (appState.refImageDataUrl) promptParts.push('Keep the exact same character design, colors, and art style as the provided reference image, and draw a new sticker variation.');
+  if (appState.refImageDataUrl) promptParts.push("Keep the exact same character design, colors, and art style as the provided reference image, and draw a new sticker variation. IMPORTANT: Even if the reference image contains any text, letters, captions, speech bubbles, or decorative frames/borders, completely IGNORE them and reference ONLY the character's appearance, face, outfit, and design.");
   if (myChar?.prompt) promptParts.push(`Character definition: ${myChar.prompt}.`);
   if (charObj) promptParts.push(`Character: ${charObj.prompt}.`);
   if (pose) promptParts.push(`Pose / Expression: ${pose.prompt}.`);
@@ -7336,78 +7716,15 @@ function onImgToneChange() {
   renderStudioPostProcess();
 }
 function centerStudioSubject() {
-  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  const activeL = getActiveLayer();
+  if (!activeL) return showToast('先に画像を読み込んでください');
   if (appState.animPlaying) stopAnimPreview();
   pushStudioHistory();
 
   const W = 512, H = 512;
-  const removeBg = document.getElementById('bgRemoveToggle').checked;
-  const chromaGlobal = document.getElementById('chromaGlobalToggle') ? document.getElementById('chromaGlobalToggle').checked : true;
-  const tol = parseInt(document.getElementById('bgTolerance').value, 10);
-  const shrinkPx = parseInt(document.getElementById('edgeShrink').value, 10) || 0;
-
-  const { octx, rect } = buildTransformedOrigCanvas(appState.rawStudioImage);
-  const origData = octx.getImageData(0, 0, W, H).data;
-
-  let bgR = 255, bgG = 255, bgB = 255;
-  const samplePts = [
-    [rect.dx + 2, rect.dy + 2],
-    [rect.dx + rect.bboxW - 3, rect.dy + 2],
-    [rect.dx + 2, rect.dy + rect.bboxH - 3],
-    [rect.dx + rect.bboxW - 3, rect.dy + rect.bboxH - 3]
-  ];
-  for (const [px, py] of samplePts) {
-    const sx = Math.min(W - 1, Math.max(0, px));
-    const sy = Math.min(H - 1, Math.max(0, py));
-    const si = (sy * W + sx) * 4;
-    if (origData[si + 3] >= 128) {
-      bgR = origData[si]; bgG = origData[si + 1]; bgB = origData[si + 2];
-      break;
-    }
-  }
-  const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
-
-  const work = document.createElement('canvas'); work.width = W; work.height = H;
-  const wctx = work.getContext('2d', { willReadFrequently: true });
-  if (removeBg) {
-    wctx.fillStyle = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
-    wctx.fillRect(0, 0, W, H);
-  }
-  drawTransformedSourceImage(wctx, appState.rawStudioImage, rect);
-  const imgData = wctx.getImageData(0, 0, W, H), d = imgData.data;
-
-  if (removeBg) {
-    const visited = new Uint8Array(W * H), queue = new Int32Array(W * H);
-    let head = 0, tail = 0;
-    for (let x = 0; x < W; x++) { queue[tail++] = x; visited[x] = 1; const b = (H - 1) * W + x; queue[tail++] = b; visited[b] = 1; }
-    for (let y = 1; y < H - 1; y++) { const l = y * W; queue[tail++] = l; visited[l] = 1; const r = y * W + (W - 1); queue[tail++] = r; visited[r] = 1; }
-    const tolSq = (tol * 1.75) * (tol * 1.75);
-    while (head < tail) {
-      const p = queue[head++], pi = p * 4;
-      const dr = d[pi] - bgR, dg = d[pi + 1] - bgG, db = d[pi + 2] - bgB;
-      let match = (dr * dr + dg * dg + db * db <= tolSq);
-      if (!match && !isChromaGreen) {
-        const drW = d[pi] - 255, dgW = d[pi + 1] - 255, dbW = d[pi + 2] - 255;
-        match = (drW * drW + dgW * dgW + dbW * dbW <= tolSq);
-      }
-      if (match) {
-        d[pi + 3] = 0; const x = p % W, y = (p - x) / W;
-        if (x > 0) { const n = p - 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
-        if (x < W - 1) { const n = p + 1; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
-        if (y > 0) { const n = p - W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
-        if (y < H - 1) { const n = p + W; if (!visited[n]) { visited[n] = 1; queue[tail++] = n; } }
-      }
-    }
-  }
-
-  const maskData = getActiveMaskCtx().getImageData(0, 0, W, H).data;
-  for (let i = 0; i < d.length; i += 4) {
-    if (maskData[i + 3] > 20) {
-      if (maskData[i] > 128) d[i + 3] = 0;
-      else if (maskData[i + 1] > 128) { d[i] = origData[i]; d[i + 1] = origData[i + 1]; d[i + 2] = origData[i + 2]; d[i + 3] = origData[i + 3]; }
-    }
-  }
-  if (shrinkPx > 0) erodeAlphaChannel(d, W, H, shrinkPx);
+  const outline = parseInt(document.getElementById('outlineWidth').value, 10) || 0;
+  const { canvas: layerCanvas } = renderSingleLayerToCanvas(activeL, outline, null, null);
+  const d = layerCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
 
   let minX = W, maxX = -1, minY = H, maxY = -1;
   for (let y = 0; y < H; y++) {
@@ -7422,21 +7739,18 @@ function centerStudioSubject() {
     }
   }
 
-  const isFullOpaque = (!removeBg && minX <= 1 && maxX >= W - 2 && minY <= 1 && maxY >= H - 2);
+  const isFullOpaque = (!activeL.removeBg && minX <= 1 && maxX >= W - 2 && minY <= 1 && maxY >= H - 2);
   if (maxX <= minX || maxY <= minY || isFullOpaque) {
-    appState.imgOffsetX = 0;
-    appState.imgOffsetY = 0;
+    activeL.offsetX = 0;
+    activeL.offsetY = 0;
   } else {
     const visCx = (minX + maxX) / 2;
     const visCy = (minY + maxY) / 2;
-    appState.imgOffsetX = Math.round(appState.imgOffsetX + (256 - visCx));
-    appState.imgOffsetY = Math.round(appState.imgOffsetY + (256 - visCy));
+    activeL.offsetX = Math.round((activeL.offsetX || 0) + (256 - visCx));
+    activeL.offsetY = Math.round((activeL.offsetY || 0) + (256 - visCy));
   }
-  const activeL = getActiveLayer();
-  if (activeL) {
-    activeL.offsetX = appState.imgOffsetX;
-    activeL.offsetY = appState.imgOffsetY;
-  }
+  appState.imgOffsetX = activeL.offsetX;
+  appState.imgOffsetY = activeL.offsetY;
   renderStudioPostProcess();
   showToast('被写体を中央に揃えました');
 }
@@ -7721,12 +8035,18 @@ function buildTransformedOrigCanvas(overrideImg = null) {
 
 /* --- Magic Wand Flood Fill into brushMaskCanvas --- */
 function applyMagicWandAt(px, py) {
-  if (!appState.rawStudioImage) return;
+  const activeL = getActiveLayer();
+  if (!activeL) return;
   const W = 512, H = 512;
   const sx = Math.max(0, Math.min(W - 1, Math.round(px)));
   const sy = Math.max(0, Math.min(H - 1, Math.round(py)));
 
-  const { octx } = buildTransformedOrigCanvas();
+  const outline = parseInt(document.getElementById('outlineWidth').value, 10) || 0;
+  const rect = getLayerDrawRect(activeL, outline, activeL.img);
+  const origCanvas = document.createElement('canvas');
+  origCanvas.width = W; origCanvas.height = H;
+  const octx = origCanvas.getContext('2d', { willReadFrequently: true });
+  drawLayerSourceImage(octx, activeL.img, activeL, rect);
   const origData = octx.getImageData(0, 0, W, H).data;
   const startIdx = (sy * W + sx) * 4;
   if (origData[startIdx + 3] < 10) {
@@ -7735,7 +8055,7 @@ function applyMagicWandAt(px, py) {
   }
 
   const tr = origData[startIdx], tg = origData[startIdx + 1], tb = origData[startIdx + 2];
-  const tol = parseInt(document.getElementById('bgTolerance').value, 10);
+  const tol = activeL.bgTolerance !== undefined ? activeL.bgTolerance : (parseInt(document.getElementById('bgTolerance').value, 10) || 38);
   const tolSq = (tol * 1.75) * (tol * 1.75);
 
   const visited = new Uint8Array(W * H);
@@ -8219,7 +8539,7 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
   return { canvas: layerCanvas, isChromaGreen, removeBg };
 }
 
-function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText = false) {
+function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText = false, skipBg = false) {
   if (!appState.layers.length && !appState.rawStudioImage) return;
   const isLivePreview = !targetCanvas;
   const canvas = targetCanvas || document.getElementById('studioCanvas');
@@ -8227,7 +8547,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   const W = 512, H = 512;
   const outline = parseInt(document.getElementById('outlineWidth').value, 10);
   const dropShadow = document.getElementById('shadowToggle').checked;
-  const compositeBg = document.getElementById('compositeBgToggle').checked && appState.studioBgMode !== 'transparent';
+  const compositeBg = !skipBg && document.getElementById('compositeBgToggle').checked && appState.studioBgMode !== 'transparent';
 
   const isAiMotionFrame = !!(animPhase && animPhase.type === 'ai_motion' && appState.aiMotionFrames.length === 4);
   const aiFrameIndex = isAiMotionFrame ? (animPhase.frameIdx % 4) : 0;
@@ -8348,9 +8668,16 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   }
 }
 
-async function copyStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); await copyStickerBlob(await buildExportBlob(document.getElementById('studioCanvas'))); }
-async function shareStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); await shareStickerBlob(await buildExportBlob(document.getElementById('studioCanvas')), 'stampflow_studio.png', 'image/png'); }
-async function downloadStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); downloadBlob(await buildExportBlob(document.getElementById('studioCanvas')), 'stampflow_studio.png'); }
+function getStaticStudioExportSource() {
+  if (!appState.animPlaying) return document.getElementById('studioCanvas');
+  const staticCanvas = document.createElement('canvas');
+  staticCanvas.width = 512; staticCanvas.height = 512;
+  renderStudioPostProcess(staticCanvas, null, false);
+  return staticCanvas;
+}
+async function copyStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); await copyStickerBlob(await buildExportBlob(getStaticStudioExportSource())); }
+async function shareStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); await shareStickerBlob(await buildExportBlob(getStaticStudioExportSource()), 'stampflow_studio.png', 'image/png'); }
+async function downloadStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); downloadBlob(await buildExportBlob(getStaticStudioExportSource()), 'stampflow_studio.png'); }
 
 async function exportStudioGif(mode) {
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
@@ -8415,15 +8742,181 @@ function canvasHasNonZeroAlpha(c) {
   return false;
 }
 
+function hasStickerAnimation(rawSticker) {
+  const pd = rawSticker && rawSticker.projectData;
+  if (!pd || !pd.animType || pd.animType === 'none') return false;
+  if (pd.animType === 'ai_motion') {
+    return Array.isArray(pd.aiMotionRawAlignedFrameSrcs) && pd.aiMotionRawAlignedFrameSrcs.length === 4;
+  }
+  return true;
+}
+
+function getAnimDelayCsForSpeed(speed, isAiMotion) {
+  const sp = speed || 'normal';
+  if (isAiMotion) {
+    return sp === 'slow' ? 30 : (sp === 'fast' ? 12 : 20);
+  }
+  return sp === 'slow' ? 18 : (sp === 'fast' ? 7 : 12);
+}
+
+function getAnimFrameSequenceForOpts(baseTotalFrames, pingPong) {
+  const seq = [];
+  for (let i = 0; i < baseTotalFrames; i++) seq.push(i);
+  if (pingPong && baseTotalFrames >= 3) {
+    for (let i = baseTotalFrames - 2; i >= 1; i--) seq.push(i);
+  }
+  return seq;
+}
+
+async function buildProjectDataAnimatedGifBlob(pd) {
+  const W = 512, H = 512;
+  const outline = pd.outlineWidth !== undefined ? pd.outlineWidth : 10;
+  const outlineColor = pd.outlineColor || '#ffffff';
+  const dropShadow = pd.shadowEnabled !== undefined ? !!pd.shadowEnabled : true;
+  const shOpts = pd.shadow ? { ...createDefaultShadow(), ...pd.shadow } : createDefaultShadow();
+  const clipShape = pd.clipShape || 'none';
+  const prevClipScale = appState.clipScale;
+  const savedClipScale = pd.clipScale !== undefined ? pd.clipScale : 100;
+  const texts = Array.isArray(pd.texts) ? pd.texts : [];
+
+  // Ensure any extra fonts referenced in saved texts are loaded before rendering
+  const langsToLoad = new Set();
+  texts.forEach(t => {
+    const f = FONT_OPTIONS.find(x => x.key === t.fontKey);
+    if (f) langsToLoad.add(f.lang);
+  });
+  for (const lg of langsToLoad) await ensureExtraFontStylesheetsLoaded(lg);
+  if (document.fonts && typeof document.fonts.load === 'function') {
+    await Promise.allSettled(texts.filter(t => (t.text || '').trim()).map(t => {
+      const f = FONT_OPTIONS.find(x => x.key === t.fontKey);
+      if (!f) return Promise.resolve();
+      return document.fonts.load(f.css.replace('{s}', String(t.size || 48)).replace('{sp}', '32'), t.text);
+    }));
+  }
+
+  const isAiMotion = pd.animType === 'ai_motion' && Array.isArray(pd.aiMotionRawAlignedFrameSrcs) && pd.aiMotionRawAlignedFrameSrcs.length === 4;
+  const baseTotal = isAiMotion ? 4 : 8;
+  const seq = getAnimFrameSequenceForOpts(baseTotal, !!pd.animPingPong);
+  const delayCs = getAnimDelayCsForSpeed(pd.animSpeed || 'normal', isAiMotion);
+
+  const renderFinalFrameCanvas = (workCanvas, animPhase) => {
+    const fc = document.createElement('canvas');
+    fc.width = W; fc.height = H;
+    const ctx = fc.getContext('2d');
+    const anim = getAnimFrameTransform(animPhase);
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (anim.filter && anim.filter !== 'none') ctx.filter = anim.filter;
+    ctx.translate(W / 2 + anim.tx, H / 2 + anim.ty);
+    if (anim.rot) ctx.rotate(anim.rot);
+    if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
+    ctx.translate(-W / 2, -H / 2);
+    if (outline > 0) applyDieCutOutline(ctx, workCanvas, outline, dropShadow, outlineColor, shOpts);
+    else {
+      ctx.save();
+      if (dropShadow) {
+        ctx.shadowColor = hexToRgba(shOpts.color || '#000000', (shOpts.opacity !== undefined ? shOpts.opacity : 55) / 100);
+        ctx.shadowBlur = shOpts.blur !== undefined ? shOpts.blur : 12;
+        ctx.shadowOffsetX = shOpts.offsetX !== undefined ? shOpts.offsetX : 0;
+        ctx.shadowOffsetY = shOpts.offsetY !== undefined ? shOpts.offsetY : 6;
+      }
+      ctx.drawImage(workCanvas, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+    if (anim.showText) {
+      ctx.save();
+      if (anim.filter && anim.filter !== 'none') ctx.filter = anim.filter;
+      if (animPhase && animPhase.type && animPhase.type !== 'none' && animPhase.type !== 'blink_text') {
+        ctx.translate(W / 2 + anim.tx, H / 2 + anim.ty);
+        if (anim.rot) ctx.rotate(anim.rot);
+        if (anim.sx !== 1 || anim.sy !== 1) ctx.scale(anim.sx, anim.sy);
+        ctx.translate(-W / 2, -H / 2);
+      }
+      texts.forEach(txtObj => drawStudioTextItem(ctx, txtObj, anim.textScale));
+      ctx.restore();
+    }
+    return fc;
+  };
+
+  try {
+    appState.clipScale = savedClipScale;
+    const frames = [];
+    if (isAiMotion) {
+      const aligned = await Promise.all(pd.aiMotionRawAlignedFrameSrcs.map(s => loadImage(s)));
+      const genMode = pd.aiMotionGeneratedMode || 'direct';
+      const lockStatic = pd.aiMotionLockStatic !== undefined ? !!pd.aiMotionLockStatic : true;
+      const activeMotionFrames = lockStatic ? await stabilizeAiMotionFrames(aligned, genMode) : aligned;
+      const useLockedBaseAlpha = lockStatic && genMode === 'direct';
+      const refLayerMeta = (Array.isArray(pd.layers) && pd.layers.length)
+        ? (pd.layers.find(x => x.id === pd.activeLayerId) || pd.layers[pd.layers.length - 1])
+        : null;
+      const emptyMaskCanvas = document.createElement('canvas');
+      emptyMaskCanvas.width = W; emptyMaskCanvas.height = H;
+      const emptyMaskCtx = emptyMaskCanvas.getContext('2d', { willReadFrequently: true });
+
+      const workCache = new Map();
+      for (const frameIdx of seq) {
+        const fi = frameIdx % 4;
+        let workCanvas = workCache.get(fi);
+        if (!workCanvas) {
+          const motionVirtualLayer = {
+            img: activeMotionFrames[fi],
+            offsetX: 0, offsetY: 0, scale: 1.0, flipX: false, rotation: 0,
+            brightness: 100, contrast: 100, saturate: 100, hueRotate: 0, filterPreset: 'none',
+            removeBg: true,
+            chromaGlobal: refLayerMeta ? !!refLayerMeta.chromaGlobal : true,
+            bgTolerance: refLayerMeta && refLayerMeta.bgTolerance !== undefined ? refLayerMeta.bgTolerance : 38,
+            edgeShrink: refLayerMeta && refLayerMeta.edgeShrink !== undefined ? refLayerMeta.edgeShrink : 0,
+            maskCtx: emptyMaskCtx,
+            fullBleed: true
+          };
+          const lockedBaseImg = (useLockedBaseAlpha && fi !== 0) ? activeMotionFrames[0] : null;
+          const res = renderSingleLayerToCanvas(motionVirtualLayer, outline, activeMotionFrames[fi], lockedBaseImg);
+          workCanvas = res.canvas;
+          if (clipShape && clipShape !== 'none') applyShapeClipToCanvas(workCanvas, clipShape, outline);
+          workCache.set(fi, workCanvas);
+        }
+        frames.push(renderFinalFrameCanvas(workCanvas, { type: 'ai_motion', frameIdx: fi, totalFrames: 4 }));
+      }
+    } else {
+      const work = document.createElement('canvas');
+      work.width = W; work.height = H;
+      const wctx = work.getContext('2d', { willReadFrequently: true });
+      for (const ls of (pd.layers || [])) {
+        if (!ls.imgSrc || ls.visible === false) continue;
+        const lImg = await loadImage(ls.imgSrc);
+        const lObj = createStudioLayer(lImg, ls);
+        if (ls.maskDataUrl) {
+          try {
+            const mImg = await loadImage(ls.maskDataUrl);
+            lObj.maskCtx.drawImage(mImg, 0, 0, W, H);
+          } catch (e) {}
+        }
+        const res = renderSingleLayerToCanvas(lObj, outline, null, null);
+        wctx.save();
+        wctx.globalAlpha = Math.max(0, Math.min(1, (lObj.opacity !== undefined ? lObj.opacity : 100) / 100));
+        wctx.globalCompositeOperation = lObj.blendMode || 'source-over';
+        wctx.drawImage(res.canvas, 0, 0);
+        wctx.restore();
+      }
+      if (clipShape && clipShape !== 'none') applyShapeClipToCanvas(work, clipShape, outline);
+      for (const frameIdx of seq) {
+        frames.push(renderFinalFrameCanvas(work, { type: pd.animType, frameIdx, totalFrames: 8 }));
+      }
+    }
+    return buildAnimatedExportGifBlob(frames, delayCs);
+  } finally {
+    appState.clipScale = prevClipScale;
+  }
+}
+
 async function restoreStudioFromProjectData(pd) {
   stopAnimPreview();
   appState.aiMotionFrames = [];
   appState.aiMotionRawAlignedFrames = [];
   appState.aiMotionStabilizedFrames = [];
-  if (appState.animType === 'ai_motion') {
-    appState.animType = 'none';
-    updateAnimTriggerUI();
-  }
+  appState.animType = 'none';
 
   const restoredLayers = [];
   for (const ls of (pd.layers || [])) {
@@ -8472,6 +8965,20 @@ async function restoreStudioFromProjectData(pd) {
   appState.shadow = pd.shadow ? { ...createDefaultShadow(), ...pd.shadow } : createDefaultShadow();
   syncShadowControlsUI();
 
+  // Restore animation settings and AI Motion 4-frame images (recomputing stabilized frames on demand if lockStatic is ON)
+  appState.animSpeed = pd.animSpeed || 'normal';
+  appState.animPingPong = !!pd.animPingPong;
+  appState.aiMotionLockStatic = pd.aiMotionLockStatic !== undefined ? !!pd.aiMotionLockStatic : true;
+  appState.aiMotionGeneratedMode = pd.aiMotionGeneratedMode || 'direct';
+  if (Array.isArray(pd.aiMotionRawAlignedFrameSrcs) && pd.aiMotionRawAlignedFrameSrcs.length === 4) {
+    appState.aiMotionRawAlignedFrames = await Promise.all(pd.aiMotionRawAlignedFrameSrcs.map(s => loadImage(s)));
+    appState.aiMotionStabilizedFrames = [];
+    await applyAiMotionLockState();
+  }
+  const savedAnimType = pd.animType || 'none';
+  appState.animType = (savedAnimType === 'ai_motion' && appState.aiMotionFrames.length !== 4) ? 'none' : savedAnimType;
+  updateAnimTriggerUI();
+
   brushMaskCtx.clearRect(0, 0, 512, 512);
   document.getElementById('studioEmpty').style.display = 'none';
   document.getElementById('studioCanvas').style.display = 'block';
@@ -8483,7 +8990,7 @@ async function restoreStudioFromProjectData(pd) {
 }
 
 async function saveStudioSticker() {
-  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  if (!appState.layers.length && !appState.rawStudioImage) return showToast('先に画像を読み込んでください');
   if (appState.animPlaying) { stopAnimPreview(); renderStudioPostProcess(); }
   const canvas = document.getElementById('studioCanvas');
   const t0 = (appState.texts[0].text || '').trim();
@@ -8492,7 +8999,7 @@ async function saveStudioSticker() {
   const group = appState.studioSaveGroup || '未分類';
   const label = t0 || t1 || (promptTxt ? promptTxt.slice(0, 14) : 'マイスタンプ');
   const projectData = {
-    version: 1,
+    version: 2,
     texts: JSON.parse(JSON.stringify(appState.texts)),
     activeTextIdx: appState.activeTextIdx,
     activeLayerId: appState.activeLayerId,
@@ -8524,11 +9031,21 @@ async function saveStudioSticker() {
     outlineWidth: parseInt(document.getElementById('outlineWidth').value, 10) || 0,
     outlineColor: appState.outlineColor || '#ffffff',
     shadowEnabled: document.getElementById('shadowToggle').checked,
-    shadow: JSON.parse(JSON.stringify(appState.shadow || createDefaultShadow()))
+    shadow: JSON.parse(JSON.stringify(appState.shadow || createDefaultShadow())),
+    animType: appState.animType || 'none',
+    animSpeed: appState.animSpeed || 'normal',
+    animPingPong: !!appState.animPingPong,
+    aiMotionLockStatic: !!appState.aiMotionLockStatic,
+    aiMotionGeneratedMode: appState.aiMotionGeneratedMode || 'direct',
+    aiMotionRawAlignedFrameSrcs: (appState.aiMotionRawAlignedFrames && appState.aiMotionRawAlignedFrames.length === 4)
+      ? appState.aiMotionRawAlignedFrames.map(img => shrinkImageToDataUrl(img, 512))
+      : []
   };
   const item = { id: 'st_' + Date.now(), label, group, tags: `${t0} ${t1} ${promptTxt} ${group}`.trim(), dataUrl: canvas.toDataURL('image/png'), projectData, createdAt: Date.now() };
   await dbPut(item); appState.customStickers.unshift(item);
-  updateStatsUI(); renderPalette(); showToast(`マイスタンプ（${group}）に保存しました（再編集対応）`);
+  updateStatsUI(); renderPalette();
+  const hasAnim = hasStickerAnimation(item);
+  showToast(hasAnim ? `マイスタンプ（${group}）にアニメーション付きで保存しました` : `マイスタンプ（${group}）に保存しました（再編集対応）`);
 }
 
 /* ==========================================================================
@@ -9136,6 +9653,32 @@ function initPrecisionEditorEvents() {
     applyPrecisionTransform();
   }, { passive: false });
 }
+
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (appState.precisionOpen) { closePrecisionEditor(); return; }
+  const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+  if (!openModals.length) return;
+  const topModal = openModals[openModals.length - 1];
+  const closerMap = {
+    sizeModal: closeSizeModal,
+    sortModal: closeSortModal,
+    groupModal: closeGroupModal,
+    animModal: closeAnimModal,
+    colorModal: closeColorModal,
+    fontModal: closeFontModal,
+    addChipModal: closeAddChipModal,
+    myCharModal: closeMyCharModal,
+    quickPhraseModal: closeQuickPhraseModal,
+    editModal: closeEditModal,
+    detailModal: closeDetailModal,
+    layerStickerModal: closeLayerStickerModal,
+    decoPartsModal: closeDecoPartsModal,
+    origPhotoModal: closeOrigPhotoModal
+  };
+  if (closerMap[topModal.id]) closerMap[topModal.id]();
+  else topModal.classList.remove('open');
+});
 
 window.addEventListener('DOMContentLoaded', initApp);
 </script>
