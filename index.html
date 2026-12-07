@@ -2322,6 +2322,17 @@
             </div>
           </div>
 
+          <div class="toggle-row" style="margin-bottom:10px;">
+            <span class="toggle-label-stack">
+              <span>プロンプト自動拡張（prompt_extend）</span>
+              <span class="toggle-sub-hint">※OFF推奨：単色背景や顔・ポーズ維持の指示が勝手に改変されるのを防ぎ、生成時間も短縮します（短い単語だけでおまかせ生成したい時のみON）</span>
+            </span>
+            <label class="switch">
+              <input type="checkbox" id="alibabaPromptExtendToggle" onchange="toggleAlibabaPromptExtend(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+
           <h3><span>画像生成・編集モデル（切替）</span></h3>
           <div id="alibabaModelListContainer"></div>
 
@@ -3438,6 +3449,7 @@ let appState = {
   alibabaApiKey: '',
   alibabaRegion: 'cn',
   alibabaBaseUrl: '',
+  alibabaPromptExtend: false,
   alibabaModels: [],
   alibabaModelId: 'qwen-image-3.0',
   alibabaVisionModel: DEFAULT_ALIBABA_VISION_MODEL,
@@ -4582,6 +4594,7 @@ function loadSettings() {
     const savedAliRegion = localStorage.getItem('sf_alibabaRegion') || 'cn';
     appState.alibabaRegion = ALIBABA_REGIONS[savedAliRegion] ? savedAliRegion : 'cn';
     appState.alibabaBaseUrl = normalizeAlibabaBaseUrl(localStorage.getItem('sf_alibabaBaseUrl') || '');
+    appState.alibabaPromptExtend = localStorage.getItem('sf_alibabaPromptExtend') === 'true';
     const savedAliModelId = localStorage.getItem('sf_alibabaModelId') || DEFAULT_ALIBABA_MODELS[0].id;
     appState.alibabaModelId = DEPRECATED_ALIBABA_MODEL_IDS.includes(savedAliModelId)
       ? 'qwen-image-3.0'
@@ -4633,6 +4646,7 @@ function saveMeta() {
     localStorage.setItem('sf_aiProvider', appState.aiProvider || 'gemini');
     localStorage.setItem('sf_alibabaRegion', appState.alibabaRegion || 'cn');
     localStorage.setItem('sf_alibabaBaseUrl', appState.alibabaBaseUrl || '');
+    localStorage.setItem('sf_alibabaPromptExtend', String(!!appState.alibabaPromptExtend));
     localStorage.setItem('sf_alibabaModelId', appState.alibabaModelId || DEFAULT_ALIBABA_MODELS[0].id);
     localStorage.setItem('sf_alibabaVisionModel', appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL);
     localStorage.setItem('sf_siliconflowRegion', appState.siliconflowRegion || 'cn');
@@ -5021,7 +5035,7 @@ async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputIma
       body: JSON.stringify({
         model: modelId,
         input: { messages: [{ role: 'user', content }] },
-        parameters: { prompt_extend: true }
+        parameters: { prompt_extend: Boolean(appState.alibabaPromptExtend) }
       })
     }, 'alibaba');
   }
@@ -10259,6 +10273,8 @@ function updateProviderSettingsUI() {
   });
   const aliEp = document.getElementById('alibabaRegionEndpointNote');
   if (aliEp) aliEp.textContent = getAlibabaBaseUrl();
+  const aliPe = document.getElementById('alibabaPromptExtendToggle');
+  if (aliPe) aliPe.checked = !!appState.alibabaPromptExtend;
 
   document.querySelectorAll('#siliconflowRegionSegment button').forEach(b => {
     b.classList.toggle('active', b.dataset.region === appState.siliconflowRegion);
@@ -10511,6 +10527,12 @@ function clearAlibabaBaseUrl() {
   showToast('標準リージョンURLに戻しました');
 }
 
+function toggleAlibabaPromptExtend(val) {
+  appState.alibabaPromptExtend = !!val;
+  saveMeta();
+  showToast(appState.alibabaPromptExtend ? 'Alibaba プロンプト自動拡張をONにしました' : 'Alibaba プロンプト自動拡張をOFFにしました');
+}
+
 function saveSiliconflowApiKey() {
   const key = document.getElementById('siliconflowApiKeyInput').value.trim();
   appState.siliconflowApiKey = key;
@@ -10578,6 +10600,7 @@ function exportBackupJson() {
     customModels: JSON.parse(localStorage.getItem('sf_customModels') || '[]'),
     alibabaRegion: appState.alibabaRegion,
     alibabaBaseUrl: appState.alibabaBaseUrl,
+    alibabaPromptExtend: !!appState.alibabaPromptExtend,
     alibabaModelId: appState.alibabaModelId,
     alibabaCustomModels: JSON.parse(localStorage.getItem('sf_alibabaCustomModels') || '[]'),
     alibabaVisionModel: appState.alibabaVisionModel,
@@ -10602,6 +10625,7 @@ async function importBackupJson(event) {
     if (data.aiProvider && AI_PROVIDERS[data.aiProvider]) appState.aiProvider = data.aiProvider;
     if (data.alibabaRegion && ALIBABA_REGIONS[data.alibabaRegion]) appState.alibabaRegion = data.alibabaRegion;
     if (typeof data.alibabaBaseUrl === 'string') appState.alibabaBaseUrl = normalizeAlibabaBaseUrl(data.alibabaBaseUrl);
+    if (typeof data.alibabaPromptExtend === 'boolean') appState.alibabaPromptExtend = data.alibabaPromptExtend;
     if (data.alibabaModelId) {
       appState.alibabaModelId = DEPRECATED_ALIBABA_MODEL_IDS.includes(data.alibabaModelId)
         ? 'qwen-image-3.0'
