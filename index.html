@@ -1285,6 +1285,14 @@
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
     width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 1rem;
   }
+  .error-detail-pre {
+    margin: 0; padding: 10px 11px; border-radius: var(--radius-sm);
+    background: var(--bg); border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fecaca; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.74rem; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-all; overflow-wrap: anywhere;
+    max-height: 46vh; overflow-y: auto; user-select: text; -webkit-user-select: text;
+  }
 
   /* Toast */
   .toast {
@@ -2852,6 +2860,24 @@
     </div>
     <div id="origPhotoModalMeta" class="file-info-badge" style="margin-bottom:10px;"></div>
     <button type="button" class="btn btn-outline btn-full" onclick="closeOrigPhotoModal()">閉じる</button>
+  </div>
+</div>
+
+<!-- ==================== MODAL: AI ERROR DETAIL ==================== -->
+<div id="aiErrorModal" class="modal-backdrop" style="z-index: 260;" onclick="if(event.target===this) closeAiErrorModal()">
+  <div class="modal-box" style="max-width:500px;">
+    <div class="modal-header">
+      <h3 id="aiErrorModalTitle" style="color:#f87171;">AIエラー詳細</h3>
+      <button type="button" class="close-btn" onclick="closeAiErrorModal()">×</button>
+    </div>
+    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px; line-height:1.45;">
+      APIエラーの全文です。原因確認やサポート共有にご利用ください。
+    </div>
+    <pre id="aiErrorDetailPre" class="error-detail-pre"></pre>
+    <div class="btn-grid-2" style="margin-top:12px;">
+      <button type="button" class="btn btn-primary" onclick="copyAiErrorDetail()">エラー全文をコピー</button>
+      <button type="button" class="btn btn-outline" onclick="closeAiErrorModal()">閉じる</button>
+    </div>
   </div>
 </div>
 
@@ -4516,6 +4542,37 @@ function dbClear() {
   });
 }
 
+function sanitizeProviderCustomModels(storageKey, defaultModels) {
+  const defaultIds = new Set(defaultModels.map(d => d.id));
+  let raw = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    raw = Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    raw = [];
+  }
+  const seen = new Set();
+  const cleaned = [];
+  let changed = false;
+  for (const item of raw) {
+    if (!item || typeof item.id !== 'string' || !item.id.trim()) {
+      changed = true;
+      continue;
+    }
+    const id = item.id.trim();
+    if (defaultIds.has(id) || seen.has(id)) {
+      changed = true;
+      continue;
+    }
+    seen.add(id);
+    cleaned.push(id === item.id ? item : { ...item, id });
+  }
+  if (changed) {
+    try { localStorage.setItem(storageKey, JSON.stringify(cleaned)); } catch (e) {}
+  }
+  return cleaned;
+}
+
 function loadSettings() {
   try {
     const savedProvider = localStorage.getItem('sf_aiProvider') || 'gemini';
@@ -4556,9 +4613,9 @@ function loadSettings() {
     appState.aiPoses  = JSON.parse(localStorage.getItem('sf_aiPoses')  || 'null') || JSON.parse(JSON.stringify(DEFAULT_AI_POSES));
     const customModels = JSON.parse(localStorage.getItem('sf_customModels') || '[]');
     appState.models = [...DEFAULT_MODELS, ...customModels];
-    const aliCustomModels = JSON.parse(localStorage.getItem('sf_alibabaCustomModels') || '[]');
+    const aliCustomModels = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS);
     appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...aliCustomModels];
-    const sfCustomModels = JSON.parse(localStorage.getItem('sf_siliconflowCustomModels') || '[]');
+    const sfCustomModels = sanitizeProviderCustomModels('sf_siliconflowCustomModels', DEFAULT_SILICONFLOW_MODELS);
     appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS, ...sfCustomModels];
   } catch (e) {
     appState.aiProvider = 'gemini';
@@ -4694,24 +4751,133 @@ function buildCorsFriendlyError(err, providerId = getActiveProviderId()) {
   return err instanceof Error ? err : new Error(msg || '通信エラーが発生しました');
 }
 
+function sanitizeErrorUrl(rawUrl) {
+  return String(rawUrl || '').replace(/([?&]key=)[^&]+/gi, '$1***');
+}
+
+function formatAiErrorDetail(title, err) {
+  const providerId = err?.providerId || getActiveProviderId();
+  const providerName = getActiveProviderMeta(providerId).fullName;
+  const modelObj = getActiveModelObj(providerId);
+  const modelLabel = modelObj ? `${modelObj.name} (${modelObj.id})` : getActiveModelId(providerId);
+  const lines = [
+    `【エラー種別】${title || 'AIエラー'}`,
+    `【プロバイダ / モデル】${providerName} / ${modelLabel}`
+  ];
+  if (err?.httpStatus) lines.push(`【HTTPステータス】${err.httpStatus}`);
+  if (err?.requestUrl) lines.push(`【接続先URL】${err.requestUrl}`);
+  if (err?.apiCode) lines.push(`【エラーコード】${err.apiCode}`);
+  lines.push(`【エラーメッセージ】${err?.apiMessage || err?.message || String(err || '不明なエラー')}`);
+  if (err?.rawResponse) {
+    lines.push('【APIレスポンス全文】');
+    lines.push(err.rawResponse);
+  }
+  return lines.join('\n');
+}
+
+function showAiErrorModal(title, err) {
+  const titleEl = document.getElementById('aiErrorModalTitle');
+  const preEl = document.getElementById('aiErrorDetailPre');
+  const modal = document.getElementById('aiErrorModal');
+  if (!modal || !preEl) return;
+  if (titleEl) titleEl.textContent = title || 'AIエラー詳細';
+  preEl.textContent = formatAiErrorDetail(title, err);
+  modal.classList.add('open');
+}
+
+function closeAiErrorModal() {
+  const modal = document.getElementById('aiErrorModal');
+  if (modal) modal.classList.remove('open');
+}
+
+async function copyAiErrorDetail() {
+  const preEl = document.getElementById('aiErrorDetailPre');
+  const text = preEl ? preEl.textContent : '';
+  if (!text) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast('エラー全文をコピーしました');
+      return;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast('エラー全文をコピーしました');
+  } catch (e) {
+    showToast('コピーに失敗しました。テキストを選択してコピーしてください');
+  }
+}
+
 async function safeFetchJson(url, options, providerId = getActiveProviderId()) {
   const finalUrl = providerId === 'gemini' ? url : applyCorsProxy(url);
+  const safeUrl = sanitizeErrorUrl(finalUrl);
   let resp;
   try {
     resp = await fetch(finalUrl, options);
   } catch (err) {
-    throw buildCorsFriendlyError(err, providerId);
+    const friendly = buildCorsFriendlyError(err, providerId);
+    friendly.httpStatus = 'Network / CORS Error';
+    friendly.requestUrl = safeUrl;
+    friendly.apiCode = '';
+    friendly.apiMessage = friendly.message;
+    friendly.rawResponse = String(err && err.message ? err.message : err || '');
+    friendly.providerId = providerId;
+    throw friendly;
+  }
+  const statusText = `${resp.status}${resp.statusText ? ' ' + resp.statusText : ''}`;
+  let rawText = '';
+  try {
+    rawText = await resp.text();
+  } catch (readErr) {
+    rawText = '';
   }
   let data = null;
-  try {
-    data = await resp.json();
-  } catch (parseErr) {
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    throw new Error('APIレスポンスのJSON解析に失敗しました');
+  let jsonOk = false;
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+      jsonOk = true;
+    } catch (parseErr) {
+      data = null;
+    }
   }
   if (!resp.ok) {
-    const errMsg = data?.error?.message || data?.message || data?.msg || data?.code || `HTTP ${resp.status}`;
-    throw new Error(errMsg);
+    const apiCodeRaw = data?.error?.code ?? data?.code ?? data?.error?.status ?? '';
+    const apiCode = apiCodeRaw !== undefined && apiCodeRaw !== null ? String(apiCodeRaw) : '';
+    const apiMsg = data?.error?.message
+      || data?.message
+      || data?.msg
+      || data?.error_description
+      || (typeof data?.error === 'string' ? data.error : '')
+      || (rawText ? rawText.slice(0, 1000) : '')
+      || `HTTP ${statusText}`;
+    const apiErr = new Error(apiMsg);
+    apiErr.httpStatus = statusText;
+    apiErr.requestUrl = safeUrl;
+    apiErr.apiCode = apiCode;
+    apiErr.apiMessage = String(apiMsg);
+    apiErr.rawResponse = jsonOk ? JSON.stringify(data, null, 2) : rawText;
+    apiErr.providerId = providerId;
+    throw apiErr;
+  }
+  if (!jsonOk) {
+    const parseErr = new Error('APIレスポンスのJSON解析に失敗しました');
+    parseErr.httpStatus = statusText;
+    parseErr.requestUrl = safeUrl;
+    parseErr.apiCode = 'JSON_PARSE_ERROR';
+    parseErr.apiMessage = parseErr.message;
+    parseErr.rawResponse = rawText;
+    parseErr.providerId = providerId;
+    throw parseErr;
   }
   return data;
 }
@@ -4720,14 +4886,27 @@ async function fetchImageUrlAsSafeDataUrl(imageUrl, providerId = getActiveProvid
   if (!imageUrl) throw new Error('画像URLが空です');
   if (imageUrl.startsWith('data:image/')) return imageUrl;
   const finalUrl = providerId === 'gemini' ? imageUrl : applyCorsProxy(imageUrl);
+  const safeUrl = sanitizeErrorUrl(finalUrl);
   let resp;
   try {
     resp = await fetch(finalUrl);
   } catch (err) {
-    throw new Error('返却画像の読み込みがCORS制限でブロックされました。設定画面の「CORSプロキシURL」を設定するか、Geminiプロバイダをご利用ください。');
+    const imgErr = new Error('返却画像の読み込みがCORS制限でブロックされました。設定画面の「CORSプロキシURL」を設定するか、Geminiプロバイダをご利用ください。');
+    imgErr.httpStatus = 'Network / CORS Error';
+    imgErr.requestUrl = safeUrl;
+    imgErr.apiMessage = imgErr.message;
+    imgErr.rawResponse = String(err && err.message ? err.message : err || '');
+    imgErr.providerId = providerId;
+    throw imgErr;
   }
   if (!resp.ok) {
-    throw new Error(`返却画像の取得に失敗しました (HTTP ${resp.status})`);
+    const statusText = `${resp.status}${resp.statusText ? ' ' + resp.statusText : ''}`;
+    const imgErr = new Error(`返却画像の取得に失敗しました (HTTP ${statusText})`);
+    imgErr.httpStatus = statusText;
+    imgErr.requestUrl = safeUrl;
+    imgErr.apiMessage = imgErr.message;
+    imgErr.providerId = providerId;
+    throw imgErr;
   }
   const blob = await resp.blob();
   return await readBlobAsDataUrl(blob);
@@ -6967,6 +7146,7 @@ async function generateAiMotionFrames() {
   } catch (err) {
     console.error(err);
     showToast('AIモーション生成エラー: ' + err.message);
+    showAiErrorModal('AIモーション生成エラー', err);
   } finally {
     loading.classList.remove('active');
     setAiBusyState(false);
@@ -7953,6 +8133,7 @@ async function convertPhotoWithAi() {
   } catch (err) {
     console.error(err);
     showToast('AI変換エラー: ' + err.message);
+    showAiErrorModal('AI写真変換エラー', err);
   } finally {
     loading.classList.remove('active');
     setAiBusyState(false);
@@ -8024,6 +8205,7 @@ async function regeneratePhotoSameTaste() {
   } catch (err) {
     console.error(err);
     showToast('同じテイスト再生成エラー: ' + err.message);
+    showAiErrorModal('同じテイスト再生成エラー', err);
   } finally {
     loading.classList.remove('active');
     setAiBusyState(false);
@@ -8433,7 +8615,7 @@ async function generateAiSticker() {
     await loadImageObjIntoStudio(img, !isScenery);
     switchStudioSource('edit', true);
     showToast('スタンプを生成しました');
-  } catch (err) { showToast('AI生成エラー: ' + err.message); }
+  } catch (err) { showToast('AI生成エラー: ' + err.message); showAiErrorModal('AI生成エラー', err); }
   finally { loading.classList.remove('active'); setAiBusyState(false); }
 }
 
@@ -8511,6 +8693,7 @@ async function regenerateSameTasteSticker() {
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
   } catch (err) {
     showToast('AI再生成エラー: ' + err.message);
+    showAiErrorModal('AI再生成エラー', err);
   } finally {
     loading.classList.remove('active');
     setAiBusyState(false);
@@ -10174,7 +10357,7 @@ function renderProviderModelList(providerId) {
         <div class="model-name"><span>${isSel ? '●' : '○'} ${escapeHtml(m.name)}</span>${m.recommended ? '<span class="rec-badge">推奨</span>' : ''}${capBadge}</div>
         <div class="model-id">${escapeHtml(m.id)}</div><div class="model-desc">${escapeHtml(m.desc || 'カスタム登録モデル')}</div>
       </div>
-      ${!isDef ? `<button class="mini-btn" style="flex:0;" onclick="deleteProviderCustomModel(event, '${providerId}', '${escapeAttr(m.id)}')">削除</button>` : ''}
+      ${!isDef ? `<button type="button" class="btn btn-danger btn-xs" style="flex-shrink:0;" onclick="deleteProviderCustomModel(event, '${providerId}', '${escapeAttr(m.id)}')">削除</button>` : ''}
     </div>`;
   }).join('');
 }
@@ -10266,20 +10449,31 @@ function deleteCustomModel(e, id) {
 }
 
 function deleteProviderCustomModel(e, providerId, id) {
-  e.stopPropagation();
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
   const isAli = providerId === 'alibaba';
   const storageKey = isAli ? 'sf_alibabaCustomModels' : 'sf_siliconflowCustomModels';
-  const cm = JSON.parse(localStorage.getItem(storageKey) || '[]').filter(m => m.id !== id);
-  localStorage.setItem(storageKey, JSON.stringify(cm));
+  let cm = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    cm = Array.isArray(parsed) ? parsed.filter(m => m && m.id !== id && escapeAttr(m.id) !== id) : [];
+  } catch (err) {
+    cm = [];
+  }
+  try { localStorage.setItem(storageKey, JSON.stringify(cm)); } catch (err) {}
   if (isAli) {
     appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...cm];
-    if (appState.alibabaModelId === id) appState.alibabaModelId = DEFAULT_ALIBABA_MODELS[0].id;
+    if (appState.alibabaModelId === id || !appState.alibabaModels.some(m => m.id === appState.alibabaModelId)) {
+      appState.alibabaModelId = DEFAULT_ALIBABA_MODELS[0].id;
+    }
   } else {
     appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS, ...cm];
-    if (appState.siliconflowModelId === id) appState.siliconflowModelId = DEFAULT_SILICONFLOW_MODELS[0].id;
+    if (appState.siliconflowModelId === id || !appState.siliconflowModels.some(m => m.id === appState.siliconflowModelId)) {
+      appState.siliconflowModelId = DEFAULT_SILICONFLOW_MODELS[0].id;
+    }
   }
   saveMeta();
   renderAllProviderModelLists();
+  showToast('カスタムモデルを削除しました');
 }
 
 function saveApiKey() {
@@ -10413,11 +10607,11 @@ async function importBackupJson(event) {
         ? 'qwen-image-3.0'
         : data.alibabaModelId;
     }
-    if (Array.isArray(data.alibabaCustomModels)) { localStorage.setItem('sf_alibabaCustomModels', JSON.stringify(data.alibabaCustomModels)); appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...data.alibabaCustomModels]; }
+    if (Array.isArray(data.alibabaCustomModels)) { localStorage.setItem('sf_alibabaCustomModels', JSON.stringify(data.alibabaCustomModels)); const cleanAli = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS); appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...cleanAli]; }
     if (data.alibabaVisionModel) appState.alibabaVisionModel = data.alibabaVisionModel;
     if (data.siliconflowRegion && SILICONFLOW_REGIONS[data.siliconflowRegion]) appState.siliconflowRegion = data.siliconflowRegion;
     if (data.siliconflowModelId) appState.siliconflowModelId = data.siliconflowModelId;
-    if (Array.isArray(data.siliconflowCustomModels)) { localStorage.setItem('sf_siliconflowCustomModels', JSON.stringify(data.siliconflowCustomModels)); appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS, ...data.siliconflowCustomModels]; }
+    if (Array.isArray(data.siliconflowCustomModels)) { localStorage.setItem('sf_siliconflowCustomModels', JSON.stringify(data.siliconflowCustomModels)); const cleanSf = sanitizeProviderCustomModels('sf_siliconflowCustomModels', DEFAULT_SILICONFLOW_MODELS); appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS, ...cleanSf]; }
     if (data.siliconflowVisionModel) appState.siliconflowVisionModel = data.siliconflowVisionModel;
     if (typeof data.corsProxyUrl === 'string') appState.corsProxyUrl = data.corsProxyUrl;
     if (Array.isArray(data.customGroups)) appState.customGroups = data.customGroups;
@@ -10992,7 +11186,8 @@ window.addEventListener('keydown', (e) => {
     detailModal: closeDetailModal,
     layerStickerModal: closeLayerStickerModal,
     decoPartsModal: closeDecoPartsModal,
-    origPhotoModal: closeOrigPhotoModal
+    origPhotoModal: closeOrigPhotoModal,
+    aiErrorModal: closeAiErrorModal
   };
   if (closerMap[topModal.id]) closerMap[topModal.id]();
   else topModal.classList.remove('open');
