@@ -1734,6 +1734,9 @@
             <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-sm" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
             <button type="button" id="clearPhotoBtn" class="btn btn-danger btn-sm" onclick="clearStudioImage()" disabled>消去</button>
           </div>
+          <div style="margin-top:6px;">
+            <button type="button" id="receiveSceneFlowBtn" class="btn btn-secondary btn-sm" style="width:100%;" onclick="receiveFromSceneFlowManual()">SceneFlowから画像を受取</button>
+          </div>
           <div id="photoFileName" class="photo-file-name" role="button" tabindex="0" onclick="openOrigPhotoModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOrigPhotoModal();}" title="タップして元写真をプレビュー確認"></div>
 
           <!-- AI Enhance / Convert Box for Uploaded Photos -->
@@ -2449,6 +2452,20 @@
             JSONから復元
             <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)">
           </label>
+        </div>
+
+        <h3><span>SceneFlow 連携（FlowBridgeDB）</span></h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
+          SceneFlowから「StampFlowへ送る」で送信された画像は、起動時・タブ復帰時に自動で編集キャンバスへ読み込まれます。SceneFlowのURLを登録しておくとここからワンタップで開けます。
+        </p>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <input type="text" id="sceneFlowUrlInput" class="form-input" placeholder="../sceneflow/" style="flex:1; min-width:140px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="saveSceneFlowUrl()">保存</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearSceneFlowUrl()">消去</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="receiveFromSceneFlowManual()">SceneFlowから受取チェック</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openSceneFlowApp()">SceneFlowを開く</button>
         </div>
 
         <h3><span>表示設定</span></h3>
@@ -3434,6 +3451,7 @@ let appState = {
   falModelId: DEFAULT_FAL_MODELS[0].id,
   animWasPlayingBeforeHide: false,
   corsProxyUrl: '',
+  sceneFlowUrl: '',
   favorites: {},
   useCounts: {},
   genCount: 0,
@@ -4494,6 +4512,145 @@ function buildAnimatedExportGifBlob(sourceCanvases, delayCs = 12) {
 const DB_NAME = 'StampFlowDB', DB_VER = 2, STORE_NAME = 'stickers', DRAFT_STORE_NAME = 'studio_drafts';
 const STUDIO_DRAFT_META_KEY = 'sf_studioDraftMeta';
 let db = null;
+const FLOW_BRIDGE_DB_NAME = 'FlowBridgeDB';
+const FLOW_BRIDGE_DB_VER = 1;
+const FLOW_BRIDGE_STORE = 'transfer';
+const FLOW_BRIDGE_KEY = 'sceneflow_to_stampflow';
+let isImportingFromFlowBridge = false;
+
+function openFlowBridgeDB() {
+  return new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open(FLOW_BRIDGE_DB_NAME, FLOW_BRIDGE_DB_VER);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(FLOW_BRIDGE_STORE)) {
+          d.createObjectStore(FLOW_BRIDGE_STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = (e) => reject(e.target.error || new Error('FlowBridgeDBを開けませんでした'));
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+async function bridgeGetTransfer(id) {
+  const bdb = await openFlowBridgeDB();
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = bdb.transaction(FLOW_BRIDGE_STORE, 'readonly');
+      const req = tx.objectStore(FLOW_BRIDGE_STORE).get(id);
+      req.onsuccess = () => {
+        const val = req.result || null;
+        try { bdb.close(); } catch (_) {}
+        resolve(val);
+      };
+      req.onerror = () => {
+        const err = req.error || new Error('FlowBridgeDB読込エラー');
+        try { bdb.close(); } catch (_) {}
+        reject(err);
+      };
+    } catch (e) {
+      try { bdb.close(); } catch (_) {}
+      reject(e);
+    }
+  });
+}
+
+async function bridgeDeleteTransfer(id) {
+  const bdb = await openFlowBridgeDB();
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = bdb.transaction(FLOW_BRIDGE_STORE, 'readwrite');
+      tx.objectStore(FLOW_BRIDGE_STORE).delete(id);
+      tx.oncomplete = () => {
+        try { bdb.close(); } catch (_) {}
+        resolve(true);
+      };
+      tx.onerror = () => {
+        const err = tx.error || new Error('FlowBridgeDB削除エラー');
+        try { bdb.close(); } catch (_) {}
+        reject(err);
+      };
+    } catch (e) {
+      try { bdb.close(); } catch (_) {}
+      reject(e);
+    }
+  });
+}
+
+function cleanFlowBridgeQueryParams() {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('from') || url.searchParams.has('t')) {
+      url.searchParams.delete('from');
+      url.searchParams.delete('t');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }
+  } catch (_) {}
+}
+
+async function checkAndImportFromFlowBridge(opts = {}) {
+  const { manual = false } = opts;
+  if (isImportingFromFlowBridge) return false;
+  isImportingFromFlowBridge = true;
+  try {
+    const record = await bridgeGetTransfer(FLOW_BRIDGE_KEY);
+    if (!record || !record.dataUrl) {
+      if (manual) showToast('SceneFlowからの未受取画像はありません');
+      return false;
+    }
+    const img = await loadImage(record.dataUrl);
+    const title = String(record.title || 'SceneFlow画像').trim() || 'SceneFlow画像';
+    appState.originalPhotoImage = img;
+    appState.originalPhotoName = title;
+    updatePhotoFileNameUI();
+    await loadImageObjIntoStudio(img, false);
+    try { await bridgeDeleteTransfer(FLOW_BRIDGE_KEY); } catch (_) {}
+    cleanFlowBridgeQueryParams();
+    switchView('studio');
+    switchStudioSource('edit', true);
+    try { saveStudioDraftNow(); } catch (_) {}
+    showToast(`SceneFlowから「${title}」を読み込みました！`);
+    return true;
+  } catch (e) {
+    if (manual) showToast('SceneFlow画像の読み込みに失敗しました: ' + (e.message || e), true);
+    return false;
+  } finally {
+    isImportingFromFlowBridge = false;
+  }
+}
+
+async function receiveFromSceneFlowManual() {
+  await checkAndImportFromFlowBridge({ manual: true });
+}
+
+function saveSceneFlowUrl() {
+  const val = (document.getElementById('sceneFlowUrlInput')?.value || '').trim();
+  appState.sceneFlowUrl = val;
+  saveMeta();
+  showToast(val ? 'SceneFlowのURLを保存しました' : 'SceneFlowのURLをクリアしました');
+}
+
+function clearSceneFlowUrl() {
+  const el = document.getElementById('sceneFlowUrlInput');
+  if (el) el.value = '';
+  appState.sceneFlowUrl = '';
+  saveMeta();
+  showToast('SceneFlowのURLをクリアしました');
+}
+
+function openSceneFlowApp() {
+  const url = (appState.sceneFlowUrl || '').trim();
+  if (!url) {
+    showToast('先にSceneFlowのURLを登録してください', true);
+    return;
+  }
+  window.open(url, 'SceneFlowWindow');
+}
+
 function openDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VER);
@@ -4619,6 +4776,7 @@ function loadSettings() {
     appState.falApiKey = localStorage.getItem('sf_falApiKey') || '';
     appState.falModelId = localStorage.getItem('sf_falModelId') || DEFAULT_FAL_MODELS[0].id;
     appState.corsProxyUrl = localStorage.getItem('sf_corsProxyUrl') || '';
+    appState.sceneFlowUrl = localStorage.getItem('sf_sceneFlowUrl') || '';
 
     appState.outputBg = localStorage.getItem('sf_outputBg') || 'transparent';
     const savedSize = localStorage.getItem('sf_outputSize') || '300';
@@ -4664,6 +4822,7 @@ function saveMeta() {
     localStorage.setItem('sf_alibabaVisionModel', appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL);
     localStorage.setItem('sf_falModelId', appState.falModelId || DEFAULT_FAL_MODELS[0].id);
     localStorage.setItem('sf_corsProxyUrl', appState.corsProxyUrl || '');
+    localStorage.setItem('sf_sceneFlowUrl', appState.sceneFlowUrl || '');
     localStorage.setItem('sf_outputBg', appState.outputBg);
     localStorage.setItem('sf_outputSize', String(appState.outputSize));
     localStorage.setItem('sf_presetLang', appState.presetLang);
@@ -11227,6 +11386,8 @@ async function handleAppResume() {
   if (now - lastResumeHandledAt < 300) return;
   lastResumeHandledAt = now;
   try {
+    const importedFromBridge = await checkAndImportFromFlowBridge({ manual: false });
+    if (importedFromBridge) return;
     if (!appState.layers.length && !appState.rawStudioImage) {
       await restoreStudioDraftIfAvailable({ silent: true, skipViewRestore: true });
       return;
@@ -11272,6 +11433,12 @@ function initAppLifecycleHooks() {
   window.addEventListener('focus', () => {
     handleAppResume();
   });
+
+  window.addEventListener('storage', (e) => {
+    if (e && e.key === 'sf_flowBridgePing') {
+      checkAndImportFromFlowBridge({ manual: false });
+    }
+  });
 }
 
 async function initApp() {
@@ -11289,6 +11456,8 @@ async function initApp() {
   document.getElementById('falApiKeyInput').value = appState.falApiKey;
   document.getElementById('alibabaVisionModelInput').value = appState.alibabaVisionModel;
   document.getElementById('corsProxyUrlInput').value = appState.corsProxyUrl;
+  const sfLinkEl = document.getElementById('sceneFlowUrlInput');
+  if (sfLinkEl) sfLinkEl.value = appState.sceneFlowUrl;
   updateProviderSettingsUI();
   updateOutputSizeBtnUI();
   updateSortTriggerUI();
@@ -11331,7 +11500,10 @@ async function initApp() {
   initPrecisionEditorEvents();
   updateUndoBtnState();
   initAppLifecycleHooks();
-  await restoreStudioDraftIfAvailable();
+  const importedFromBridge = await checkAndImportFromFlowBridge({ manual: false });
+  if (!importedFromBridge) {
+    await restoreStudioDraftIfAvailable();
+  }
 }
 
 
