@@ -2289,13 +2289,29 @@
           </div>
           <button type="button" class="btn btn-primary" onclick="saveAlibabaApiKey()">Alibaba APIキーを保存</button>
 
-          <h3 style="margin-top:16px;"><span>接続リージョン</span></h3>
+          <h3 style="margin-top:16px;"><span>接続リージョン（標準エンドポイント）</span></h3>
           <div id="alibabaRegionSegment" class="segment-2" style="margin-top:0; margin-bottom:6px;">
             <button type="button" data-region="cn" class="active" onclick="selectAlibabaRegion('cn')">中国国内（北京）</button>
             <button type="button" data-region="intl" onclick="selectAlibabaRegion('intl')">国際版（シンガポール）</button>
           </div>
-          <div style="margin-bottom:10px;">
-            <span id="alibabaRegionEndpointNote" class="endpoint-pill">https://dashscope.aliyuncs.com</span>
+
+          <div class="settings-sub-box" style="margin-top:8px; margin-bottom:10px;">
+            <div class="settings-sub-box-title">
+              <span>専用ベースURL / API Host（任意）</span>
+              <span style="font-size:0.66rem; color:var(--text-muted);">空欄＝標準URL</span>
+            </div>
+            <p class="settings-sub-desc">
+              <code>qwen-image-3.0</code> 等の最新モデルはアカウント専用の業務空間ドメインが必要です。ホスト名のみや末尾スラッシュ付きでも自動で <code>https://&lt;host&gt;</code> に正規化されます。
+            </p>
+            <div class="api-key-row" style="margin-bottom:7px;">
+              <input type="text" id="alibabaBaseUrlInput" class="form-input" placeholder="https://ws-9hlrfuj1jwof5mp2.cn-beijing.maas.aliyuncs.com">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="saveAlibabaBaseUrl()">保存</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearAlibabaBaseUrl()">消去</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:0.68rem; color:var(--text-muted); font-weight:700;">現在の接続先:</span>
+              <span id="alibabaRegionEndpointNote" class="endpoint-pill">https://dashscope.aliyuncs.com</span>
+            </div>
           </div>
 
           <h3><span>画像生成・編集モデル（切替）</span></h3>
@@ -2304,7 +2320,7 @@
           <h3><span>＋ カスタムモデルを追加</span></h3>
           <div class="custom-model-form">
             <div class="custom-model-inputs">
-              <input type="text" id="alibabaCustomModelId" class="form-input" placeholder="モデルID（例：qwen-image-edit）">
+              <input type="text" id="alibabaCustomModelId" class="form-input" placeholder="モデルID（例：qwen-image-3.0）">
               <input type="text" id="alibabaCustomModelLabel" class="form-input" placeholder="表示名">
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
@@ -2918,12 +2934,15 @@ const SILICONFLOW_REGIONS = {
   intl: { label: '国際版',   baseUrl: 'https://api.siliconflow.com' }
 };
 
+const DEPRECATED_ALIBABA_MODEL_IDS = ['qwen-image-edit', 'qwen-image-plus', 'qwen-image'];
+
 const DEFAULT_ALIBABA_MODELS = [
-  { id: 'qwen-image-edit',   name: 'Qwen-Image-Edit', desc: '画像編集・写真変換・AIモーション対応（マルチモーダル）', estCost: 0.040, recommended: true,  supportsEdit: true,  apiType: 'multimodal' },
-  { id: 'qwen-image-plus',   name: 'Qwen-Image Plus', desc: '高品質テキスト→画像生成（ディテール優秀）',               estCost: 0.030, recommended: true,  supportsEdit: false, apiType: 'multimodal' },
-  { id: 'qwen-image',        name: 'Qwen-Image',      desc: '標準テキスト→画像生成（バランス型）',                     estCost: 0.025, recommended: false, supportsEdit: false, apiType: 'multimodal' },
-  { id: 'wanx2.1-t2i-turbo', name: 'Wanx 2.1 Turbo',  desc: '高速・低コスト テキスト→画像生成（非同期タスク対応）',     estCost: 0.020, recommended: false, supportsEdit: false, apiType: 't2i' },
-  { id: 'wanx2.1-t2i-plus',  name: 'Wanx 2.1 Plus',   desc: '高精細テキスト→画像生成（非同期タスク対応）',             estCost: 0.035, recommended: false, supportsEdit: false, apiType: 't2i' }
+  { id: 'qwen-image-3.0',       name: 'Qwen-Image 3.0',       desc: '最新標準モデル（テキスト生成・画像編集・写真変換・AIモーション対応）', estCost: 0.025, recommended: true,  supportsEdit: true,  apiType: 'multimodal' },
+  { id: 'qwen-image-3.0-pro',   name: 'Qwen-Image 3.0 Pro',   desc: '最高画質・文字描画＆複雑編集向け（生成・編集対応）',                   estCost: 0.045, recommended: true,  supportsEdit: true,  apiType: 'multimodal' },
+  { id: 'qwen-image-2.1-turbo', name: 'Qwen-Image 2.1 Turbo', desc: '高速・低コスト量産向け（生成・編集対応）',                             estCost: 0.015, recommended: false, supportsEdit: true,  apiType: 'multimodal' },
+  { id: 'qwen-image-2.1-pro',   name: 'Qwen-Image 2.1 Pro',   desc: '高精細バランス型（生成・編集対応）',                                   estCost: 0.035, recommended: false, supportsEdit: true,  apiType: 'multimodal' },
+  { id: 'wanx2.1-t2i-turbo',    name: 'Wanx 2.1 Turbo',       desc: '高速テキスト→画像生成（非同期タスク・生成のみ）',                       estCost: 0.020, recommended: false, supportsEdit: false, apiType: 't2i' },
+  { id: 'wanx2.1-t2i-plus',     name: 'Wanx 2.1 Plus',        desc: '高精細テキスト→画像生成（非同期タスク・生成のみ）',                     estCost: 0.035, recommended: false, supportsEdit: false, apiType: 't2i' }
 ];
 
 const DEFAULT_SILICONFLOW_MODELS = [
@@ -3392,8 +3411,9 @@ let appState = {
   selectedModelId: 'gemini-3.1-flash-lite-image',
   alibabaApiKey: '',
   alibabaRegion: 'cn',
+  alibabaBaseUrl: '',
   alibabaModels: [],
-  alibabaModelId: 'qwen-image-edit',
+  alibabaModelId: 'qwen-image-3.0',
   alibabaVisionModel: DEFAULT_ALIBABA_VISION_MODEL,
   siliconflowApiKey: '',
   siliconflowRegion: 'cn',
@@ -4504,7 +4524,11 @@ function loadSettings() {
     appState.alibabaApiKey = localStorage.getItem('sf_alibabaApiKey') || '';
     const savedAliRegion = localStorage.getItem('sf_alibabaRegion') || 'cn';
     appState.alibabaRegion = ALIBABA_REGIONS[savedAliRegion] ? savedAliRegion : 'cn';
-    appState.alibabaModelId = localStorage.getItem('sf_alibabaModelId') || DEFAULT_ALIBABA_MODELS[0].id;
+    appState.alibabaBaseUrl = normalizeAlibabaBaseUrl(localStorage.getItem('sf_alibabaBaseUrl') || '');
+    const savedAliModelId = localStorage.getItem('sf_alibabaModelId') || DEFAULT_ALIBABA_MODELS[0].id;
+    appState.alibabaModelId = DEPRECATED_ALIBABA_MODEL_IDS.includes(savedAliModelId)
+      ? 'qwen-image-3.0'
+      : savedAliModelId;
     appState.alibabaVisionModel = localStorage.getItem('sf_alibabaVisionModel') || DEFAULT_ALIBABA_VISION_MODEL;
     appState.siliconflowApiKey = localStorage.getItem('sf_siliconflowApiKey') || '';
     const savedSfRegion = localStorage.getItem('sf_siliconflowRegion') || 'cn';
@@ -4551,6 +4575,7 @@ function saveMeta() {
   try {
     localStorage.setItem('sf_aiProvider', appState.aiProvider || 'gemini');
     localStorage.setItem('sf_alibabaRegion', appState.alibabaRegion || 'cn');
+    localStorage.setItem('sf_alibabaBaseUrl', appState.alibabaBaseUrl || '');
     localStorage.setItem('sf_alibabaModelId', appState.alibabaModelId || DEFAULT_ALIBABA_MODELS[0].id);
     localStorage.setItem('sf_alibabaVisionModel', appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL);
     localStorage.setItem('sf_siliconflowRegion', appState.siliconflowRegion || 'cn');
@@ -4617,8 +4642,23 @@ function isModelEditSupported(providerId = getActiveProviderId(), modelObj = nul
   return /edit|i2i|kontext|inpaint/i.test((m && m.id) || '');
 }
 
+function normalizeAlibabaBaseUrl(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return '';
+  if (!/^https?:\/\//i.test(s)) {
+    s = 'https://' + s;
+  }
+  return s.replace(/\/+$/, '');
+}
+
+function getAlibabaBaseUrl() {
+  const custom = normalizeAlibabaBaseUrl(appState.alibabaBaseUrl || '');
+  if (custom) return custom;
+  return (ALIBABA_REGIONS[appState.alibabaRegion] || ALIBABA_REGIONS.cn).baseUrl;
+}
+
 function getSuggestedEditModelName(providerId = getActiveProviderId()) {
-  if (providerId === 'alibaba') return 'Qwen-Image-Edit (qwen-image-edit)';
+  if (providerId === 'alibaba') return 'Qwen-Image 3.0 (qwen-image-3.0)';
   if (providerId === 'siliconflow') return 'Qwen-Image-Edit (Qwen/Qwen-Image-Edit)';
   return 'Nano Banana 2 Lite';
 }
@@ -4719,10 +4759,11 @@ function extractAlibabaImageFromOutput(output) {
 }
 
 async function pollAlibabaTask(baseUrl, apiKey, taskId, onStatus = null) {
+  const resolvedBaseUrl = normalizeAlibabaBaseUrl(baseUrl) || getAlibabaBaseUrl();
   const maxAttempts = 45;
   for (let i = 0; i < maxAttempts; i++) {
     await new Promise(r => setTimeout(r, 2000));
-    const taskUrl = `${baseUrl}/api/v1/tasks/${encodeURIComponent(taskId)}`;
+    const taskUrl = `${resolvedBaseUrl}/api/v1/tasks/${encodeURIComponent(taskId)}`;
     const data = await safeFetchJson(taskUrl, {
       method: 'GET',
       headers: { 'Authorization': `Bearer ${apiKey}` }
@@ -4768,8 +4809,7 @@ async function callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl =
 }
 
 async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputImageDataUrl = null, onStatus = null }) {
-  const regionCfg = ALIBABA_REGIONS[appState.alibabaRegion] || ALIBABA_REGIONS.cn;
-  const baseUrl = regionCfg.baseUrl;
+  const baseUrl = getAlibabaBaseUrl();
   const isT2iSynthesis = !inputImageDataUrl && ((modelObj && modelObj.apiType === 't2i') || /^wanx/i.test(modelId));
 
   let data;
@@ -4793,8 +4833,6 @@ async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputIma
     const content = [];
     if (inputImageDataUrl) content.push({ image: inputImageDataUrl });
     content.push({ text: prompt });
-    const parameters = { watermark: false, prompt_extend: false };
-    if (!inputImageDataUrl) parameters.size = '1024*1024';
     data = await safeFetchJson(endpoint, {
       method: 'POST',
       headers: {
@@ -4804,7 +4842,7 @@ async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputIma
       body: JSON.stringify({
         model: modelId,
         input: { messages: [{ role: 'user', content }] },
-        parameters
+        parameters: { prompt_extend: true }
       })
     }, 'alibaba');
   }
@@ -7779,8 +7817,7 @@ async function extractPhotoIdentityTraits(b64, subjectKey = 'person') {
   let chatEndpoint = '';
   let visionModel = '';
   if (providerId === 'alibaba') {
-    const regionCfg = ALIBABA_REGIONS[appState.alibabaRegion] || ALIBABA_REGIONS.cn;
-    chatEndpoint = `${regionCfg.baseUrl}/compatible-mode/v1/chat/completions`;
+    chatEndpoint = `${getAlibabaBaseUrl()}/compatible-mode/v1/chat/completions`;
     visionModel = (appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL).trim();
   } else {
     const regionCfg = SILICONFLOW_REGIONS[appState.siliconflowRegion] || SILICONFLOW_REGIONS.cn;
@@ -10038,7 +10075,7 @@ function updateProviderSettingsUI() {
     b.classList.toggle('active', b.dataset.region === appState.alibabaRegion);
   });
   const aliEp = document.getElementById('alibabaRegionEndpointNote');
-  if (aliEp) aliEp.textContent = (ALIBABA_REGIONS[appState.alibabaRegion] || ALIBABA_REGIONS.cn).baseUrl;
+  if (aliEp) aliEp.textContent = getAlibabaBaseUrl();
 
   document.querySelectorAll('#siliconflowRegionSegment button').forEach(b => {
     b.classList.toggle('active', b.dataset.region === appState.siliconflowRegion);
@@ -10261,6 +10298,25 @@ function saveAlibabaApiKey() {
   showToast(key ? 'Alibaba APIキーを保存しました' : 'Alibaba APIキーをクリアしました');
 }
 
+function saveAlibabaBaseUrl() {
+  const el = document.getElementById('alibabaBaseUrlInput');
+  const norm = normalizeAlibabaBaseUrl(el ? el.value : '');
+  appState.alibabaBaseUrl = norm;
+  if (el) el.value = norm;
+  saveMeta();
+  updateProviderSettingsUI();
+  showToast(norm ? `専用ベースURLを保存しました (${norm})` : '専用ベースURLをクリア（標準URL使用）しました');
+}
+
+function clearAlibabaBaseUrl() {
+  const el = document.getElementById('alibabaBaseUrlInput');
+  if (el) el.value = '';
+  appState.alibabaBaseUrl = '';
+  saveMeta();
+  updateProviderSettingsUI();
+  showToast('標準リージョンURLに戻しました');
+}
+
 function saveSiliconflowApiKey() {
   const key = document.getElementById('siliconflowApiKeyInput').value.trim();
   appState.siliconflowApiKey = key;
@@ -10327,6 +10383,7 @@ function exportBackupJson() {
     favorites: appState.favorites, useCounts: appState.useCounts, selectedModelId: appState.selectedModelId,
     customModels: JSON.parse(localStorage.getItem('sf_customModels') || '[]'),
     alibabaRegion: appState.alibabaRegion,
+    alibabaBaseUrl: appState.alibabaBaseUrl,
     alibabaModelId: appState.alibabaModelId,
     alibabaCustomModels: JSON.parse(localStorage.getItem('sf_alibabaCustomModels') || '[]'),
     alibabaVisionModel: appState.alibabaVisionModel,
@@ -10350,7 +10407,12 @@ async function importBackupJson(event) {
     if (Array.isArray(data.customModels)) { localStorage.setItem('sf_customModels', JSON.stringify(data.customModels)); appState.models = [...DEFAULT_MODELS, ...data.customModels]; }
     if (data.aiProvider && AI_PROVIDERS[data.aiProvider]) appState.aiProvider = data.aiProvider;
     if (data.alibabaRegion && ALIBABA_REGIONS[data.alibabaRegion]) appState.alibabaRegion = data.alibabaRegion;
-    if (data.alibabaModelId) appState.alibabaModelId = data.alibabaModelId;
+    if (typeof data.alibabaBaseUrl === 'string') appState.alibabaBaseUrl = normalizeAlibabaBaseUrl(data.alibabaBaseUrl);
+    if (data.alibabaModelId) {
+      appState.alibabaModelId = DEPRECATED_ALIBABA_MODEL_IDS.includes(data.alibabaModelId)
+        ? 'qwen-image-3.0'
+        : data.alibabaModelId;
+    }
     if (Array.isArray(data.alibabaCustomModels)) { localStorage.setItem('sf_alibabaCustomModels', JSON.stringify(data.alibabaCustomModels)); appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...data.alibabaCustomModels]; }
     if (data.alibabaVisionModel) appState.alibabaVisionModel = data.alibabaVisionModel;
     if (data.siliconflowRegion && SILICONFLOW_REGIONS[data.siliconflowRegion]) appState.siliconflowRegion = data.siliconflowRegion;
@@ -10370,6 +10432,8 @@ async function importBackupJson(event) {
       for (const s of data.customStickers) { if (s.id && s.dataUrl) { await dbPut(s); added++; } }
       appState.customStickers = (await dbGetAll()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
+    const aliBaseEl = document.getElementById('alibabaBaseUrlInput');
+    if (aliBaseEl) aliBaseEl.value = appState.alibabaBaseUrl;
     const aliVisEl = document.getElementById('alibabaVisionModelInput');
     if (aliVisEl) aliVisEl.value = appState.alibabaVisionModel;
     const sfVisEl = document.getElementById('siliconflowVisionModelInput');
@@ -10452,6 +10516,7 @@ async function initApp() {
 
   document.getElementById('apiKeyInput').value = appState.apiKey;
   document.getElementById('alibabaApiKeyInput').value = appState.alibabaApiKey;
+  document.getElementById('alibabaBaseUrlInput').value = appState.alibabaBaseUrl;
   document.getElementById('siliconflowApiKeyInput').value = appState.siliconflowApiKey;
   document.getElementById('alibabaVisionModelInput').value = appState.alibabaVisionModel;
   document.getElementById('siliconflowVisionModelInput').value = appState.siliconflowVisionModel;
