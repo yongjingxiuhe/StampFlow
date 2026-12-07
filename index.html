@@ -1682,7 +1682,7 @@
           <textarea id="aiPromptInput" class="form-textarea" placeholder="例：赤いマグカップを持つ三毛猫 / 湯気の立つ抹茶ラテ / 富士山のミニチュアアイコン 等"></textarea>
 
           <div class="toggle-row" style="margin-top:4px;">
-            <span>スタンプ化用プロンプト自動付与（単色背景・太線）</span>
+            <span>スタンプ化用プロンプト自動付与（単色背景・切り抜き最適化）</span>
             <label class="switch">
               <input type="checkbox" id="autoStickerPrompt" checked>
               <span class="slider"></span>
@@ -2261,7 +2261,7 @@
         <div id="aiProviderSegment" class="provider-segment" role="tablist" aria-label="AIプロバイダ選択">
           <button type="button" data-provider="gemini" class="active" onclick="selectAiProvider('gemini')">Gemini (Google)</button>
           <button type="button" data-provider="alibaba" onclick="selectAiProvider('alibaba')">Alibaba (Qwen)</button>
-          <button type="button" data-provider="siliconflow" onclick="selectAiProvider('siliconflow')">SiliconFlow</button>
+          <button type="button" data-provider="fal" onclick="selectAiProvider('fal')">fal.ai</button>
         </div>
 
         <!-- PROVIDER PANEL 1: GEMINI -->
@@ -2367,61 +2367,41 @@
           </div>
         </div>
 
-        <!-- PROVIDER PANEL 3: SILICONFLOW -->
-        <div id="providerSettingsSiliconflow" style="display:none;">
+        <!-- PROVIDER PANEL 3: FAL.AI -->
+        <div id="providerSettingsFal" style="display:none;">
           <p style="font-size:0.76rem; color:var(--text-muted); margin-top:0; line-height:1.45;">
-            SiliconFlow（硅基流动）のAPIキーはブラウザ内（localStorage）のみに保存されます。JSONバックアップには含まれません。
+            fal.ai のAPIキーはブラウザ内（localStorage）のみに保存されます。JSONバックアップには含まれません。
           </p>
           <div class="api-key-row">
-            <input type="password" id="siliconflowApiKeyInput" class="form-input" placeholder="sk-...（SiliconFlow APIキーを入力）">
-            <button type="button" class="btn btn-outline" onclick="toggleProviderApiKeyVisibility('siliconflow')">表示</button>
+            <input type="password" id="falApiKeyInput" class="form-input" placeholder="key_id:key_secret（fal.ai APIキーを入力）">
+            <button type="button" class="btn btn-outline" onclick="toggleProviderApiKeyVisibility('fal')">表示</button>
           </div>
-          <button type="button" class="btn btn-primary" onclick="saveSiliconflowApiKey()">SiliconFlow APIキーを保存</button>
+          <button type="button" class="btn btn-primary" onclick="saveFalApiKey()">fal.ai APIキーを保存</button>
 
-          <h3 style="margin-top:16px;"><span>接続リージョン</span></h3>
-          <div id="siliconflowRegionSegment" class="segment-2" style="margin-top:0; margin-bottom:6px;">
-            <button type="button" data-region="cn" class="active" onclick="selectSiliconflowRegion('cn')">中国国内</button>
-            <button type="button" data-region="intl" onclick="selectSiliconflowRegion('intl')">国際版</button>
-          </div>
-          <div style="margin-bottom:10px;">
-            <span id="siliconflowRegionEndpointNote" class="endpoint-pill">https://api.siliconflow.cn</span>
+          <div style="margin:12px 0 10px;">
+            <span id="falEndpointNote" class="endpoint-pill">https://fal.run/&lt;model-id&gt;（同期＋キュー自動ポーリング対応）</span>
           </div>
 
           <h3><span>画像生成・編集モデル（切替）</span></h3>
-          <div id="siliconflowModelListContainer"></div>
+          <div id="falModelListContainer"></div>
 
           <h3><span>＋ カスタムモデルを追加</span></h3>
           <div class="custom-model-form">
             <div class="custom-model-inputs">
-              <input type="text" id="siliconflowCustomModelId" class="form-input" placeholder="モデルID（例：Qwen/Qwen-Image-Edit）">
-              <input type="text" id="siliconflowCustomModelLabel" class="form-input" placeholder="表示名">
+              <input type="text" id="falCustomModelId" class="form-input" placeholder="モデルID（例：fal-ai/flux-kontext/dev）">
+              <input type="text" id="falCustomModelLabel" class="form-input" placeholder="表示名">
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
               <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.74rem; color:var(--text-muted); cursor:pointer;">
-                <input type="checkbox" id="siliconflowCustomModelSupportsEdit" style="accent-color:var(--secondary);">
+                <input type="checkbox" id="falCustomModelSupportsEdit" style="accent-color:var(--secondary);">
                 <span>画像編集（Image-to-Image）対応</span>
               </label>
-              <button type="button" class="btn btn-accent btn-sm" onclick="addProviderCustomModel('siliconflow')">追加</button>
-            </div>
-          </div>
-
-          <div class="settings-sub-box">
-            <div class="settings-sub-box-title">
-              <span>写真特徴解析用 Vision モデル</span>
-            </div>
-            <p class="settings-sub-desc">写真変換時の「特徴維持ロック（Step 1解析）」で使用します。</p>
-            <div class="vision-preset-row">
-              <button type="button" class="phrase-chip" onclick="setVisionModelPreset('siliconflow', 'Qwen/Qwen2.5-VL-72B-Instruct')">Qwen/Qwen2.5-VL-72B-Instruct</button>
-              <button type="button" class="phrase-chip" onclick="setVisionModelPreset('siliconflow', 'Qwen/Qwen2.5-VL-32B-Instruct')">Qwen/Qwen2.5-VL-32B-Instruct</button>
-            </div>
-            <div class="api-key-row" style="margin-bottom:0;">
-              <input type="text" id="siliconflowVisionModelInput" class="form-input" placeholder="Qwen/Qwen2.5-VL-72B-Instruct">
-              <button type="button" class="btn btn-outline btn-sm" onclick="saveVisionModel('siliconflow')">保存</button>
+              <button type="button" class="btn btn-accent btn-sm" onclick="addProviderCustomModel('fal')">追加</button>
             </div>
           </div>
         </div>
 
-        <!-- SHARED CORS PROXY SETTING (ALIBABA / SILICONFLOW) -->
+        <!-- SHARED CORS PROXY SETTING (ALIBABA / FAL.AI) -->
         <div id="corsProxySettingsBox" class="settings-sub-box" style="display:none;">
           <div class="settings-sub-box-title">
             <span>CORS対策用 プロキシURL（任意）</span>
@@ -2956,19 +2936,14 @@ const DEFAULT_MODELS = [
 ];
 
 const AI_PROVIDERS = {
-  gemini:      { id: 'gemini',      name: 'Gemini',      fullName: 'Gemini (Google)', btnLabel: 'Geminiでスタンプを生成' },
-  alibaba:     { id: 'alibaba',     name: 'Alibaba',     fullName: 'Alibaba (Qwen)',  btnLabel: 'Alibabaでスタンプを生成' },
-  siliconflow: { id: 'siliconflow', name: 'SiliconFlow', fullName: 'SiliconFlow',     btnLabel: 'SiliconFlowでスタンプを生成' }
+  gemini:  { id: 'gemini',  name: 'Gemini',  fullName: 'Gemini (Google)', btnLabel: 'Geminiでスタンプを生成' },
+  alibaba: { id: 'alibaba', name: 'Alibaba', fullName: 'Alibaba (Qwen)',  btnLabel: 'Alibabaでスタンプを生成' },
+  fal:     { id: 'fal',     name: 'fal.ai',  fullName: 'fal.ai',          btnLabel: 'fal.aiでスタンプを生成' }
 };
 
 const ALIBABA_REGIONS = {
   cn:   { label: '中国国内（北京）',       baseUrl: 'https://dashscope.aliyuncs.com' },
   intl: { label: '国際版（シンガポール）', baseUrl: 'https://dashscope-intl.aliyuncs.com' }
-};
-
-const SILICONFLOW_REGIONS = {
-  cn:   { label: '中国国内', baseUrl: 'https://api.siliconflow.cn' },
-  intl: { label: '国際版',   baseUrl: 'https://api.siliconflow.com' }
 };
 
 const DEPRECATED_ALIBABA_MODEL_IDS = ['qwen-image-edit', 'qwen-image-plus', 'qwen-image'];
@@ -2982,15 +2957,16 @@ const DEFAULT_ALIBABA_MODELS = [
   { id: 'wanx2.1-t2i-plus',     name: 'Wanx 2.1 Plus',        desc: '高精細テキスト→画像生成（非同期タスク・生成のみ）',                     estCost: 0.035, recommended: false, supportsEdit: false, apiType: 't2i' }
 ];
 
-const DEFAULT_SILICONFLOW_MODELS = [
-  { id: 'Qwen/Qwen-Image-Edit',           name: 'Qwen-Image-Edit', desc: '画像編集・写真変換・AIモーション対応（参照画像OK）', estCost: 0.030, recommended: true,  supportsEdit: true },
-  { id: 'Qwen/Qwen-Image',                name: 'Qwen-Image',      desc: '高品質テキスト→画像生成（編集非対応）',               estCost: 0.025, recommended: true,  supportsEdit: false },
-  { id: 'Kwai-Kolors/Kolors',             name: 'Kolors',          desc: '高速・低コスト テキスト→画像生成（編集非対応）',       estCost: 0.015, recommended: false, supportsEdit: false },
-  { id: 'black-forest-labs/FLUX.1-schnell', name: 'FLUX.1 Schnell', desc: '超高速テキスト→画像生成（編集非対応）',              estCost: 0.010, recommended: false, supportsEdit: false }
+const DEFAULT_FAL_MODELS = [
+  { id: 'fal-ai/flux-kontext/dev', name: 'FLUX Kontext Dev',   desc: 'テキスト生成・写真変換・画像編集・AIモーション対応（参照画像OK）', estCost: 0.025, recommended: true,  supportsEdit: true },
+  { id: 'fal-ai/flux-pro/kontext', name: 'FLUX.1 Kontext Pro', desc: '高精細・特徴維持に強い画像編集＆生成モデル（参照画像OK）',         estCost: 0.040, recommended: true,  supportsEdit: true },
+  { id: 'fal-ai/flux/schnell',     name: 'FLUX.1 Schnell',     desc: '超高速・低コスト テキスト→画像生成（編集非対応）',                 estCost: 0.003, recommended: false, supportsEdit: false },
+  { id: 'fal-ai/flux/dev',         name: 'FLUX.1 Dev',         desc: '高品質バランス型 テキスト→画像生成（編集非対応）',                 estCost: 0.025, recommended: false, supportsEdit: false },
+  { id: 'fal-ai/flux-pro/v1.1',    name: 'FLUX 1.1 Pro',       desc: '最高品質テキスト→画像生成（編集非対応）',                         estCost: 0.040, recommended: false, supportsEdit: false },
+  { id: 'fal-ai/recraft-v3',       name: 'Recraft V3',         desc: 'イラスト・デザイン表現に強いテキスト→画像生成（編集非対応）',     estCost: 0.040, recommended: false, supportsEdit: false }
 ];
 
 const DEFAULT_ALIBABA_VISION_MODEL = 'qwen-vl-plus';
-const DEFAULT_SILICONFLOW_VISION_MODEL = 'Qwen/Qwen2.5-VL-72B-Instruct';
 
 const SIZE_OPTIONS = [
   { value: '1024', label: '1024px', dim: '1024×1024', desc: '超高画質・アイコン・保存用', recommended: false },
@@ -3165,13 +3141,13 @@ const PHOTO_SUBJECT_CONFIG = {
 const PHOTO_TOUCH_META = PHOTO_SUBJECT_CONFIG.person.touches;
 
 const DEFAULT_AI_STYLES = [
-  { label: 'ゆるかわ手描き', prompt: 'cute kawaii Japanese LINE sticker style, soft hand-drawn pastel illustration, chubby round proportions, warm gentle vibe' },
-  { label: 'もちもちパステル', prompt: 'ultra cute squishy mochi character style, pastel colors, thick rounded dark brown outlines, minimalist adorable face' },
-  { label: 'アニメ調', prompt: 'vibrant anime chibi sticker style, clean cel shading, expressive big sparkling eyes' },
+  { label: 'ゆるかわ手描き', prompt: 'cute kawaii soft hand-drawn pastel character illustration, chubby round proportions, warm gentle vibe, no outer sticker border' },
+  { label: 'もちもちパステル', prompt: 'ultra cute squishy mochi character illustration, pastel colors, clean fine natural linework, minimalist adorable face, no thick outer border' },
+  { label: 'アニメ調', prompt: 'vibrant anime chibi character illustration, clean cel shading, expressive big sparkling eyes' },
   { label: '3Dクレイ', prompt: 'cute 3D claymation chibi figure style, soft matte plasticine texture, studio lighting' },
-  { label: 'ドット絵', prompt: 'cute 16-bit retro pixel art sticker, crisp pixel edges, pastel game sprite style' },
+  { label: 'ドット絵', prompt: 'cute 16-bit retro pixel art character sprite, crisp pixel edges, pastel palette' },
   { label: '水墨画ゆる', prompt: 'cute humorous sumi-e ink wash brush painting style with subtle pastel watercolor wash' },
-  { label: 'シュール劇画', prompt: 'funny expressive Japanese manga reaction sticker, bold comic ink lines, dramatic comedic vibe' }
+  { label: 'シュール劇画', prompt: 'funny expressive Japanese manga reaction illustration, crisp ink linework, dramatic comedic vibe' }
 ];
 
 const DEFAULT_AI_CHARS = [
@@ -3200,15 +3176,15 @@ const DEFAULT_AI_POSES = [
 // AI Photo Conversion Presets (10 items: 2 cols x 5 rows, identity-safe phrasing)
 const PHOTO_AI_PRESETS = [
   { id: 'upscale',    label: '高解像度・鮮明化',             prompt: 'Upscale and enhance this image to ultra-crisp, sharp, high-resolution clarity, removing noise and blur while keeping the subject completely faithful.' },
-  { id: 'white_bg',   label: '背景を純白化（切り抜き用）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid white (#FFFFFF) with zero shadows or clutter so it can be easily cut out as a sticker.' },
+  { id: 'white_bg',   label: '背景を純白化（切り抜き用）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid white (#FFFFFF) with zero shadows or clutter so it can be easily cut out cleanly.' },
   { id: 'green_bg',   label: '背景を純緑化（白い服向け）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid chroma-key green (#00FF00) with zero shadows, gradients, or clutter so white clothes and bright areas stay intact for cutout.' },
-  { id: 'yuru',       label: 'ゆるキャラ・イラスト化',        prompt: 'Render the exact subject from this photo in a cute Japanese LINE sticker illustration aesthetic with soft pastel colors and clean thick outlines, preserving the subject\'s recognizable likeness.' },
-  { id: 'anime',      label: 'アニメ調スタンプ化',            prompt: 'Render the exact subject from this photo in a vibrant, expressive Japanese anime sticker style with clean cel shading while keeping their facial features and outfit faithful.' },
+  { id: 'yuru',       label: 'ゆるキャラ・イラスト化',        prompt: 'Render the exact subject from this photo in a cute Japanese kawaii pastel illustration aesthetic with clean natural linework and no outer sticker border, preserving the subject\'s recognizable likeness.' },
+  { id: 'anime',      label: 'アニメ調スタンプ化',            prompt: 'Render the exact subject from this photo in a vibrant, expressive Japanese anime illustration style with clean cel shading while keeping their facial features and outfit faithful.' },
   { id: 'clay',       label: '3Dクレイ風',                    prompt: 'Render the exact subject from this photo as a cute 3D claymation-style figurine with smooth matte texture and soft studio lighting while preserving their recognizable features.' },
-  { id: 'chibi',      label: '2頭身ちびキャラ化',             prompt: 'Stylize the exact subject from this photo into an adorable 2-head-tall chibi sticker with clean thick outlines while keeping their hairstyle, glasses, clothes, and likeness.' },
-  { id: 'watercolor', label: '水彩・パステル風',              prompt: 'Render the exact subject from this photo in a soft dreamy pastel watercolor illustration sticker style with gentle brushstrokes while preserving their likeness.' },
+  { id: 'chibi',      label: '2頭身ちびキャラ化',             prompt: 'Stylize the exact subject from this photo into an adorable 2-head-tall chibi character illustration with clean fine linework and no outer sticker border while keeping their hairstyle, glasses, clothes, and likeness.' },
+  { id: 'watercolor', label: '水彩・パステル風',              prompt: 'Render the exact subject from this photo in a soft dreamy pastel watercolor illustration style with gentle brushstrokes while preserving their likeness.' },
   { id: 'beauty',     label: '美肌・明るく補正',              prompt: 'Retouch and brighten the subject naturally with smooth glowing skin, vibrant healthy tones, and balanced studio lighting while keeping likeness faithful.' },
-  { id: 'outline',    label: '輪郭くっきりスタンプ風',        prompt: 'Enhance colors and add a clean bold comic/sticker outline around the main subject so it pops as a chat sticker.' }
+  { id: 'outline',    label: '輪郭くっきり鮮明化',            prompt: 'Enhance colors, contrast, and crisp natural subject edges so the subject stands out clearly without adding any thick white sticker border or outer frame.' }
 ];
 
 const QUICK_PHRASES = ['了解！', 'ありがとう', 'お疲れ様', 'OK!', '收到！', '谢谢！', '加油！', '承知しました'];
@@ -3453,11 +3429,10 @@ let appState = {
   alibabaModels: [],
   alibabaModelId: 'qwen-image-3.0',
   alibabaVisionModel: DEFAULT_ALIBABA_VISION_MODEL,
-  siliconflowApiKey: '',
-  siliconflowRegion: 'cn',
-  siliconflowModels: [],
-  siliconflowModelId: 'Qwen/Qwen-Image-Edit',
-  siliconflowVisionModel: DEFAULT_SILICONFLOW_VISION_MODEL,
+  falApiKey: '',
+  falModels: [],
+  falModelId: DEFAULT_FAL_MODELS[0].id,
+  animWasPlayingBeforeHide: false,
   corsProxyUrl: '',
   favorites: {},
   useCounts: {},
@@ -4516,7 +4491,8 @@ function buildAnimatedExportGifBlob(sourceCanvases, delayCs = 12) {
 /* ==========================================================================
    3. INDEXEDDB & LOCAL STORAGE
    ========================================================================== */
-const DB_NAME = 'StampFlowDB', DB_VER = 1, STORE_NAME = 'stickers';
+const DB_NAME = 'StampFlowDB', DB_VER = 2, STORE_NAME = 'stickers', DRAFT_STORE_NAME = 'studio_drafts';
+const STUDIO_DRAFT_META_KEY = 'sf_studioDraftMeta';
 let db = null;
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -4524,9 +4500,49 @@ function openDB() {
     req.onupgradeneeded = (e) => {
       const d = e.target.result;
       if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      if (!d.objectStoreNames.contains(DRAFT_STORE_NAME)) d.createObjectStore(DRAFT_STORE_NAME, { keyPath: 'id' });
     };
     req.onsuccess = (e) => { db = e.target.result; resolve(db); };
     req.onerror = (e) => reject(e.target.error);
+  });
+}
+function dbPutDraft(draftObj) {
+  return new Promise((res, rej) => {
+    try {
+      if (!db || !db.objectStoreNames.contains(DRAFT_STORE_NAME)) return res(false);
+      const tx = db.transaction(DRAFT_STORE_NAME, 'readwrite');
+      tx.objectStore(DRAFT_STORE_NAME).put(draftObj);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error || new Error('Draft write failed'));
+      tx.onabort = () => rej(tx.error || new Error('Draft write aborted'));
+    } catch (err) {
+      rej(err);
+    }
+  });
+}
+function dbGetDraft(id = 'current') {
+  return new Promise((res) => {
+    try {
+      if (!db || !db.objectStoreNames.contains(DRAFT_STORE_NAME)) return res(null);
+      const req = db.transaction(DRAFT_STORE_NAME, 'readonly').objectStore(DRAFT_STORE_NAME).get(id);
+      req.onsuccess = () => res(req.result || null);
+      req.onerror = () => res(null);
+    } catch (err) {
+      res(null);
+    }
+  });
+}
+function dbDeleteDraft(id = 'current') {
+  return new Promise((res) => {
+    try {
+      if (!db || !db.objectStoreNames.contains(DRAFT_STORE_NAME)) return res(false);
+      const tx = db.transaction(DRAFT_STORE_NAME, 'readwrite');
+      tx.objectStore(DRAFT_STORE_NAME).delete(id);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+    } catch (err) {
+      res(false);
+    }
   });
 }
 function dbGetAll() {
@@ -4600,11 +4616,8 @@ function loadSettings() {
       ? 'qwen-image-3.0'
       : savedAliModelId;
     appState.alibabaVisionModel = localStorage.getItem('sf_alibabaVisionModel') || DEFAULT_ALIBABA_VISION_MODEL;
-    appState.siliconflowApiKey = localStorage.getItem('sf_siliconflowApiKey') || '';
-    const savedSfRegion = localStorage.getItem('sf_siliconflowRegion') || 'cn';
-    appState.siliconflowRegion = SILICONFLOW_REGIONS[savedSfRegion] ? savedSfRegion : 'cn';
-    appState.siliconflowModelId = localStorage.getItem('sf_siliconflowModelId') || DEFAULT_SILICONFLOW_MODELS[0].id;
-    appState.siliconflowVisionModel = localStorage.getItem('sf_siliconflowVisionModel') || DEFAULT_SILICONFLOW_VISION_MODEL;
+    appState.falApiKey = localStorage.getItem('sf_falApiKey') || '';
+    appState.falModelId = localStorage.getItem('sf_falModelId') || DEFAULT_FAL_MODELS[0].id;
     appState.corsProxyUrl = localStorage.getItem('sf_corsProxyUrl') || '';
 
     appState.outputBg = localStorage.getItem('sf_outputBg') || 'transparent';
@@ -4628,13 +4641,13 @@ function loadSettings() {
     appState.models = [...DEFAULT_MODELS, ...customModels];
     const aliCustomModels = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS);
     appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...aliCustomModels];
-    const sfCustomModels = sanitizeProviderCustomModels('sf_siliconflowCustomModels', DEFAULT_SILICONFLOW_MODELS);
-    appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS, ...sfCustomModels];
+    const falCustomModels = sanitizeProviderCustomModels('sf_falCustomModels', DEFAULT_FAL_MODELS);
+    appState.falModels = [...DEFAULT_FAL_MODELS, ...falCustomModels];
   } catch (e) {
     appState.aiProvider = 'gemini';
     appState.models = [...DEFAULT_MODELS];
     appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS];
-    appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS];
+    appState.falModels = [...DEFAULT_FAL_MODELS];
     appState.aiStyles = JSON.parse(JSON.stringify(DEFAULT_AI_STYLES));
     appState.aiChars  = JSON.parse(JSON.stringify(DEFAULT_AI_CHARS));
     appState.aiPoses  = JSON.parse(JSON.stringify(DEFAULT_AI_POSES));
@@ -4649,9 +4662,7 @@ function saveMeta() {
     localStorage.setItem('sf_alibabaPromptExtend', String(!!appState.alibabaPromptExtend));
     localStorage.setItem('sf_alibabaModelId', appState.alibabaModelId || DEFAULT_ALIBABA_MODELS[0].id);
     localStorage.setItem('sf_alibabaVisionModel', appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL);
-    localStorage.setItem('sf_siliconflowRegion', appState.siliconflowRegion || 'cn');
-    localStorage.setItem('sf_siliconflowModelId', appState.siliconflowModelId || DEFAULT_SILICONFLOW_MODELS[0].id);
-    localStorage.setItem('sf_siliconflowVisionModel', appState.siliconflowVisionModel || DEFAULT_SILICONFLOW_VISION_MODEL);
+    localStorage.setItem('sf_falModelId', appState.falModelId || DEFAULT_FAL_MODELS[0].id);
     localStorage.setItem('sf_corsProxyUrl', appState.corsProxyUrl || '');
     localStorage.setItem('sf_outputBg', appState.outputBg);
     localStorage.setItem('sf_outputSize', String(appState.outputSize));
@@ -4672,7 +4683,7 @@ function saveMeta() {
 }
 
 /* ==========================================================================
-   3.5 UNIFIED MULTI-PROVIDER AI API LAYER (GEMINI / ALIBABA / SILICONFLOW)
+   3.5 UNIFIED MULTI-PROVIDER AI API LAYER (GEMINI / ALIBABA / FAL.AI)
    ========================================================================== */
 function getActiveProviderId() {
   return AI_PROVIDERS[appState.aiProvider] ? appState.aiProvider : 'gemini';
@@ -4684,19 +4695,19 @@ function getActiveProviderMeta(providerId = getActiveProviderId()) {
 
 function getActiveApiKey(providerId = getActiveProviderId()) {
   if (providerId === 'alibaba') return (appState.alibabaApiKey || '').trim();
-  if (providerId === 'siliconflow') return (appState.siliconflowApiKey || '').trim();
+  if (providerId === 'fal') return (appState.falApiKey || '').trim();
   return (appState.apiKey || '').trim();
 }
 
 function getProviderModels(providerId = getActiveProviderId()) {
   if (providerId === 'alibaba') return appState.alibabaModels.length ? appState.alibabaModels : DEFAULT_ALIBABA_MODELS;
-  if (providerId === 'siliconflow') return appState.siliconflowModels.length ? appState.siliconflowModels : DEFAULT_SILICONFLOW_MODELS;
+  if (providerId === 'fal') return appState.falModels.length ? appState.falModels : DEFAULT_FAL_MODELS;
   return appState.models.length ? appState.models : DEFAULT_MODELS;
 }
 
 function getActiveModelId(providerId = getActiveProviderId()) {
   if (providerId === 'alibaba') return appState.alibabaModelId || DEFAULT_ALIBABA_MODELS[0].id;
-  if (providerId === 'siliconflow') return appState.siliconflowModelId || DEFAULT_SILICONFLOW_MODELS[0].id;
+  if (providerId === 'fal') return appState.falModelId || DEFAULT_FAL_MODELS[0].id;
   return appState.selectedModelId || DEFAULT_MODELS[0].id;
 }
 
@@ -4730,7 +4741,7 @@ function getAlibabaBaseUrl() {
 
 function getSuggestedEditModelName(providerId = getActiveProviderId()) {
   if (providerId === 'alibaba') return 'Qwen-Image 3.0 (qwen-image-3.0)';
-  if (providerId === 'siliconflow') return 'Qwen-Image-Edit (Qwen/Qwen-Image-Edit)';
+  if (providerId === 'fal') return 'FLUX Kontext Dev (fal-ai/flux-kontext/dev)';
   return 'Nano Banana 2 Lite';
 }
 
@@ -4867,9 +4878,15 @@ async function safeFetchJson(url, options, providerId = getActiveProviderId()) {
   if (!resp.ok) {
     const apiCodeRaw = data?.error?.code ?? data?.code ?? data?.error?.status ?? '';
     const apiCode = apiCodeRaw !== undefined && apiCodeRaw !== null ? String(apiCodeRaw) : '';
+    const detailMsg = typeof data?.detail === 'string'
+      ? data.detail
+      : (Array.isArray(data?.detail)
+          ? data.detail.map(item => (typeof item === 'string' ? item : (item?.msg || item?.message || JSON.stringify(item)))).join('; ')
+          : '');
     const apiMsg = data?.error?.message
       || data?.message
       || data?.msg
+      || detailMsg
       || data?.error_description
       || (typeof data?.error === 'string' ? data.error : '')
       || (rawText ? rawText.slice(0, 1000) : '')
@@ -5055,37 +5072,126 @@ async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputIma
   return imgSrc.startsWith('data:') ? imgSrc : `data:image/png;base64,${imgSrc}`;
 }
 
-async function callSiliconFlowImageApi({ modelId, apiKey, prompt, inputImageDataUrl = null, onStatus = null }) {
-  const regionCfg = SILICONFLOW_REGIONS[appState.siliconflowRegion] || SILICONFLOW_REGIONS.cn;
-  const endpoint = `${regionCfg.baseUrl}/v1/images/generations`;
-  const payload = {
-    model: modelId,
-    prompt,
-    image_size: '1024x1024',
-    batch_size: 1
-  };
-  if (inputImageDataUrl) {
-    payload.image = inputImageDataUrl;
+function extractFalImageFromPayload(data) {
+  if (!data || typeof data !== 'object') return null;
+  const candidates = [
+    data?.images?.[0]?.url,
+    typeof data?.images?.[0] === 'string' ? data.images[0] : null,
+    data?.image?.url,
+    typeof data?.image === 'string' ? data.image : null,
+    data?.output?.images?.[0]?.url,
+    data?.output?.image?.url,
+    data?.data?.[0]?.url,
+    data?.data?.[0]?.b64_json ? `data:image/png;base64,${data.data[0].b64_json}` : null
+  ];
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.trim()) return c.trim();
   }
-  const data = await safeFetchJson(endpoint, {
+  return null;
+}
+
+async function callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl = null, onStatus = null }) {
+  const cleanModelId = String(modelId || '').trim().replace(/^\/+/, '');
+  if (!cleanModelId) throw new Error('fal.ai のモデルIDが指定されていません。');
+  const endpoint = `https://fal.run/${cleanModelId}`;
+  const authHeaders = {
+    'Authorization': `Key ${apiKey}`
+  };
+  const payload = inputImageDataUrl
+    ? {
+        prompt,
+        image_url: inputImageDataUrl,
+        output_format: 'png'
+      }
+    : {
+        prompt,
+        image_size: 'square_hd',
+        num_images: 1,
+        output_format: 'png'
+      };
+
+  if (onStatus) onStatus(`[fal.ai] ${cleanModelId} へリクエスト送信中…`);
+  let data = await safeFetchJson(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`
+      ...authHeaders
     },
     body: JSON.stringify(payload)
-  }, 'siliconflow');
+  }, 'fal');
 
-  let imgSrc = null;
-  if (Array.isArray(data?.images) && data.images[0]) {
-    imgSrc = data.images[0].url || (data.images[0].b64_json ? `data:image/png;base64,${data.images[0].b64_json}` : null);
-  } else if (Array.isArray(data?.data) && data.data[0]) {
-    imgSrc = data.data[0].url || (data.data[0].b64_json ? `data:image/png;base64,${data.data[0].b64_json}` : null);
+  let imgSrc = extractFalImageFromPayload(data);
+
+  // Support fal.ai queue mode (IN_QUEUE / IN_PROGRESS -> COMPLETED -> response_url)
+  if (!imgSrc && (data?.status_url || data?.response_url || data?.request_id)) {
+    const reqId = data.request_id || '';
+    const statusUrl = data.status_url
+      || (reqId ? `https://queue.fal.run/${cleanModelId}/requests/${encodeURIComponent(reqId)}/status` : '');
+    let responseUrl = data.response_url
+      || (reqId ? `https://queue.fal.run/${cleanModelId}/requests/${encodeURIComponent(reqId)}` : '');
+
+    if (statusUrl) {
+      const maxAttempts = 45;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const curStatus = String(data?.status || '').toUpperCase();
+        if (curStatus === 'COMPLETED' || curStatus === 'SUCCEEDED') break;
+        if (curStatus === 'FAILED' || curStatus === 'ERROR' || curStatus === 'CANCELLED') {
+          const qErr = new Error(data?.error || data?.message || `fal.ai キュー処理が失敗しました (${curStatus})`);
+          qErr.httpStatus = `Queue ${curStatus}`;
+          qErr.requestUrl = sanitizeErrorUrl(statusUrl);
+          qErr.apiCode = curStatus;
+          qErr.apiMessage = qErr.message;
+          qErr.rawResponse = JSON.stringify(data, null, 2);
+          qErr.providerId = 'fal';
+          throw qErr;
+        }
+        if (onStatus) onStatus(`[fal.ai] キュー待機・生成中… (${attempt + 1}/${maxAttempts})`);
+        await new Promise(r => setTimeout(r, 2000));
+        data = await safeFetchJson(statusUrl, {
+          method: 'GET',
+          headers: authHeaders
+        }, 'fal');
+        if (data?.response_url) responseUrl = data.response_url;
+        imgSrc = extractFalImageFromPayload(data);
+        if (imgSrc) break;
+      }
+      const finalStatus = String(data?.status || '').toUpperCase();
+      if (!imgSrc && finalStatus && finalStatus !== 'COMPLETED' && finalStatus !== 'SUCCEEDED') {
+        const tErr = new Error(`fal.ai の生成がタイムアウトまたは未完了で終了しました (${finalStatus})`);
+        tErr.httpStatus = `Queue ${finalStatus}`;
+        tErr.requestUrl = sanitizeErrorUrl(statusUrl);
+        tErr.apiCode = finalStatus;
+        tErr.apiMessage = tErr.message;
+        tErr.rawResponse = JSON.stringify(data, null, 2);
+        tErr.providerId = 'fal';
+        throw tErr;
+      }
+    }
+
+    if (!imgSrc && responseUrl) {
+      if (onStatus) onStatus('[fal.ai] 生成結果を取得中…');
+      const finalData = await safeFetchJson(responseUrl, {
+        method: 'GET',
+        headers: authHeaders
+      }, 'fal');
+      imgSrc = extractFalImageFromPayload(finalData);
+      if (!imgSrc) data = finalData;
+    }
   }
-  if (!imgSrc) throw new Error('SiliconFlow APIから画像が返されませんでした。モデルIDやプロンプトを確認してください。');
+
+  if (!imgSrc) {
+    const emptyErr = new Error('fal.ai APIから画像が返されませんでした。モデルIDやプロンプトを確認してください。');
+    emptyErr.httpStatus = '200 OK (Empty Image)';
+    emptyErr.requestUrl = sanitizeErrorUrl(endpoint);
+    emptyErr.apiCode = 'NO_IMAGE_RETURNED';
+    emptyErr.apiMessage = emptyErr.message;
+    emptyErr.rawResponse = JSON.stringify(data, null, 2);
+    emptyErr.providerId = 'fal';
+    throw emptyErr;
+  }
   if (/^https?:\/\//i.test(imgSrc)) {
     if (onStatus) onStatus('生成画像を安全に読み込み中…');
-    return await fetchImageUrlAsSafeDataUrl(imgSrc, 'siliconflow');
+    return await fetchImageUrlAsSafeDataUrl(imgSrc, 'fal');
   }
   return imgSrc.startsWith('data:') ? imgSrc : `data:image/png;base64,${imgSrc}`;
 }
@@ -5102,8 +5208,8 @@ async function requestAiImageGeneration({ prompt, inputImageDataUrl = null, temp
   let safeDataUrl;
   if (providerId === 'alibaba') {
     safeDataUrl = await callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputImageDataUrl, onStatus });
-  } else if (providerId === 'siliconflow') {
-    safeDataUrl = await callSiliconFlowImageApi({ modelId, apiKey, prompt, inputImageDataUrl, onStatus });
+  } else if (providerId === 'fal') {
+    safeDataUrl = await callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl, onStatus });
   } else {
     safeDataUrl = await callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl, temperature });
   }
@@ -8007,17 +8113,14 @@ async function extractPhotoIdentityTraits(b64, subjectKey = 'person') {
     return texts.join('\n').trim();
   }
 
-  // OpenAI-compatible Vision Chat Completions for Alibaba & SiliconFlow
-  let chatEndpoint = '';
-  let visionModel = '';
-  if (providerId === 'alibaba') {
-    chatEndpoint = `${getAlibabaBaseUrl()}/compatible-mode/v1/chat/completions`;
-    visionModel = (appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL).trim();
-  } else {
-    const regionCfg = SILICONFLOW_REGIONS[appState.siliconflowRegion] || SILICONFLOW_REGIONS.cn;
-    chatEndpoint = `${regionCfg.baseUrl}/v1/chat/completions`;
-    visionModel = (appState.siliconflowVisionModel || DEFAULT_SILICONFLOW_VISION_MODEL).trim();
+  // fal.ai uses direct image-to-image models (e.g. FLUX Kontext); skip separate Vision chat step gracefully
+  if (providerId === 'fal') {
+    return '';
   }
+
+  // OpenAI-compatible Vision Chat Completions for Alibaba
+  const chatEndpoint = `${getAlibabaBaseUrl()}/compatible-mode/v1/chat/completions`;
+  const visionModel = (appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL).trim();
 
   const data = await safeFetchJson(chatEndpoint, {
     method: 'POST',
@@ -8046,7 +8149,7 @@ async function extractPhotoIdentityTraits(b64, subjectKey = 'person') {
   return '';
 }
 
-const NO_STICKER_BORDER_RULE = "NO STICKER BORDER RULE: Do NOT draw any white sticker border, white die-cut outline, white halo, or drop shadow around the subject. The subject's actual edges (hair, skin, clothes, objects) MUST touch the flat solid background color directly, because the app will add optional borders later.";
+const NO_STICKER_BORDER_RULE = "STRICT NO-BORDER RULE: Do NOT draw any white sticker border, colored sticker border, die-cut margin, thick external sticker outline, white halo, glow, or drop shadow around the subject. The subject's natural edges (hair, skin, clothes, objects) MUST directly touch the pure flat solid background with crisp clean edges, because border width (including 0px) is controlled exclusively by the app afterward.";
 
 async function convertPhotoWithAi() {
   if (appState.isAiBusy) return;
@@ -8606,7 +8709,7 @@ async function generateAiSticker() {
     if (isScenery) {
       promptParts.push('CRITICAL LAYOUT RULES: Well-balanced cohesive illustration card composition filling the frame cleanly with crisp outlines and rich atmosphere.');
     } else {
-      promptParts.push(`CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.`);
+      promptParts.push(`CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Keep the subject's natural silhouette crisp against the solid background with NO white sticker border, NO die-cut margin, and NO added thick outer outline.`);
     }
   }
   if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
@@ -8681,7 +8784,7 @@ async function regenerateSameTasteSticker() {
     if (isScenery) {
       promptParts.push('SCENERY COMPOSITION RULE: Keep the full scenic background and card composition intact without cutting out to plain white or green.');
     } else {
-      promptParts.push(`CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Clean distinct outline around the subject so it can be cleanly cut out as a free-form die-cut sticker.`);
+      promptParts.push(`CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Keep the subject's natural silhouette crisp against the solid background with NO white sticker border, NO die-cut margin, and NO added thick outer outline.`);
     }
   }
   if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
@@ -9573,6 +9676,108 @@ function drawLayerSourceImage(ctx, img, layer, rect) {
   ctx.restore();
 }
 
+function cleanCutoutEdgesForZeroOutline(d, W, H, bgR, bgG, bgB, isChromaGreen, tol, removeBg) {
+  const total = W * H;
+
+  // Pass 1: remove very faint anti-aliased alpha fringe that leaves pale halo/dots when outline is 0
+  const alphaFloor = removeBg ? 48 : 36;
+  for (let p = 0; p < total; p++) {
+    const a = d[p * 4 + 3];
+    if (a > 0 && a < alphaFloor) {
+      d[p * 4 + 3] = 0;
+    }
+  }
+
+  // Pass 2: trim residual background/white/green anti-aliased boundary pixels (2 passes)
+  if (removeBg) {
+    const expandedTol = Math.min(115, Math.max(46, tol * 2.25));
+    const expandedTolSq = expandedTol * expandedTol;
+    const toClear = new Uint8Array(total);
+    for (let pass = 0; pass < 2; pass++) {
+      toClear.fill(0);
+      for (let y = 0; y < H; y++) {
+        const row = y * W;
+        for (let x = 0; x < W; x++) {
+          const p = row + x;
+          const pi = p * 4;
+          const a = d[pi + 3];
+          if (a === 0) continue;
+          const nearTrans =
+            (x > 0 && d[(p - 1) * 4 + 3] === 0) ||
+            (x < W - 1 && d[(p + 1) * 4 + 3] === 0) ||
+            (y > 0 && d[(p - W) * 4 + 3] === 0) ||
+            (y < H - 1 && d[(p + W) * 4 + 3] === 0);
+          if (!nearTrans) continue;
+
+          const r = d[pi], g = d[pi + 1], b = d[pi + 2];
+          const dr = r - bgR, dg = g - bgG, db = b - bgB;
+          const nearBg = (dr * dr + dg * dg + db * db) <= expandedTolSq;
+          let isFringe = nearBg;
+          if (!isFringe && !isChromaGreen) {
+            const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+            const isLightNeutralHalo = (r >= 208 && g >= 208 && b >= 208 && (maxC - minC) <= 34);
+            const isFaintEdge = (a < 185 && r >= 175 && g >= 175 && b >= 175);
+            isFringe = isLightNeutralHalo || isFaintEdge;
+          } else if (!isFringe && isChromaGreen) {
+            const maxRB = Math.max(r, b);
+            if (g > maxRB + 16 && (g > 100 || a < 200)) isFringe = true;
+          }
+          if (isFringe) {
+            toClear[p] = 1;
+          } else if (a < 140) {
+            toClear[p] = 1;
+          }
+        }
+      }
+      for (let p = 0; p < total; p++) {
+        if (toClear[p]) d[p * 4 + 3] = 0;
+      }
+    }
+  } else {
+    // Even if removeBg is OFF (pre-transparent PNG), trim faint semi-transparent boundary fringe
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        const p = row + x;
+        const a = d[p * 4 + 3];
+        if (a === 0 || a >= 110) continue;
+        const nearTrans =
+          (x > 0 && d[(p - 1) * 4 + 3] === 0) ||
+          (x < W - 1 && d[(p + 1) * 4 + 3] === 0) ||
+          (y > 0 && d[(p - W) * 4 + 3] === 0) ||
+          (y < H - 1 && d[(p + W) * 4 + 3] === 0);
+        if (nearTrans) d[p * 4 + 3] = 0;
+      }
+    }
+  }
+
+  // Pass 3: remove isolated 1-2px dotted remnants around the cutout perimeter (2 passes)
+  const speckClear = new Uint8Array(total);
+  for (let pass = 0; pass < 2; pass++) {
+    speckClear.fill(0);
+    for (let y = 1; y < H - 1; y++) {
+      const row = y * W;
+      for (let x = 1; x < W - 1; x++) {
+        const p = row + x;
+        if (d[p * 4 + 3] === 0) continue;
+        let neighbors = 0;
+        if (d[(p - W - 1) * 4 + 3] > 0) neighbors++;
+        if (d[(p - W) * 4 + 3] > 0) neighbors++;
+        if (d[(p - W + 1) * 4 + 3] > 0) neighbors++;
+        if (d[(p - 1) * 4 + 3] > 0) neighbors++;
+        if (d[(p + 1) * 4 + 3] > 0) neighbors++;
+        if (d[(p + W - 1) * 4 + 3] > 0) neighbors++;
+        if (d[(p + W) * 4 + 3] > 0) neighbors++;
+        if (d[(p + W + 1) * 4 + 3] > 0) neighbors++;
+        if (neighbors <= 1) speckClear[p] = 1;
+      }
+    }
+    for (let p = 0; p < total; p++) {
+      if (speckClear[p]) d[p * 4 + 3] = 0;
+    }
+  }
+}
+
 function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlphaFrameImg = null) {
   const W = 512, H = 512;
   const alphaSourceImg = lockedAlphaFrameImg || overrideImg || layer.img;
@@ -9669,6 +9874,9 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
   }
 
   if (shrinkPx > 0) erodeAlphaChannel(d, W, H, shrinkPx);
+  if (outline <= 0) {
+    cleanCutoutEdgesForZeroOutline(d, W, H, bgR, bgG, bgB, isChromaGreen, tol, removeBg);
+  }
   lctx.putImageData(imgData, 0, 0);
 
   if (lockedAlphaFrameImg && frameSourceImg !== lockedAlphaFrameImg) {
@@ -9855,6 +10063,7 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   }
 
   if (isLivePreview && !animPhase) {
+    if (!studioDraftRestoring) scheduleStudioDraftSave();
     updateAccordionSummaries();
     buildExportBlob(canvas).then(blob => {
       const kb = Math.round(blob.size / 1024);
@@ -10261,12 +10470,12 @@ function updateProviderSettingsUI() {
   });
   const pGem = document.getElementById('providerSettingsGemini');
   const pAli = document.getElementById('providerSettingsAlibaba');
-  const pSf  = document.getElementById('providerSettingsSiliconflow');
+  const pFal = document.getElementById('providerSettingsFal');
   const pCors = document.getElementById('corsProxySettingsBox');
   if (pGem) pGem.style.display = pid === 'gemini' ? 'block' : 'none';
   if (pAli) pAli.style.display = pid === 'alibaba' ? 'block' : 'none';
-  if (pSf)  pSf.style.display  = pid === 'siliconflow' ? 'block' : 'none';
-  if (pCors) pCors.style.display = (pid === 'alibaba' || pid === 'siliconflow') ? 'block' : 'none';
+  if (pFal) pFal.style.display = pid === 'fal' ? 'block' : 'none';
+  if (pCors) pCors.style.display = (pid === 'alibaba' || pid === 'fal') ? 'block' : 'none';
 
   document.querySelectorAll('#alibabaRegionSegment button').forEach(b => {
     b.classList.toggle('active', b.dataset.region === appState.alibabaRegion);
@@ -10275,12 +10484,6 @@ function updateProviderSettingsUI() {
   if (aliEp) aliEp.textContent = getAlibabaBaseUrl();
   const aliPe = document.getElementById('alibabaPromptExtendToggle');
   if (aliPe) aliPe.checked = !!appState.alibabaPromptExtend;
-
-  document.querySelectorAll('#siliconflowRegionSegment button').forEach(b => {
-    b.classList.toggle('active', b.dataset.region === appState.siliconflowRegion);
-  });
-  const sfEp = document.getElementById('siliconflowRegionEndpointNote');
-  if (sfEp) sfEp.textContent = (SILICONFLOW_REGIONS[appState.siliconflowRegion] || SILICONFLOW_REGIONS.cn).baseUrl;
 
   updateProviderStudioUI();
 }
@@ -10327,14 +10530,6 @@ function selectAlibabaRegion(region) {
   showToast(`Alibaba リージョンを ${ALIBABA_REGIONS[region].label} に切り替えました`);
 }
 
-function selectSiliconflowRegion(region) {
-  if (!SILICONFLOW_REGIONS[region]) return;
-  appState.siliconflowRegion = region;
-  saveMeta();
-  updateProviderSettingsUI();
-  showToast(`SiliconFlow リージョンを ${SILICONFLOW_REGIONS[region].label} に切り替えました`);
-}
-
 function renderProviderModelList(providerId) {
   if (providerId === 'gemini') {
     const el = document.getElementById('modelListContainer');
@@ -10354,10 +10549,10 @@ function renderProviderModelList(providerId) {
   }
 
   const isAli = providerId === 'alibaba';
-  const list = isAli ? appState.alibabaModels : appState.siliconflowModels;
-  const defList = isAli ? DEFAULT_ALIBABA_MODELS : DEFAULT_SILICONFLOW_MODELS;
-  const curId = isAli ? appState.alibabaModelId : appState.siliconflowModelId;
-  const containerId = isAli ? 'alibabaModelListContainer' : 'siliconflowModelListContainer';
+  const list = isAli ? appState.alibabaModels : appState.falModels;
+  const defList = isAli ? DEFAULT_ALIBABA_MODELS : DEFAULT_FAL_MODELS;
+  const curId = isAli ? appState.alibabaModelId : appState.falModelId;
+  const containerId = isAli ? 'alibabaModelListContainer' : 'falModelListContainer';
   const el = document.getElementById(containerId);
   if (!el) return;
 
@@ -10381,7 +10576,7 @@ function renderProviderModelList(providerId) {
 function renderAllProviderModelLists() {
   renderProviderModelList('gemini');
   renderProviderModelList('alibaba');
-  renderProviderModelList('siliconflow');
+  renderProviderModelList('fal');
   updateProviderStudioUI();
 }
 
@@ -10398,7 +10593,7 @@ function selectModel(id) {
 
 function selectProviderModel(providerId, id) {
   if (providerId === 'alibaba') appState.alibabaModelId = id;
-  else if (providerId === 'siliconflow') appState.siliconflowModelId = id;
+  else if (providerId === 'fal') appState.falModelId = id;
   else appState.selectedModelId = id;
   saveMeta();
   renderAllProviderModelLists();
@@ -10418,22 +10613,22 @@ function addCustomModel() {
 
 function addProviderCustomModel(providerId) {
   const isAli = providerId === 'alibaba';
-  const idEl = document.getElementById(isAli ? 'alibabaCustomModelId' : 'siliconflowCustomModelId');
-  const lblEl = document.getElementById(isAli ? 'alibabaCustomModelLabel' : 'siliconflowCustomModelLabel');
-  const editEl = document.getElementById(isAli ? 'alibabaCustomModelSupportsEdit' : 'siliconflowCustomModelSupportsEdit');
+  const idEl = document.getElementById(isAli ? 'alibabaCustomModelId' : 'falCustomModelId');
+  const lblEl = document.getElementById(isAli ? 'alibabaCustomModelLabel' : 'falCustomModelLabel');
+  const editEl = document.getElementById(isAli ? 'alibabaCustomModelSupportsEdit' : 'falCustomModelSupportsEdit');
   const id = (idEl?.value || '').trim();
   const name = (lblEl?.value || '').trim() || id;
-  const list = isAli ? appState.alibabaModels : appState.siliconflowModels;
+  const list = isAli ? appState.alibabaModels : appState.falModels;
   if (!id || list.some(m => m.id === id)) return showToast('有効な新しいモデルIDを入力してください');
 
   const supportsEdit = !!(editEl?.checked);
-  const storageKey = isAli ? 'sf_alibabaCustomModels' : 'sf_siliconflowCustomModels';
+  const storageKey = isAli ? 'sf_alibabaCustomModels' : 'sf_falCustomModels';
   const cm = JSON.parse(localStorage.getItem(storageKey) || '[]');
   const newItem = {
     id,
     name,
     desc: supportsEdit ? 'ユーザー追加モデル（画像編集対応）' : 'ユーザー追加モデル（テキスト→画像）',
-    estCost: isAli ? 0.030 : 0.025,
+    estCost: isAli ? 0.030 : 0.030,
     recommended: false,
     supportsEdit
   };
@@ -10445,8 +10640,8 @@ function addProviderCustomModel(providerId) {
     appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...cm];
     appState.alibabaModelId = id;
   } else {
-    appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS, ...cm];
-    appState.siliconflowModelId = id;
+    appState.falModels = [...DEFAULT_FAL_MODELS, ...cm];
+    appState.falModelId = id;
   }
   saveMeta();
   if (idEl) idEl.value = '';
@@ -10467,7 +10662,7 @@ function deleteCustomModel(e, id) {
 function deleteProviderCustomModel(e, providerId, id) {
   if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
   const isAli = providerId === 'alibaba';
-  const storageKey = isAli ? 'sf_alibabaCustomModels' : 'sf_siliconflowCustomModels';
+  const storageKey = isAli ? 'sf_alibabaCustomModels' : 'sf_falCustomModels';
   let cm = [];
   try {
     const parsed = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -10482,9 +10677,9 @@ function deleteProviderCustomModel(e, providerId, id) {
       appState.alibabaModelId = DEFAULT_ALIBABA_MODELS[0].id;
     }
   } else {
-    appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS, ...cm];
-    if (appState.siliconflowModelId === id || !appState.siliconflowModels.some(m => m.id === appState.siliconflowModelId)) {
-      appState.siliconflowModelId = DEFAULT_SILICONFLOW_MODELS[0].id;
+    appState.falModels = [...DEFAULT_FAL_MODELS, ...cm];
+    if (appState.falModelId === id || !appState.falModels.some(m => m.id === appState.falModelId)) {
+      appState.falModelId = DEFAULT_FAL_MODELS[0].id;
     }
   }
   saveMeta();
@@ -10533,12 +10728,12 @@ function toggleAlibabaPromptExtend(val) {
   showToast(appState.alibabaPromptExtend ? 'Alibaba プロンプト自動拡張をONにしました' : 'Alibaba プロンプト自動拡張をOFFにしました');
 }
 
-function saveSiliconflowApiKey() {
-  const key = document.getElementById('siliconflowApiKeyInput').value.trim();
-  appState.siliconflowApiKey = key;
-  try { localStorage.setItem('sf_siliconflowApiKey', key); } catch (e) {}
+function saveFalApiKey() {
+  const key = document.getElementById('falApiKeyInput').value.trim();
+  appState.falApiKey = key;
+  try { localStorage.setItem('sf_falApiKey', key); } catch (e) {}
   updateProviderStudioUI();
-  showToast(key ? 'SiliconFlow APIキーを保存しました' : 'SiliconFlow APIキーをクリアしました');
+  showToast(key ? 'fal.ai APIキーを保存しました' : 'fal.ai APIキーをクリアしました');
 }
 
 function toggleApiKeyVisibility() {
@@ -10547,26 +10742,21 @@ function toggleApiKeyVisibility() {
 }
 
 function toggleProviderApiKeyVisibility(providerId) {
-  const el = document.getElementById(providerId === 'alibaba' ? 'alibabaApiKeyInput' : 'siliconflowApiKeyInput');
+  const el = document.getElementById(providerId === 'alibaba' ? 'alibabaApiKeyInput' : 'falApiKeyInput');
   if (el) el.type = el.type === 'password' ? 'text' : 'password';
 }
 
 function setVisionModelPreset(providerId, modelName) {
-  const el = document.getElementById(providerId === 'alibaba' ? 'alibabaVisionModelInput' : 'siliconflowVisionModelInput');
+  const el = document.getElementById('alibabaVisionModelInput');
   if (el) el.value = modelName;
-  saveVisionModel(providerId);
+  saveVisionModel('alibaba');
 }
 
 function saveVisionModel(providerId) {
-  if (providerId === 'alibaba') {
-    const val = (document.getElementById('alibabaVisionModelInput')?.value || '').trim() || DEFAULT_ALIBABA_VISION_MODEL;
-    appState.alibabaVisionModel = val;
-    document.getElementById('alibabaVisionModelInput').value = val;
-  } else {
-    const val = (document.getElementById('siliconflowVisionModelInput')?.value || '').trim() || DEFAULT_SILICONFLOW_VISION_MODEL;
-    appState.siliconflowVisionModel = val;
-    document.getElementById('siliconflowVisionModelInput').value = val;
-  }
+  const val = (document.getElementById('alibabaVisionModelInput')?.value || '').trim() || DEFAULT_ALIBABA_VISION_MODEL;
+  appState.alibabaVisionModel = val;
+  const el = document.getElementById('alibabaVisionModelInput');
+  if (el) el.value = val;
   saveMeta();
   showToast('Vision解析モデルを保存しました');
 }
@@ -10604,10 +10794,8 @@ function exportBackupJson() {
     alibabaModelId: appState.alibabaModelId,
     alibabaCustomModels: JSON.parse(localStorage.getItem('sf_alibabaCustomModels') || '[]'),
     alibabaVisionModel: appState.alibabaVisionModel,
-    siliconflowRegion: appState.siliconflowRegion,
-    siliconflowModelId: appState.siliconflowModelId,
-    siliconflowCustomModels: JSON.parse(localStorage.getItem('sf_siliconflowCustomModels') || '[]'),
-    siliconflowVisionModel: appState.siliconflowVisionModel,
+    falModelId: appState.falModelId,
+    falCustomModels: JSON.parse(localStorage.getItem('sf_falCustomModels') || '[]'),
     corsProxyUrl: appState.corsProxyUrl,
     customGroups: appState.customGroups, aiStyles: appState.aiStyles, aiChars: appState.aiChars, aiPoses: appState.aiPoses,
     myChars: appState.myChars, quickPhrases: appState.quickPhrases, customStickers: appState.customStickers
@@ -10633,10 +10821,8 @@ async function importBackupJson(event) {
     }
     if (Array.isArray(data.alibabaCustomModels)) { localStorage.setItem('sf_alibabaCustomModels', JSON.stringify(data.alibabaCustomModels)); const cleanAli = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS); appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...cleanAli]; }
     if (data.alibabaVisionModel) appState.alibabaVisionModel = data.alibabaVisionModel;
-    if (data.siliconflowRegion && SILICONFLOW_REGIONS[data.siliconflowRegion]) appState.siliconflowRegion = data.siliconflowRegion;
-    if (data.siliconflowModelId) appState.siliconflowModelId = data.siliconflowModelId;
-    if (Array.isArray(data.siliconflowCustomModels)) { localStorage.setItem('sf_siliconflowCustomModels', JSON.stringify(data.siliconflowCustomModels)); const cleanSf = sanitizeProviderCustomModels('sf_siliconflowCustomModels', DEFAULT_SILICONFLOW_MODELS); appState.siliconflowModels = [...DEFAULT_SILICONFLOW_MODELS, ...cleanSf]; }
-    if (data.siliconflowVisionModel) appState.siliconflowVisionModel = data.siliconflowVisionModel;
+    if (data.falModelId) appState.falModelId = data.falModelId;
+    if (Array.isArray(data.falCustomModels)) { localStorage.setItem('sf_falCustomModels', JSON.stringify(data.falCustomModels)); const cleanFal = sanitizeProviderCustomModels('sf_falCustomModels', DEFAULT_FAL_MODELS); appState.falModels = [...DEFAULT_FAL_MODELS, ...cleanFal]; }
     if (typeof data.corsProxyUrl === 'string') appState.corsProxyUrl = data.corsProxyUrl;
     if (Array.isArray(data.customGroups)) appState.customGroups = data.customGroups;
     if (Array.isArray(data.aiStyles)) appState.aiStyles = data.aiStyles;
@@ -10654,8 +10840,7 @@ async function importBackupJson(event) {
     if (aliBaseEl) aliBaseEl.value = appState.alibabaBaseUrl;
     const aliVisEl = document.getElementById('alibabaVisionModelInput');
     if (aliVisEl) aliVisEl.value = appState.alibabaVisionModel;
-    const sfVisEl = document.getElementById('siliconflowVisionModelInput');
-    if (sfVisEl) sfVisEl.value = appState.siliconflowVisionModel;
+
     const corsEl = document.getElementById('corsProxyUrlInput');
     if (corsEl) corsEl.value = appState.corsProxyUrl;
     saveMeta(); populateGroupSelects(); initStudioChips(); initQuickPhraseChips(); updateProviderSettingsUI(); renderModelList(); renderMyChars(); updateStatsUI(); renderPalette();
@@ -10693,7 +10878,13 @@ function switchView(viewName) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-' + viewName).classList.add('active');
   document.querySelectorAll('[data-view]').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
-  if (viewName === 'studio') updateProviderStudioUI();
+  if (viewName === 'studio') {
+    updateProviderStudioUI();
+    if (appState.layers.length || appState.rawStudioImage) renderStudioPostProcess();
+  }
+  if (!studioDraftRestoring && (appState.layers.length || appState.rawStudioImage)) {
+    scheduleStudioDraftSave(300);
+  }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function setPaletteTab(tab) {
@@ -10727,17 +10918,376 @@ function showToast(msg) {
 function escapeHtml(str) { return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
 function escapeAttr(str) { return String(str).replace(/['"\\]/g, ''); }
 
+let studioDraftSaveTimer = null;
+let studioDraftRestoring = false;
+let studioLifecycleBound = false;
+let lastResumeHandledAt = 0;
+
+function collectStudioDraftMeta(overrideOpts = null) {
+  const outlineEl = document.getElementById('outlineWidth');
+  const shadowTog = document.getElementById('shadowToggle');
+  const compBgTog = document.getElementById('compositeBgToggle');
+  const hasContent = !!(appState.layers.length || appState.rawStudioImage);
+  const animWasPlaying = (overrideOpts && typeof overrideOpts.animWasPlaying === 'boolean')
+    ? overrideOpts.animWasPlaying
+    : !!(appState.animPlaying || appState.animWasPlayingBeforeHide);
+  return {
+    version: 1,
+    hasDraft: hasContent,
+    savedAt: Date.now(),
+    view: appState.view || 'palette',
+    studioTab: appState.studioTab || 'ai',
+    activeLayerId: appState.activeLayerId || null,
+    originalPhotoName: appState.originalPhotoName || '',
+    studioBgMode: appState.studioBgMode || 'transparent',
+    compositeBg: !!(compBgTog && compBgTog.checked),
+    clipShape: appState.clipShape || 'none',
+    clipScale: appState.clipScale !== undefined ? appState.clipScale : 100,
+    outlineWidth: outlineEl ? (parseInt(outlineEl.value, 10) || 0) : 0,
+    outlineColor: appState.outlineColor || '#ffffff',
+    shadowEnabled: !!(shadowTog && shadowTog.checked),
+    shadow: JSON.parse(JSON.stringify(appState.shadow || createDefaultShadow())),
+    animType: appState.animType || 'none',
+    animSpeed: appState.animSpeed || 'normal',
+    animPingPong: !!appState.animPingPong,
+    animWasPlaying,
+    aiMotionLockStatic: appState.aiMotionLockStatic !== undefined ? !!appState.aiMotionLockStatic : true,
+    aiMotionGeneratedMode: appState.aiMotionGeneratedMode || 'direct',
+    texts: JSON.parse(JSON.stringify(appState.texts || createDefaultTexts())),
+    activeTextIdx: appState.activeTextIdx || 0,
+    studioSaveGroup: appState.studioSaveGroup || '仕事用'
+  };
+}
+
+function buildStudioDraftHeavyPayload(meta, compact = false) {
+  const maxLayerDim = compact ? 512 : 768;
+  const serializedLayers = (appState.layers || []).map(l => ({
+    id: l.id,
+    name: l.name,
+    imgSrc: l.img ? shrinkImageToDataUrl(l.img, maxLayerDim) : null,
+    visible: l.visible !== false,
+    opacity: l.opacity !== undefined ? l.opacity : 100,
+    blendMode: l.blendMode || 'source-over',
+    offsetX: l.offsetX || 0,
+    offsetY: l.offsetY || 0,
+    scale: l.scale !== undefined ? l.scale : 1.0,
+    flipX: !!l.flipX,
+    rotation: l.rotation || 0,
+    brightness: l.brightness !== undefined ? l.brightness : 100,
+    contrast: l.contrast !== undefined ? l.contrast : 100,
+    saturate: l.saturate !== undefined ? l.saturate : 100,
+    hueRotate: l.hueRotate || 0,
+    filterPreset: l.filterPreset || 'none',
+    removeBg: l.removeBg !== undefined ? !!l.removeBg : true,
+    chromaGlobal: l.chromaGlobal !== undefined ? !!l.chromaGlobal : true,
+    bgTolerance: l.bgTolerance !== undefined ? l.bgTolerance : 38,
+    edgeShrink: l.edgeShrink || 0,
+    maskDataUrl: (l.maskCanvas && canvasHasNonZeroAlpha(l.maskCanvas)) ? l.maskCanvas.toDataURL('image/png') : null
+  })).filter(l => !!l.imgSrc);
+
+  return {
+    id: 'current',
+    savedAt: meta.savedAt,
+    meta,
+    layers: serializedLayers,
+    rawStudioImageSrc: (!serializedLayers.length && appState.rawStudioImage)
+      ? shrinkImageToDataUrl(appState.rawStudioImage, maxLayerDim)
+      : null,
+    originalPhotoSrc: (!compact && appState.originalPhotoImage)
+      ? shrinkImageToDataUrl(appState.originalPhotoImage, 1024)
+      : null,
+    customBgImageSrc: (!compact && appState.customBgImage)
+      ? shrinkImageToDataUrl(appState.customBgImage, 1024)
+      : null,
+    aiMotionRawAlignedFrameSrcs: (appState.aiMotionRawAlignedFrames && appState.aiMotionRawAlignedFrames.length === 4)
+      ? appState.aiMotionRawAlignedFrames.map(img => shrinkImageToDataUrl(img, 512))
+      : [],
+    aiMotionFrameSrcs: (!(appState.aiMotionRawAlignedFrames && appState.aiMotionRawAlignedFrames.length === 4) && appState.aiMotionFrames && appState.aiMotionFrames.length === 4)
+      ? appState.aiMotionFrames.map(img => shrinkImageToDataUrl(img, 512))
+      : []
+  };
+}
+
+async function saveStudioDraftNow(overrideOpts = null) {
+  if (studioDraftRestoring) return false;
+  if (studioDraftSaveTimer) {
+    clearTimeout(studioDraftSaveTimer);
+    studioDraftSaveTimer = null;
+  }
+  try {
+    const meta = collectStudioDraftMeta(overrideOpts);
+    if (!meta.hasDraft) {
+      try { localStorage.removeItem(STUDIO_DRAFT_META_KEY); } catch (e) {}
+      await dbDeleteDraft('current');
+      return true;
+    }
+    try {
+      localStorage.setItem(STUDIO_DRAFT_META_KEY, JSON.stringify(meta));
+    } catch (e) {}
+
+    if (!db) {
+      try { await openDB(); } catch (e) {}
+    }
+    try {
+      const payload = buildStudioDraftHeavyPayload(meta, false);
+      await dbPutDraft(payload);
+      return true;
+    } catch (err) {
+      // QuotaExceededError or large payload fallback: retry compact without photo/customBg
+      try {
+        const compactPayload = buildStudioDraftHeavyPayload(meta, true);
+        await dbPutDraft(compactPayload);
+        return true;
+      } catch (err2) {
+        return false;
+      }
+    }
+  } catch (err) {
+    return false;
+  }
+}
+
+function scheduleStudioDraftSave(delayMs = 450) {
+  if (studioDraftRestoring) return;
+  if (studioDraftSaveTimer) clearTimeout(studioDraftSaveTimer);
+  studioDraftSaveTimer = setTimeout(() => {
+    studioDraftSaveTimer = null;
+    saveStudioDraftNow();
+  }, delayMs);
+}
+
+async function restoreStudioDraftIfAvailable(opts = null) {
+  if (studioDraftRestoring) return false;
+  studioDraftRestoring = true;
+  try {
+    let meta = null;
+    try {
+      const rawMeta = localStorage.getItem(STUDIO_DRAFT_META_KEY);
+      if (rawMeta) meta = JSON.parse(rawMeta);
+    } catch (e) {
+      meta = null;
+    }
+    if (!db) {
+      try { await openDB(); } catch (e) {}
+    }
+    const draft = await dbGetDraft('current');
+    if (!draft && (!meta || !meta.hasDraft)) return false;
+    if (!draft) return false;
+
+    const effectiveMeta = meta || draft.meta || {};
+    const hasLayerData = Array.isArray(draft.layers) && draft.layers.length > 0;
+    const hasRawData = !!draft.rawStudioImageSrc;
+    if (!hasLayerData && !hasRawData) return false;
+
+    stopAnimPreview();
+
+    if (draft.originalPhotoSrc) {
+      try { appState.originalPhotoImage = await loadImage(draft.originalPhotoSrc); } catch (e) { appState.originalPhotoImage = null; }
+    } else {
+      appState.originalPhotoImage = null;
+    }
+    appState.originalPhotoName = effectiveMeta.originalPhotoName || '';
+
+    if (draft.customBgImageSrc) {
+      try { appState.customBgImage = await loadImage(draft.customBgImageSrc); } catch (e) { appState.customBgImage = null; }
+    } else {
+      appState.customBgImage = null;
+    }
+
+    const restoredLayers = [];
+    if (hasLayerData) {
+      for (const ls of draft.layers) {
+        if (!ls || !ls.imgSrc) continue;
+        try {
+          const lImg = await loadImage(ls.imgSrc);
+          const lObj = createStudioLayer(lImg, ls);
+          if (ls.maskDataUrl) {
+            try {
+              const mImg = await loadImage(ls.maskDataUrl);
+              lObj.maskCtx.clearRect(0, 0, 512, 512);
+              lObj.maskCtx.drawImage(mImg, 0, 0, 512, 512);
+            } catch (e) {}
+          }
+          restoredLayers.push(lObj);
+        } catch (e) {}
+      }
+    } else if (hasRawData) {
+      try {
+        const rawImg = await loadImage(draft.rawStudioImageSrc);
+        restoredLayers.push(createStudioLayer(rawImg, { name: 'レイヤー 1', removeBg: true, chromaGlobal: true, bgTolerance: 38, edgeShrink: 0 }));
+      } catch (e) {}
+    }
+
+    if (!restoredLayers.length) return false;
+
+    appState.layers = restoredLayers;
+    appState.activeLayerId = (effectiveMeta.activeLayerId && restoredLayers.some(l => l.id === effectiveMeta.activeLayerId))
+      ? effectiveMeta.activeLayerId
+      : restoredLayers[0].id;
+
+    appState.studioBgMode = effectiveMeta.studioBgMode || 'transparent';
+    const compBgTog = document.getElementById('compositeBgToggle');
+    if (compBgTog) compBgTog.checked = !!effectiveMeta.compositeBg;
+    const bgDot = document.querySelector(`.bg-dot[data-bg="${appState.studioBgMode}"]`);
+    if (bgDot) {
+      document.querySelectorAll('.bg-dot').forEach(b => b.classList.remove('active'));
+      bgDot.classList.add('active');
+    }
+    updateCompositeBgToggleState();
+
+    appState.clipShape = effectiveMeta.clipShape || 'none';
+    appState.clipScale = effectiveMeta.clipScale !== undefined ? effectiveMeta.clipScale : 100;
+    updateClipShapeUI();
+    updateClipScaleUI();
+
+    const outlineEl = document.getElementById('outlineWidth');
+    if (outlineEl && effectiveMeta.outlineWidth !== undefined) {
+      outlineEl.value = String(effectiveMeta.outlineWidth);
+      updateRangeVal('outlineVal', String(effectiveMeta.outlineWidth));
+    }
+    appState.outlineColor = effectiveMeta.outlineColor || '#ffffff';
+    updateOutlineColorUI();
+
+    const shTog = document.getElementById('shadowToggle');
+    if (shTog && effectiveMeta.shadowEnabled !== undefined) shTog.checked = !!effectiveMeta.shadowEnabled;
+    appState.shadow = effectiveMeta.shadow ? { ...createDefaultShadow(), ...effectiveMeta.shadow } : createDefaultShadow();
+    syncShadowControlsUI();
+
+    if (Array.isArray(effectiveMeta.texts) && effectiveMeta.texts.length) {
+      appState.texts = effectiveMeta.texts.map((t, idx) => ({ ...createDefaultTexts()[idx] || createDefaultTexts()[0], ...t }));
+      appState.activeTextIdx = Math.min(effectiveMeta.activeTextIdx || 0, appState.texts.length - 1);
+    }
+
+    if (effectiveMeta.studioSaveGroup) {
+      appState.studioSaveGroup = effectiveMeta.studioSaveGroup;
+      populateGroupSelects();
+    }
+
+    appState.animSpeed = effectiveMeta.animSpeed || 'normal';
+    appState.animPingPong = !!effectiveMeta.animPingPong;
+    appState.aiMotionLockStatic = effectiveMeta.aiMotionLockStatic !== undefined ? !!effectiveMeta.aiMotionLockStatic : true;
+    appState.aiMotionGeneratedMode = effectiveMeta.aiMotionGeneratedMode || 'direct';
+    appState.aiMotionFrames = [];
+    appState.aiMotionRawAlignedFrames = [];
+    appState.aiMotionStabilizedFrames = [];
+
+    if (Array.isArray(draft.aiMotionRawAlignedFrameSrcs) && draft.aiMotionRawAlignedFrameSrcs.length === 4) {
+      try {
+        appState.aiMotionRawAlignedFrames = await Promise.all(draft.aiMotionRawAlignedFrameSrcs.map(s => loadImage(s)));
+        await applyAiMotionLockState();
+      } catch (e) {
+        appState.aiMotionRawAlignedFrames = [];
+        appState.aiMotionFrames = [];
+      }
+    } else if (Array.isArray(draft.aiMotionFrameSrcs) && draft.aiMotionFrameSrcs.length === 4) {
+      try {
+        appState.aiMotionFrames = await Promise.all(draft.aiMotionFrameSrcs.map(s => loadImage(s)));
+      } catch (e) {
+        appState.aiMotionFrames = [];
+      }
+    }
+
+    const savedAnimType = effectiveMeta.animType || 'none';
+    appState.animType = (savedAnimType === 'ai_motion' && appState.aiMotionFrames.length !== 4) ? 'none' : savedAnimType;
+    updateAnimTriggerUI();
+
+    brushMaskCtx.clearRect(0, 0, 512, 512);
+    const emptyEl = document.getElementById('studioEmpty');
+    const canvasEl = document.getElementById('studioCanvas');
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (canvasEl) canvasEl.style.display = 'block';
+
+    syncActiveLayerToAppState();
+    syncTextControlsFromState();
+    updatePhotoFileNameUI();
+    updateStudioImageDependentButtons();
+    renderLayerListUI();
+
+    if (effectiveMeta.studioTab && !(opts && opts.skipTabRestore)) {
+      switchStudioSource(effectiveMeta.studioTab, true);
+    }
+    if (effectiveMeta.view === 'studio' && !(opts && opts.skipViewRestore)) {
+      switchView('studio');
+    }
+
+    renderStudioPostProcess();
+    if (effectiveMeta.animWasPlaying && appState.animType !== 'none' && appState.view === 'studio') {
+      startAnimPreview();
+    }
+    return true;
+  } catch (err) {
+    return false;
+  } finally {
+    studioDraftRestoring = false;
+  }
+}
+
+async function handleAppResume() {
+  const now = Date.now();
+  if (now - lastResumeHandledAt < 300) return;
+  lastResumeHandledAt = now;
+  try {
+    if (!appState.layers.length && !appState.rawStudioImage) {
+      await restoreStudioDraftIfAvailable({ silent: true, skipViewRestore: true });
+      return;
+    }
+    const emptyEl = document.getElementById('studioEmpty');
+    const canvasEl = document.getElementById('studioCanvas');
+    if (emptyEl) emptyEl.style.display = 'none';
+    if (canvasEl) canvasEl.style.display = 'block';
+    renderStudioPostProcess();
+    if (appState.animWasPlayingBeforeHide && appState.animType !== 'none' && appState.view === 'studio') {
+      appState.animWasPlayingBeforeHide = false;
+      startAnimPreview();
+    }
+  } catch (e) {}
+}
+
+function initAppLifecycleHooks() {
+  if (studioLifecycleBound) return;
+  studioLifecycleBound = true;
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      const wasPlaying = !!appState.animPlaying;
+      appState.animWasPlayingBeforeHide = wasPlaying;
+      if (wasPlaying) stopAnimPreview();
+      saveStudioDraftNow({ animWasPlaying: wasPlaying });
+    } else if (document.visibilityState === 'visible') {
+      handleAppResume();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    const wasPlaying = !!(appState.animPlaying || appState.animWasPlayingBeforeHide);
+    appState.animWasPlayingBeforeHide = wasPlaying;
+    if (appState.animPlaying) stopAnimPreview();
+    saveStudioDraftNow({ animWasPlaying: wasPlaying });
+  });
+
+  window.addEventListener('pageshow', () => {
+    handleAppResume();
+  });
+
+  window.addEventListener('focus', () => {
+    handleAppResume();
+  });
+}
+
 async function initApp() {
   loadSettings();
-  await openDB();
-  appState.customStickers = (await dbGetAll()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  try {
+    await openDB();
+    appState.customStickers = (await dbGetAll()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  } catch (e) {
+    appState.customStickers = [];
+  }
 
   document.getElementById('apiKeyInput').value = appState.apiKey;
   document.getElementById('alibabaApiKeyInput').value = appState.alibabaApiKey;
   document.getElementById('alibabaBaseUrlInput').value = appState.alibabaBaseUrl;
-  document.getElementById('siliconflowApiKeyInput').value = appState.siliconflowApiKey;
+  document.getElementById('falApiKeyInput').value = appState.falApiKey;
   document.getElementById('alibabaVisionModelInput').value = appState.alibabaVisionModel;
-  document.getElementById('siliconflowVisionModelInput').value = appState.siliconflowVisionModel;
   document.getElementById('corsProxyUrlInput').value = appState.corsProxyUrl;
   updateProviderSettingsUI();
   updateOutputSizeBtnUI();
@@ -10780,6 +11330,8 @@ async function initApp() {
   initSliderScrollGuards();
   initPrecisionEditorEvents();
   updateUndoBtnState();
+  initAppLifecycleHooks();
+  await restoreStudioDraftIfAvailable();
 }
 
 
