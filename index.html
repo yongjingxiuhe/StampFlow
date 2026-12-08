@@ -1513,6 +1513,414 @@
     .segment-3 button { font-size: 0.66rem; padding: 5px 2px; }
   }
 
+
+  /* Toast Error Variant */
+  .toast.is-error {
+    background: #450a0a;
+    border-color: #ef4444;
+    color: #fecaca;
+  }
+
+  /* Live Status Banner inside Source Panel (visible on AI / Photo / Blend tabs) */
+  .source-status-banner {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.45);
+    color: #cffafe;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .source-status-banner.active { display: flex; }
+  .source-status-banner .spinner { width: 18px; height: 18px; border-width: 2.5px; flex-shrink: 0; }
+
+  /* Batch Count Selector (1 / 2 / 4 SceneFlow-style) */
+  .batch-count-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    margin-top: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .batch-count-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .batch-cost-badge {
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: var(--secondary);
+    background: rgba(6, 182, 212, 0.12);
+    border: 1px solid rgba(6, 182, 212, 0.3);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  .batch-count-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    background: var(--surface);
+    padding: 2px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    min-width: 148px;
+  }
+  .batch-count-pills button {
+    border: none;
+    background: transparent;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: 0.14s;
+    white-space: nowrap;
+  }
+  .batch-count-pills button.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Candidate Comparison Gallery (SceneFlow-style) */
+  .candidates-box {
+    display: none;
+    margin-top: 12px;
+    background: var(--bg);
+    border: 1.5px solid rgba(6, 182, 212, 0.38);
+    border-radius: var(--radius);
+    padding: 10px;
+  }
+  .candidates-box.visible { display: block; }
+  .candidates-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .candidates-title {
+    font-size: 0.79rem;
+    font-weight: 800;
+    color: var(--secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .candidates-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .candidate-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    cursor: pointer;
+    transition: 0.15s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .candidate-card:hover { border-color: var(--secondary); transform: translateY(-1px); }
+  .candidate-card.selected {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.35);
+    background: rgba(6, 182, 212, 0.08);
+  }
+  .candidate-thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      linear-gradient(45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(-45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b2234 75%),
+      linear-gradient(-45deg, transparent 75%, #1b2234 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    background-color: #131926;
+  }
+  .candidate-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .candidate-num-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(11, 15, 25, 0.86);
+    color: #e2e8f0;
+    font-size: 0.64rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-light);
+  }
+  .candidate-adopted-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--secondary);
+    color: #0b0f19;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    display: none;
+  }
+  .candidate-card.selected .candidate-adopted-badge { display: inline-block; }
+  .candidate-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .candidate-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  /* Negative / Exclusion Box (Ideogram / Recraft style) */
+  .negative-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    margin-top: 8px;
+  }
+  .negative-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+    margin-bottom: 6px;
+  }
+  .neg-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .neg-chip:hover { border-color: #f87171; color: var(--text); }
+  .neg-chip.active {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #f87171;
+    color: #fecaca;
+  }
+
+  /* 2-Image Blend Slots UI */
+  .blend-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .blend-slot-card {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .blend-slot-card.has-img { border-color: rgba(6, 182, 212, 0.55); }
+  .blend-slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .blend-slot-tag {
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--primary-soft);
+    color: #60a5fa;
+  }
+  .blend-slot-preview {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    border: 1px dashed var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    background-image:
+      linear-gradient(45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(-45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b2234 75%),
+      linear-gradient(-45deg, transparent 75%, #1b2234 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    background-color: #131926;
+  }
+  .blend-slot-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+  }
+  .blend-slot-empty {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 8px;
+    line-height: 1.4;
+  }
+  .blend-slot-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .blend-slot-btns-row {
+    display: flex;
+    gap: 4px;
+  }
+  .blend-slot-btns-row .btn { flex: 1; min-width: 0; padding: 4px 4px; font-size: 0.66rem; }
+
+  /* Studio Utility Bar (History + Quick Variation Pack) */
+  .studio-util-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .history-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 58vh;
+    overflow-y: auto;
+  }
+  .history-card {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .history-card:hover { border-color: var(--secondary); }
+  .history-thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    object-fit: contain;
+    background-image:
+      linear-gradient(45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(-45deg, #1b2234 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1b2234 75%),
+      linear-gradient(-45deg, transparent 75%, #1b2234 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    background-color: #131926;
+    cursor: pointer;
+  }
+  .history-meta {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .history-actions .btn {
+    padding: 4px 3px;
+    font-size: 0.64rem;
+    min-width: 0;
+  }
+
+  /* 4-Tab Studio Bar & Mobile Responsiveness Fixes */
+  .studio-main-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .studio-main-tabs button {
+    font-size: 0.74rem;
+    padding: 8px 4px;
+  }
+  .studio-acc-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  @media (max-width: 480px) {
+    .studio-main-tabs button { font-size: 0.67rem; padding: 7px 2px; }
+    .studio-acc-summary { max-width: 125px; font-size: 0.64rem; padding: 2px 6px; }
+    .filter-right { flex-wrap: wrap; }
+    .search-box { flex: 1 1 100%; }
+    .photo-pick-row { flex-wrap: wrap; }
+    .photo-pick-row > label { flex: 1 1 100%; }
+    .photo-pick-row > button { flex: 1 1 0; }
+    .api-key-row { flex-wrap: wrap; }
+    .api-key-row .form-input { flex: 1 1 100%; }
+    .precision-topbar { flex-wrap: wrap; padding: 6px 8px; gap: 5px; }
+    .precision-slider-row { flex-wrap: wrap; gap: 5px; }
+    .precision-slider-row input[type="range"] { min-width: 90px; }
+    .blend-slots-grid { gap: 6px; }
+    .blend-slot-card { padding: 6px; }
+  }
+  @media (max-width: 360px) {
+    header { padding: 0 8px; gap: 4px; }
+    .brand { font-size: 0.92rem; gap: 5px; }
+    .header-undo-btn, .size-trigger-btn { padding: 4px 6px; font-size: 0.68rem; }
+  }
+
   @media (min-width: 820px) {
     header { padding: 0 20px; }
     .desktop-nav { display: flex; }
@@ -1604,12 +2012,21 @@
     <div class="studio-tabs-wrap">
       <div class="subtab-bar studio-main-tabs">
         <button type="button" id="subtabAiBtn" class="active" onclick="switchStudioSource('ai')">AI生成</button>
-        <button type="button" id="subtabPhotoBtn" onclick="switchStudioSource('photo')">写真/画像生成</button>
+        <button type="button" id="subtabPhotoBtn" onclick="switchStudioSource('photo')">写真変換</button>
+        <button type="button" id="subtabBlendBtn" onclick="switchStudioSource('blend')">2画像合成</button>
         <button type="button" id="subtabEditBtn" onclick="switchStudioSource('edit')">編集/仕上げ</button>
       </div>
+      <div class="studio-util-bar">
+        <button type="button" class="btn btn-outline btn-xs" onclick="openHistoryModal()">🕒 生成履歴 <span id="historyCountBadge">(0)</span></button>
+        <button type="button" id="openVarPackBtn" class="btn btn-outline btn-xs" onclick="openVariationPackModal()">🎭 表情・挨拶4種一括生成</button>
+      </div>
       <div class="studio-grid">
-        <!-- Source Panel (AI / Photo) -->
+        <!-- Source Panel (AI / Photo / Blend) -->
         <div class="panel" id="studioSourcePanel">
+          <div id="studioSourceStatusBanner" class="source-status-banner">
+            <div class="spinner"></div>
+            <span id="studioSourceStatusText">処理中…</span>
+          </div>
 
         <!-- SUB-PANEL A: AI GENERATION -->
         <div id="studioSourceAi">
@@ -1707,6 +2124,29 @@
             </label>
           </div>
 
+          <!-- Negative / Exclusion Controls -->
+          <div class="negative-box">
+            <div class="section-mini-label" style="margin-bottom:2px;">
+              <span>除外したい要素（ネガティブ指定・めがね誤付与防止）</span>
+              <button type="button" class="btn btn-outline btn-xs" onclick="clearNegativeOptions()">解除</button>
+            </div>
+            <div id="negativeChipsAi" class="negative-chips"></div>
+            <input type="text" id="negativePromptInput" class="form-input" style="padding:6px 9px; font-size:0.76rem;" placeholder="追加の除外要素（例：帽子, ひげ, 暗い影, 眼鏡）" oninput="syncNegativeInputs(this.value)">
+          </div>
+
+          <!-- Batch Count Selector (1 / 2 / 4) -->
+          <div class="batch-count-bar">
+            <div class="batch-count-left">
+              <span>同時生成枚数</span>
+              <span class="batch-cost-badge" data-batch-cost>約$0.03</span>
+            </div>
+            <div class="batch-count-pills" data-batch-group>
+              <button type="button" data-count="1" class="active" onclick="setAiBatchCount(1)">1枚</button>
+              <button type="button" data-count="2" onclick="setAiBatchCount(2)">2枚</button>
+              <button type="button" data-count="4" onclick="setAiBatchCount(4)">4枚</button>
+            </div>
+          </div>
+
           <div class="ai-trans-hint">
             ※AIは透過PNGを直接出せないため、純白（白い服は純緑）背景で生成してからアプリで透過します。
           </div>
@@ -1721,6 +2161,18 @@
           </div>
           <div id="apiKeyWarn" style="display:none; margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(251, 191, 36, 0.12); border:1px solid rgba(251, 191, 36, 0.35); color:#fde68a; font-size:0.76rem; font-weight:600;">
             Gemini APIキーが未設定です。<a href="#" onclick="switchView('settings'); return false;" style="color:#38bdf8; font-weight:700;">設定画面</a>から登録してください。
+          </div>
+
+          <!-- Multi-Candidate Comparison Gallery (AI Tab) -->
+          <div id="aiCandidatesBox" class="candidates-box">
+            <div class="candidates-head">
+              <span class="candidates-title">✨ 生成候補を比較（タップで採用）<span id="aiCandidatesCount"></span></span>
+              <div style="display:flex; gap:5px;">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="saveAllCandidatesToMyStickers('ai')">全候補を保存</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="switchStudioSource('edit', true)">編集へ進む →</button>
+              </div>
+            </div>
+            <div id="aiCandidatesGrid" class="candidates-grid"></div>
           </div>
         </div>
 
@@ -1777,10 +2229,34 @@
               <button type="button" id="photoTouchBtn1" data-touch="portrait" class="active" onclick="setPhotoTouch('portrait')">似顔絵イラスト</button>
               <button type="button" id="photoTouchBtn2" data-touch="chibi" onclick="setPhotoTouch('chibi')">ちびキャラ</button>
             </div>
-            <div id="photoTouchDesc" class="touch-desc">本人の顔の特徴・髪型・眼鏡・服装・体型を忠実に保ったままスタンプ風イラスト化します。</div>
+            <div id="photoTouchDesc" class="touch-desc">本人の顔の特徴・髪型・服装・小物を忠実に保ったままスタンプ風イラスト化します（元写真にめがねが無い場合は自動追加しません）。</div>
 
             <div id="photoAiChips" style="margin-bottom:8px;"></div>
-            <textarea id="photoAiPrompt" class="form-textarea" style="min-height:54px; margin-bottom:8px;" placeholder="追加の加工指示（例：背景の人を消して、少し明るく、笑顔にして、湯気を足して 等）"></textarea>
+            <textarea id="photoAiPrompt" class="form-textarea" style="min-height:54px; margin-bottom:6px;" placeholder="追加の加工指示（例：背景の人を消して、少し明るく、笑顔にして、湯気を足して 等）"></textarea>
+
+            <!-- Negative / Exclusion Controls (Synced) -->
+            <div class="negative-box" style="margin-top:0; margin-bottom:8px;">
+              <div class="section-mini-label" style="margin-bottom:2px;">
+                <span>除外したい要素（めがね誤付与防止）</span>
+                <button type="button" class="btn btn-outline btn-xs" onclick="clearNegativeOptions()">解除</button>
+              </div>
+              <div id="negativeChipsPhoto" class="negative-chips"></div>
+              <input type="text" id="negativePromptPhotoInput" class="form-input" style="padding:6px 9px; font-size:0.76rem;" placeholder="追加の除外要素（例：眼鏡, サングラス, 帽子）" oninput="syncNegativeInputs(this.value)">
+            </div>
+
+            <!-- Batch Count Selector (1 / 2 / 4) -->
+            <div class="batch-count-bar" style="margin-top:0; margin-bottom:8px;">
+              <div class="batch-count-left">
+                <span>同時生成枚数</span>
+                <span class="batch-cost-badge" data-batch-cost>約$0.03</span>
+              </div>
+              <div class="batch-count-pills" data-batch-group>
+                <button type="button" data-count="1" class="active" onclick="setAiBatchCount(1)">1枚</button>
+                <button type="button" data-count="2" onclick="setAiBatchCount(2)">2枚</button>
+                <button type="button" data-count="4" onclick="setAiBatchCount(4)">4枚</button>
+              </div>
+            </div>
+
             <button id="photoAiConvertBtn" class="btn btn-accent btn-full btn-sm" style="padding:9px;" onclick="convertPhotoWithAi()">
               取り込んだ画像をAIで変換・加工する
             </button>
@@ -1793,9 +2269,138 @@
             <div id="photoApiKeyWarn" style="display:none; margin-top:6px; font-size:0.73rem; color:#fde68a;">
               ※AI変換には設定画面でGemini APIキーの登録が必要です。
             </div>
+
+            <!-- Multi-Candidate Comparison Gallery (Photo Tab) -->
+            <div id="photoCandidatesBox" class="candidates-box">
+              <div class="candidates-head">
+                <span class="candidates-title">✨ 変換候補を比較（タップで採用）<span id="photoCandidatesCount"></span></span>
+                <div style="display:flex; gap:5px;">
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="saveAllCandidatesToMyStickers('photo')">全候補を保存</button>
+                  <button type="button" class="btn btn-primary btn-xs" onclick="switchStudioSource('edit', true)">編集へ進む →</button>
+                </div>
+              </div>
+              <div id="photoCandidatesGrid" class="candidates-grid"></div>
+            </div>
           </div>
           <div style="font-size:0.71rem; color:var(--text-muted); margin-top:7px;">
             💡 APIを使わずそのまま加工する場合は、写真を選択後に「編集/仕上げ」タブで透過・ワンド・消しゴム・白フチを行ってください。
+          </div>
+        </div>
+
+        <!-- SUB-PANEL C: 2-IMAGE COMPOSITE / BLEND AI GENERATION -->
+        <div id="studioSourceBlend" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; color:var(--secondary); font-weight:800;">2枚の画像を合成してAI生成</span>
+            <button type="button" class="btn btn-outline btn-xs" onclick="swapBlendSlots()">⇄ AとBを入替</button>
+          </div>
+          <div style="font-size:0.71rem; color:var(--text-muted); margin-bottom:9px; line-height:1.45;">
+            画像A（メイン被写体・キャラ）と画像B（衣装・小物・別キャラ・背景素材など）を組み合わせて、自然な1枚のスタンプ画像を生成します。
+          </div>
+
+          <div class="blend-slots-grid">
+            <!-- Slot A -->
+            <div id="blendSlotCardA" class="blend-slot-card">
+              <div class="blend-slot-head">
+                <span>画像A</span>
+                <span class="blend-slot-tag">メイン被写体</span>
+              </div>
+              <div class="blend-slot-preview">
+                <img id="blendThumbA" src="" alt="画像A">
+                <div id="blendEmptyA" class="blend-slot-empty">メイン被写体<br>キャラ・人物</div>
+              </div>
+              <div class="blend-slot-btns">
+                <label class="btn btn-primary btn-xs" style="cursor:pointer; width:100%;">
+                  ファイル選択
+                  <input type="file" accept="image/*,.heic,.heif" style="display:none;" onchange="handleBlendSlotUpload(event, 'A')">
+                </label>
+                <div class="blend-slot-btns-row">
+                  <button type="button" class="btn btn-outline btn-xs" onclick="setBlendSlotFromCanvas('A')">キャンバス</button>
+                  <button type="button" id="blendClearBtnA" class="btn btn-danger btn-xs" onclick="clearBlendSlot('A')" disabled>クリア</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slot B -->
+            <div id="blendSlotCardB" class="blend-slot-card">
+              <div class="blend-slot-head">
+                <span>画像B</span>
+                <span class="blend-slot-tag" style="background:rgba(139,92,246,0.2); color:#c4b5fd;">合成素材/キャラ</span>
+              </div>
+              <div class="blend-slot-preview">
+                <img id="blendThumbB" src="" alt="画像B">
+                <div id="blendEmptyB" class="blend-slot-empty">衣装・アイテム<br>別キャラ・素材</div>
+              </div>
+              <div class="blend-slot-btns">
+                <label class="btn btn-accent btn-xs" style="cursor:pointer; width:100%;">
+                  ファイル選択
+                  <input type="file" accept="image/*,.heic,.heif" style="display:none;" onchange="handleBlendSlotUpload(event, 'B')">
+                </label>
+                <div class="blend-slot-btns-row">
+                  <button type="button" class="btn btn-outline btn-xs" onclick="setBlendSlotFromCanvas('B')">キャンバス</button>
+                  <button type="button" id="blendClearBtnB" class="btn btn-danger btn-xs" onclick="clearBlendSlot('B')" disabled>クリア</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3><span>合成プリセット（任意）</span></h3>
+          <div id="blendPresetChips" class="chip-list" style="margin-bottom:8px;"></div>
+
+          <h3><span>合成の指示（日本語OK）</span></h3>
+          <textarea id="blendPromptInput" class="form-textarea" style="min-height:60px;" placeholder="例：画像Aのキャラクターに画像Bの赤いマフラーを巻いて、嬉しそうに微笑むスタンプ風イラストにする"></textarea>
+
+          <div style="padding:7px 0; border-bottom:1px solid var(--border);">
+            <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">生成背景色</div>
+            <div id="blendBgColorSegment" class="segment-2" style="margin-bottom:0;">
+              <button type="button" data-bg="white" class="active" onclick="setBlendBgColor('white')">純白背景</button>
+              <button type="button" data-bg="green" onclick="setBlendBgColor('green')">純緑背景（白キャラ向け）</button>
+            </div>
+          </div>
+
+          <!-- Negative / Exclusion Controls (Synced) -->
+          <div class="negative-box">
+            <div class="section-mini-label" style="margin-bottom:2px;">
+              <span>除外したい要素（ネガティブ指定）</span>
+              <button type="button" class="btn btn-outline btn-xs" onclick="clearNegativeOptions()">解除</button>
+            </div>
+            <div id="negativeChipsBlend" class="negative-chips"></div>
+            <input type="text" id="negativePromptBlendInput" class="form-input" style="padding:6px 9px; font-size:0.76rem;" placeholder="追加の除外要素（例：眼鏡, 余計な文字）" oninput="syncNegativeInputs(this.value)">
+          </div>
+
+          <!-- Batch Count Selector (1 / 2 / 4) -->
+          <div class="batch-count-bar">
+            <div class="batch-count-left">
+              <span>同時生成枚数</span>
+              <span class="batch-cost-badge" data-batch-cost>約$0.03</span>
+            </div>
+            <div class="batch-count-pills" data-batch-group>
+              <button type="button" data-count="1" class="active" onclick="setAiBatchCount(1)">1枚</button>
+              <button type="button" data-count="2" onclick="setAiBatchCount(2)">2枚</button>
+              <button type="button" data-count="4" onclick="setAiBatchCount(4)">4枚</button>
+            </div>
+          </div>
+
+          <div class="ai-trans-hint">
+            ※Gemini・Alibaba(Qwen)は2枚の画像を直接マルチ入力し、fal.aiは左右並列の参照シートを自動生成して破綻なく合成します。
+          </div>
+
+          <button type="button" id="blendGenerateBtn" class="btn btn-primary btn-full" style="margin-top:10px;" onclick="generateBlendedSticker()">
+            2枚の画像を合成してAI生成
+          </button>
+          <div id="blendApiKeyWarn" style="display:none; margin-top:6px; font-size:0.73rem; color:#fde68a;">
+            ※2画像合成には設定画面でAPIキーの登録が必要です。
+          </div>
+
+          <!-- Multi-Candidate Comparison Gallery (Blend Tab) -->
+          <div id="blendCandidatesBox" class="candidates-box">
+            <div class="candidates-head">
+              <span class="candidates-title">✨ 合成候補を比較（タップで採用）<span id="blendCandidatesCount"></span></span>
+              <div style="display:flex; gap:5px;">
+                <button type="button" class="btn btn-secondary btn-xs" onclick="saveAllCandidatesToMyStickers('blend')">全候補を保存</button>
+                <button type="button" class="btn btn-primary btn-xs" onclick="switchStudioSource('edit', true)">編集へ進む →</button>
+              </div>
+            </div>
+            <div id="blendCandidatesGrid" class="candidates-grid"></div>
           </div>
         </div>
       </div>
@@ -2938,6 +3543,38 @@
   </div>
 </div>
 
+<!-- ==================== MODAL: RECENT GENERATION HISTORY ==================== -->
+<div id="historyModal" class="modal-backdrop" style="z-index: 230;" onclick="if(event.target===this) closeHistoryModal()">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <h3>🕒 直近の生成履歴（最大12件）</h3>
+      <button class="close-btn" onclick="closeHistoryModal()">×</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+      <span style="font-size:0.73rem; color:var(--text-muted);">タップで編集キャンバスへ再読込、または参照/合成スロットへ送れます。</span>
+      <button type="button" class="btn btn-danger btn-xs" onclick="clearRecentHistory()">履歴クリア</button>
+    </div>
+    <div id="historyGrid" class="history-grid"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: ONE-TAP EXPRESSION / GREETING VARIATION PACK ==================== -->
+<div id="variationPackModal" class="modal-backdrop" style="z-index: 230;" onclick="if(event.target===this) closeVariationPackModal()">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-header">
+      <h3>🎭 表情・挨拶バリエーション4種一括生成</h3>
+      <button class="close-btn" onclick="closeVariationPackModal()">×</button>
+    </div>
+    <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 10px; line-height:1.45; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+      現在のキャンバス画像（または参照画像）をベースに、同じキャラ・同じ画風で4つの定番リアクションを同時生成します。生成後は候補ギャラリーから比較・一括保存できます。
+    </p>
+    <div id="varPackCardGrid" class="choice-card-grid" style="grid-template-columns: minmax(0, 1fr); margin-bottom:12px;"></div>
+    <button type="button" id="runVarPackBtn" class="btn btn-primary btn-full" onclick="runVariationPackGeneration()">
+      🎭 選んだパックで4種を一括生成
+    </button>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -3085,23 +3722,23 @@ const PHOTO_SUBJECT_CONFIG = {
     keepLabel: '本人特徴を維持（似顔絵ロック）',
     step1Text: 'Step 1/2: 人物の特徴を解析中…',
     step2Text: 'Step 2/2: 特徴を維持してイラスト化中…',
-    analyzePrompt: 'Analyze the main person or character in this photo and list their exact visual identity traits concisely in English bullet points: gender/age group, face shape, eyes/nose/mouth details, hairstyle and hair color, glasses or accessories, clothing colors and style, facial expression, and pose. Keep it factual, objective, and under 120 words.',
-    preservePrompt: 'STRICT IDENTITY PRESERVATION: You MUST preserve the exact facial features, face shape, hairstyle, glasses, clothing, body proportions, and pose of the specific person in the provided photo. Do NOT replace them with a generic character.',
+    analyzePrompt: 'Analyze the main person or character in this photo and list their exact visual identity traits concisely in English bullet points: gender/age group, face shape, eyes/nose/mouth details, hairstyle and hair color, EYEWEAR STATUS (explicitly write "NO glasses / bare eyes" if they are NOT wearing glasses, or describe the exact frame ONLY if they are actually wearing glasses), other accessories, clothing colors and style, facial expression, and pose. Keep it factual, objective, and under 130 words.',
+    preservePrompt: 'STRICT IDENTITY PRESERVATION: You MUST preserve the exact facial features, face shape, bare eyes or eyewear, hairstyle, clothing, body proportions, and pose of the specific person in the provided photo. Do NOT replace them with a generic character. EYEWEAR FIDELITY: Only draw eyewear if clearly worn in the source photo; if the person has bare eyes without glasses, DO NOT add any glasses, spectacles, or sunglasses.',
     touches: {
       photo_base: {
         label: '写真ベース',
         desc: '元の写真・顔立ち・構図をほぼ変えず、イラスト／アニメ調の質感・線画に変換します。',
-        prompt: 'STYLE TRANSFER LEVEL (Photo-faithful): Keep the exact original facial structure, likeness, pose, framing, and proportions from the photo, applying only clean illustration/sticker textures, lighting, and linework without distorting the face.'
+        prompt: 'STYLE TRANSFER LEVEL (Photo-faithful): Keep the exact original facial structure, likeness, pose, framing, and proportions from the photo, applying only clean illustration/sticker textures, lighting, and linework without distorting the face or adding unrequested accessories.'
       },
       portrait: {
         label: '似顔絵イラスト',
-        desc: '本人の顔の特徴・髪型・眼鏡・服装・体型を忠実に保ったままスタンプ風イラスト化します。',
-        prompt: 'STYLE TRANSFER LEVEL (Portrait Illustration): Redraw as a charming stylized portrait sticker while faithfully keeping the specific person\'s distinctive face shape, eyes, nose, mouth, hairstyle, glasses, outfit, and expression clearly recognizable.'
+        desc: '本人の顔の特徴・髪型・服装・小物を忠実に保ったままスタンプ風イラスト化します（元写真にめがねが無い場合は追加しません）。',
+        prompt: 'STYLE TRANSFER LEVEL (Portrait Illustration): Redraw as a charming stylized portrait sticker while faithfully keeping the specific person\'s distinctive face shape, eyes, nose, mouth, hairstyle, outfit, and expression clearly recognizable, without adding unrequested eyewear or accessories.'
       },
       chibi: {
         label: 'ちびキャラ',
-        desc: '本人の特徴（髪型・眼鏡・服・雰囲気）を引き継ぎつつ2頭身デフォルメ化します。',
-        prompt: 'STYLE TRANSFER LEVEL (Chibi Deformed): Transform into an adorable 2-head-tall chibi sticker while unmistakably keeping the specific person\'s hairstyle, glasses, clothing colors, accessories, and facial likeness.'
+        desc: '本人の特徴（髪型・服・雰囲気）を引き継ぎつつ2頭身デフォルメ化します（元写真にめがねが無い場合は追加しません）。',
+        prompt: 'STYLE TRANSFER LEVEL (Chibi Deformed): Transform into an adorable 2-head-tall chibi sticker while unmistakably keeping the specific person\'s hairstyle, clothing colors, real accessories from the photo, and facial likeness, without inventing eyewear that is not in the photo.'
       }
     }
   },
@@ -3198,7 +3835,7 @@ const PHOTO_AI_PRESETS = [
   { id: 'yuru',       label: 'ゆるキャラ・イラスト化',        prompt: 'Render the exact subject from this photo in a cute Japanese kawaii pastel illustration aesthetic with clean natural linework and no outer sticker border, preserving the subject\'s recognizable likeness.' },
   { id: 'anime',      label: 'アニメ調スタンプ化',            prompt: 'Render the exact subject from this photo in a vibrant, expressive Japanese anime illustration style with clean cel shading while keeping their facial features and outfit faithful.' },
   { id: 'clay',       label: '3Dクレイ風',                    prompt: 'Render the exact subject from this photo as a cute 3D claymation-style figurine with smooth matte texture and soft studio lighting while preserving their recognizable features.' },
-  { id: 'chibi',      label: '2頭身ちびキャラ化',             prompt: 'Stylize the exact subject from this photo into an adorable 2-head-tall chibi character illustration with clean fine linework and no outer sticker border while keeping their hairstyle, glasses, clothes, and likeness.' },
+  { id: 'chibi',      label: '2頭身ちびキャラ化',             prompt: 'Stylize the exact subject from this photo into an adorable 2-head-tall chibi character illustration with clean fine linework and no outer sticker border while keeping their hairstyle, clothes, and exact facial likeness without adding unrequested eyewear.' },
   { id: 'watercolor', label: '水彩・パステル風',              prompt: 'Render the exact subject from this photo in a soft dreamy pastel watercolor illustration style with gentle brushstrokes while preserving their likeness.' },
   { id: 'beauty',     label: '美肌・明るく補正',              prompt: 'Retouch and brighten the subject naturally with smooth glowing skin, vibrant healthy tones, and balanced studio lighting while keeping likeness faithful.' },
   { id: 'outline',    label: '輪郭くっきり鮮明化',            prompt: 'Enhance colors, contrast, and crisp natural subject edges so the subject stands out clearly without adding any thick white sticker border or outer frame.' }
@@ -3531,8 +4168,76 @@ let appState = {
   precisionPanY: 0,
   studioHistory: [], // Global Undo stack (max 20)
   editingPreset: null,
-  detailItem: null
+  detailItem: null,
+  // Batch 1/2/4, Negative Prompt, 2-Image Blend, History & Variation Pack
+  aiBatchCount: 1,
+  negativeChipIds: new Set(['no_glasses']),
+  negativeCustomText: '',
+  candidates: { ai: [], photo: [], blend: [] },
+  selectedCandidateIdx: { ai: 0, photo: 0, blend: 0 },
+  blendSlotA: null,
+  blendSlotB: null,
+  blendSelectedPresetId: 'wear_item',
+  blendBgColor: 'white',
+  recentHistory: [],
+  selectedVarPackId: 'basic_react'
 };
+
+const NEGATIVE_CHIP_OPTIONS = [
+  { id: 'no_glasses',    label: 'めがね禁止',       prompt: 'NO glasses, NO eyeglasses, NO spectacles, NO sunglasses, bare eyes without glasses' },
+  { id: 'no_text',       label: '文字・ロゴなし',   prompt: 'NO text, NO letters, NO watermark, NO logo, NO signature' },
+  { id: 'no_bg_clutter', label: '余計な背景なし',   prompt: 'NO background clutter, NO extra objects, NO frame or border' },
+  { id: 'no_multi_char', label: '複数人禁止',       prompt: 'NO extra people, NO duplicate characters, single subject only' },
+  { id: 'no_bad_hands',  label: '手足の崩れ防止',   prompt: 'NO deformed hands, NO extra fingers, NO distorted limbs, clean anatomy' },
+  { id: 'no_hat',        label: '帽子なし',         prompt: 'NO hat, NO cap, NO headwear' }
+];
+
+const BLEND_PRESETS = [
+  { id: 'wear_item',   label: '衣装・小物を装着',     prompt: 'Dress or equip the main subject from Image A with the outfit, accessory, or item shown in Image B so it fits naturally and seamlessly.' },
+  { id: 'duo_scene',   label: '2キャラ共演',          prompt: 'Place the character/subject from Image A and the character/subject from Image B together side-by-side in one cohesive, friendly sticker scene with matching art style.' },
+  { id: 'hold_item',   label: '持ち物を持たせる',     prompt: 'Have the main character/subject from Image A happily holding or interacting with the item/object shown in Image B.' },
+  { id: 'pose_style',  label: 'ポーズ・雰囲気を移植', prompt: 'Keep the exact character identity and appearance of Image A, while adopting the pose, expression, or visual styling inspired by Image B.' },
+  { id: 'bg_fusion',   label: '背景・世界観を融合',   prompt: 'Integrate the main subject from Image A naturally into the mood, motifs, or decorative elements from Image B as a single unified sticker illustration.' }
+];
+
+const VARIATION_PACKS = [
+  {
+    id: 'basic_react',
+    icon: '✨',
+    name: '基本リアクション (4種)',
+    desc: 'OKサイン・ありがとう・お疲れ様・ぺこりお辞儀',
+    items: [
+      { label: 'OK!',       pose: 'smiling brightly and making a cheerful OK hand sign with cute sparkles' },
+      { label: 'ありがとう', pose: 'clasping hands together with a warm grateful smile and small floating hearts' },
+      { label: 'お疲れ様',   pose: 'relaxing with a gentle caring smile while holding a warm steaming cup' },
+      { label: 'ぺこり',     pose: 'bowing politely with a friendly respectful smile' }
+    ]
+  },
+  {
+    id: 'emotion_pack',
+    icon: '🎉',
+    name: '感情表現パック (4種)',
+    desc: '大爆笑・うるうる泣き・焦り汗・ハートぎゅっ',
+    items: [
+      { label: '爆笑',       pose: 'laughing out loud joyfully with happy squinting eyes and lively energy' },
+      { label: 'うるうる',   pose: 'looking up cutely with big watery teary eyes and a tiny quivering pout' },
+      { label: '焦り・汗',   pose: 'looking playfully flustered and panicked with comic sweat drops' },
+      { label: 'だいすき',   pose: 'hugging a big glowing pink heart affectionately with joyful eyes' }
+    ]
+  },
+  {
+    id: 'biz_pack',
+    icon: '💼',
+    name: 'ビジネス・丁寧挨拶 (4種)',
+    desc: '了解です・確認中・感謝します・よろしく',
+    items: [
+      { label: '了解です',   pose: 'giving a crisp friendly salute or thumbs-up with a confident polite smile' },
+      { label: '確認中',     pose: 'leaning forward attentively looking at a tiny checklist or notebook with focused expression' },
+      { label: '感謝します', pose: 'bowing deeply and politely with sincere gratitude and soft sparkles' },
+      { label: 'よろしく',   pose: 'waving one hand warmly in greeting with a welcoming polite smile' }
+    ]
+  }
+];
 
 const presetThumbCache = {};
 const brushMaskCanvas = document.createElement('canvas');
@@ -4349,7 +5054,9 @@ function onActiveLayerCutoutChange(withHistory) {
    2. PURE-JS MULTI-FRAME TRANSPARENT GIF89a ENCODER (WECHAT COMPATIBLE)
    ========================================================================== */
 function encodeAnimatedTransparentGif(canvases, delayCs = 12) {
-  const frames = canvases.length >= 2 ? canvases : [canvases[0], canvases[0]];
+  const validCanvases = (Array.isArray(canvases) ? canvases : []).filter(c => c && c.width > 0 && c.height > 0);
+  if (!validCanvases.length) throw new Error('GIFエンコード対象の有効な画像フレームがありません');
+  const frames = validCanvases.length >= 2 ? validCanvases : [validCanvases[0], validCanvases[0]];
   const w = frames[0].width, h = frames[0].height;
   const totalPx = w * h;
   const frameRgbas = frames.map(c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data);
@@ -4648,7 +5355,12 @@ function openSceneFlowApp() {
     showToast('先にSceneFlowのURLを登録してください', true);
     return;
   }
-  window.open(url, 'SceneFlowWindow');
+  if (/^\s*javascript:/i.test(url)) {
+    showToast('無効なURLです。http(s)または相対パスを指定してください', true);
+    return;
+  }
+  const win = window.open(url, 'SceneFlowWindow', 'noopener');
+  if (!win) showToast('ポップアップがブロックされました。ブラウザ設定をご確認ください', true);
 }
 
 function openDB() {
@@ -4704,27 +5416,65 @@ function dbDeleteDraft(id = 'current') {
 }
 function dbGetAll() {
   return new Promise((res, rej) => {
-    const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
-    req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error);
+    if (!db) return res([]);
+    try {
+      const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => res(req.result || []);
+      req.onerror = () => rej(req.error || new Error('IndexedDB読込エラー'));
+    } catch (e) { rej(e); }
   });
 }
 function dbPut(item) {
   return new Promise((res, rej) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(item);
-    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    if (!db) return rej(new Error('ストレージ(IndexedDB)が利用できません'));
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(item);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error || new Error('保存エラー'));
+      tx.onabort = () => rej(tx.error || new Error('保存が中断されました（容量不足の可能性があります）'));
+    } catch (e) { rej(e); }
   });
 }
 function dbDelete(id) {
   return new Promise((res, rej) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete(id);
-    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    if (!db) return rej(new Error('ストレージ(IndexedDB)が利用できません'));
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error || new Error('削除エラー'));
+    } catch (e) { rej(e); }
   });
 }
 function dbClear() {
   return new Promise((res, rej) => {
-    const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).clear();
-    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    if (!db) return rej(new Error('ストレージ(IndexedDB)が利用できません'));
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error || new Error('全削除エラー'));
+    } catch (e) { rej(e); }
   });
+}
+function safeJsonParseStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null || raw === '') return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed !== null && parsed !== undefined ? parsed : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+function safeSetStorage(key, value) {
+  try {
+    localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 function sanitizeProviderCustomModels(storageKey, defaultModels) {
@@ -4786,8 +5536,10 @@ function loadSettings() {
     appState.selectedModelId = localStorage.getItem('sf_modelId') || DEFAULT_MODELS[0].id;
     appState.favorites = JSON.parse(localStorage.getItem('sf_favorites') || '{}');
     appState.useCounts = JSON.parse(localStorage.getItem('sf_useCounts') || '{}');
-    appState.genCount = parseInt(localStorage.getItem('sf_genCount') || '0', 10);
-    appState.estCost = parseFloat(localStorage.getItem('sf_estCost') || '0');
+    appState.genCount = parseInt(localStorage.getItem('sf_genCount') || '0', 10) || 0;
+    appState.estCost = parseFloat(localStorage.getItem('sf_estCost') || '0') || 0;
+    const savedBatch = parseInt(localStorage.getItem('sf_aiBatchCount') || '1', 10);
+    appState.aiBatchCount = [1, 2, 4].includes(savedBatch) ? savedBatch : 1;
     appState.myChars = JSON.parse(localStorage.getItem('sf_myChars') || '[]');
     appState.customGroups = JSON.parse(localStorage.getItem('sf_customGroups') || '["仕事用","日常","趣味"]');
     const savedPhrases = JSON.parse(localStorage.getItem('sf_quickPhrases') || 'null');
@@ -4838,6 +5590,7 @@ function saveMeta() {
     localStorage.setItem('sf_aiStyles', JSON.stringify(appState.aiStyles));
     localStorage.setItem('sf_aiChars', JSON.stringify(appState.aiChars));
     localStorage.setItem('sf_aiPoses', JSON.stringify(appState.aiPoses));
+    localStorage.setItem('sf_aiBatchCount', String(appState.aiBatchCount || 1));
   } catch (e) {}
 }
 
@@ -5149,10 +5902,13 @@ async function pollAlibabaTask(baseUrl, apiKey, taskId, onStatus = null) {
   throw new Error('Alibaba 画像生成タスクがタイムアウトしました。時間をおいて再度お試しください。');
 }
 
-async function callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl = null, temperature = null }) {
+async function callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl = null, inputImageDataUrls = null, temperature = null }) {
   const parts = [];
-  if (inputImageDataUrl) {
-    const m = inputImageDataUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+  const imgs = Array.isArray(inputImageDataUrls) && inputImageDataUrls.length
+    ? inputImageDataUrls
+    : (inputImageDataUrl ? [inputImageDataUrl] : []);
+  for (const dataUrl of imgs) {
+    const m = String(dataUrl || '').match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
     if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
   }
   parts.push({ text: prompt });
@@ -5177,13 +5933,18 @@ async function callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl =
   return `data:${mime};base64,${imgPart.data}`;
 }
 
-async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputImageDataUrl = null, onStatus = null }) {
+async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, negativePrompt = '', inputImageDataUrl = null, inputImageDataUrls = null, onStatus = null }) {
   const baseUrl = getAlibabaBaseUrl();
-  const isT2iSynthesis = !inputImageDataUrl && ((modelObj && modelObj.apiType === 't2i') || /^wanx/i.test(modelId));
+  const imgs = Array.isArray(inputImageDataUrls) && inputImageDataUrls.length
+    ? inputImageDataUrls
+    : (inputImageDataUrl ? [inputImageDataUrl] : []);
+  const isT2iSynthesis = imgs.length === 0 && ((modelObj && modelObj.apiType === 't2i') || /^wanx/i.test(modelId));
 
   let data;
   if (isT2iSynthesis) {
     const endpoint = `${baseUrl}/api/v1/services/aigc/text2image/image-synthesis`;
+    const inputObj = { prompt };
+    if (negativePrompt) inputObj.negative_prompt = negativePrompt;
     data = await safeFetchJson(endpoint, {
       method: 'POST',
       headers: {
@@ -5193,15 +5954,17 @@ async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputIma
       },
       body: JSON.stringify({
         model: modelId,
-        input: { prompt },
+        input: inputObj,
         parameters: { size: '1024*1024', n: 1, watermark: false }
       })
     }, 'alibaba');
   } else {
     const endpoint = `${baseUrl}/api/v1/services/aigc/multimodal-generation/generation`;
     const content = [];
-    if (inputImageDataUrl) content.push({ image: inputImageDataUrl });
+    for (const imgUrl of imgs) content.push({ image: imgUrl });
     content.push({ text: prompt });
+    const params = { prompt_extend: Boolean(appState.alibabaPromptExtend) };
+    if (negativePrompt) params.negative_prompt = negativePrompt;
     data = await safeFetchJson(endpoint, {
       method: 'POST',
       headers: {
@@ -5211,7 +5974,7 @@ async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputIma
       body: JSON.stringify({
         model: modelId,
         input: { messages: [{ role: 'user', content }] },
-        parameters: { prompt_extend: Boolean(appState.alibabaPromptExtend) }
+        parameters: params
       })
     }, 'alibaba');
   }
@@ -5249,21 +6012,55 @@ function extractFalImageFromPayload(data) {
   return null;
 }
 
-async function callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl = null, onStatus = null }) {
+async function buildSideBySideCompositeDataUrl(dataUrlA, dataUrlB) {
+  const [imgA, imgB] = await Promise.all([loadImage(dataUrlA), loadImage(dataUrlB)]);
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 1024, 512);
+  const drawInHalf = (img, offsetX) => {
+    const pad = 20;
+    const maxW = 512 - pad * 2, maxH = 512 - pad * 2;
+    const sc = Math.min(maxW / img.width, maxH / img.height);
+    const dw = Math.round(img.width * sc), dh = Math.round(img.height * sc);
+    ctx.drawImage(img, offsetX + Math.round((512 - dw) / 2), Math.round((512 - dh) / 2), dw, dh);
+  };
+  drawInHalf(imgA, 0);
+  drawInHalf(imgB, 512);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(512, 0);
+  ctx.lineTo(512, 512);
+  ctx.stroke();
+  return c.toDataURL('image/png');
+}
+
+async function callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl = null, inputImageDataUrls = null, onStatus = null }) {
   const cleanModelId = String(modelId || '').trim().replace(/^\/+/, '');
   if (!cleanModelId) throw new Error('fal.ai のモデルIDが指定されていません。');
   const endpoint = `https://fal.run/${cleanModelId}`;
   const authHeaders = {
     'Authorization': `Key ${apiKey}`
   };
-  const payload = inputImageDataUrl
+  let effectiveImageUrl = inputImageDataUrl;
+  let effectivePrompt = prompt;
+  if (Array.isArray(inputImageDataUrls) && inputImageDataUrls.length >= 2) {
+    effectiveImageUrl = await buildSideBySideCompositeDataUrl(inputImageDataUrls[0], inputImageDataUrls[1]);
+    effectivePrompt = 'The provided reference image shows TWO separate inputs placed side-by-side: LEFT half is Image A (main subject), RIGHT half is Image B (element/character to combine). Merge them seamlessly into ONE SINGLE unified square sticker illustration (NOT split-screen, NOT side-by-side panels). ' + prompt;
+  } else if (Array.isArray(inputImageDataUrls) && inputImageDataUrls.length === 1) {
+    effectiveImageUrl = inputImageDataUrls[0];
+  }
+  const payload = effectiveImageUrl
     ? {
-        prompt,
-        image_url: inputImageDataUrl,
+        prompt: effectivePrompt,
+        image_url: effectiveImageUrl,
         output_format: 'png'
       }
     : {
-        prompt,
+        prompt: effectivePrompt,
         image_size: 'square_hd',
         num_images: 1,
         output_format: 'png'
@@ -5355,7 +6152,7 @@ async function callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl = nu
   return imgSrc.startsWith('data:') ? imgSrc : `data:image/png;base64,${imgSrc}`;
 }
 
-async function requestAiImageGeneration({ prompt, inputImageDataUrl = null, temperature = null, onStatus = null }) {
+async function requestAiImageGeneration({ prompt, negativePrompt = '', inputImageDataUrl = null, inputImageDataUrls = null, temperature = null, onStatus = null }) {
   const providerId = getActiveProviderId();
   const apiKey = getActiveApiKey(providerId);
   const modelObj = getActiveModelObj(providerId);
@@ -5366,11 +6163,11 @@ async function requestAiImageGeneration({ prompt, inputImageDataUrl = null, temp
 
   let safeDataUrl;
   if (providerId === 'alibaba') {
-    safeDataUrl = await callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, inputImageDataUrl, onStatus });
+    safeDataUrl = await callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, negativePrompt, inputImageDataUrl, inputImageDataUrls, onStatus });
   } else if (providerId === 'fal') {
-    safeDataUrl = await callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl, onStatus });
+    safeDataUrl = await callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl, inputImageDataUrls, onStatus });
   } else {
-    safeDataUrl = await callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl, temperature });
+    safeDataUrl = await callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl, inputImageDataUrls, temperature });
   }
 
   const img = await loadImage(safeDataUrl);
@@ -5748,6 +6545,7 @@ async function buildExportBlob(sourceCanvasOrUrl) {
   }
 
   let blob = await new Promise(res => outCanvas.toBlob(res, 'image/png'));
+  if (!blob) throw new Error('PNG画像の書き出しに失敗しました（メモリ不足の可能性があります）');
   // Only auto-downscale for WeChat 300px/240px sizes when > 495KB; never shrink 768px/1024px/512px/line
   const isWeChatSize = (appState.outputSize === '300' || appState.outputSize === '240');
   if (isWeChatSize && blob.size > 495 * 1024 && outW > 240) {
@@ -5756,7 +6554,8 @@ async function buildExportBlob(sourceCanvasOrUrl) {
     sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
     if (appState.outputBg === 'white') { sctx.fillStyle = '#ffffff'; sctx.fillRect(0, 0, 240, 240); }
     sctx.drawImage(outCanvas, 0, 0, 240, 240);
-    blob = await new Promise(res => small.toBlob(res, 'image/png'));
+    const smallBlob = await new Promise(res => small.toBlob(res, 'image/png'));
+    if (smallBlob) blob = smallBlob;
   }
   return blob;
 }
@@ -6122,8 +6921,12 @@ async function handleCardTap(e, id, type) {
   const flash = document.createElement('div'); flash.className = 'copy-flash';
   e.currentTarget.appendChild(flash); setTimeout(() => flash.remove(), 500);
   const item = findStickerItem(id, type); if (!item) return;
-  const ok = await copyStickerBlob(await buildExportBlob(item.dataUrl), id);
-  if (!ok) openDetailModal(null, id, type);
+  try {
+    const ok = await copyStickerBlob(await buildExportBlob(item.dataUrl), id);
+    if (!ok) openDetailModal(null, id, type);
+  } catch (err) {
+    showToast('コピーに失敗しました: ' + (err.message || err), true);
+  }
 }
 function findStickerItem(id, type) {
   if (type === 'custom') { const s = appState.customStickers.find(x => x.id === id); return s ? { id: s.id, type: 'custom', label: s.label, group: s.group || '未分類', dataUrl: s.dataUrl, raw: s } : null; }
@@ -7776,7 +8579,14 @@ async function openDetailModal(e, id, type) {
   const item = findStickerItem(id, type); if (!item) return;
   appState.detailItem = item;
   document.getElementById('detailTitle').textContent = item.label;
-  const blob = await buildExportBlob(item.dataUrl), url = URL.createObjectURL(blob);
+  let blob;
+  try {
+    blob = await buildExportBlob(item.dataUrl);
+  } catch (err) {
+    showToast('詳細プレビューの生成に失敗しました: ' + (err.message || err), true);
+    return;
+  }
+  const url = URL.createObjectURL(blob);
   const imgEl = document.getElementById('detailImg');
   if (imgEl.dataset.blobUrl) URL.revokeObjectURL(imgEl.dataset.blobUrl);
   imgEl.src = url; imgEl.dataset.blobUrl = url;
@@ -8065,6 +8875,8 @@ const AI_ACTION_BTN_IDS = [
   'regenSameTasteBtn',
   'photoAiConvertBtn',
   'photoRegenSameTasteBtn',
+  'blendGenerateBtn',
+  'runVarPackBtn',
   'generateAiMotionBtn'
 ];
 
@@ -8157,7 +8969,7 @@ function clearStudioImage() {
    9. STUDIO: CHIPS, PHOTO UPLOAD, 2-STEP IDENTITY AI CONVERT, AI GENERATION
    ========================================================================== */
 function switchStudioSource(mode, scrollTop = false) {
-  const target = (mode === 'photo' || mode === 'edit') ? mode : 'ai';
+  const target = (mode === 'photo' || mode === 'blend' || mode === 'edit') ? mode : 'ai';
   if (target !== 'edit' && appState.animPlaying) {
     stopAnimPreview();
     if (appState.rawStudioImage) renderStudioPostProcess();
@@ -8165,13 +8977,17 @@ function switchStudioSource(mode, scrollTop = false) {
   appState.studioTab = target;
   document.getElementById('subtabAiBtn').classList.toggle('active', target === 'ai');
   document.getElementById('subtabPhotoBtn').classList.toggle('active', target === 'photo');
+  const blendBtn = document.getElementById('subtabBlendBtn');
+  if (blendBtn) blendBtn.classList.toggle('active', target === 'blend');
   const editBtn = document.getElementById('subtabEditBtn');
   if (editBtn) editBtn.classList.toggle('active', target === 'edit');
 
   const sourcePanel = document.getElementById('studioSourcePanel');
-  if (sourcePanel) sourcePanel.style.display = (target === 'ai' || target === 'photo') ? 'block' : 'none';
+  if (sourcePanel) sourcePanel.style.display = (target !== 'edit') ? 'block' : 'none';
   document.getElementById('studioSourceAi').style.display = target === 'ai' ? 'block' : 'none';
   document.getElementById('studioSourcePhoto').style.display = target === 'photo' ? 'block' : 'none';
+  const blendPanel = document.getElementById('studioSourceBlend');
+  if (blendPanel) blendPanel.style.display = target === 'blend' ? 'block' : 'none';
 
   const editorPanel = document.getElementById('studioEditorPanel');
   if (editorPanel) editorPanel.style.display = target === 'edit' ? 'block' : 'none';
@@ -8324,6 +9140,7 @@ async function convertPhotoWithAi() {
     return showToast('変換プリセットを選ぶか、加工指示を入力してください');
   }
 
+  const batchCount = appState.aiBatchCount || 1;
   const keepIdentity = document.getElementById('keepIdentityToggle').checked;
   const subjCfg = getActiveSubjectConfig();
   const touchMeta = subjCfg.touches[appState.photoTouch] || subjCfg.touches.portrait;
@@ -8336,7 +9153,6 @@ async function convertPhotoWithAi() {
   const sourceImg = useOriginal ? appState.originalPhotoImage : appState.rawStudioImage;
   if (!sourceImg) return showToast('先に「＋ 写真・画像を選択」から画像を読み込んでください');
 
-  // Convert chosen source image to base64 PNG
   const c = document.createElement('canvas');
   const maxD = 768;
   const sc = Math.min(1, maxD / Math.max(sourceImg.width, sourceImg.height));
@@ -8344,27 +9160,32 @@ async function convertPhotoWithAi() {
   c.height = Math.round(sourceImg.height * sc);
   c.getContext('2d').drawImage(sourceImg, 0, 0, c.width, c.height);
   const b64 = c.toDataURL('image/png').split(',')[1];
+  const inputDataUrl = `data:image/png;base64,${b64}`;
 
-  const loading = document.getElementById('studioLoading');
-  const loadingText = document.getElementById('studioLoadingText');
-  setAiBusyState(true, 'photoAiConvertBtn', '解析・変換中…');
-  loading.classList.add('active');
+  setAiBusyState(true, 'photoAiConvertBtn', batchCount > 1 ? `${batchCount}枚を変換中…` : '解析・変換中…');
+  setStudioLoadingStatus(true, keepIdentity ? subjCfg.step1Text : `${getActiveModelObj().name} で画像を変換中…`);
 
   try {
-    // Step 1/2: Lightweight multimodal visual trait extraction (safe fallback on any error)
+    // Step 1/2: Run Vision trait extraction ONCE and reuse for all batch items
     let extractedTraits = '';
     if (keepIdentity) {
-      loadingText.textContent = subjCfg.step1Text;
+      setStudioLoadingStatus(true, subjCfg.step1Text);
       try {
         extractedTraits = await extractPhotoIdentityTraits(b64, appState.photoSubject);
       } catch (step1Err) {
         console.warn('Visual trait extraction failed, safely falling back to Step 2:', step1Err);
         extractedTraits = '';
       }
-      loadingText.textContent = subjCfg.step2Text;
-    } else {
-      loadingText.textContent = `${getActiveModelObj().name} で画像を変換・高解像度化中…`;
+      setStudioLoadingStatus(true, batchCount > 1 ? `Step 2/2: ${batchCount}枚を同時変換中…` : subjCfg.step2Text);
     }
+
+    const eyewearRule = buildEyewearGuardRule({
+      userPromptText: userInst,
+      extractedTraits,
+      isPhotoConvert: true,
+      subjectType: appState.photoSubject
+    });
+    const negText = buildNegativePromptString({ excludeNoGlassesIfWearing: hasGlassesMention(userInst) || traitsIndicateWearingGlasses(extractedTraits) });
 
     const promptSegments = [
       'Edit and transform the provided image according to these instructions for use as a chat sticker:'
@@ -8375,27 +9196,20 @@ async function convertPhotoWithAi() {
         promptSegments.push(`Extracted visual traits of the subject to preserve faithfully:\n${extractedTraits}`);
       }
     }
+    if (eyewearRule) promptSegments.push(eyewearRule);
     promptSegments.push(touchMeta.prompt);
     promptSegments.push(...chosenPrompts);
     if (isSceneryNoCutout) {
       promptSegments.push('SCENERY COMPOSITION RULE: Do NOT erase the sky, ground, or background to plain white. Preserve the full scenic environment as a cohesive square or gently rounded-card sticker illustration.');
     }
     if (userInst) promptSegments.push(`Additional user instruction: ${userInst}.`);
+    if (negText) promptSegments.push(`STRICT EXCLUSIONS (DO NOT INCLUDE): ${negText}.`);
     if (!isSceneryNoCutout) promptSegments.push(NO_STICKER_BORDER_RULE);
     promptSegments.push(isSceneryNoCutout
       ? 'Keep the scenic composition balanced and appealing. Do NOT add random text unless explicitly requested.'
       : 'Keep the subject centered with clean margin. Do NOT add random text unless explicitly requested.');
 
-    const fullPrompt = promptSegments.filter(Boolean).join('\n');
-
-    const newImg = await requestAiImageGeneration({
-      prompt: fullPrompt,
-      inputImageDataUrl: `data:image/png;base64,${b64}`,
-      temperature: 1.0,
-      onStatus: (msg) => { loadingText.textContent = msg; }
-    });
-
-    pushStudioHistory();
+    const basePrompt = promptSegments.filter(Boolean).join('\n');
     const shouldAutoBg = isSceneryNoCutout
       ? false
       : (appState.selectedPhotoAiIds.has('white_bg')
@@ -8403,15 +9217,51 @@ async function convertPhotoWithAi() {
         || appState.selectedPhotoAiIds.has('yuru')
         || appState.selectedPhotoAiIds.has('anime')
         || appState.selectedPhotoAiIds.has('chibi'));
-    await loadImageObjIntoStudio(newImg, shouldAutoBg);
-    switchStudioSource('edit', true);
-    showToast('AI変換が完了しました！（気に入らなければ「戻す」で元に戻せます）');
+
+    const { results, errors } = await runBatchAiGeneration({
+      count: batchCount,
+      buildPrompt: (idx, total) => total > 1
+        ? `${basePrompt}\nVariation #${idx + 1} of ${total}: keep the exact same subject likeness and style, with subtle natural variation in framing/expression polish.`
+        : basePrompt,
+      negativePrompt: negText,
+      inputImageDataUrl: inputDataUrl,
+      temperature: 1.0,
+      labelPrefix: '変換案',
+      onProgress: (done, total) => setStudioLoadingStatus(true, `${total}枚を同時変換中… (${done}/${total} 完了)`)
+    });
+
+    if (!results.length) {
+      throw errors[0] || new Error('画像の変換に失敗しました');
+    }
+
+    const promptSummary = userInst || PHOTO_AI_PRESETS.filter(p => appState.selectedPhotoAiIds.has(p.id)).map(p => p.label).join('・') || '写真AI変換';
+    for (const r of results) {
+      await recordRecentHistoryItem(r.img, promptSummary, 'photo');
+    }
+
+    pushStudioHistory();
+    await loadImageObjIntoStudio(results[0].img, shouldAutoBg);
+
+    if (batchCount > 1) {
+      setTabCandidates('photo', results.map((r, i) => ({
+        img: r.img,
+        dataUrl: r.img.src,
+        label: r.label || `案 #${i + 1}`,
+        autoBg: shouldAutoBg
+      })), 0);
+      const failNote = errors.length ? `（${errors.length}枚失敗）` : '';
+      showToast(`${batchCount}枚中${results.length}枚を生成しました${failNote}。候補をタップして採用できます`);
+    } else {
+      clearTabCandidates('photo');
+      switchStudioSource('edit', true);
+      showToast('AI変換が完了しました！（気に入らなければ「戻す」で元に戻せます）');
+    }
   } catch (err) {
     console.error(err);
-    showToast('AI変換エラー: ' + err.message);
+    showToast('AI変換エラー: ' + err.message, true);
     showAiErrorModal('AI写真変換エラー', err);
   } finally {
-    loading.classList.remove('active');
+    setStudioLoadingStatus(false);
     setAiBusyState(false);
   }
 }
@@ -8841,6 +9691,7 @@ async function generateAiSticker() {
   const userExtra = document.getElementById('aiPromptInput').value.trim();
   if (!style && !charObj && !pose && !myChar && !userExtra) return showToast('プロンプトを入力するか、クイック選択を選んでください');
 
+  const batchCount = appState.aiBatchCount || 1;
   const autoSys = document.getElementById('autoStickerPrompt').checked;
   const noText = document.getElementById('noTextInAi').checked;
   const aiSubject = appState.aiSubject || 'person';
@@ -8849,6 +9700,16 @@ async function generateAiSticker() {
   const bgColorSpec = isGreenBg
     ? 'Pure flat solid chroma-key green (#00FF00)'
     : 'Pure solid flat white (#FFFFFF)';
+
+  const combinedUserText = [myChar?.prompt, charObj?.prompt, pose?.prompt, userExtra].filter(Boolean).join(' ');
+  const eyewearRule = buildEyewearGuardRule({
+    userPromptText: combinedUserText,
+    extractedTraits: '',
+    isPhotoConvert: false,
+    hasRefImage: !!appState.refImageDataUrl,
+    subjectType: aiSubject
+  });
+  const negText = buildNegativePromptString({ excludeNoGlassesIfWearing: hasGlassesMention(combinedUserText) });
 
   let promptParts = ['Create a chat sticker illustration.'];
   if (aiSubject === 'person') {
@@ -8864,35 +9725,68 @@ async function generateAiSticker() {
   if (pose) promptParts.push(`Pose / Expression: ${pose.prompt}.`);
   if (style) promptParts.push(`Art style: ${style.prompt}.`);
   if (userExtra) promptParts.push(`User instruction: ${userExtra}.`);
+  if (eyewearRule) promptParts.push(eyewearRule);
   if (autoSys) {
     if (isScenery) {
       promptParts.push('CRITICAL LAYOUT RULES: Well-balanced cohesive illustration card composition filling the frame cleanly with crisp outlines and rich atmosphere.');
     } else {
-      promptParts.push(`CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border. Keep the subject's natural silhouette crisp against the solid background with NO white sticker border, NO die-cut margin, and NO added thick outer outline.`);
+      promptParts.push(`CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border.`);
     }
   }
   if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
+  if (negText) promptParts.push(`STRICT EXCLUSIONS (DO NOT INCLUDE): ${negText}.`);
 
+  const basePrompt = promptParts.join(' ');
   const activeModel = getActiveModelObj();
-  const loading = document.getElementById('studioLoading');
-  const loadingText = document.getElementById('studioLoadingText');
-  setAiBusyState(true, 'generateBtn', '生成中…');
-  loading.classList.add('active'); loadingText.textContent = `[${getActiveProviderMeta().name}] ${activeModel.name} で生成中…`;
+  setAiBusyState(true, 'generateBtn', batchCount > 1 ? `${batchCount}枚を生成中…` : '生成中…');
+  setStudioLoadingStatus(true, `[${getActiveProviderMeta().name}] ${activeModel.name} で${batchCount > 1 ? batchCount + '枚を同時' : ''}生成中…`);
 
   try {
-    const img = await requestAiImageGeneration({
-      prompt: promptParts.join(' '),
+    const { results, errors } = await runBatchAiGeneration({
+      count: batchCount,
+      buildPrompt: (idx, total) => total > 1
+        ? `${basePrompt} Variation #${idx + 1} of ${total}: offer a distinct charming expression or subtle pose/composition variation.`
+        : basePrompt,
+      negativePrompt: negText,
       inputImageDataUrl: appState.refImageDataUrl || null,
-      onStatus: (msg) => { loadingText.textContent = msg; }
+      labelPrefix: '生成案',
+      onProgress: (done, total) => setStudioLoadingStatus(true, `[${getActiveProviderMeta().name}] ${total}枚を同時生成中… (${done}/${total} 完了)`)
     });
 
+    if (!results.length) {
+      throw errors[0] || new Error('画像の生成に失敗しました');
+    }
+
+    const promptSummary = userExtra || [charObj?.label, pose?.label, style?.label].filter(Boolean).join('・') || 'AI生成スタンプ';
+    for (const r of results) {
+      await recordRecentHistoryItem(r.img, promptSummary, 'ai');
+    }
+
     pushStudioHistory();
-    await loadImageObjIntoStudio(img, !isScenery);
-    switchStudioSource('edit', true);
-    showToast('スタンプを生成しました');
-  } catch (err) { showToast('AI生成エラー: ' + err.message); showAiErrorModal('AI生成エラー', err); }
-  finally { loading.classList.remove('active'); setAiBusyState(false); }
+    await loadImageObjIntoStudio(results[0].img, !isScenery);
+
+    if (batchCount > 1) {
+      setTabCandidates('ai', results.map((r, i) => ({
+        img: r.img,
+        dataUrl: r.img.src,
+        label: r.label || `案 #${i + 1}`,
+        autoBg: !isScenery
+      })), 0);
+      const failNote = errors.length ? `（${errors.length}枚失敗）` : '';
+      showToast(`${batchCount}枚中${results.length}枚を生成しました${failNote}。候補をタップして採用できます`);
+    } else {
+      clearTabCandidates('ai');
+      switchStudioSource('edit', true);
+      showToast('スタンプを生成しました');
+    }
+  } catch (err) {
+    showToast('AI生成エラー: ' + err.message, true);
+    showAiErrorModal('AI生成エラー', err);
+  } finally {
+    setStudioLoadingStatus(false);
+    setAiBusyState(false);
+  }
 }
 
 async function regenerateSameTasteSticker() {
@@ -8947,6 +9841,10 @@ async function regenerateSameTasteSticker() {
     }
   }
   if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
+  const regenEyewear = buildEyewearGuardRule({ userPromptText: userExtra, isPhotoConvert: false, hasRefImage: true, subjectType: aiSubject });
+  if (regenEyewear) promptParts.push(regenEyewear);
+  const regenNeg = buildNegativePromptString({ excludeNoGlassesIfWearing: hasGlassesMention(userExtra) });
+  if (regenNeg) promptParts.push(`STRICT EXCLUSIONS (DO NOT INCLUDE): ${regenNeg}.`);
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
 
   const loading = document.getElementById('studioLoading');
@@ -10224,16 +11122,20 @@ function renderStudioPostProcess(targetCanvas = null, animPhase = null, skipText
   if (isLivePreview && !animPhase) {
     if (!studioDraftRestoring) scheduleStudioDraftSave();
     updateAccordionSummaries();
+    const reqSeq = (window._sfFileInfoSeq = (window._sfFileInfoSeq || 0) + 1);
     buildExportBlob(canvas).then(blob => {
+      if (reqSeq !== window._sfFileInfoSeq || !blob) return;
       const kb = Math.round(blob.size / 1024);
       const sizeLbl = appState.outputSize === 'line' ? '370×320px (LINE)' : `${appState.outputSize}px`;
       const isWeChatSize = (appState.outputSize === '300' || appState.outputSize === '240');
       const compLbl = compositeBg && appState.studioBgMode !== 'transparent' ? '・背景合成ON' : '';
       const greenLbl = (removeBg && isChromaGreen) ? '・純緑クロマキー' : '';
       const info = document.getElementById('studioFileInfo');
-      info.textContent = `出力: ${sizeLbl} / 約 ${kb} KB${compLbl}${greenLbl}`;
-      info.className = 'file-info-badge ' + (!isWeChatSize || kb <= 500 ? 'ok' : 'warn');
-    });
+      if (info) {
+        info.textContent = `出力: ${sizeLbl} / 約 ${kb} KB${compLbl}${greenLbl}`;
+        info.className = 'file-info-badge ' + (!isWeChatSize || kb <= 500 ? 'ok' : 'warn');
+      }
+    }).catch(() => {});
   }
 }
 
@@ -10244,9 +11146,21 @@ function getStaticStudioExportSource() {
   renderStudioPostProcess(staticCanvas, null, false);
   return staticCanvas;
 }
-async function copyStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); await copyStickerBlob(await buildExportBlob(getStaticStudioExportSource())); }
-async function shareStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); await shareStickerBlob(await buildExportBlob(getStaticStudioExportSource()), 'stampflow_studio.png', 'image/png'); }
-async function downloadStudioSticker() { if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください'); downloadBlob(await buildExportBlob(getStaticStudioExportSource()), 'stampflow_studio.png'); }
+async function copyStudioSticker() {
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  try { await copyStickerBlob(await buildExportBlob(getStaticStudioExportSource())); }
+  catch (err) { showToast('PNGコピーに失敗しました: ' + (err.message || err), true); }
+}
+async function shareStudioSticker() {
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  try { await shareStickerBlob(await buildExportBlob(getStaticStudioExportSource()), 'stampflow_studio.png', 'image/png'); }
+  catch (err) { showToast('PNG共有に失敗しました: ' + (err.message || err), true); }
+}
+async function downloadStudioSticker() {
+  if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
+  try { downloadBlob(await buildExportBlob(getStaticStudioExportSource()), 'stampflow_studio.png'); }
+  catch (err) { showToast('PNG保存に失敗しました: ' + (err.message || err), true); }
+}
 
 async function exportStudioGif(mode) {
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
@@ -10260,6 +11174,7 @@ async function exportStudioGif(mode) {
 
   let gifBlob;
   const gifRenderOpts = { disableShadowForGif: true };
+  try {
   if (isAiMotion) {
     const frames = [];
     for (const frameIdx of seq) {
@@ -10288,6 +11203,10 @@ async function exportStudioGif(mode) {
   const fname = isAiMotion ? 'stampflow_ai_motion.gif' : (isAnim ? `stampflow_${appState.animType}.gif` : 'stampflow_wechat.gif');
   if (mode === 'download') downloadBlob(gifBlob, fname);
   else await shareStickerBlob(gifBlob, fname, 'image/gif');
+  } catch (err) {
+    console.error(err);
+    showToast('透過GIF生成に失敗しました: ' + (err.message || err), true);
+  }
 }
 
 function shrinkImageToDataUrl(img, maxDim = 512) {
@@ -10613,10 +11532,15 @@ async function saveStudioSticker() {
       : []
   };
   const item = { id: 'st_' + Date.now(), label, group, tags: `${t0} ${t1} ${promptTxt} ${group}`.trim(), dataUrl: canvas.toDataURL('image/png'), projectData, createdAt: Date.now() };
-  await dbPut(item); appState.customStickers.unshift(item);
-  updateStatsUI(); renderPalette();
-  const hasAnim = hasStickerAnimation(item);
-  showToast(hasAnim ? `マイスタンプ（${group}）にアニメーション付きで保存しました` : `マイスタンプ（${group}）に保存しました（再編集対応）`);
+  try {
+    await dbPut(item);
+    appState.customStickers.unshift(item);
+    updateStatsUI(); renderPalette();
+    const hasAnim = hasStickerAnimation(item);
+    showToast(hasAnim ? `マイスタンプ（${group}）にアニメーション付きで保存しました` : `マイスタンプ（${group}）に保存しました（再編集対応）`);
+  } catch (err) {
+    showToast('マイスタンプの保存に失敗しました: ' + (err.message || err), true);
+  }
 }
 
 /* ==========================================================================
@@ -10670,6 +11594,12 @@ function updateProviderStudioUI() {
     photoApiWarn.textContent = `※AI変換には設定画面で ${meta.fullName} のAPIキー登録が必要です。`;
     photoApiWarn.style.display = (!hasKey && appState.studioTab === 'photo') ? 'block' : 'none';
   }
+  const blendApiWarn = document.getElementById('blendApiKeyWarn');
+  if (blendApiWarn) {
+    blendApiWarn.textContent = `※2画像合成には設定画面で ${meta.fullName} のAPIキー登録が必要です。`;
+    blendApiWarn.style.display = (!hasKey && appState.studioTab === 'blend') ? 'block' : 'none';
+  }
+  updateBatchCountUI();
 }
 
 function selectAiProvider(pid) {
@@ -10762,9 +11692,9 @@ function selectProviderModel(providerId, id) {
 function addCustomModel() {
   const id = document.getElementById('customModelId').value.trim(), name = document.getElementById('customModelLabel').value.trim() || id;
   if (!id || appState.models.some(m => m.id === id)) return showToast('有効な新しいモデルIDを入力してください');
-  const cm = JSON.parse(localStorage.getItem('sf_customModels') || '[]');
+  const cm = safeJsonParseStorage('sf_customModels', []);
   cm.push({ id, name, desc: 'ユーザー追加モデル', estCost: 0.035, recommended: false });
-  localStorage.setItem('sf_customModels', JSON.stringify(cm));
+  safeSetStorage('sf_customModels', cm);
   appState.models = [...DEFAULT_MODELS, ...cm]; appState.selectedModelId = id; saveMeta();
   document.getElementById('customModelId').value = ''; document.getElementById('customModelLabel').value = '';
   renderAllProviderModelLists(); showToast(`モデル「${name}」を追加しました`);
@@ -10782,7 +11712,7 @@ function addProviderCustomModel(providerId) {
 
   const supportsEdit = !!(editEl?.checked);
   const storageKey = isAli ? 'sf_alibabaCustomModels' : 'sf_falCustomModels';
-  const cm = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  const cm = safeJsonParseStorage(storageKey, []);
   const newItem = {
     id,
     name,
@@ -10812,8 +11742,8 @@ function addProviderCustomModel(providerId) {
 
 function deleteCustomModel(e, id) {
   e.stopPropagation();
-  const cm = JSON.parse(localStorage.getItem('sf_customModels') || '[]').filter(m => m.id !== id);
-  localStorage.setItem('sf_customModels', JSON.stringify(cm));
+  const cm = safeJsonParseStorage('sf_customModels', []).filter(m => m && m.id !== id);
+  safeSetStorage('sf_customModels', cm);
   appState.models = [...DEFAULT_MODELS, ...cm]; if (appState.selectedModelId === id) appState.selectedModelId = DEFAULT_MODELS[0].id;
   saveMeta(); renderAllProviderModelLists();
 }
@@ -11068,14 +11998,30 @@ function setOutputSize(val) {
   updateOutputSizeBtnUI();
   if (appState.rawStudioImage) renderStudioPostProcess();
 }
-function updateRangeVal(id, val) { document.getElementById(id).textContent = val; }
+function updateRangeVal(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
 let toastTimer = null;
-function showToast(msg) {
-  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+function showToast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('is-error', !!isError);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), isError ? 3600 : 2600);
 }
 function escapeHtml(str) { return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
-function escapeAttr(str) { return String(str).replace(/['"\\]/g, ''); }
+function escapeAttr(str) {
+  return String(str)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\r|\n/g, ' ');
+}
 
 let studioDraftSaveTimer = null;
 let studioDraftRestoring = false;
@@ -11114,7 +12060,7 @@ function collectStudioDraftMeta(overrideOpts = null) {
     aiMotionGeneratedMode: appState.aiMotionGeneratedMode || 'direct',
     texts: JSON.parse(JSON.stringify(appState.texts || createDefaultTexts())),
     activeTextIdx: appState.activeTextIdx || 0,
-    studioSaveGroup: appState.studioSaveGroup || '仕事用'
+    studioSaveGroup: appState.studioSaveGroup || '未分類'
   };
 }
 
@@ -11292,7 +12238,7 @@ async function restoreStudioDraftIfAvailable(opts = null) {
       document.querySelectorAll('.bg-dot').forEach(b => b.classList.remove('active'));
       bgDot.classList.add('active');
     }
-    updateCompositeBgToggleState();
+    applyStageBgClass(appState.studioBgMode);
 
     appState.clipShape = effectiveMeta.clipShape || 'none';
     appState.clipScale = effectiveMeta.clipScale !== undefined ? effectiveMeta.clipScale : 100;
@@ -11302,7 +12248,7 @@ async function restoreStudioDraftIfAvailable(opts = null) {
     const outlineEl = document.getElementById('outlineWidth');
     if (outlineEl && effectiveMeta.outlineWidth !== undefined) {
       outlineEl.value = String(effectiveMeta.outlineWidth);
-      updateRangeVal('outlineVal', String(effectiveMeta.outlineWidth));
+      updateRangeVal('outlineWidthVal', String(effectiveMeta.outlineWidth) + 'px');
     }
     appState.outlineColor = effectiveMeta.outlineColor || '#ffffff';
     updateOutlineColorUI();
@@ -11500,6 +12446,10 @@ async function initApp() {
   initPrecisionEditorEvents();
   updateUndoBtnState();
   initAppLifecycleHooks();
+  renderNegativeChips();
+  updateBatchCountUI();
+  initBlendUI();
+  await loadRecentHistory();
   const importedFromBridge = await checkAndImportFromFlowBridge({ manual: false });
   if (!importedFromBridge) {
     await restoreStudioDraftIfAvailable();
@@ -11935,11 +12885,671 @@ window.addEventListener('keydown', (e) => {
     layerStickerModal: closeLayerStickerModal,
     decoPartsModal: closeDecoPartsModal,
     origPhotoModal: closeOrigPhotoModal,
-    aiErrorModal: closeAiErrorModal
+    aiErrorModal: closeAiErrorModal,
+    historyModal: closeHistoryModal,
+    variationPackModal: closeVariationPackModal
   };
   if (closerMap[topModal.id]) closerMap[topModal.id]();
   else topModal.classList.remove('open');
 });
+
+
+/* ==========================================================================
+   13. COMMERCIAL AI FEATURES: EYEWEAR GUARD, NEGATIVE PROMPT, BATCH 1/2/4,
+       2-IMAGE BLEND, RECENT HISTORY GALLERY & VARIATION PACK
+   ========================================================================== */
+function setStudioLoadingStatus(isActive, text = '処理中…') {
+  const loading = document.getElementById('studioLoading');
+  const loadingText = document.getElementById('studioLoadingText');
+  const banner = document.getElementById('studioSourceStatusBanner');
+  const bannerText = document.getElementById('studioSourceStatusText');
+  if (loading) loading.classList.toggle('active', !!isActive);
+  if (loadingText && text) loadingText.textContent = text;
+  if (banner) banner.classList.toggle('active', !!isActive);
+  if (bannerText && text) bannerText.textContent = text;
+}
+
+/* --- Eyewear Anti-Hallucination Guard --- */
+function hasGlassesMention(text) {
+  return /めがね|メガネ|眼鏡|サングラス|ゴーグル|glasses|eyeglasses|spectacles|sunglasses|eyewear|goggles/i.test(String(text || ''));
+}
+
+function traitsIndicateNoGlasses(traits) {
+  return /no glasses|without glasses|bare eyes|not wearing (any )?glasses|no eyewear|no spectacles/i.test(String(traits || ''));
+}
+
+function traitsIndicateWearingGlasses(traits) {
+  if (!traits || traitsIndicateNoGlasses(traits)) return false;
+  return /wearing (a pair of )?(round |square |black |thin |thick |metal |plastic |rimless )?(glasses|eyeglasses|spectacles|sunglasses)|glasses frame/i.test(String(traits));
+}
+
+function buildEyewearGuardRule({ userPromptText = '', extractedTraits = '', isPhotoConvert = false, hasRefImage = false, subjectType = 'person' }) {
+  if (subjectType === 'scenery') return '';
+  if (hasGlassesMention(userPromptText)) return '';
+  if (isPhotoConvert) {
+    if (traitsIndicateNoGlasses(extractedTraits)) {
+      return 'STRICT NO-GLASSES RULE: The person in the source photo is NOT wearing glasses. Do NOT add eyeglasses, spectacles, sunglasses, or fake glasses frames. Keep bare eyes completely without glasses.';
+    }
+    if (traitsIndicateWearingGlasses(extractedTraits)) {
+      return 'EYEWEAR RULE: Faithfully keep the exact glasses worn in the source photo.';
+    }
+    return 'STRICT EYEWEAR FIDELITY: Carefully check the source photo — if the subject is NOT wearing glasses, DO NOT add any glasses, spectacles, reading glasses, or sunglasses (keep bare eyes without glasses). Only draw glasses if clearly worn in the source photo.';
+  }
+  if (hasRefImage) {
+    return 'EYEWEAR RULE: Only draw glasses if clearly present in the reference image or explicitly requested; otherwise DO NOT add glasses, spectacles, or sunglasses (keep bare eyes without glasses).';
+  }
+  if (appState.negativeChipIds.has('no_glasses') || subjectType === 'person') {
+    return 'EYEWEAR RULE: Do NOT add glasses, eyeglasses, spectacles, or sunglasses (keep bare eyes without glasses).';
+  }
+  return '';
+}
+
+/* --- Negative / Exclusion Prompt Controls --- */
+function renderNegativeChips() {
+  const containers = ['negativeChipsAi', 'negativeChipsPhoto', 'negativeChipsBlend'];
+  containers.forEach(cid => {
+    const el = document.getElementById(cid);
+    if (!el) return;
+    el.innerHTML = NEGATIVE_CHIP_OPTIONS.map(opt => `
+      <button type="button" class="neg-chip ${appState.negativeChipIds.has(opt.id) ? 'active' : ''}"
+        onclick="toggleNegativeChip('${opt.id}')">${escapeHtml(opt.label)}</button>
+    `).join('');
+  });
+}
+
+function toggleNegativeChip(id) {
+  if (appState.negativeChipIds.has(id)) appState.negativeChipIds.delete(id);
+  else appState.negativeChipIds.add(id);
+  renderNegativeChips();
+}
+
+function syncNegativeInputs(val) {
+  appState.negativeCustomText = String(val || '');
+  ['negativePromptInput', 'negativePromptPhotoInput', 'negativePromptBlendInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value !== appState.negativeCustomText) el.value = appState.negativeCustomText;
+  });
+}
+
+function clearNegativeOptions() {
+  appState.negativeChipIds.clear();
+  syncNegativeInputs('');
+  renderNegativeChips();
+  showToast('除外指定をすべて解除しました');
+}
+
+function buildNegativePromptString({ excludeNoGlassesIfWearing = false } = {}) {
+  const parts = [];
+  for (const opt of NEGATIVE_CHIP_OPTIONS) {
+    if (!appState.negativeChipIds.has(opt.id)) continue;
+    if (opt.id === 'no_glasses' && excludeNoGlassesIfWearing) continue;
+    parts.push(opt.prompt);
+  }
+  const custom = (appState.negativeCustomText || '').trim();
+  if (custom) parts.push(`Avoid: ${custom}`);
+  return parts.join(', ');
+}
+
+/* --- Batch 1 / 2 / 4 Generation Engine & Candidate Gallery --- */
+function setAiBatchCount(count) {
+  const valid = [1, 2, 4].includes(Number(count)) ? Number(count) : 1;
+  appState.aiBatchCount = valid;
+  saveMeta();
+  updateBatchCountUI();
+}
+
+function updateBatchCountUI() {
+  const cnt = appState.aiBatchCount || 1;
+  document.querySelectorAll('[data-batch-group] button').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.count) === cnt);
+  });
+  const model = getActiveModelObj();
+  const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
+  const est = (unitCost * cnt).toFixed(2);
+  document.querySelectorAll('[data-batch-cost]').forEach(el => {
+    el.textContent = `約$${est}`;
+  });
+}
+
+async function runBatchAiGeneration({
+  count = 1,
+  buildPrompt,
+  negativePrompt = '',
+  inputImageDataUrl = null,
+  inputImageDataUrls = null,
+  temperature = null,
+  labelPrefix = '案',
+  customLabels = null,
+  onProgress = null
+}) {
+  const total = Math.max(1, Math.min(4, Number(count) || 1));
+  let completed = 0;
+  const tasks = Array.from({ length: total }, (_, idx) => (async () => {
+    // Small stagger (220ms) to avoid sudden API burst rate-limits when generating 4 at once
+    if (idx > 0) await new Promise(r => setTimeout(r, idx * 220));
+    const p = buildPrompt(idx, total);
+    const img = await requestAiImageGeneration({
+      prompt: p,
+      negativePrompt,
+      inputImageDataUrl,
+      inputImageDataUrls,
+      temperature,
+      onStatus: total === 1 ? (msg => setStudioLoadingStatus(true, msg)) : null
+    });
+    completed++;
+    if (onProgress) onProgress(completed, total);
+    const lbl = (Array.isArray(customLabels) && customLabels[idx]) ? customLabels[idx] : `${labelPrefix} #${idx + 1}`;
+    return { img, label: lbl, idx };
+  })());
+
+  const settled = await Promise.allSettled(tasks);
+  const results = [];
+  const errors = [];
+  for (const s of settled) {
+    if (s.status === 'fulfilled') results.push(s.value);
+    else errors.push(s.reason);
+  }
+  results.sort((a, b) => a.idx - b.idx);
+  return { results, errors };
+}
+
+function setTabCandidates(tabKey, items, selectedIdx = 0) {
+  appState.candidates[tabKey] = items;
+  appState.selectedCandidateIdx[tabKey] = selectedIdx;
+  renderTabCandidates(tabKey);
+}
+
+function clearTabCandidates(tabKey) {
+  appState.candidates[tabKey] = [];
+  appState.selectedCandidateIdx[tabKey] = 0;
+  renderTabCandidates(tabKey);
+}
+
+function renderTabCandidates(tabKey) {
+  const map = {
+    ai:    { box: 'aiCandidatesBox',    grid: 'aiCandidatesGrid',    cnt: 'aiCandidatesCount' },
+    photo: { box: 'photoCandidatesBox', grid: 'photoCandidatesGrid', cnt: 'photoCandidatesCount' },
+    blend: { box: 'blendCandidatesBox', grid: 'blendCandidatesGrid', cnt: 'blendCandidatesCount' }
+  };
+  const ids = map[tabKey];
+  if (!ids) return;
+  const box = document.getElementById(ids.box);
+  const grid = document.getElementById(ids.grid);
+  const cnt = document.getElementById(ids.cnt);
+  if (!box || !grid) return;
+
+  const list = appState.candidates[tabKey] || [];
+  if (!list.length) {
+    box.classList.remove('visible');
+    grid.innerHTML = '';
+    return;
+  }
+  box.classList.add('visible');
+  if (cnt) cnt.textContent = `(${list.length}枚)`;
+  const selIdx = appState.selectedCandidateIdx[tabKey] || 0;
+  grid.innerHTML = list.map((item, idx) => `
+    <div class="candidate-card ${idx === selIdx ? 'selected' : ''}" onclick="adoptCandidate('${tabKey}', ${idx})">
+      <span class="candidate-num-badge">#${idx + 1}</span>
+      <span class="candidate-adopted-badge">採用中</span>
+      <div class="candidate-thumb">
+        <img src="${item.dataUrl}" alt="${escapeHtml(item.label || '')}">
+      </div>
+      <div class="candidate-footer">
+        <span class="candidate-label">${escapeHtml(item.label || `案 #${idx + 1}`)}</span>
+        <button type="button" class="btn btn-outline btn-xs" style="padding:2px 6px; font-size:0.64rem;" onclick="event.stopPropagation(); adoptCandidate('${tabKey}', ${idx}, true)">編集</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function adoptCandidate(tabKey, idx, goToEdit = false) {
+  const list = appState.candidates[tabKey] || [];
+  const item = list[idx];
+  if (!item) return;
+  appState.selectedCandidateIdx[tabKey] = idx;
+  renderTabCandidates(tabKey);
+  pushStudioHistory();
+  await loadImageObjIntoStudio(item.img, item.autoBg !== false);
+  if (goToEdit) {
+    switchStudioSource('edit', true);
+    showToast(`候補 #${idx + 1}（${item.label}）を編集キャンバスに採用しました`);
+  } else {
+    showToast(`候補 #${idx + 1}（${item.label}）をキャンバスにセットしました`);
+  }
+}
+
+async function saveAllCandidatesToMyStickers(tabKey) {
+  const list = appState.candidates[tabKey] || [];
+  if (!list.length) return showToast('保存する候補がありません');
+  const group = appState.studioSaveGroup || '未分類';
+  let saved = 0;
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      const item = {
+        id: 'st_' + Date.now() + '_' + i,
+        label: c.label || `候補 #${i + 1}`,
+        group,
+        tags: `${c.label || ''} 一括保存 ${group}`.trim(),
+        dataUrl: shrinkImageToDataUrl(c.img, 512),
+        createdAt: Date.now() + i
+      };
+      await dbPut(item);
+      appState.customStickers.unshift(item);
+      saved++;
+    }
+    updateStatsUI();
+    renderPalette();
+    showToast(`${saved}枚の候補をマイスタンプ（${group}）に一括保存しました！`);
+  } catch (err) {
+    showToast('一括保存エラー: ' + (err.message || err), true);
+  }
+}
+
+/* --- 2-Image Composite / Blend AI Generation --- */
+function initBlendUI() {
+  const el = document.getElementById('blendPresetChips');
+  if (el) {
+    el.innerHTML = BLEND_PRESETS.map(p => `
+      <button type="button" class="chip ${appState.blendSelectedPresetId === p.id ? 'active' : ''}"
+        onclick="toggleBlendPreset('${p.id}')">${escapeHtml(p.label)}</button>
+    `).join('');
+  }
+  updateBlendSlotUI('A');
+  updateBlendSlotUI('B');
+}
+
+function toggleBlendPreset(id) {
+  appState.blendSelectedPresetId = appState.blendSelectedPresetId === id ? null : id;
+  initBlendUI();
+}
+
+function setBlendBgColor(bgKey) {
+  appState.blendBgColor = bgKey === 'green' ? 'green' : 'white';
+  document.querySelectorAll('#blendBgColorSegment button').forEach(b => {
+    b.classList.toggle('active', b.dataset.bg === appState.blendBgColor);
+  });
+}
+
+function updateBlendSlotUI(slot) {
+  const data = slot === 'A' ? appState.blendSlotA : appState.blendSlotB;
+  const card = document.getElementById('blendSlotCard' + slot);
+  const img = document.getElementById('blendThumb' + slot);
+  const empty = document.getElementById('blendEmpty' + slot);
+  const clrBtn = document.getElementById('blendClearBtn' + slot);
+  if (card) card.classList.toggle('has-img', !!data);
+  if (img) {
+    img.src = data ? data.dataUrl : '';
+    img.style.display = data ? 'block' : 'none';
+  }
+  if (empty) empty.style.display = data ? 'none' : 'block';
+  if (clrBtn) clrBtn.disabled = !data;
+}
+
+async function handleBlendSlotUpload(e, slot) {
+  const file = e.target.files[0];
+  if (!file) return;
+  setStudioLoadingStatus(true, `画像${slot}を読み込んでいます…`);
+  try {
+    const img = await loadAndResizeFile(file, 768);
+    const dataUrl = shrinkImageToDataUrl(img, 768);
+    if (slot === 'A') appState.blendSlotA = { dataUrl, name: file.name };
+    else appState.blendSlotB = { dataUrl, name: file.name };
+    updateBlendSlotUI(slot);
+    showToast(`画像${slot}に「${file.name}」をセットしました`);
+  } catch (err) {
+    showToast('画像読み込みエラー: ' + (err.message || err), true);
+  } finally {
+    setStudioLoadingStatus(false);
+    e.target.value = '';
+  }
+}
+
+function setBlendSlotFromCanvas(slot) {
+  if (!appState.layers.length && !appState.rawStudioImage) {
+    return showToast('キャンバスに画像がありません。先に画像を読み込んでください');
+  }
+  const dataUrl = captureStudioBaseImageDataUrl(512);
+  if (!dataUrl) return showToast('キャンバス画像の取得に失敗しました', true);
+  if (slot === 'A') appState.blendSlotA = { dataUrl, name: 'キャンバス画像' };
+  else appState.blendSlotB = { dataUrl, name: 'キャンバス画像' };
+  updateBlendSlotUI(slot);
+  showToast(`現在のキャンバス画像を画像${slot}にセットしました`);
+}
+
+function clearBlendSlot(slot) {
+  if (slot === 'A') appState.blendSlotA = null;
+  else appState.blendSlotB = null;
+  updateBlendSlotUI(slot);
+}
+
+function swapBlendSlots() {
+  const tmp = appState.blendSlotA;
+  appState.blendSlotA = appState.blendSlotB;
+  appState.blendSlotB = tmp;
+  updateBlendSlotUI('A');
+  updateBlendSlotUI('B');
+  showToast('画像Aと画像Bを入れ替えました');
+}
+
+async function generateBlendedSticker() {
+  if (appState.isAiBusy) return;
+  if (!appState.blendSlotA || !appState.blendSlotB) {
+    return showToast('画像Aと画像Bの両方をセットしてください');
+  }
+  if (!getActiveApiKey()) {
+    updateProviderStudioUI();
+    return showToast(`先に${getActiveProviderMeta().fullName}のAPIキーを登録してください`);
+  }
+  if (!checkImageEditCapabilityOrWarn('2画像合成')) return;
+
+  const userInst = (document.getElementById('blendPromptInput')?.value || '').trim();
+  const preset = BLEND_PRESETS.find(p => p.id === appState.blendSelectedPresetId);
+  if (!userInst && !preset) {
+    return showToast('合成プリセットを選ぶか、合成の指示を入力してください');
+  }
+
+  const batchCount = appState.aiBatchCount || 1;
+  const isGreenBg = appState.blendBgColor === 'green';
+  const bgColorSpec = isGreenBg
+    ? 'Pure flat solid chroma-key green (#00FF00)'
+    : 'Pure solid flat white (#FFFFFF)';
+
+  const eyewearRule = buildEyewearGuardRule({
+    userPromptText: userInst,
+    isPhotoConvert: false,
+    hasRefImage: true,
+    subjectType: 'person'
+  });
+  const negText = buildNegativePromptString({ excludeNoGlassesIfWearing: hasGlassesMention(userInst) });
+
+  const parts = [
+    'Combine Image A (first image: main subject/character) and Image B (second image: item, outfit, second character, or visual element) into ONE cohesive, charming chat sticker illustration.',
+    'Keep the core visual identity and likeness of Image A clearly recognizable while naturally integrating the requested element from Image B.'
+  ];
+  if (preset) parts.push(`Synthesis goal: ${preset.prompt}`);
+  if (userInst) parts.push(`User synthesis instruction (HIGHEST PRIORITY): ${userInst}.`);
+  if (eyewearRule) parts.push(eyewearRule);
+  parts.push(`CRITICAL LAYOUT RULES: Single centered composite sticker illustration with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO checkerboard, and ZERO text unless explicitly requested.`);
+  parts.push(NO_STICKER_BORDER_RULE);
+  if (negText) parts.push(`STRICT EXCLUSIONS (DO NOT INCLUDE): ${negText}.`);
+
+  const basePrompt = parts.join(' ');
+  const activeModel = getActiveModelObj();
+  setAiBusyState(true, 'blendGenerateBtn', batchCount > 1 ? `${batchCount}枚を合成中…` : '2画像を合成中…');
+  setStudioLoadingStatus(true, `[${getActiveProviderMeta().name}] ${activeModel.name} で2画像を合成中…`);
+
+  try {
+    const { results, errors } = await runBatchAiGeneration({
+      count: batchCount,
+      buildPrompt: (idx, total) => total > 1
+        ? `${basePrompt} Variation #${idx + 1} of ${total}: provide a distinct natural composition or expression variation.`
+        : basePrompt,
+      negativePrompt: negText,
+      inputImageDataUrls: [appState.blendSlotA.dataUrl, appState.blendSlotB.dataUrl],
+      temperature: 0.95,
+      labelPrefix: '合成案',
+      onProgress: (done, total) => setStudioLoadingStatus(true, `2画像を${total}枚合成中… (${done}/${total} 完了)`)
+    });
+
+    if (!results.length) {
+      throw errors[0] || new Error('2画像合成に失敗しました');
+    }
+
+    const summary = userInst || (preset ? preset.label : '2画像合成');
+    for (const r of results) {
+      await recordRecentHistoryItem(r.img, summary, 'blend');
+    }
+
+    pushStudioHistory();
+    await loadImageObjIntoStudio(results[0].img, true);
+
+    if (batchCount > 1) {
+      setTabCandidates('blend', results.map((r, i) => ({
+        img: r.img,
+        dataUrl: r.img.src,
+        label: r.label || `合成案 #${i + 1}`,
+        autoBg: true
+      })), 0);
+      const failNote = errors.length ? `（${errors.length}枚失敗）` : '';
+      showToast(`${batchCount}枚中${results.length}枚を合成しました${failNote}。候補をタップして採用できます`);
+    } else {
+      clearTabCandidates('blend');
+      switchStudioSource('edit', true);
+      showToast('2画像合成が完了しました！');
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('2画像合成エラー: ' + err.message, true);
+    showAiErrorModal('2画像合成エラー', err);
+  } finally {
+    setStudioLoadingStatus(false);
+    setAiBusyState(false);
+  }
+}
+
+/* --- Recent Generation History Gallery (Persistent in IndexedDB) --- */
+const HISTORY_DRAFT_KEY = 'recent_history';
+const MAX_RECENT_HISTORY = 12;
+
+async function loadRecentHistory() {
+  try {
+    const rec = await dbGetDraft(HISTORY_DRAFT_KEY);
+    appState.recentHistory = (rec && Array.isArray(rec.items)) ? rec.items : [];
+  } catch (e) {
+    appState.recentHistory = [];
+  }
+  updateHistoryBadgeUI();
+}
+
+function updateHistoryBadgeUI() {
+  const el = document.getElementById('historyCountBadge');
+  if (el) el.textContent = `(${appState.recentHistory.length})`;
+}
+
+async function recordRecentHistoryItem(img, promptText, sourceType = 'ai') {
+  try {
+    const dataUrl = shrinkImageToDataUrl(img, 512);
+    const item = {
+      id: 'hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      dataUrl,
+      prompt: String(promptText || '').slice(0, 50),
+      sourceType,
+      provider: getActiveProviderMeta().name,
+      model: getActiveModelObj().name,
+      createdAt: Date.now()
+    };
+    appState.recentHistory.unshift(item);
+    if (appState.recentHistory.length > MAX_RECENT_HISTORY) {
+      appState.recentHistory = appState.recentHistory.slice(0, MAX_RECENT_HISTORY);
+    }
+    updateHistoryBadgeUI();
+    await dbPutDraft({ id: HISTORY_DRAFT_KEY, items: appState.recentHistory });
+  } catch (e) {}
+}
+
+function openHistoryModal() {
+  renderHistoryModalGrid();
+  document.getElementById('historyModal').classList.add('open');
+}
+
+function closeHistoryModal() {
+  document.getElementById('historyModal').classList.remove('open');
+}
+
+function renderHistoryModalGrid() {
+  const grid = document.getElementById('historyGrid');
+  if (!grid) return;
+  if (!appState.recentHistory.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px 10px; font-size:0.76rem; color:var(--text-muted);">まだ生成履歴がありません。AI生成・写真変換・2画像合成を行うと自動でここに保存されます。</div>`;
+    return;
+  }
+  grid.innerHTML = appState.recentHistory.map((h, idx) => {
+    const dt = new Date(h.createdAt);
+    const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+    return `
+      <div class="history-card">
+        <img class="history-thumb" src="${h.dataUrl}" alt="" onclick="loadHistoryItemToCanvas(${idx})">
+        <div class="history-meta" title="${escapeHtml(h.prompt || '')}">${escapeHtml(timeStr)}・${escapeHtml(h.provider || '')} / ${escapeHtml(h.prompt || '生成画像')}</div>
+        <div class="history-actions">
+          <button type="button" class="btn btn-primary btn-xs" onclick="loadHistoryItemToCanvas(${idx})">編集へ</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToRef(${idx})">参照へ</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToBlend(${idx}, 'A')">合成Aへ</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToBlend(${idx}, 'B')">合成Bへ</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function loadHistoryItemToCanvas(idx) {
+  const h = appState.recentHistory[idx];
+  if (!h) return;
+  try {
+    const img = await loadImage(h.dataUrl);
+    pushStudioHistory();
+    await loadImageObjIntoStudio(img, true);
+    closeHistoryModal();
+    switchStudioSource('edit', true);
+    showToast('履歴から編集キャンバスへ読み込みました');
+  } catch (err) {
+    showToast('履歴画像の読み込みに失敗しました', true);
+  }
+}
+
+function sendHistoryToRef(idx) {
+  const h = appState.recentHistory[idx];
+  if (!h) return;
+  setRefImage(h.dataUrl, `履歴: ${h.prompt || '生成画像'}`);
+  closeHistoryModal();
+  switchStudioSource('ai', true);
+  showToast('履歴画像を参照画像にセットしました');
+}
+
+function sendHistoryToBlend(idx, slot) {
+  const h = appState.recentHistory[idx];
+  if (!h) return;
+  if (slot === 'A') appState.blendSlotA = { dataUrl: h.dataUrl, name: h.prompt || '履歴画像' };
+  else appState.blendSlotB = { dataUrl: h.dataUrl, name: h.prompt || '履歴画像' };
+  updateBlendSlotUI(slot);
+  closeHistoryModal();
+  switchStudioSource('blend', true);
+  showToast(`履歴画像を2画像合成のスロット${slot}にセットしました`);
+}
+
+async function clearRecentHistory() {
+  if (!appState.recentHistory.length) return;
+  if (!confirm('直近の生成履歴をすべて削除しますか？')) return;
+  appState.recentHistory = [];
+  updateHistoryBadgeUI();
+  await dbDeleteDraft(HISTORY_DRAFT_KEY);
+  renderHistoryModalGrid();
+  showToast('生成履歴をクリアしました');
+}
+
+/* --- One-Tap Expression / Greeting Variation Pack (4 Variations) --- */
+function openVariationPackModal() {
+  renderVariationPackCards();
+  document.getElementById('variationPackModal').classList.add('open');
+}
+
+function closeVariationPackModal() {
+  document.getElementById('variationPackModal').classList.remove('open');
+}
+
+function renderVariationPackCards() {
+  const grid = document.getElementById('varPackCardGrid');
+  if (!grid) return;
+  grid.innerHTML = VARIATION_PACKS.map(p => `
+    <div class="choice-card ${appState.selectedVarPackId === p.id ? 'active' : ''}" onclick="selectVariationPack('${p.id}')">
+      <div class="choice-card-title"><span>${p.icon}</span><span>${escapeHtml(p.name)}</span></div>
+      <div class="choice-card-desc">${escapeHtml(p.desc)}</div>
+    </div>
+  `).join('');
+}
+
+function selectVariationPack(id) {
+  appState.selectedVarPackId = id;
+  renderVariationPackCards();
+}
+
+async function runVariationPackGeneration() {
+  if (appState.isAiBusy) return;
+  const baseDataUrl = appState.rawStudioImage
+    ? captureStudioBaseImageDataUrl(512)
+    : appState.refImageDataUrl;
+  if (!baseDataUrl) {
+    return showToast('先にキャンバスへ画像を読み込むか、参照画像をセットしてください');
+  }
+  if (!getActiveApiKey()) {
+    closeVariationPackModal();
+    switchView('settings');
+    return showToast(`先に${getActiveProviderMeta().fullName}のAPIキーを登録してください`);
+  }
+  if (!checkImageEditCapabilityOrWarn('バリエーション一括生成')) return;
+
+  const pack = VARIATION_PACKS.find(p => p.id === appState.selectedVarPackId) || VARIATION_PACKS[0];
+  const isGreenBg = appState.aiBgColor === 'green';
+  const bgColorSpec = isGreenBg
+    ? 'Pure flat solid chroma-key green (#00FF00)'
+    : 'Pure solid flat white (#FFFFFF)';
+  const negText = buildNegativePromptString({});
+  const eyewearRule = buildEyewearGuardRule({ isPhotoConvert: false, hasRefImage: true, subjectType: 'person' });
+
+  closeVariationPackModal();
+  switchStudioSource('ai', true);
+  setAiBusyState(true, 'runVarPackBtn', '4種を生成中…');
+  setStudioLoadingStatus(true, `「${pack.name}」の4バリエーションを同時生成中…`);
+
+  try {
+    const { results, errors } = await runBatchAiGeneration({
+      count: 4,
+      customLabels: pack.items.map(it => it.label),
+      buildPrompt: (idx) => {
+        const it = pack.items[idx] || pack.items[0];
+        const parts = [
+          'Use the attached image as the STRICT character and art-style reference. Faithfully preserve the exact same character design, face, hair, outfit, colors, and illustration style.',
+          `Draw a new chat sticker variation performing this specific expression/pose: ${it.pose}.`,
+          eyewearRule,
+          `CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO text, ZERO speech bubbles.`,
+          NO_STICKER_BORDER_RULE
+        ];
+        if (negText) parts.push(`STRICT EXCLUSIONS (DO NOT INCLUDE): ${negText}.`);
+        return parts.filter(Boolean).join(' ');
+      },
+      negativePrompt: negText,
+      inputImageDataUrl: baseDataUrl,
+      temperature: 0.9,
+      onProgress: (done, total) => setStudioLoadingStatus(true, `「${pack.name}」を生成中… (${done}/${total} 完了)`)
+    });
+
+    if (!results.length) {
+      throw errors[0] || new Error('バリエーション生成に失敗しました');
+    }
+
+    for (const r of results) {
+      await recordRecentHistoryItem(r.img, `${pack.name}: ${r.label}`, 'ai');
+    }
+
+    pushStudioHistory();
+    await loadImageObjIntoStudio(results[0].img, true);
+    setTabCandidates('ai', results.map(r => ({
+      img: r.img,
+      dataUrl: r.img.src,
+      label: r.label,
+      autoBg: true
+    })), 0);
+
+    const failNote = errors.length ? `（${errors.length}枚失敗）` : '';
+    showToast(`「${pack.name}」から${results.length}種を生成しました${failNote}！タップで比較・一括保存できます`);
+  } catch (err) {
+    console.error(err);
+    showToast('バリエーション生成エラー: ' + err.message, true);
+    showAiErrorModal('バリエーション生成エラー', err);
+  } finally {
+    setStudioLoadingStatus(false);
+    setAiBusyState(false);
+  }
+}
 
 window.addEventListener('DOMContentLoaded', initApp);
 </script>
