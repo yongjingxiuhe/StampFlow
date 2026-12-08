@@ -698,12 +698,32 @@
     justify-content: space-between;
   }
 
-  /* Compact Photo Picker Row */
+  /* Compact Photo Picker Row (No overlap, compact Clear button) */
   .photo-pick-row {
-    display: flex; align-items: center; gap: 8px;
+    display: flex; align-items: center; gap: 6px;
     background: var(--bg); border: 1px solid var(--border);
     padding: 8px 10px; border-radius: var(--radius-sm);
     margin-bottom: 10px; min-width: 0; max-width: 100%; overflow: hidden;
+  }
+  .photo-pick-main {
+    flex: 1 1 150px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .photo-pick-restore {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    padding: 5px 10px;
+  }
+  .photo-pick-clear {
+    flex: 0 0 auto;
+    min-width: 48px;
+    white-space: nowrap;
+    padding: 5px 9px;
   }
   .photo-file-name {
     display: none;
@@ -1904,9 +1924,10 @@
     .studio-acc-summary { max-width: 125px; font-size: 0.64rem; padding: 2px 6px; }
     .filter-right { flex-wrap: wrap; }
     .search-box { flex: 1 1 100%; }
-    .photo-pick-row { flex-wrap: wrap; }
-    .photo-pick-row > label { flex: 1 1 100%; }
-    .photo-pick-row > button { flex: 1 1 0; }
+    .photo-pick-row { flex-wrap: wrap; gap: 6px; }
+    .photo-pick-main { flex: 1 1 100%; }
+    .photo-pick-restore { flex: 1 1 auto; }
+    .photo-pick-clear { flex: 0 0 auto; min-width: 50px; }
     .api-key-row { flex-wrap: wrap; }
     .api-key-row .form-input { flex: 1 1 100%; }
     .precision-topbar { flex-wrap: wrap; padding: 6px 8px; gap: 5px; }
@@ -1915,6 +1936,235 @@
     .blend-slots-grid { gap: 6px; }
     .blend-slot-card { padding: 6px; }
   }
+
+  /* Collapsible & Scrollable Quick-Select Chips */
+  .chip-cat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 6px 0 5px;
+  }
+  .chip-cat-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    min-width: 0;
+    transition: 0.15s;
+  }
+  .chip-cat-toggle:hover {
+    color: var(--text);
+    background: rgba(148, 163, 184, 0.12);
+  }
+  .chip-cat-chevron {
+    display: inline-block;
+    font-size: 0.7rem;
+    transition: transform 0.16s ease;
+  }
+  .chip-cat-toggle.collapsed .chip-cat-chevron {
+    transform: rotate(-90deg);
+  }
+  .chip-cat-selected-pill {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--secondary);
+    background: rgba(6, 182, 212, 0.14);
+    border: 1px solid rgba(6, 182, 212, 0.35);
+    border-radius: 999px;
+    padding: 1px 7px;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chip-list-scroll {
+    max-height: 108px;
+    overflow-y: auto;
+    padding: 4px 4px 4px 2px;
+    background: rgba(15, 23, 42, 0.38);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 8px;
+    scrollbar-width: thin;
+  }
+  .chip-list-scroll.collapsed {
+    display: none !important;
+  }
+
+  /* AI Creativity / Temperature Bar */
+  .temp-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    margin: 7px 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+  .temp-mode-label {
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .temp-mode-pills {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .temp-mode-pills button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.67rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .temp-mode-pills button.active {
+    background: rgba(6, 182, 212, 0.18);
+    border-color: var(--secondary);
+    color: #fff;
+  }
+
+  /* Photo Upscale Spec Info Box */
+  .upscale-spec-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 8px;
+    padding: 7px 9px;
+    margin: -2px 0 8px;
+    font-size: 0.7rem;
+    line-height: 1.45;
+    color: #cbd5e1;
+  }
+  .upscale-spec-box strong { color: #7dd3fc; }
+  .upscale-size-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+
+  /* Secondary Variation Pack Launcher Box (Relocated inside AI Tab) */
+  .varpack-secondary-box {
+    margin-top: 12px;
+    padding: 9px 10px;
+    background: rgba(139, 92, 246, 0.07);
+    border: 1px dashed rgba(139, 92, 246, 0.35);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .varpack-secondary-text {
+    font-size: 0.71rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+  .varpack-secondary-text strong {
+    display: block;
+    color: #ddd6fe;
+    font-size: 0.75rem;
+    margin-bottom: 1px;
+  }
+
+  /* Variation Pack Modal Preview & Custom Editor */
+  .varpack-card-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .varpack-card-actions {
+    display: inline-flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .varpack-preview-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+  .varpack-preview-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin: 6px 0;
+  }
+  .varpack-preview-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 0.69rem;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .varpack-editor-box {
+    display: none;
+    background: var(--bg);
+    border: 1px solid var(--secondary);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .varpack-editor-box.open { display: block; }
+  .varpack-item-row {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .varpack-cost-warn {
+    font-size: 0.7rem;
+    color: #fde68a;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 6px;
+    padding: 5px 8px;
+    margin-top: 6px;
+  }
+  .candidate-footer-btns {
+    display: inline-flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .history-actions-v2 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .history-actions-v2 .btn {
+    padding: 4px 2px;
+    font-size: 0.62rem;
+    min-width: 0;
+  }
+
   @media (max-width: 360px) {
     header { padding: 0 8px; gap: 4px; }
     .brand { font-size: 0.92rem; gap: 5px; }
@@ -2018,7 +2268,10 @@
       </div>
       <div class="studio-util-bar">
         <button type="button" class="btn btn-outline btn-xs" onclick="openHistoryModal()">🕒 生成履歴 <span id="historyCountBadge">(0)</span></button>
-        <button type="button" id="openVarPackBtn" class="btn btn-outline btn-xs" onclick="openVariationPackModal()">🎭 表情・挨拶4種一括生成</button>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-xs" onclick="openMyCharModal()">👤 マイキャラ</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="useCurrentStudioAsRef()">📌 現在の画像を参照に</button>
+        </div>
       </div>
       <div class="studio-grid">
         <!-- Source Panel (AI / Photo / Blend) -->
@@ -2069,22 +2322,34 @@
 
           <div id="chipsContainer">
             <div class="chip-cat-head">
-              <span>テイスト</span>
-              <button class="btn btn-outline btn-xs" onclick="openAddChipModal('styles')">＋ 追加</button>
+              <button type="button" id="chipToggleStyles" class="chip-cat-toggle" onclick="toggleChipCategory('styles')">
+                <span class="chip-cat-chevron">▾</span>
+                <span>テイスト <small id="styleChipsCount" style="opacity:0.75;"></small></span>
+                <span id="styleSelectedPill" class="chip-cat-selected-pill" style="display:none;"></span>
+              </button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="openAddChipModal('styles')">＋ 追加</button>
             </div>
-            <div class="chip-list" id="styleChips" style="margin-bottom:6px;"></div>
+            <div class="chip-list chip-list-scroll" id="styleChips" style="margin-bottom:6px;"></div>
 
             <div class="chip-cat-head">
-              <span>キャラクター</span>
-              <button class="btn btn-outline btn-xs" onclick="openAddChipModal('chars')">＋ 追加</button>
+              <button type="button" id="chipToggleChars" class="chip-cat-toggle" onclick="toggleChipCategory('chars')">
+                <span class="chip-cat-chevron">▾</span>
+                <span>キャラクター <small id="charChipsCount" style="opacity:0.75;"></small></span>
+                <span id="charSelectedPill" class="chip-cat-selected-pill" style="display:none;"></span>
+              </button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="openAddChipModal('chars')">＋ 追加</button>
             </div>
-            <div class="chip-list" id="charChips" style="margin-bottom:6px;"></div>
+            <div class="chip-list chip-list-scroll" id="charChips" style="margin-bottom:6px;"></div>
 
             <div class="chip-cat-head">
-              <span>感情・ポーズ</span>
-              <button class="btn btn-outline btn-xs" onclick="openAddChipModal('poses')">＋ 追加</button>
+              <button type="button" id="chipTogglePoses" class="chip-cat-toggle" onclick="toggleChipCategory('poses')">
+                <span class="chip-cat-chevron">▾</span>
+                <span>感情・ポーズ <small id="poseChipsCount" style="opacity:0.75;"></small></span>
+                <span id="poseSelectedPill" class="chip-cat-selected-pill" style="display:none;"></span>
+              </button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="openAddChipModal('poses')">＋ 追加</button>
             </div>
-            <div class="chip-list" id="poseChips" style="margin-bottom:8px;"></div>
+            <div class="chip-list chip-list-scroll" id="poseChips" style="margin-bottom:8px;"></div>
           </div>
 
           <h3><span>被写体タイプ</span></h3>
@@ -2134,6 +2399,16 @@
             <input type="text" id="negativePromptInput" class="form-input" style="padding:6px 9px; font-size:0.76rem;" placeholder="追加の除外要素（例：帽子, ひげ, 暗い影, 眼鏡）" oninput="syncNegativeInputs(this.value)">
           </div>
 
+          <!-- AI Creativity / Temperature Selector -->
+          <div class="temp-mode-bar">
+            <div class="temp-mode-label"><span>🎚 アレンジ度</span></div>
+            <div class="temp-mode-pills" data-temp-group>
+              <button type="button" data-temp="faithful" onclick="setAiTemperaturePreset('faithful')">忠実</button>
+              <button type="button" data-temp="balanced" class="active" onclick="setAiTemperaturePreset('balanced')">標準</button>
+              <button type="button" data-temp="creative" onclick="setAiTemperaturePreset('creative')">創造的</button>
+            </div>
+          </div>
+
           <!-- Batch Count Selector (1 / 2 / 4) -->
           <div class="batch-count-bar">
             <div class="batch-count-left">
@@ -2174,17 +2449,26 @@
             </div>
             <div id="aiCandidatesGrid" class="candidates-grid"></div>
           </div>
+
+          <!-- Relocated Secondary Tool: 4-Variation Expression/Greeting Pack -->
+          <div class="varpack-secondary-box">
+            <div class="varpack-secondary-text">
+              <strong>🎭 表情・挨拶4種一括生成（パック編集可）</strong>
+              現在の画像・参照画像から4種まとめて生成します（API 4回消費・実行前に内容確認あり）。
+            </div>
+            <button type="button" id="openVarPackBtn" class="btn btn-outline btn-xs" onclick="openVariationPackModal()">パックを選ぶ</button>
+          </div>
         </div>
 
         <!-- SUB-PANEL B: COMPACT PHOTO UPLOAD + AI CONVERT / IDENTITY PRESERVATION -->
         <div id="studioSourcePhoto" style="display:none;">
           <div class="photo-pick-row">
-            <label class="btn btn-primary btn-sm" for="photoFileInput" style="cursor:pointer; flex:1; min-width:0;">
+            <label class="btn btn-primary btn-sm photo-pick-main" for="photoFileInput">
               ＋ 写真・画像を選択
             </label>
             <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="display:none;" onchange="handlePhotoUpload(event)">
-            <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-sm" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
-            <button type="button" id="clearPhotoBtn" class="btn btn-danger btn-sm" onclick="clearStudioImage()" disabled>消去</button>
+            <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-sm photo-pick-restore" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
+            <button type="button" id="clearPhotoBtn" class="btn btn-danger btn-sm photo-pick-clear" onclick="clearStudioImage()" disabled>消去</button>
           </div>
           <div style="margin-top:6px;">
             <button type="button" id="receiveSceneFlowBtn" class="btn btn-secondary btn-sm" style="width:100%;" onclick="receiveFromSceneFlowManual()">SceneFlowから画像を受取</button>
@@ -2194,7 +2478,7 @@
           <!-- AI Enhance / Convert Box for Uploaded Photos -->
           <div class="photo-ai-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-size:0.77rem; font-weight:700; color:var(--secondary);">AI変換・高解像度化（任意・API使用）</span>
+              <span style="font-size:0.77rem; font-weight:700; color:var(--secondary);">AI変換・高精細化（任意・API使用）</span>
               <button class="btn btn-outline btn-xs" onclick="clearPhotoAiChips()">選択解除</button>
             </div>
 
@@ -2232,6 +2516,15 @@
             <div id="photoTouchDesc" class="touch-desc">本人の顔の特徴・髪型・服装・小物を忠実に保ったままスタンプ風イラスト化します（元写真にめがねが無い場合は自動追加しません）。</div>
 
             <div id="photoAiChips" style="margin-bottom:8px;"></div>
+            <div id="photoUpscaleSpecBox" class="upscale-spec-box" style="display:none;">
+              <strong>AI高精細化・ノイズ除去の仕様：</strong>
+              Real-ESRGAN等の超解像ではなく、生成AIによる細部の補完・ノイズ除去を行います。ベクター（SVG）化はされず<strong>ラスター画像（最大1024px入力）</strong>として処理されます。
+              <div class="upscale-size-actions">
+                <span id="upscaleCurSizeLabel" style="color:var(--text-muted);">現在の出力サイズ: 300px</span>
+                <button type="button" class="btn btn-outline btn-xs" onclick="quickSetOutputSizeForUpscale('768')">768px出力にする</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="quickSetOutputSizeForUpscale('1024')">1024px出力にする</button>
+              </div>
+            </div>
             <textarea id="photoAiPrompt" class="form-textarea" style="min-height:54px; margin-bottom:6px;" placeholder="追加の加工指示（例：背景の人を消して、少し明るく、笑顔にして、湯気を足して 等）"></textarea>
 
             <!-- Negative / Exclusion Controls (Synced) -->
@@ -2242,6 +2535,16 @@
               </div>
               <div id="negativeChipsPhoto" class="negative-chips"></div>
               <input type="text" id="negativePromptPhotoInput" class="form-input" style="padding:6px 9px; font-size:0.76rem;" placeholder="追加の除外要素（例：眼鏡, サングラス, 帽子）" oninput="syncNegativeInputs(this.value)">
+            </div>
+
+            <!-- AI Creativity / Temperature Selector (Synced) -->
+            <div class="temp-mode-bar" style="margin-top:0; margin-bottom:8px;">
+              <div class="temp-mode-label"><span>🎚 アレンジ度</span></div>
+              <div class="temp-mode-pills" data-temp-group>
+                <button type="button" data-temp="faithful" onclick="setAiTemperaturePreset('faithful')">忠実</button>
+                <button type="button" data-temp="balanced" class="active" onclick="setAiTemperaturePreset('balanced')">標準</button>
+                <button type="button" data-temp="creative" onclick="setAiTemperaturePreset('creative')">創造的</button>
+              </div>
             </div>
 
             <!-- Batch Count Selector (1 / 2 / 4) -->
@@ -2350,11 +2653,21 @@
           <textarea id="blendPromptInput" class="form-textarea" style="min-height:60px;" placeholder="例：画像Aのキャラクターに画像Bの赤いマフラーを巻いて、嬉しそうに微笑むスタンプ風イラストにする"></textarea>
 
           <div style="padding:7px 0; border-bottom:1px solid var(--border);">
-            <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">生成背景色</div>
+            <div style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">生成背景色（切り抜き用の単色背景）</div>
             <div id="blendBgColorSegment" class="segment-2" style="margin-bottom:0;">
               <button type="button" data-bg="white" class="active" onclick="setBlendBgColor('white')">純白背景</button>
               <button type="button" data-bg="green" onclick="setBlendBgColor('green')">純緑背景（白キャラ向け）</button>
             </div>
+          </div>
+          <div class="toggle-row">
+            <span>生成後に自動で背景を透過する（純白／純緑を切り抜き）</span>
+            <label class="switch">
+              <input type="checkbox" id="blendAutoRemoveBgToggle" checked onchange="setBlendAutoRemoveBg(this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="ai-trans-hint" style="margin-top:2px; margin-bottom:6px;">
+            ※AIは透過PNGを直接出せないため、単色背景で生成後にアプリ側で透過します。背景付きのまま使いたい場合は上をOFFにしてください。
           </div>
 
           <!-- Negative / Exclusion Controls (Synced) -->
@@ -2365,6 +2678,16 @@
             </div>
             <div id="negativeChipsBlend" class="negative-chips"></div>
             <input type="text" id="negativePromptBlendInput" class="form-input" style="padding:6px 9px; font-size:0.76rem;" placeholder="追加の除外要素（例：眼鏡, 余計な文字）" oninput="syncNegativeInputs(this.value)">
+          </div>
+
+          <!-- AI Creativity / Temperature Selector (Synced) -->
+          <div class="temp-mode-bar">
+            <div class="temp-mode-label"><span>🎚 アレンジ度</span></div>
+            <div class="temp-mode-pills" data-temp-group>
+              <button type="button" data-temp="faithful" onclick="setAiTemperaturePreset('faithful')">忠実</button>
+              <button type="button" data-temp="balanced" class="active" onclick="setAiTemperaturePreset('balanced')">標準</button>
+              <button type="button" data-temp="creative" onclick="setAiTemperaturePreset('creative')">創造的</button>
+            </div>
           </div>
 
           <!-- Batch Count Selector (1 / 2 / 4) -->
@@ -3558,19 +3881,62 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: ONE-TAP EXPRESSION / GREETING VARIATION PACK ==================== -->
+<!-- ==================== MODAL: CUSTOMIZABLE 4-VARIATION EXPRESSION / GREETING PACK ==================== -->
 <div id="variationPackModal" class="modal-backdrop" style="z-index: 230;" onclick="if(event.target===this) closeVariationPackModal()">
-  <div class="modal-box" style="max-width:460px;">
+  <div class="modal-box" style="max-width:500px; max-height:90vh; overflow-y:auto;">
     <div class="modal-header">
-      <h3>🎭 表情・挨拶バリエーション4種一括生成</h3>
+      <h3>🎭 表情・挨拶4種一括生成（カスタム対応）</h3>
       <button class="close-btn" onclick="closeVariationPackModal()">×</button>
     </div>
-    <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 10px; line-height:1.45; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
-      現在のキャンバス画像（または参照画像）をベースに、同じキャラ・同じ画風で4つの定番リアクションを同時生成します。生成後は候補ギャラリーから比較・一括保存できます。
-    </p>
-    <div id="varPackCardGrid" class="choice-card-grid" style="grid-template-columns: minmax(0, 1fr); margin-bottom:12px;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+      <span style="font-size:0.72rem; color:var(--text-muted);">パックを選択・編集して4種まとめて生成できます</span>
+      <div style="display:flex; gap:5px;">
+        <button type="button" class="btn btn-outline btn-xs" onclick="openVarPackEditor(null)">＋ 新規パック</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="resetVariationPacksToDefault()">初期パック復元</button>
+      </div>
+    </div>
+
+    <!-- Custom Pack Add/Edit Form -->
+    <div id="varPackEditorBox" class="varpack-editor-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong id="varPackEditorTitle" style="font-size:0.78rem; color:var(--secondary);">新しいパックを作成</strong>
+        <button type="button" class="btn btn-outline btn-xs" onclick="closeVarPackEditor()">閉じる</button>
+      </div>
+      <div style="display:grid; grid-template-columns:64px minmax(0, 1fr); gap:6px; margin-bottom:6px;">
+        <input type="text" id="vpEditIcon" class="form-input" maxlength="4" placeholder="🎭" style="text-align:center;">
+        <input type="text" id="vpEditName" class="form-input" maxlength="32" placeholder="パック名（例：猫のゆる日常）">
+      </div>
+      <div style="font-size:0.69rem; color:var(--text-muted); margin:6px 0 4px; font-weight:700;">4つの表情・挨拶（左：表示ラベル / 右：ポーズ・表情の指示 日本語OK）</div>
+      <div class="varpack-item-row">
+        <input type="text" id="vpEditLabel0" class="form-input" placeholder="ラベル1" style="padding:5px 7px; font-size:0.74rem;">
+        <input type="text" id="vpEditPose0" class="form-input" placeholder="例：笑顔でOKサインをする" style="padding:5px 7px; font-size:0.74rem;">
+      </div>
+      <div class="varpack-item-row">
+        <input type="text" id="vpEditLabel1" class="form-input" placeholder="ラベル2" style="padding:5px 7px; font-size:0.74rem;">
+        <input type="text" id="vpEditPose1" class="form-input" placeholder="例：両手を合わせて感謝する" style="padding:5px 7px; font-size:0.74rem;">
+      </div>
+      <div class="varpack-item-row">
+        <input type="text" id="vpEditLabel2" class="form-input" placeholder="ラベル3" style="padding:5px 7px; font-size:0.74rem;">
+        <input type="text" id="vpEditPose2" class="form-input" placeholder="例：コーヒーを持ってほっと一息" style="padding:5px 7px; font-size:0.74rem;">
+      </div>
+      <div class="varpack-item-row">
+        <input type="text" id="vpEditLabel3" class="form-input" placeholder="ラベル4" style="padding:5px 7px; font-size:0.74rem;">
+        <input type="text" id="vpEditPose3" class="form-input" placeholder="例：丁寧にお辞儀する" style="padding:5px 7px; font-size:0.74rem;">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+        <button type="button" class="btn btn-outline btn-xs" onclick="closeVarPackEditor()">キャンセル</button>
+        <button type="button" class="btn btn-primary btn-xs" onclick="saveVarPackFromEditor()">パックを保存</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Pack Selector List -->
+    <div id="varPackCardGrid" class="choice-card-grid" style="grid-template-columns: minmax(0, 1fr); max-height:230px; overflow-y:auto; margin-bottom:10px; padding-right:2px;"></div>
+
+    <!-- Pre-Execution Confirmation Preview & Cost Guard -->
+    <div id="varPackPreviewBox" class="varpack-preview-box"></div>
+
     <button type="button" id="runVarPackBtn" class="btn btn-primary btn-full" onclick="runVariationPackGeneration()">
-      🎭 選んだパックで4種を一括生成
+      🎭 内容を確認して4種を一括生成
     </button>
   </div>
 </div>
@@ -3801,7 +4167,15 @@ const DEFAULT_AI_STYLES = [
   { label: '3Dクレイ', prompt: 'cute 3D claymation chibi figure style, soft matte plasticine texture, studio lighting' },
   { label: 'ドット絵', prompt: 'cute 16-bit retro pixel art character sprite, crisp pixel edges, pastel palette' },
   { label: '水墨画ゆる', prompt: 'cute humorous sumi-e ink wash brush painting style with subtle pastel watercolor wash' },
-  { label: 'シュール劇画', prompt: 'funny expressive Japanese manga reaction illustration, crisp ink linework, dramatic comedic vibe' }
+  { label: 'シュール劇画', prompt: 'funny expressive Japanese manga reaction illustration, crisp ink linework, dramatic comedic vibe' },
+  { label: '水彩パステル', prompt: 'soft dreamy watercolor pastel illustration, gentle hand-painted brush textures, airy luminous tones' },
+  { label: 'クレヨン絵本風', prompt: 'warm nostalgic crayon and colored pencil picture book illustration, cozy hand-crafted texture' },
+  { label: 'チョークアート', prompt: 'playful pastel chalk illustration style with soft grainy shading and charming hand-drawn charm' },
+  { label: '昭和レトロ漫画', prompt: 'charming vintage 1970s Japanese retro manga style, warm muted colors, classic expressive ink lines' },
+  { label: 'アメコミポップ', prompt: 'bold playful pop-art comic illustration, crisp black outlines, vibrant punchy flat colors' },
+  { label: 'フェルト・羊毛風', prompt: 'adorable needle-felted wool plush figurine style, soft fuzzy fiber texture, gentle studio light' },
+  { label: 'ネオンサイバー', prompt: 'stylish cute neon pastel cyberpunk illustration, glowing cyan and magenta accents, sleek clean shading' },
+  { label: 'ミニマル線画', prompt: 'clean minimalist Japanese line-art doodle character, simple warm monochrome ink with subtle blush tint' }
 ];
 
 const DEFAULT_AI_CHARS = [
@@ -3811,7 +4185,15 @@ const DEFAULT_AI_CHARS = [
   { label: '柴犬', prompt: 'round fluffy shiba inu dog' },
   { label: 'ペンギン', prompt: 'chubby baby blue penguin' },
   { label: 'しろくま', prompt: 'squishy round white polar bear' },
-  { label: 'ビジネスゆるキャラ', prompt: 'cute chibi office worker wearing a tiny necktie' }
+  { label: 'ビジネスゆるキャラ', prompt: 'cute chibi office worker wearing a tiny necktie' },
+  { label: '三毛猫', prompt: 'chubby adorable calico cat with warm orange and dark spots' },
+  { label: 'ゴールデン犬', prompt: 'cheerful fluffy golden retriever puppy' },
+  { label: 'ハムスター', prompt: 'tiny round plump golden hamster with puffy cheeks' },
+  { label: 'カワウソ', prompt: 'cute playful baby sea otter with round little paws' },
+  { label: '小鳥・インコ', prompt: 'plump adorable pastel parakeet bird with rosy cheeks' },
+  { label: 'レッサーパンダ', prompt: 'fluffy round red panda with striped tail' },
+  { label: 'ゆるおばけ', prompt: 'friendly cute little round white ghost with rosy cheeks' },
+  { label: 'ちびロボット', prompt: 'adorable retro-cute round mini robot with glowing smiling screen face' }
 ];
 
 const DEFAULT_AI_POSES = [
@@ -3824,12 +4206,22 @@ const DEFAULT_AI_POSES = [
   { label: 'ハートを抱える', prompt: 'hugging a big glowing pink heart affectionately' },
   { label: 'バタンキュー', prompt: 'lying flat on the floor exhausted with soul floating out' },
   { label: 'サムズアップ', prompt: 'giving a cool thumbs up with winking eye' },
-  { label: 'コーヒーで一息', prompt: 'relaxing while holding a steaming warm coffee mug' }
+  { label: 'コーヒーで一息', prompt: 'relaxing while holding a steaming warm coffee mug' },
+  { label: 'おはよう伸び', prompt: 'stretching arms cheerfully in the morning with a bright sunny smile' },
+  { label: 'おやすみ睡眠', prompt: 'sleeping peacefully curled up on a soft pillow with tiny dream stars' },
+  { label: 'びっくり驚き', prompt: 'super surprised wide-eyed expression jumping slightly in shock' },
+  { label: 'キラキラ感動', prompt: 'gazing in awe with sparkling starry eyes and clasped hands' },
+  { label: 'ぷんぷん怒り', prompt: 'pouting cutely with puffed cheeks and tiny playful anger mark' },
+  { label: '照れ・赤面', prompt: 'shyly blushing bright pink while covering cheeks with both hands' },
+  { label: '疑問・はてな', prompt: 'tilting head curiously with a puzzled cute expression' },
+  { label: 'ダッシュ急ぎ', prompt: 'running forward in a cute hurry with dynamic speed lines' },
+  { label: '拍手・お祝い', prompt: 'clapping hands joyfully surrounded by colorful celebratory confetti' },
+  { label: 'じーっと見つめる', prompt: 'peeking and staring intently with calm deadpan cute eyes' }
 ];
 
 // AI Photo Conversion Presets (10 items: 2 cols x 5 rows, identity-safe phrasing)
 const PHOTO_AI_PRESETS = [
-  { id: 'upscale',    label: '高解像度・鮮明化',             prompt: 'Upscale and enhance this image to ultra-crisp, sharp, high-resolution clarity, removing noise and blur while keeping the subject completely faithful.' },
+  { id: 'upscale',    label: 'AI高精細化・ノイズ除去',        prompt: 'Enhance and sharpen this raster image with clean crisp details, removing compression noise and blur while keeping the subject completely faithful.' },
   { id: 'white_bg',   label: '背景を純白化（切り抜き用）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid white (#FFFFFF) with zero shadows or clutter so it can be easily cut out cleanly.' },
   { id: 'green_bg',   label: '背景を純緑化（白い服向け）',    prompt: 'Cleanly isolate the main subject and replace the entire background with pure flat solid chroma-key green (#00FF00) with zero shadows, gradients, or clutter so white clothes and bright areas stay intact for cutout.' },
   { id: 'yuru',       label: 'ゆるキャラ・イラスト化',        prompt: 'Render the exact subject from this photo in a cute Japanese kawaii pastel illustration aesthetic with clean natural linework and no outer sticker border, preserving the subject\'s recognizable likeness.' },
@@ -3843,9 +4235,9 @@ const PHOTO_AI_PRESETS = [
 
 const QUICK_PHRASES = ['了解！', 'ありがとう', 'お疲れ様', 'OK!', '收到！', '谢谢！', '加油！', '承知しました'];
 
-// 68 Fonts Total: JA (30), ZH (14), EN (24)
+// 125 Fonts Total: JA (45), ZH (20), EN (60)
 const FONT_OPTIONS = [
-  // Japanese (30)
+  // Japanese (45)
   { key: 'noto',              lang: 'ja', name: 'ゴシック極太',           sample: '了解！',     css: '900 {s}px "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif', family: '"Noto Sans JP", sans-serif' },
   { key: 'rounded',           lang: 'ja', name: '丸ゴシック',             sample: 'ありがとう', css: '800 {s}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif', family: '"M PLUS Rounded 1c", sans-serif' },
   { key: 'dela',              lang: 'ja', name: '極太ポップ',             sample: '最高！！',   css: '400 {s}px "Dela Gothic One", sans-serif', family: '"Dela Gothic One", sans-serif' },
@@ -4179,8 +4571,19 @@ let appState = {
   blendSlotB: null,
   blendSelectedPresetId: 'wear_item',
   blendBgColor: 'white',
+  blendAutoRemoveBg: true,
+  aiTemperaturePreset: 'balanced',
+  chipCatCollapsed: { styles: false, chars: false, poses: false },
   recentHistory: [],
-  selectedVarPackId: 'basic_react'
+  variationPacks: [],
+  selectedVarPackId: 'basic_react',
+  editingVarPackId: null
+};
+
+const AI_TEMPERATURE_PRESETS = {
+  faithful: { label: '忠実', temp: 0.6, desc: 'プロンプトや元画像に忠実・安定重視' },
+  balanced: { label: '標準', temp: 0.9, desc: '自然なバランス（おすすめ）' },
+  creative: { label: '創造的', temp: 1.15, desc: '表情や構図のアレンジ幅を広げる' }
 };
 
 const NEGATIVE_CHIP_OPTIONS = [
@@ -4200,7 +4603,7 @@ const BLEND_PRESETS = [
   { id: 'bg_fusion',   label: '背景・世界観を融合',   prompt: 'Integrate the main subject from Image A naturally into the mood, motifs, or decorative elements from Image B as a single unified sticker illustration.' }
 ];
 
-const VARIATION_PACKS = [
+const DEFAULT_VARIATION_PACKS = [
   {
     id: 'basic_react',
     icon: '✨',
@@ -4208,33 +4611,93 @@ const VARIATION_PACKS = [
     desc: 'OKサイン・ありがとう・お疲れ様・ぺこりお辞儀',
     items: [
       { label: 'OK!',       pose: 'smiling brightly and making a cheerful OK hand sign with cute sparkles' },
-      { label: 'ありがとう', pose: 'clasping hands together with a warm grateful smile and small floating hearts' },
-      { label: 'お疲れ様',   pose: 'relaxing with a gentle caring smile while holding a warm steaming cup' },
+      { label: 'ありがとう', pose: 'clasping hands together with a warm grateful smile and tiny floating hearts' },
+      { label: 'お疲れ様',   pose: 'holding a steaming warm cup of coffee or tea with a gentle relaxing smile' },
       { label: 'ぺこり',     pose: 'bowing politely with a friendly respectful smile' }
     ]
   },
   {
-    id: 'emotion_pack',
-    icon: '🎉',
-    name: '感情表現パック (4種)',
-    desc: '大爆笑・うるうる泣き・焦り汗・ハートぎゅっ',
+    id: 'emotions_pack',
+    icon: '💬',
+    name: '感情表現 (4種)',
+    desc: '爆笑・うるうる泣き・びっくり驚き・ハートを抱える',
     items: [
-      { label: '爆笑',       pose: 'laughing out loud joyfully with happy squinting eyes and lively energy' },
-      { label: 'うるうる',   pose: 'looking up cutely with big watery teary eyes and a tiny quivering pout' },
-      { label: '焦り・汗',   pose: 'looking playfully flustered and panicked with comic sweat drops' },
-      { label: 'だいすき',   pose: 'hugging a big glowing pink heart affectionately with joyful eyes' }
+      { label: '爆笑',     pose: 'laughing out loud with happy tears of joy, holding belly cheerfully' },
+      { label: 'うるうる', pose: 'looking up with big cute watery puppy eyes and trembling lip' },
+      { label: 'びっくり', pose: 'wide-eyed surprised shock expression jumping slightly in astonishment' },
+      { label: 'ハート',   pose: 'affectionately hugging a big glowing pink heart with happy rosy cheeks' }
     ]
   },
   {
-    id: 'biz_pack',
+    id: 'business_pack',
     icon: '💼',
     name: 'ビジネス・丁寧挨拶 (4種)',
-    desc: '了解です・確認中・感謝します・よろしく',
+    desc: '承知しました・確認します・感謝・応援ガッツポーズ',
     items: [
-      { label: '了解です',   pose: 'giving a crisp friendly salute or thumbs-up with a confident polite smile' },
-      { label: '確認中',     pose: 'leaning forward attentively looking at a tiny checklist or notebook with focused expression' },
-      { label: '感謝します', pose: 'bowing deeply and politely with sincere gratitude and soft sparkles' },
-      { label: 'よろしく',   pose: 'waving one hand warmly in greeting with a welcoming polite smile' }
+      { label: '承知しました', pose: 'giving a crisp polite salute or neat nod with confident friendly smile' },
+      { label: '確認します',   pose: 'holding a tiny notepad or magnifying glass with a focused helpful expression' },
+      { label: '感謝',         pose: 'bowing warmly with both hands together in sincere gratitude' },
+      { label: '応援',         pose: 'doing an energetic encouraging fist pump with bright cheerful sparkles' }
+    ]
+  },
+  {
+    id: 'daily_greeting',
+    icon: '☀️',
+    name: '朝晩・日常挨拶 (4種)',
+    desc: 'おはよう・おやすみ・いってきます・ただいま',
+    items: [
+      { label: 'おはよう',     pose: 'stretching arms cheerfully in the morning with a bright sunny smile' },
+      { label: 'おやすみ',     pose: 'sleeping peacefully curled up on a soft pillow with tiny dream stars' },
+      { label: 'いってきます', pose: 'waving goodbye energetically while stepping forward with a cheerful smile' },
+      { label: 'ただいま',     pose: 'opening arms warmly with a relieved happy smile returning home' }
+    ]
+  },
+  {
+    id: 'cheer_pack',
+    icon: '📣',
+    name: '応援・励まし (4種)',
+    desc: 'ファイト！・すごい！・大丈夫・拍手',
+    items: [
+      { label: 'ファイト！', pose: 'cheering enthusiastically with tiny pom-poms or energetic fist pump' },
+      { label: 'すごい！',   pose: 'giving double thumbs up with sparkling amazed eyes and bright grin' },
+      { label: '大丈夫',     pose: 'gently patting or offering a warm comforting reassuring smile' },
+      { label: '拍手',       pose: 'clapping hands happily with cute warm sparkles around' }
+    ]
+  },
+  {
+    id: 'tsukkomi_pack',
+    icon: '⚡',
+    name: 'ツッコミ・ネタ (4種)',
+    desc: 'なんでやねん・じーっ・照れ・バタンキュー',
+    items: [
+      { label: 'なんでやねん', pose: 'doing a funny comedic straight-man hand chop reaction with expressive face' },
+      { label: 'じーっ',       pose: 'peeking and staring intently with calm deadpan cute eyes' },
+      { label: '照れ',         pose: 'blushing bright pink shyly while covering cheeks with both hands' },
+      { label: 'バタンキュー', pose: 'lying flat on the floor dramatically exhausted with tiny floating soul' }
+    ]
+  },
+  {
+    id: 'celebrate_pack',
+    icon: '🎉',
+    name: 'お祝い・イベント (4種)',
+    desc: 'おめでとう・乾杯・プレゼント・拍手喝采',
+    items: [
+      { label: 'おめでとう', pose: 'celebrating joyfully wearing a tiny party hat surrounded by colorful confetti' },
+      { label: '乾杯！',     pose: 'raising a festive drink glass cheerfully in a celebratory toast' },
+      { label: 'プレゼント', pose: 'holding out a cute ribbon-wrapped gift box with a warm smile' },
+      { label: '最高！',     pose: 'jumping happily with both arms raised high and sparkling stars' }
+    ]
+  },
+  {
+    id: 'oshi_pack',
+    icon: '💖',
+    name: '推し活・感謝 (4種)',
+    desc: '尊い…・神！・大好き・ありがとう',
+    items: [
+      { label: '尊い…',     pose: 'clasping hands over chest looking overwhelmed with pure sparkling joy' },
+      { label: '神！',       pose: 'gazing upward in sparkling awe with glowing starry eyes' },
+      { label: '大好き',     pose: 'sending floating pink hearts with both hands and a radiant smile' },
+      { label: 'ありがとう', pose: 'smiling warmly while holding a cute bouquet of pastel flowers' }
     ]
   }
 ];
@@ -5468,13 +5931,58 @@ function safeJsonParseStorage(key, fallback) {
     return fallback;
   }
 }
+let _lastQuotaToastAt = 0;
 function safeSetStorage(key, value) {
   try {
     localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
     return true;
   } catch (e) {
+    const isQuota = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+    if (isQuota && Date.now() - _lastQuotaToastAt > 8000) {
+      _lastQuotaToastAt = Date.now();
+      if (typeof showToast === 'function') {
+        showToast('ブラウザの保存容量上限に達しました。不要なマイキャラや設定を整理してください', true);
+      }
+    }
     return false;
   }
+}
+
+function mergeDefaultPresets(savedList, defaultList) {
+  if (!Array.isArray(savedList) || !savedList.length) {
+    return JSON.parse(JSON.stringify(defaultList));
+  }
+  const existingLabels = new Set(savedList.map(x => x && x.label).filter(Boolean));
+  const merged = savedList.slice();
+  for (const d of defaultList) {
+    if (!existingLabels.has(d.label)) merged.push({ ...d });
+  }
+  return merged;
+}
+
+function compressThumbDataUrl(dataUrl, maxSize = 192, quality = 0.82) {
+  return new Promise((resolve) => {
+    if (!dataUrl || typeof dataUrl !== 'string') return resolve(null);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const sc = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * sc));
+        const h = Math.max(1, Math.round(img.height * sc));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', quality));
+      } catch (e) {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
 }
 
 function sanitizeProviderCustomModels(storageKey, defaultModels) {
@@ -5544,9 +6052,38 @@ function loadSettings() {
     appState.customGroups = JSON.parse(localStorage.getItem('sf_customGroups') || '["仕事用","日常","趣味"]');
     const savedPhrases = JSON.parse(localStorage.getItem('sf_quickPhrases') || 'null');
     appState.quickPhrases = (Array.isArray(savedPhrases) && savedPhrases.length) ? savedPhrases : [...QUICK_PHRASES];
-    appState.aiStyles = JSON.parse(localStorage.getItem('sf_aiStyles') || 'null') || JSON.parse(JSON.stringify(DEFAULT_AI_STYLES));
-    appState.aiChars  = JSON.parse(localStorage.getItem('sf_aiChars')  || 'null') || JSON.parse(JSON.stringify(DEFAULT_AI_CHARS));
-    appState.aiPoses  = JSON.parse(localStorage.getItem('sf_aiPoses')  || 'null') || JSON.parse(JSON.stringify(DEFAULT_AI_POSES));
+    const savedStyles = JSON.parse(localStorage.getItem('sf_aiStyles') || 'null');
+    const savedChars  = JSON.parse(localStorage.getItem('sf_aiChars')  || 'null');
+    const savedPoses  = JSON.parse(localStorage.getItem('sf_aiPoses')  || 'null');
+    const v2PresetMigrated = localStorage.getItem('sf_presetsV2Merged') === '1';
+    if (!v2PresetMigrated) {
+      appState.aiStyles = mergeDefaultPresets(savedStyles, DEFAULT_AI_STYLES);
+      appState.aiChars  = mergeDefaultPresets(savedChars, DEFAULT_AI_CHARS);
+      appState.aiPoses  = mergeDefaultPresets(savedPoses, DEFAULT_AI_POSES);
+      safeSetStorage('sf_presetsV2Merged', '1');
+    } else {
+      appState.aiStyles = Array.isArray(savedStyles) ? savedStyles : JSON.parse(JSON.stringify(DEFAULT_AI_STYLES));
+      appState.aiChars  = Array.isArray(savedChars)  ? savedChars  : JSON.parse(JSON.stringify(DEFAULT_AI_CHARS));
+      appState.aiPoses  = Array.isArray(savedPoses)  ? savedPoses  : JSON.parse(JSON.stringify(DEFAULT_AI_POSES));
+    }
+    const savedTemp = localStorage.getItem('sf_aiTemperaturePreset') || 'balanced';
+    appState.aiTemperaturePreset = AI_TEMPERATURE_PRESETS[savedTemp] ? savedTemp : 'balanced';
+    appState.blendAutoRemoveBg = localStorage.getItem('sf_blendAutoRemoveBg') !== 'false';
+    const savedCollapsed = JSON.parse(localStorage.getItem('sf_chipCatCollapsed') || 'null');
+    if (savedCollapsed && typeof savedCollapsed === 'object') {
+      appState.chipCatCollapsed = {
+        styles: !!savedCollapsed.styles,
+        chars: !!savedCollapsed.chars,
+        poses: !!savedCollapsed.poses
+      };
+    }
+    const savedVarPacks = JSON.parse(localStorage.getItem('sf_variationPacks') || 'null');
+    appState.variationPacks = (Array.isArray(savedVarPacks) && savedVarPacks.length)
+      ? savedVarPacks
+      : JSON.parse(JSON.stringify(DEFAULT_VARIATION_PACKS));
+    if (!appState.variationPacks.some(p => p.id === appState.selectedVarPackId)) {
+      appState.selectedVarPackId = appState.variationPacks[0]?.id || 'basic_react';
+    }
     const customModels = JSON.parse(localStorage.getItem('sf_customModels') || '[]');
     appState.models = [...DEFAULT_MODELS, ...customModels];
     const aliCustomModels = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS);
@@ -5561,37 +6098,40 @@ function loadSettings() {
     appState.aiStyles = JSON.parse(JSON.stringify(DEFAULT_AI_STYLES));
     appState.aiChars  = JSON.parse(JSON.stringify(DEFAULT_AI_CHARS));
     appState.aiPoses  = JSON.parse(JSON.stringify(DEFAULT_AI_POSES));
+    appState.variationPacks = JSON.parse(JSON.stringify(DEFAULT_VARIATION_PACKS));
   }
 }
 
 function saveMeta() {
-  try {
-    localStorage.setItem('sf_aiProvider', appState.aiProvider || 'gemini');
-    localStorage.setItem('sf_alibabaRegion', appState.alibabaRegion || 'cn');
-    localStorage.setItem('sf_alibabaBaseUrl', appState.alibabaBaseUrl || '');
-    localStorage.setItem('sf_alibabaPromptExtend', String(!!appState.alibabaPromptExtend));
-    localStorage.setItem('sf_alibabaModelId', appState.alibabaModelId || DEFAULT_ALIBABA_MODELS[0].id);
-    localStorage.setItem('sf_alibabaVisionModel', appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL);
-    localStorage.setItem('sf_falModelId', appState.falModelId || DEFAULT_FAL_MODELS[0].id);
-    localStorage.setItem('sf_corsProxyUrl', appState.corsProxyUrl || '');
-    localStorage.setItem('sf_sceneFlowUrl', appState.sceneFlowUrl || '');
-    localStorage.setItem('sf_outputBg', appState.outputBg);
-    localStorage.setItem('sf_outputSize', String(appState.outputSize));
-    localStorage.setItem('sf_presetLang', appState.presetLang);
-    localStorage.setItem('sf_showHint', String(appState.showHint));
-    localStorage.setItem('sf_modelId', appState.selectedModelId);
-    localStorage.setItem('sf_favorites', JSON.stringify(appState.favorites));
-    localStorage.setItem('sf_useCounts', JSON.stringify(appState.useCounts));
-    localStorage.setItem('sf_genCount', String(appState.genCount));
-    localStorage.setItem('sf_estCost', String(appState.estCost.toFixed(4)));
-    localStorage.setItem('sf_myChars', JSON.stringify(appState.myChars));
-    localStorage.setItem('sf_customGroups', JSON.stringify(appState.customGroups));
-    localStorage.setItem('sf_quickPhrases', JSON.stringify(appState.quickPhrases));
-    localStorage.setItem('sf_aiStyles', JSON.stringify(appState.aiStyles));
-    localStorage.setItem('sf_aiChars', JSON.stringify(appState.aiChars));
-    localStorage.setItem('sf_aiPoses', JSON.stringify(appState.aiPoses));
-    localStorage.setItem('sf_aiBatchCount', String(appState.aiBatchCount || 1));
-  } catch (e) {}
+  safeSetStorage('sf_aiProvider', appState.aiProvider || 'gemini');
+  safeSetStorage('sf_alibabaRegion', appState.alibabaRegion || 'cn');
+  safeSetStorage('sf_alibabaBaseUrl', appState.alibabaBaseUrl || '');
+  safeSetStorage('sf_alibabaPromptExtend', String(!!appState.alibabaPromptExtend));
+  safeSetStorage('sf_alibabaModelId', appState.alibabaModelId || DEFAULT_ALIBABA_MODELS[0].id);
+  safeSetStorage('sf_alibabaVisionModel', appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL);
+  safeSetStorage('sf_falModelId', appState.falModelId || DEFAULT_FAL_MODELS[0].id);
+  safeSetStorage('sf_corsProxyUrl', appState.corsProxyUrl || '');
+  safeSetStorage('sf_sceneFlowUrl', appState.sceneFlowUrl || '');
+  safeSetStorage('sf_outputBg', appState.outputBg);
+  safeSetStorage('sf_outputSize', String(appState.outputSize));
+  safeSetStorage('sf_presetLang', appState.presetLang);
+  safeSetStorage('sf_showHint', String(appState.showHint));
+  safeSetStorage('sf_modelId', appState.selectedModelId);
+  safeSetStorage('sf_favorites', appState.favorites);
+  safeSetStorage('sf_useCounts', appState.useCounts);
+  safeSetStorage('sf_genCount', String(appState.genCount));
+  safeSetStorage('sf_estCost', String(appState.estCost.toFixed(4)));
+  safeSetStorage('sf_myChars', appState.myChars);
+  safeSetStorage('sf_customGroups', appState.customGroups);
+  safeSetStorage('sf_quickPhrases', appState.quickPhrases);
+  safeSetStorage('sf_aiStyles', appState.aiStyles);
+  safeSetStorage('sf_aiChars', appState.aiChars);
+  safeSetStorage('sf_aiPoses', appState.aiPoses);
+  safeSetStorage('sf_aiBatchCount', String(appState.aiBatchCount || 1));
+  safeSetStorage('sf_aiTemperaturePreset', appState.aiTemperaturePreset || 'balanced');
+  safeSetStorage('sf_blendAutoRemoveBg', String(appState.blendAutoRemoveBg !== false));
+  safeSetStorage('sf_chipCatCollapsed', appState.chipCatCollapsed || { styles: false, chars: false, poses: false });
+  safeSetStorage('sf_variationPacks', appState.variationPacks || DEFAULT_VARIATION_PACKS);
 }
 
 /* ==========================================================================
@@ -6856,10 +7396,14 @@ function promptAddGroup() {
 async function deleteCustomGroup(e, name) {
   e.stopPropagation();
   if (!confirm(`グループ「${name}」を削除しますか？（中のスタンプは「未分類」に移動します）`)) return;
-  appState.customGroups = appState.customGroups.filter(g => g !== name);
-  for (const s of appState.customStickers) { if (s.group === name) { s.group = '未分類'; await dbPut(s); } }
-  if (appState.activeGroupFilter === name) appState.activeGroupFilter = 'all';
-  saveMeta(); populateGroupSelects(); renderGroupBar(); renderPalette();
+  try {
+    appState.customGroups = appState.customGroups.filter(g => g !== name);
+    for (const s of appState.customStickers) { if (s.group === name) { s.group = '未分類'; await dbPut(s); } }
+    if (appState.activeGroupFilter === name) appState.activeGroupFilter = 'all';
+    saveMeta(); populateGroupSelects(); renderGroupBar(); renderPalette();
+  } catch (err) {
+    showToast('グループ削除エラー: ' + (err.message || err), true);
+  }
 }
 
 function renderPalette() {
@@ -7026,13 +7570,17 @@ async function applyAiMotionLockState() {
 async function setAiMotionLockStatic(val) {
   const nextVal = !!val;
   if (appState.aiMotionLockStatic === nextVal) return;
-  pushStudioHistory();
-  appState.aiMotionLockStatic = nextVal;
-  await applyAiMotionLockState();
-  updateAnimSubBarUI();
-  if (appState.animPlaying) startAnimPreview();
-  else if (appState.rawStudioImage) renderStudioPostProcess();
-  showToast(nextVal ? '静止領域ロックON（動いた部分のみ合成）' : '静止領域ロックOFF（全コマそのまま表示）');
+  try {
+    pushStudioHistory();
+    appState.aiMotionLockStatic = nextVal;
+    await applyAiMotionLockState();
+    updateAnimSubBarUI();
+    if (appState.animPlaying) startAnimPreview();
+    else if (appState.rawStudioImage) renderStudioPostProcess();
+    showToast(nextVal ? '静止領域ロックON（動いた部分のみ合成）' : '静止領域ロックOFF（全コマそのまま表示）');
+  } catch (err) {
+    showToast('静止領域ロック切替エラー: ' + (err.message || err), true);
+  }
 }
 function setAnimSpeed(speed) {
   if (!['slow', 'normal', 'fast'].includes(speed)) return;
@@ -8451,7 +8999,7 @@ function applyModalCustomColor() {
   pickModalColor(val.toLowerCase());
 }
 
-/* --- Font Picker Modal (3 Tabs / 46 Fonts) --- */
+/* --- Font Picker Modal (3 Tabs / 125 Fonts) --- */
 function getActiveTextObj() {
   return appState.texts[appState.activeTextIdx] || appState.texts[0];
 }
@@ -8561,17 +9109,30 @@ function renderEditModalCanvas() {
     textSize: parseInt(document.getElementById('editTextSize').value, 10)
   });
 }
-async function copyFromEditModal() { await copyStickerBlob(await buildExportBlob(document.getElementById('editCanvas'))); }
-async function downloadFromEditModal() { downloadBlob(await buildExportBlob(document.getElementById('editCanvas')), 'stampflow_custom.png'); }
-async function exportEditModalGif() { showToast('透過GIFを生成中…'); downloadBlob(await buildExportGifBlob(document.getElementById('editCanvas')), 'stampflow_wechat.gif'); }
+async function copyFromEditModal() {
+  try { await copyStickerBlob(await buildExportBlob(document.getElementById('editCanvas'))); }
+  catch (err) { showToast('コピーエラー: ' + (err.message || err), true); }
+}
+async function downloadFromEditModal() {
+  try { downloadBlob(await buildExportBlob(document.getElementById('editCanvas')), 'stampflow_custom.png'); }
+  catch (err) { showToast('保存エラー: ' + (err.message || err), true); }
+}
+async function exportEditModalGif() {
+  try { showToast('透過GIFを生成中…'); downloadBlob(await buildExportGifBlob(document.getElementById('editCanvas')), 'stampflow_wechat.gif'); }
+  catch (err) { showToast('GIF生成エラー: ' + (err.message || err), true); }
+}
 async function saveFromEditModal() {
-  const canvas = document.getElementById('editCanvas');
-  const label = document.getElementById('editTextInput').value.trim() || appState.editingPreset.ja;
-  const group = appState.editSaveGroup || '未分類';
-  const item = { id: 'c_' + Date.now(), label, group, tags: '文字カスタム ' + label, dataUrl: canvas.toDataURL('image/png'), createdAt: Date.now() };
-  await dbPut(item); appState.customStickers.unshift(item);
-  updateStatsUI(); renderPalette(); closeEditModal();
-  showToast(`マイスタンプ（${group}）に保存しました`);
+  try {
+    const canvas = document.getElementById('editCanvas');
+    const label = document.getElementById('editTextInput').value.trim() || appState.editingPreset.ja;
+    const group = appState.editSaveGroup || '未分類';
+    const item = { id: 'c_' + Date.now(), label, group, tags: '文字カスタム ' + label, dataUrl: canvas.toDataURL('image/png'), createdAt: Date.now() };
+    await dbPut(item); appState.customStickers.unshift(item);
+    updateStatsUI(); renderPalette(); closeEditModal();
+    showToast(`マイスタンプ（${group}）に保存しました`);
+  } catch (err) {
+    showToast('マイスタンプ保存エラー: ' + (err.message || err), true);
+  }
 }
 
 async function openDetailModal(e, id, type) {
@@ -8629,20 +9190,28 @@ async function renameDetailSticker() {
   if (!item || item.type !== 'custom') return;
   const newName = (document.getElementById('detailNameInput').value || '').trim();
   if (!newName) return showToast('スタンプ名を入力してください');
-  item.label = newName;
-  item.raw.label = newName;
-  await dbPut(item.raw);
-  document.getElementById('detailTitle').textContent = newName;
-  renderPalette();
-  showToast(`名前を「${newName}」に変更しました`);
+  try {
+    item.label = newName;
+    item.raw.label = newName;
+    await dbPut(item.raw);
+    document.getElementById('detailTitle').textContent = newName;
+    renderPalette();
+    showToast(`名前を「${newName}」に変更しました`);
+  } catch (err) {
+    showToast('名前変更エラー: ' + (err.message || err), true);
+  }
 }
 async function changeDetailStickerGroup(newGroup) {
   const item = appState.detailItem; if (!item || item.type !== 'custom') return;
-  item.group = newGroup;
-  item.raw.group = newGroup;
-  await dbPut(item.raw);
-  renderPalette();
-  showToast(`グループを「${newGroup}」に変更しました`);
+  try {
+    item.group = newGroup;
+    item.raw.group = newGroup;
+    await dbPut(item.raw);
+    renderPalette();
+    showToast(`グループを「${newGroup}」に変更しました`);
+  } catch (err) {
+    showToast('グループ変更エラー: ' + (err.message || err), true);
+  }
 }
 async function detailAction(act) {
   const item = appState.detailItem; if (!item) return;
@@ -9008,9 +9577,13 @@ function setPhotoConvertSource(srcKey) {
 
 async function restoreOriginalPhoto() {
   if (!appState.originalPhotoImage) return showToast('元写真が読み込まれていません');
-  pushStudioHistory();
-  await loadImageObjIntoStudio(appState.originalPhotoImage, false);
-  showToast('元の写真に戻しました');
+  try {
+    pushStudioHistory();
+    await loadImageObjIntoStudio(appState.originalPhotoImage, false);
+    showToast('元の写真に戻しました');
+  } catch (err) {
+    showToast('元写真の復元に失敗しました: ' + (err.message || err), true);
+  }
 }
 
 function getActiveSubjectConfig() {
@@ -9048,10 +9621,30 @@ function setPhotoTouch(touchKey) {
 
 function initPhotoAiChips() {
   const el = document.getElementById('photoAiChips');
+  if (!el) return;
   el.innerHTML = PHOTO_AI_PRESETS.map(p => `
     <button class="chip ${appState.selectedPhotoAiIds.has(p.id) ? 'active' : ''}"
       onclick="togglePhotoAiChip('${p.id}')" title="${escapeHtml(p.label)}">${escapeHtml(p.label)}</button>
   `).join('');
+  updatePhotoUpscaleSpecUI();
+}
+function updatePhotoUpscaleSpecUI() {
+  const box = document.getElementById('photoUpscaleSpecBox');
+  if (!box) return;
+  const active = appState.selectedPhotoAiIds.has('upscale');
+  box.style.display = active ? 'block' : 'none';
+  const lbl = document.getElementById('upscaleCurSizeLabel');
+  if (lbl) lbl.textContent = `現在の出力サイズ: ${appState.outputSize}px`;
+}
+function quickSetOutputSizeForUpscale(sizeStr) {
+  if (typeof setOutputSize === 'function') {
+    setOutputSize(String(sizeStr));
+  } else {
+    appState.outputSize = String(sizeStr);
+    saveMeta();
+  }
+  updatePhotoUpscaleSpecUI();
+  showToast(`出力サイズを ${sizeStr}px に設定しました（高精細化の恩恵を活かせます）`);
 }
 function togglePhotoAiChip(id) {
   if (appState.selectedPhotoAiIds.has(id)) appState.selectedPhotoAiIds.delete(id);
@@ -9154,7 +9747,7 @@ async function convertPhotoWithAi() {
   if (!sourceImg) return showToast('先に「＋ 写真・画像を選択」から画像を読み込んでください');
 
   const c = document.createElement('canvas');
-  const maxD = 768;
+  const maxD = appState.selectedPhotoAiIds.has('upscale') ? 1024 : 768;
   const sc = Math.min(1, maxD / Math.max(sourceImg.width, sourceImg.height));
   c.width = Math.round(sourceImg.width * sc);
   c.height = Math.round(sourceImg.height * sc);
@@ -9225,7 +9818,7 @@ async function convertPhotoWithAi() {
         : basePrompt,
       negativePrompt: negText,
       inputImageDataUrl: inputDataUrl,
-      temperature: 1.0,
+      temperature: getActiveAiTemperature(),
       labelPrefix: '変換案',
       onProgress: (done, total) => setStudioLoadingStatus(true, `${total}枚を同時変換中… (${done}/${total} 完了)`)
     });
@@ -9308,20 +9901,18 @@ async function regeneratePhotoSameTaste() {
   }
   promptSegments.push('Do NOT add random text unless explicitly requested.');
 
-  const loading = document.getElementById('studioLoading');
-  const loadingText = document.getElementById('studioLoadingText');
   setAiBusyState(true, 'photoRegenSameTasteBtn', '再生成・微調整中…');
-  loading.classList.add('active');
-  loadingText.textContent = '同じテイストで再生成・微調整中…';
+  setStudioLoadingStatus(true, '同じテイストで再生成・微調整中…');
 
   try {
     const newImg = await requestAiImageGeneration({
       prompt: promptSegments.join('\n'),
       inputImageDataUrl: `data:image/png;base64,${b64}`,
-      temperature: 1.0,
-      onStatus: (msg) => { loadingText.textContent = msg; }
+      temperature: getActiveAiTemperature(),
+      onStatus: (msg) => setStudioLoadingStatus(true, msg)
     });
 
+    await recordRecentHistoryItem(newImg, userInst || '同じテイスト再生成(写真)', 'photo');
     pushStudioHistory();
     const prevBgRemove = document.getElementById('bgRemoveToggle').checked;
     const shouldAutoBg = isSceneryNoCutout ? false : prevBgRemove;
@@ -9330,10 +9921,10 @@ async function regeneratePhotoSameTaste() {
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
   } catch (err) {
     console.error(err);
-    showToast('同じテイスト再生成エラー: ' + err.message);
+    showToast('同じテイスト再生成エラー: ' + err.message, true);
     showAiErrorModal('同じテイスト再生成エラー', err);
   } finally {
-    loading.classList.remove('active');
+    setStudioLoadingStatus(false);
     setAiBusyState(false);
   }
 }
@@ -9344,8 +9935,46 @@ function initStudioChips() {
   renderChipGroup('poseChips', appState.aiPoses, 'selectedPoseIdx', 'poses');
   document.getElementById('chipsContainer').classList.toggle('edit-chips-mode', appState.chipEditMode);
   const editBtn = document.getElementById('toggleChipEditBtn');
-  editBtn.textContent = appState.chipEditMode ? '削除完了' : '削除モード';
-  editBtn.classList.toggle('btn-danger', appState.chipEditMode);
+  if (editBtn) {
+    editBtn.textContent = appState.chipEditMode ? '削除完了' : '削除モード';
+    editBtn.classList.toggle('btn-danger', appState.chipEditMode);
+  }
+  updateChipCategoryUI();
+}
+
+function toggleChipCategory(catKey) {
+  if (!appState.chipCatCollapsed) appState.chipCatCollapsed = { styles: false, chars: false, poses: false };
+  appState.chipCatCollapsed[catKey] = !appState.chipCatCollapsed[catKey];
+  saveMeta();
+  updateChipCategoryUI();
+}
+
+function updateChipCategoryUI() {
+  const cfg = [
+    { key: 'styles', listId: 'styleChips', btnId: 'chipToggleStyles', countId: 'styleChipsCount', pillId: 'styleSelectedPill', list: appState.aiStyles, selIdx: appState.selectedStyleIdx },
+    { key: 'chars',  listId: 'charChips',  btnId: 'chipToggleChars',  countId: 'charChipsCount',  pillId: 'charSelectedPill',  list: appState.aiChars,  selIdx: appState.selectedCharIdx },
+    { key: 'poses',  listId: 'poseChips',  btnId: 'chipTogglePoses',  countId: 'poseChipsCount',  pillId: 'poseSelectedPill',  list: appState.aiPoses,  selIdx: appState.selectedPoseIdx }
+  ];
+  const stateMap = appState.chipCatCollapsed || {};
+  for (const c of cfg) {
+    const collapsed = !!stateMap[c.key];
+    const listEl = document.getElementById(c.listId);
+    const btnEl = document.getElementById(c.btnId);
+    const cntEl = document.getElementById(c.countId);
+    const pillEl = document.getElementById(c.pillId);
+    if (listEl) listEl.classList.toggle('collapsed', collapsed);
+    if (btnEl) btnEl.classList.toggle('collapsed', collapsed);
+    if (cntEl) cntEl.textContent = `(${(c.list || []).length})`;
+    if (pillEl) {
+      const sel = (c.selIdx !== null && c.selIdx !== undefined && c.list && c.list[c.selIdx]) ? c.list[c.selIdx] : null;
+      if (sel) {
+        pillEl.textContent = sel.label;
+        pillEl.style.display = 'inline-block';
+      } else {
+        pillEl.style.display = 'none';
+      }
+    }
+  }
 }
 function renderChipGroup(containerId, list, stateKey, catKey) {
   document.getElementById(containerId).innerHTML = list.map((item, idx) => `
@@ -9489,14 +10118,15 @@ function clearMyCharCustomImg() {
   const clr = document.getElementById('mcClearCustomImgBtn');
   if (clr) clr.style.display = 'none';
 }
-function saveMyCharacter() {
+async function saveMyCharacter() {
   const name = document.getElementById('mcNameInput').value.trim(), promptTxt = document.getElementById('mcPromptInput').value.trim();
   if (!name) return showToast('キャラ名を入力してください');
   let thumbUrl = null;
   if (appState.mcPendingThumbUrl) {
-    thumbUrl = appState.mcPendingThumbUrl;
+    thumbUrl = await compressThumbDataUrl(appState.mcPendingThumbUrl, 192, 0.82);
   } else if (document.getElementById('mcAttachCurrentImg').checked && (appState.layers.length || appState.rawStudioImage)) {
-    thumbUrl = captureStudioBaseImageDataUrl(256);
+    const rawThumb = captureStudioBaseImageDataUrl(256);
+    thumbUrl = await compressThumbDataUrl(rawThumb, 192, 0.82);
   }
   if (appState.editingMyCharId) {
     const existing = appState.myChars.find(x => x.id === appState.editingMyCharId);
@@ -9595,8 +10225,7 @@ function useCurrentStudioAsRef() {
 
 async function handlePhotoUpload(e) {
   const file = e.target.files[0]; if (!file) return;
-  const loading = document.getElementById('studioLoading');
-  loading.classList.add('active'); document.getElementById('studioLoadingText').textContent = '写真を読み込んでいます…';
+  setStudioLoadingStatus(true, '写真を読み込んでいます…');
   try {
     pushStudioHistory();
     const img = await loadAndResizeFile(file, 1024);
@@ -9605,8 +10234,8 @@ async function handlePhotoUpload(e) {
     updatePhotoFileNameUI();
     await loadImageObjIntoStudio(img, false);
     showToast('写真を読み込みました（このままAI変換するか、「編集/仕上げ」タブで加工できます）');
-  } catch (err) { alert('読み込みエラー: ' + err.message); }
-  finally { loading.classList.remove('active'); e.target.value = ''; }
+  } catch (err) { showToast('読み込みエラー: ' + (err.message || err), true); }
+  finally { setStudioLoadingStatus(false); e.target.value = ''; }
 }
 
 async function loadImageObjIntoStudio(img, autoBgRemove = true) {
@@ -9750,6 +10379,7 @@ async function generateAiSticker() {
         : basePrompt,
       negativePrompt: negText,
       inputImageDataUrl: appState.refImageDataUrl || null,
+      temperature: getActiveAiTemperature(),
       labelPrefix: '生成案',
       onProgress: (done, total) => setStudioLoadingStatus(true, `[${getActiveProviderMeta().name}] ${total}枚を同時生成中… (${done}/${total} 完了)`)
     });
@@ -9847,29 +10477,27 @@ async function regenerateSameTasteSticker() {
   if (regenNeg) promptParts.push(`STRICT EXCLUSIONS (DO NOT INCLUDE): ${regenNeg}.`);
   if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
 
-  const loading = document.getElementById('studioLoading');
-  const loadingText = document.getElementById('studioLoadingText');
   setAiBusyState(true, 'regenSameTasteBtn', '再生成中…');
-  loading.classList.add('active');
-  loadingText.textContent = '同じテイストでバリエーションを生成中…';
+  setStudioLoadingStatus(true, '同じテイストでバリエーションを生成中…');
 
   try {
     const img = await requestAiImageGeneration({
       prompt: promptParts.join(' '),
       inputImageDataUrl: `data:image/png;base64,${b64}`,
-      temperature: 1.0,
-      onStatus: (msg) => { loadingText.textContent = msg; }
+      temperature: getActiveAiTemperature(),
+      onStatus: (msg) => setStudioLoadingStatus(true, msg)
     });
 
+    await recordRecentHistoryItem(img, userExtra || '同じテイスト再生成', 'ai');
     pushStudioHistory();
     await loadImageObjIntoStudio(img, !isScenery);
     switchStudioSource('edit', true);
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
   } catch (err) {
-    showToast('AI再生成エラー: ' + err.message);
+    showToast('AI再生成エラー: ' + err.message, true);
     showAiErrorModal('AI再生成エラー', err);
   } finally {
-    loading.classList.remove('active');
+    setStudioLoadingStatus(false);
     setAiBusyState(false);
   }
 }
@@ -11723,7 +12351,7 @@ function addProviderCustomModel(providerId) {
   };
   if (isAli) newItem.apiType = /^wanx/i.test(id) ? 't2i' : 'multimodal';
   cm.push(newItem);
-  localStorage.setItem(storageKey, JSON.stringify(cm));
+  safeSetStorage(storageKey, cm);
 
   if (isAli) {
     appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...cm];
@@ -11887,6 +12515,7 @@ function exportBackupJson() {
     falCustomModels: JSON.parse(localStorage.getItem('sf_falCustomModels') || '[]'),
     corsProxyUrl: appState.corsProxyUrl,
     customGroups: appState.customGroups, aiStyles: appState.aiStyles, aiChars: appState.aiChars, aiPoses: appState.aiPoses,
+    variationPacks: appState.variationPacks,
     myChars: appState.myChars, quickPhrases: appState.quickPhrases, customStickers: appState.customStickers
   };
   downloadBlob(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `StampFlow_backup_${new Date().toISOString().slice(0, 10)}.json`);
@@ -11898,7 +12527,7 @@ async function importBackupJson(event) {
     if (data.app !== 'StampFlow') throw new Error('StampFlowのバックアップファイルではありません');
     if (data.favorites) appState.favorites = { ...appState.favorites, ...data.favorites };
     if (data.useCounts) appState.useCounts = { ...appState.useCounts, ...data.useCounts };
-    if (Array.isArray(data.customModels)) { localStorage.setItem('sf_customModels', JSON.stringify(data.customModels)); appState.models = [...DEFAULT_MODELS, ...data.customModels]; }
+    if (Array.isArray(data.customModels)) { safeSetStorage('sf_customModels', data.customModels); appState.models = [...DEFAULT_MODELS, ...data.customModels]; }
     if (data.aiProvider && AI_PROVIDERS[data.aiProvider]) appState.aiProvider = data.aiProvider;
     if (data.alibabaRegion && ALIBABA_REGIONS[data.alibabaRegion]) appState.alibabaRegion = data.alibabaRegion;
     if (typeof data.alibabaBaseUrl === 'string') appState.alibabaBaseUrl = normalizeAlibabaBaseUrl(data.alibabaBaseUrl);
@@ -11908,15 +12537,16 @@ async function importBackupJson(event) {
         ? 'qwen-image-3.0'
         : data.alibabaModelId;
     }
-    if (Array.isArray(data.alibabaCustomModels)) { localStorage.setItem('sf_alibabaCustomModels', JSON.stringify(data.alibabaCustomModels)); const cleanAli = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS); appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...cleanAli]; }
+    if (Array.isArray(data.alibabaCustomModels)) { safeSetStorage('sf_alibabaCustomModels', data.alibabaCustomModels); const cleanAli = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS); appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...cleanAli]; }
     if (data.alibabaVisionModel) appState.alibabaVisionModel = data.alibabaVisionModel;
     if (data.falModelId) appState.falModelId = data.falModelId;
-    if (Array.isArray(data.falCustomModels)) { localStorage.setItem('sf_falCustomModels', JSON.stringify(data.falCustomModels)); const cleanFal = sanitizeProviderCustomModels('sf_falCustomModels', DEFAULT_FAL_MODELS); appState.falModels = [...DEFAULT_FAL_MODELS, ...cleanFal]; }
+    if (Array.isArray(data.falCustomModels)) { safeSetStorage('sf_falCustomModels', data.falCustomModels); const cleanFal = sanitizeProviderCustomModels('sf_falCustomModels', DEFAULT_FAL_MODELS); appState.falModels = [...DEFAULT_FAL_MODELS, ...cleanFal]; }
     if (typeof data.corsProxyUrl === 'string') appState.corsProxyUrl = data.corsProxyUrl;
     if (Array.isArray(data.customGroups)) appState.customGroups = data.customGroups;
     if (Array.isArray(data.aiStyles)) appState.aiStyles = data.aiStyles;
     if (Array.isArray(data.aiChars)) appState.aiChars = data.aiChars;
     if (Array.isArray(data.aiPoses)) appState.aiPoses = data.aiPoses;
+    if (Array.isArray(data.variationPacks) && data.variationPacks.length) appState.variationPacks = data.variationPacks;
     if (Array.isArray(data.myChars)) appState.myChars = data.myChars;
     if (Array.isArray(data.quickPhrases) && data.quickPhrases.length) appState.quickPhrases = data.quickPhrases;
     if (data.selectedModelId) appState.selectedModelId = data.selectedModelId;
@@ -11939,7 +12569,11 @@ async function importBackupJson(event) {
 }
 async function clearAllMyStickers() {
   if (!confirm('マイスタンプをすべて削除しますか？')) return;
-  await dbClear(); appState.customStickers = []; updateStatsUI(); renderPalette(); showToast('削除しました');
+  try {
+    await dbClear(); appState.customStickers = []; updateStatsUI(); renderPalette(); showToast('削除しました');
+  } catch (err) {
+    showToast('削除エラー: ' + (err.message || err), true);
+  }
 }
 
 function applyHintVisibility() {
@@ -12448,6 +13082,8 @@ async function initApp() {
   initAppLifecycleHooks();
   renderNegativeChips();
   updateBatchCountUI();
+  updateTemperatureUI();
+  setBlendAutoRemoveBg(appState.blendAutoRemoveBg !== false);
   initBlendUI();
   await loadRecentHistory();
   const importedFromBridge = await checkAndImportFromFlowBridge({ manual: false });
@@ -13096,7 +13732,10 @@ function renderTabCandidates(tabKey) {
       </div>
       <div class="candidate-footer">
         <span class="candidate-label">${escapeHtml(item.label || `案 #${idx + 1}`)}</span>
-        <button type="button" class="btn btn-outline btn-xs" style="padding:2px 6px; font-size:0.64rem;" onclick="event.stopPropagation(); adoptCandidate('${tabKey}', ${idx}, true)">編集</button>
+        <div class="candidate-footer-btns">
+          <button type="button" class="btn btn-outline btn-xs" style="padding:2px 5px; font-size:0.62rem;" onclick="event.stopPropagation(); saveSingleCandidateToMyStickers('${tabKey}', ${idx})">保存</button>
+          <button type="button" class="btn btn-outline btn-xs" style="padding:2px 5px; font-size:0.62rem;" onclick="event.stopPropagation(); adoptCandidate('${tabKey}', ${idx}, true)">編集</button>
+        </div>
       </div>
     </div>
   `).join('');
@@ -13116,6 +13755,50 @@ async function adoptCandidate(tabKey, idx, goToEdit = false) {
   } else {
     showToast(`候補 #${idx + 1}（${item.label}）をキャンバスにセットしました`);
   }
+}
+
+async function saveSingleCandidateToMyStickers(tabKey, idx) {
+  const list = appState.candidates[tabKey] || [];
+  const c = list[idx];
+  if (!c) return showToast('保存する候補が見つかりません');
+  const group = appState.studioSaveGroup || '未分類';
+  try {
+    const item = {
+      id: 'st_' + Date.now() + '_' + idx,
+      label: c.label || `候補 #${idx + 1}`,
+      group,
+      tags: `${c.label || ''} 候補保存 ${group}`.trim(),
+      dataUrl: shrinkImageToDataUrl(c.img, 512),
+      createdAt: Date.now()
+    };
+    await dbPut(item);
+    appState.customStickers.unshift(item);
+    updateStatsUI();
+    renderPalette();
+    showToast(`候補 #${idx + 1}（${item.label}）をマイスタンプ（${group}）に保存しました！`);
+  } catch (err) {
+    showToast('保存エラー: ' + (err.message || err), true);
+  }
+}
+
+function getActiveAiTemperature() {
+  const preset = AI_TEMPERATURE_PRESETS[appState.aiTemperaturePreset] || AI_TEMPERATURE_PRESETS.balanced;
+  return preset.temp;
+}
+
+function setAiTemperaturePreset(key) {
+  if (!AI_TEMPERATURE_PRESETS[key]) return;
+  appState.aiTemperaturePreset = key;
+  saveMeta();
+  updateTemperatureUI();
+  showToast(`アレンジ度: ${AI_TEMPERATURE_PRESETS[key].label}（${AI_TEMPERATURE_PRESETS[key].desc}）`);
+}
+
+function updateTemperatureUI() {
+  const cur = appState.aiTemperaturePreset || 'balanced';
+  document.querySelectorAll('[data-temp-group] button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.temp === cur);
+  });
 }
 
 async function saveAllCandidatesToMyStickers(tabKey) {
@@ -13169,6 +13852,13 @@ function setBlendBgColor(bgKey) {
   document.querySelectorAll('#blendBgColorSegment button').forEach(b => {
     b.classList.toggle('active', b.dataset.bg === appState.blendBgColor);
   });
+}
+
+function setBlendAutoRemoveBg(enabled) {
+  appState.blendAutoRemoveBg = !!enabled;
+  const el = document.getElementById('blendAutoRemoveBgToggle');
+  if (el) el.checked = appState.blendAutoRemoveBg;
+  saveMeta();
 }
 
 function updateBlendSlotUI(slot) {
@@ -13287,7 +13977,7 @@ async function generateBlendedSticker() {
         : basePrompt,
       negativePrompt: negText,
       inputImageDataUrls: [appState.blendSlotA.dataUrl, appState.blendSlotB.dataUrl],
-      temperature: 0.95,
+      temperature: getActiveAiTemperature(),
       labelPrefix: '合成案',
       onProgress: (done, total) => setStudioLoadingStatus(true, `2画像を${total}枚合成中… (${done}/${total} 完了)`)
     });
@@ -13301,15 +13991,16 @@ async function generateBlendedSticker() {
       await recordRecentHistoryItem(r.img, summary, 'blend');
     }
 
+    const shouldAutoBg = appState.blendAutoRemoveBg !== false;
     pushStudioHistory();
-    await loadImageObjIntoStudio(results[0].img, true);
+    await loadImageObjIntoStudio(results[0].img, shouldAutoBg);
 
     if (batchCount > 1) {
       setTabCandidates('blend', results.map((r, i) => ({
         img: r.img,
         dataUrl: r.img.src,
         label: r.label || `合成案 #${i + 1}`,
-        autoBg: true
+        autoBg: shouldAutoBg
       })), 0);
       const failNote = errors.length ? `（${errors.length}枚失敗）` : '';
       showToast(`${batchCount}枚中${results.length}枚を合成しました${failNote}。候補をタップして採用できます`);
@@ -13391,11 +14082,13 @@ function renderHistoryModalGrid() {
       <div class="history-card">
         <img class="history-thumb" src="${h.dataUrl}" alt="" onclick="loadHistoryItemToCanvas(${idx})">
         <div class="history-meta" title="${escapeHtml(h.prompt || '')}">${escapeHtml(timeStr)}・${escapeHtml(h.provider || '')} / ${escapeHtml(h.prompt || '生成画像')}</div>
-        <div class="history-actions">
+        <div class="history-actions-v2">
           <button type="button" class="btn btn-primary btn-xs" onclick="loadHistoryItemToCanvas(${idx})">編集へ</button>
+          <button type="button" class="btn btn-secondary btn-xs" onclick="saveHistoryItemToMyStickers(${idx})">保存</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="reuseHistoryPrompt(${idx})">指示再利用</button>
           <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToRef(${idx})">参照へ</button>
-          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToBlend(${idx}, 'A')">合成Aへ</button>
-          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToBlend(${idx}, 'B')">合成Bへ</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToBlend(${idx}, 'A')">合成A</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToBlend(${idx}, 'B')">合成B</button>
         </div>
       </div>`;
   }).join('');
@@ -13436,19 +14129,78 @@ function sendHistoryToBlend(idx, slot) {
   showToast(`履歴画像を2画像合成のスロット${slot}にセットしました`);
 }
 
+async function saveHistoryItemToMyStickers(idx) {
+  const h = appState.recentHistory[idx];
+  if (!h) return;
+  const group = appState.studioSaveGroup || '未分類';
+  try {
+    const item = {
+      id: 'st_' + Date.now() + '_' + idx,
+      label: (h.prompt || '履歴スタンプ').slice(0, 24),
+      group,
+      tags: `${h.prompt || ''} 履歴保存 ${group}`.trim(),
+      dataUrl: h.dataUrl,
+      createdAt: Date.now()
+    };
+    await dbPut(item);
+    appState.customStickers.unshift(item);
+    updateStatsUI();
+    renderPalette();
+    showToast(`履歴からマイスタンプ（${group}）へ保存しました！`);
+  } catch (err) {
+    showToast('履歴保存エラー: ' + (err.message || err), true);
+  }
+}
+
+function reuseHistoryPrompt(idx) {
+  const h = appState.recentHistory[idx];
+  if (!h) return;
+  const txt = (h.prompt || '').trim();
+  if (!txt) return showToast('再利用できるプロンプトがありません');
+  const src = h.sourceType || 'ai';
+  if (src === 'photo') {
+    const el = document.getElementById('photoAiPrompt');
+    if (el) el.value = txt;
+    switchStudioSource('photo', true);
+  } else if (src === 'blend') {
+    const el = document.getElementById('blendPromptInput');
+    if (el) el.value = txt;
+    switchStudioSource('blend', true);
+  } else {
+    const el = document.getElementById('aiPromptInput');
+    if (el) el.value = txt;
+    switchStudioSource('ai', true);
+  }
+  closeHistoryModal();
+  showToast('履歴のプロンプトを入力欄へ復元しました');
+}
+
 async function clearRecentHistory() {
   if (!appState.recentHistory.length) return;
   if (!confirm('直近の生成履歴をすべて削除しますか？')) return;
-  appState.recentHistory = [];
-  updateHistoryBadgeUI();
-  await dbDeleteDraft(HISTORY_DRAFT_KEY);
-  renderHistoryModalGrid();
-  showToast('生成履歴をクリアしました');
+  try {
+    appState.recentHistory = [];
+    updateHistoryBadgeUI();
+    await dbDeleteDraft(HISTORY_DRAFT_KEY);
+    renderHistoryModalGrid();
+    showToast('生成履歴をクリアしました');
+  } catch (err) {
+    showToast('履歴クリアエラー: ' + (err.message || err), true);
+  }
 }
 
-/* --- One-Tap Expression / Greeting Variation Pack (4 Variations) --- */
+/* --- Customizable Expression / Greeting Variation Pack (4 Variations + CRUD + Cost Guard) --- */
+function getVariationPacks() {
+  if (!Array.isArray(appState.variationPacks) || !appState.variationPacks.length) {
+    appState.variationPacks = JSON.parse(JSON.stringify(DEFAULT_VARIATION_PACKS));
+  }
+  return appState.variationPacks;
+}
+
 function openVariationPackModal() {
+  closeVarPackEditor();
   renderVariationPackCards();
+  renderVariationPackPreview();
   document.getElementById('variationPackModal').classList.add('open');
 }
 
@@ -13459,17 +14211,145 @@ function closeVariationPackModal() {
 function renderVariationPackCards() {
   const grid = document.getElementById('varPackCardGrid');
   if (!grid) return;
-  grid.innerHTML = VARIATION_PACKS.map(p => `
+  const packs = getVariationPacks();
+  if (!packs.some(p => p.id === appState.selectedVarPackId)) {
+    appState.selectedVarPackId = packs[0].id;
+  }
+  grid.innerHTML = packs.map(p => `
     <div class="choice-card ${appState.selectedVarPackId === p.id ? 'active' : ''}" onclick="selectVariationPack('${p.id}')">
-      <div class="choice-card-title"><span>${p.icon}</span><span>${escapeHtml(p.name)}</span></div>
-      <div class="choice-card-desc">${escapeHtml(p.desc)}</div>
+      <div class="varpack-card-row">
+        <div class="choice-card-title"><span>${escapeHtml(p.icon || '🎭')}</span><span>${escapeHtml(p.name)}</span></div>
+        <div class="varpack-card-actions">
+          <button type="button" class="btn btn-outline btn-xs" style="padding:2px 6px; font-size:0.64rem;" onclick="event.stopPropagation(); openVarPackEditor('${p.id}')">編集</button>
+          <button type="button" class="btn btn-danger btn-xs" style="padding:2px 6px; font-size:0.64rem;" onclick="event.stopPropagation(); deleteVariationPack('${p.id}')">削除</button>
+        </div>
+      </div>
+      <div class="choice-card-desc">${escapeHtml(p.desc || (p.items || []).map(x => x.label).join('・'))}</div>
     </div>
   `).join('');
+}
+
+function renderVariationPackPreview() {
+  const box = document.getElementById('varPackPreviewBox');
+  if (!box) return;
+  const packs = getVariationPacks();
+  const pack = packs.find(p => p.id === appState.selectedVarPackId) || packs[0];
+  const model = getActiveModelObj();
+  const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
+  const est4 = (unitCost * 4).toFixed(2);
+  const hasBase = !!(appState.rawStudioImage || appState.refImageDataUrl);
+  const baseLabel = appState.rawStudioImage
+    ? '現在のキャンバス画像を使用'
+    : (appState.refImageDataUrl ? '参照画像を使用' : '⚠️ ベース画像が未設定です（先にキャンバスへ画像を読込または参照セットしてください）');
+  const bgLabel = appState.aiBgColor === 'green' ? '純緑背景' : '純白背景';
+
+  box.innerHTML = `
+    <div style="font-weight:700; color:var(--text);">生成内容の確認：${escapeHtml(pack.icon || '🎭')} ${escapeHtml(pack.name)}</div>
+    <div class="varpack-preview-items">
+      ${(pack.items || []).slice(0, 4).map((it, i) => `<div class="varpack-preview-item" title="${escapeHtml(it.pose)}">${i + 1}. ${escapeHtml(it.label)}</div>`).join('')}
+    </div>
+    <div style="font-size:0.69rem; color:${hasBase ? 'var(--text-muted)' : '#fca5a5'};">
+      ベース画像：${escapeHtml(baseLabel)} ／ 背景：${bgLabel}
+    </div>
+    <div class="varpack-cost-warn">
+      ⚠️ <strong>API 4回消費（概算 約$${est4} / ${escapeHtml(model.name)}）</strong>。一部が失敗しても成功分は候補ギャラリーに表示されます。
+    </div>
+  `;
+  const runBtn = document.getElementById('runVarPackBtn');
+  if (runBtn) runBtn.disabled = !hasBase || appState.isAiBusy;
 }
 
 function selectVariationPack(id) {
   appState.selectedVarPackId = id;
   renderVariationPackCards();
+  renderVariationPackPreview();
+}
+
+function openVarPackEditor(packId) {
+  const box = document.getElementById('varPackEditorBox');
+  if (!box) return;
+  appState.editingVarPackId = packId || null;
+  const titleEl = document.getElementById('varPackEditorTitle');
+  const packs = getVariationPacks();
+  const target = packId ? packs.find(p => p.id === packId) : null;
+  if (titleEl) titleEl.textContent = target ? `パックを編集: ${target.name}` : '新しいパックを作成';
+  document.getElementById('vpEditIcon').value = target ? (target.icon || '🎭') : '🎨';
+  document.getElementById('vpEditName').value = target ? (target.name || '') : '';
+  for (let i = 0; i < 4; i++) {
+    const it = target && target.items && target.items[i] ? target.items[i] : { label: '', pose: '' };
+    document.getElementById('vpEditLabel' + i).value = it.label || '';
+    document.getElementById('vpEditPose' + i).value = it.pose || '';
+  }
+  box.classList.add('open');
+}
+
+function closeVarPackEditor() {
+  const box = document.getElementById('varPackEditorBox');
+  if (box) box.classList.remove('open');
+  appState.editingVarPackId = null;
+}
+
+function saveVarPackFromEditor() {
+  const icon = (document.getElementById('vpEditIcon').value || '🎭').trim().slice(0, 4) || '🎭';
+  const name = (document.getElementById('vpEditName').value || '').trim();
+  if (!name) return showToast('パック名を入力してください');
+  const items = [];
+  for (let i = 0; i < 4; i++) {
+    const label = (document.getElementById('vpEditLabel' + i).value || '').trim();
+    const pose = (document.getElementById('vpEditPose' + i).value || '').trim();
+    if (!label || !pose) return showToast(`4つすべてのラベルと表情・ポーズ指示を入力してください（${i + 1}番目が未入力）`);
+    items.push({ label, pose });
+  }
+  const desc = items.map(x => x.label).join('・');
+  const packs = getVariationPacks();
+  if (appState.editingVarPackId) {
+    const target = packs.find(p => p.id === appState.editingVarPackId);
+    if (target) {
+      target.icon = icon;
+      target.name = name;
+      target.desc = desc;
+      target.items = items;
+      appState.selectedVarPackId = target.id;
+    }
+    showToast(`パック「${name}」を更新しました`);
+  } else {
+    const newPack = { id: 'vp_' + Date.now(), icon, name, desc, items };
+    packs.unshift(newPack);
+    appState.selectedVarPackId = newPack.id;
+    showToast(`パック「${name}」を追加しました`);
+  }
+  saveMeta();
+  closeVarPackEditor();
+  renderVariationPackCards();
+  renderVariationPackPreview();
+}
+
+function deleteVariationPack(packId) {
+  const packs = getVariationPacks();
+  if (packs.length <= 1) return showToast('最低1つのパックを残す必要があります');
+  const target = packs.find(p => p.id === packId);
+  if (!target) return;
+  if (!confirm(`パック「${target.name}」を削除しますか？`)) return;
+  appState.variationPacks = packs.filter(p => p.id !== packId);
+  if (appState.selectedVarPackId === packId) {
+    appState.selectedVarPackId = appState.variationPacks[0].id;
+  }
+  if (appState.editingVarPackId === packId) closeVarPackEditor();
+  saveMeta();
+  renderVariationPackCards();
+  renderVariationPackPreview();
+  showToast(`パック「${target.name}」を削除しました`);
+}
+
+function resetVariationPacksToDefault() {
+  if (!confirm('表情・挨拶パックを初期の8種に戻しますか？（カスタムパックは上書きされます）')) return;
+  appState.variationPacks = JSON.parse(JSON.stringify(DEFAULT_VARIATION_PACKS));
+  appState.selectedVarPackId = appState.variationPacks[0].id;
+  closeVarPackEditor();
+  saveMeta();
+  renderVariationPackCards();
+  renderVariationPackPreview();
+  showToast('初期の8パックに復元しました');
 }
 
 async function runVariationPackGeneration() {
@@ -13487,7 +14367,20 @@ async function runVariationPackGeneration() {
   }
   if (!checkImageEditCapabilityOrWarn('バリエーション一括生成')) return;
 
-  const pack = VARIATION_PACKS.find(p => p.id === appState.selectedVarPackId) || VARIATION_PACKS[0];
+  const packs = getVariationPacks();
+  const pack = packs.find(p => p.id === appState.selectedVarPackId) || packs[0];
+  const model = getActiveModelObj();
+  const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
+  const est4 = (unitCost * 4).toFixed(2);
+  const itemSummary = pack.items.map((it, i) => `${i + 1}. ${it.label}`).join(' / ');
+  if (!confirm(`「${pack.name}」の4種を一括生成しますか？
+
+内容: ${itemSummary}
+使用モデル: ${model.name}
+消費目安: API 4回（約$${est4}）`)) {
+    return;
+  }
+
   const isGreenBg = appState.aiBgColor === 'green';
   const bgColorSpec = isGreenBg
     ? 'Pure flat solid chroma-key green (#00FF00)'
@@ -13518,7 +14411,7 @@ async function runVariationPackGeneration() {
       },
       negativePrompt: negText,
       inputImageDataUrl: baseDataUrl,
-      temperature: 0.9,
+      temperature: getActiveAiTemperature(),
       onProgress: (done, total) => setStudioLoadingStatus(true, `「${pack.name}」を生成中… (${done}/${total} 完了)`)
     });
 
