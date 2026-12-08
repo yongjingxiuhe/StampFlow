@@ -728,61 +728,82 @@
   .photo-sub-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
+    width: 100%;
   }
-  .photo-pick-restore {
-    flex: 1 1 auto;
+  .photo-file-pill {
+    flex: 1 1 0;
     min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 5px 10px;
-  }
-  .photo-pick-clear {
-    flex: 0 0 auto;
-    min-width: 56px;
-    white-space: nowrap;
-    padding: 5px 10px;
-  }
-  .photo-file-name {
-    display: none;
+    height: 28px;
+    display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    font-size: 0.72rem;
+    gap: 4px;
+    font-size: 0.68rem;
     font-weight: 600;
-    color: var(--secondary);
-    background: rgba(6, 182, 212, 0.08);
-    border: 1px solid rgba(6, 182, 212, 0.28);
+    color: var(--text-muted);
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 5px 9px;
-    margin: -4px 0 10px;
-    cursor: pointer;
+    padding: 0 7px;
+    cursor: default;
     transition: 0.15s;
-    min-width: 0;
+    text-align: left;
   }
-  .photo-file-name:hover {
-    background: rgba(6, 182, 212, 0.16);
+  .photo-file-pill.has-photo {
+    color: var(--secondary);
+    background: rgba(6, 182, 212, 0.1);
+    border-color: rgba(6, 182, 212, 0.35);
+    cursor: pointer;
+  }
+  .photo-file-pill.has-photo:hover {
+    background: rgba(6, 182, 212, 0.18);
     border-color: var(--secondary);
+  }
+  .photo-file-pill:disabled {
+    opacity: 0.72;
   }
   .photo-file-name-text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-    flex: 1;
+    flex: 1 1 auto;
   }
   .photo-file-preview-badge {
     flex-shrink: 0;
-    font-size: 0.68rem;
+    font-size: 0.64rem;
     font-weight: 700;
     color: #e0f2fe;
-    background: rgba(6, 182, 212, 0.24);
-    border: 1px solid rgba(6, 182, 212, 0.45);
+    background: rgba(6, 182, 212, 0.28);
+    border: 1px solid rgba(6, 182, 212, 0.48);
     border-radius: 4px;
-    padding: 1px 6px;
+    padding: 1px 5px;
     white-space: nowrap;
+    line-height: 1.25;
+  }
+  .photo-pick-restore {
+    flex: 0 0 auto;
+    height: 28px;
+    white-space: nowrap;
+    padding: 0 7px;
+    font-size: 0.67rem;
+  }
+  .photo-pick-clear {
+    flex: 0 0 auto;
+    height: 28px;
+    min-width: 42px;
+    white-space: nowrap;
+    padding: 0 7px;
+    font-size: 0.67rem;
+  }
+  @media (max-width: 390px) {
+    .photo-sub-actions { gap: 4px; }
+    .photo-file-pill { padding: 0 5px; font-size: 0.65rem; }
+    .photo-file-preview-badge { padding: 1px 4px; font-size: 0.62rem; }
+    .photo-pick-restore { padding: 0 6px; font-size: 0.64rem; }
+    .photo-pick-clear { min-width: 38px; padding: 0 6px; font-size: 0.64rem; }
   }
 
   /* Shape Clip Selector */
@@ -908,13 +929,24 @@
 
   /* My Character & Reference Image Cards */
   .ref-box {
-    display: flex; align-items: center; gap: 10px;
+    display: flex; align-items: center; gap: 8px;
     background: var(--bg); border: 1px solid var(--border);
-    padding: 8px 10px; border-radius: var(--radius-sm);
+    padding: 6px 8px; border-radius: var(--radius-sm);
+    min-width: 0;
   }
   .ref-thumb {
-    width: 46px; height: 46px; border-radius: 6px; object-fit: contain;
+    width: 38px; height: 38px; border-radius: 6px; object-fit: contain;
     background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .ref-box-body {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .ref-box-actions {
+    display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0;
+  }
+  .ref-box-actions .btn {
+    white-space: nowrap; padding: 3px 7px; font-size: 0.68rem;
   }
   .char-card-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
   .char-card {
@@ -2323,15 +2355,15 @@
           </h3>
           <div class="ref-box" style="margin-bottom:8px;">
             <img id="refImgThumb" class="ref-thumb" src="" alt="" style="display:none;">
-            <div style="flex:1; min-width:0;">
-              <div id="refImgStatus" style="font-size:0.74rem; color:var(--text-muted);">参照画像なし（テキストのみで生成）</div>
-              <div style="display:flex; gap:5px; margin-top:5px; flex-wrap:wrap;">
+            <div class="ref-box-body">
+              <div id="refImgStatus" style="font-size:0.71rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">参照画像なし（テキストのみで生成）</div>
+              <div class="ref-box-actions">
                 <label class="btn btn-outline btn-xs" style="cursor:pointer;">
-                  画像を選択
+                  画像選択
                   <input type="file" accept="image/*" style="display:none;" onchange="handleRefImageUpload(event)">
                 </label>
-                <button class="btn btn-outline btn-xs" onclick="useCurrentStudioAsRef()">現在の画像をセット</button>
-                <button id="clearRefBtn" class="btn btn-danger btn-xs" style="display:none;" onclick="clearRefImage()">解除</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="useCurrentStudioAsRef()">現画像をセット</button>
+                <button type="button" id="clearRefBtn" class="btn btn-danger btn-xs" style="display:none;" onclick="clearRefImage()">解除</button>
               </div>
             </div>
           </div>
@@ -2495,11 +2527,14 @@
             </div>
             <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="display:none;" onchange="handlePhotoUpload(event)">
             <div class="photo-sub-actions">
+              <button type="button" id="photoFileName" class="photo-file-pill" onclick="openOrigPhotoModal()" disabled title="タップして元写真をプレビュー確認">
+                <span id="photoFileNameText" class="photo-file-name-text">画像未読込</span>
+                <span id="photoFilePreviewBadge" class="photo-file-preview-badge" style="display:none;">👁 確認</span>
+              </button>
               <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-xs photo-pick-restore" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
               <button type="button" id="clearPhotoBtn" class="btn btn-danger btn-xs photo-pick-clear" onclick="clearStudioImage()" disabled>消去</button>
             </div>
           </div>
-          <div id="photoFileName" class="photo-file-name" role="button" tabindex="0" onclick="openOrigPhotoModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOrigPhotoModal();}" title="タップして元写真をプレビュー確認"></div>
 
           <!-- AI Enhance / Convert Box for Uploaded Photos -->
           <div class="photo-ai-box">
@@ -3772,6 +3807,8 @@
       <button class="btn btn-outline" onclick="detailAction('share')">PNG共有</button>
       <button class="btn btn-outline" onclick="detailAction('use_ref')">参照画像にセット</button>
       <button class="btn btn-outline" onclick="detailAction('to_studio')">スタジオで編集</button>
+      <button class="btn btn-outline" onclick="detailAction('to_blend_a')">2画像合成Aへ</button>
+      <button class="btn btn-outline" onclick="detailAction('to_blend_b')">2画像合成Bへ</button>
       <button id="detailDeleteBtn" class="btn btn-danger" style="display:none;" onclick="detailAction('delete')">削除</button>
     </div>
   </div>
@@ -4597,7 +4634,7 @@ let appState = {
   detailItem: null,
   // Batch 1/2/4, Negative Prompt, 2-Image Blend, History & Variation Pack
   aiBatchCount: 1,
-  negativeChipIds: new Set(['no_glasses']),
+  negativeChipIds: new Set(),
   negativeCustomText: '',
   candidates: { ai: [], photo: [], blend: [] },
   selectedCandidateIdx: { ai: 0, photo: 0, blend: 0 },
@@ -7658,12 +7695,21 @@ function getAnimFrameSequence(baseTotalFrames) {
 function updatePhotoFileNameUI() {
   const el = document.getElementById('photoFileName');
   if (!el) return;
-  if (appState.originalPhotoName) {
-    el.innerHTML = `<span class="photo-file-name-text">読込済: ${escapeHtml(appState.originalPhotoName)}</span><span class="photo-file-preview-badge">👁 確認</span>`;
-    el.style.display = 'flex';
+  const textEl = document.getElementById('photoFileNameText');
+  const badgeEl = document.getElementById('photoFilePreviewBadge');
+  const hasPhoto = !!(appState.originalPhotoName && appState.originalPhotoImage);
+  if (hasPhoto) {
+    if (textEl) textEl.textContent = `読込済: ${appState.originalPhotoName}`;
+    if (badgeEl) badgeEl.style.display = 'inline-block';
+    el.classList.add('has-photo');
+    el.disabled = false;
+    el.title = `タップして元写真をプレビュー確認（${appState.originalPhotoName}）`;
   } else {
-    el.innerHTML = '';
-    el.style.display = 'none';
+    if (textEl) textEl.textContent = '画像未読込';
+    if (badgeEl) badgeEl.style.display = 'none';
+    el.classList.remove('has-photo');
+    el.disabled = true;
+    el.title = '元写真が読み込まれていません';
   }
 }
 function openOrigPhotoModal() {
@@ -9266,6 +9312,17 @@ async function detailAction(act) {
       delete appState.favorites[item.id]; saveMeta(); updateStatsUI(); renderPalette(); closeDetailModal(); showToast('削除しました'); return;
     }
     if (act === 'use_ref') { setRefImage(item.dataUrl, `参照: ${item.label}`); closeDetailModal(); switchView('studio'); switchStudioSource('ai'); showToast('参照画像にセットしました'); return; }
+    if (act === 'to_blend_a' || act === 'to_blend_b') {
+      const slot = act === 'to_blend_a' ? 'A' : 'B';
+      if (slot === 'A') appState.blendSlotA = { dataUrl: item.dataUrl, name: item.label || 'スタンプ画像' };
+      else appState.blendSlotB = { dataUrl: item.dataUrl, name: item.label || 'スタンプ画像' };
+      updateBlendSlotUI(slot);
+      closeDetailModal();
+      switchView('studio');
+      switchStudioSource('blend', true);
+      showToast(`2画像合成のスロット${slot}にセットしました`);
+      return;
+    }
     if (act === 'to_studio') {
       pushStudioHistory();
       if (item.raw && item.raw.projectData && Array.isArray(item.raw.projectData.layers) && item.raw.projectData.layers.length) {
@@ -9585,6 +9642,7 @@ function clearStudioImage() {
   document.getElementById('studioEmpty').style.display = 'block';
   document.getElementById('studioFileInfo').textContent = '出力プレビュー待機中';
   syncActiveLayerToAppState();
+  saveStudioDraftNow();
   showToast('画像をクリアしました（「戻す」で復元できます）');
 }
 
@@ -12823,12 +12881,20 @@ function buildStudioDraftHeavyPayload(meta, compact = false) {
   };
 }
 
+let isSavingStudioDraft = false;
+let pendingDraftSaveOpts = undefined;
+
 async function saveStudioDraftNow(overrideOpts = null) {
   if (studioDraftRestoring) return false;
   if (studioDraftSaveTimer) {
     clearTimeout(studioDraftSaveTimer);
     studioDraftSaveTimer = null;
   }
+  if (isSavingStudioDraft) {
+    pendingDraftSaveOpts = overrideOpts;
+    return false;
+  }
+  isSavingStudioDraft = true;
   try {
     const meta = collectStudioDraftMeta(overrideOpts);
     if (!meta.hasDraft) {
@@ -12836,9 +12902,7 @@ async function saveStudioDraftNow(overrideOpts = null) {
       await dbDeleteDraft('current');
       return true;
     }
-    try {
-      localStorage.setItem(STUDIO_DRAFT_META_KEY, JSON.stringify(meta));
-    } catch (e) {}
+    safeSetStorage(STUDIO_DRAFT_META_KEY, meta);
 
     if (!db) {
       try { await openDB(); } catch (e) {}
@@ -12859,6 +12923,13 @@ async function saveStudioDraftNow(overrideOpts = null) {
     }
   } catch (err) {
     return false;
+  } finally {
+    isSavingStudioDraft = false;
+    if (pendingDraftSaveOpts !== undefined) {
+      const nextOpts = pendingDraftSaveOpts;
+      pendingDraftSaveOpts = undefined;
+      saveStudioDraftNow(nextOpts);
+    }
   }
 }
 
@@ -13019,7 +13090,7 @@ async function restoreStudioDraftIfAvailable(opts = null) {
     renderLayerListUI();
 
     if (effectiveMeta.studioTab && !(opts && opts.skipTabRestore)) {
-      switchStudioSource(effectiveMeta.studioTab, true);
+      switchStudioSource(effectiveMeta.studioTab, false);
     }
     if (effectiveMeta.view === 'studio' && !(opts && opts.skipViewRestore)) {
       switchView('studio');
@@ -13048,14 +13119,16 @@ async function handleAppResume() {
       await restoreStudioDraftIfAvailable({ silent: true, skipViewRestore: true });
       return;
     }
-    const emptyEl = document.getElementById('studioEmpty');
-    const canvasEl = document.getElementById('studioCanvas');
-    if (emptyEl) emptyEl.style.display = 'none';
-    if (canvasEl) canvasEl.style.display = 'block';
-    renderStudioPostProcess();
-    if (appState.animWasPlayingBeforeHide && appState.animType !== 'none' && appState.view === 'studio') {
-      appState.animWasPlayingBeforeHide = false;
-      startAnimPreview();
+    if (appState.view === 'studio') {
+      const emptyEl = document.getElementById('studioEmpty');
+      const canvasEl = document.getElementById('studioCanvas');
+      if (emptyEl) emptyEl.style.display = 'none';
+      if (canvasEl) canvasEl.style.display = 'block';
+      renderStudioPostProcess();
+      if (appState.animWasPlayingBeforeHide && appState.animType !== 'none') {
+        appState.animWasPlayingBeforeHide = false;
+        startAnimPreview();
+      }
     }
   } catch (e) {}
 }
