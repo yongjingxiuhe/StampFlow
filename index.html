@@ -698,32 +698,52 @@
     justify-content: space-between;
   }
 
-  /* Compact Photo Picker Row (No overlap, compact Clear button) */
-  .photo-pick-row {
-    display: flex; align-items: center; gap: 6px;
-    background: var(--bg); border: 1px solid var(--border);
-    padding: 8px 10px; border-radius: var(--radius-sm);
-    margin-bottom: 10px; min-width: 0; max-width: 100%; overflow: hidden;
-  }
-  .photo-pick-main {
-    flex: 1 1 150px;
+  /* Compact 2-Row Photo Action Bar (Row 1: Pick + SceneFlow / Row 2: Restore + Clear) */
+  .photo-action-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
     min-width: 0;
+    max-width: 100%;
+  }
+  .photo-top-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .photo-top-actions .btn {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 6px;
+    font-size: 0.72rem;
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: pointer;
+  }
+  .photo-sub-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
   }
   .photo-pick-restore {
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     min-width: 0;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: 5px 10px;
   }
   .photo-pick-clear {
     flex: 0 0 auto;
-    min-width: 48px;
+    min-width: 56px;
     white-space: nowrap;
-    padding: 5px 9px;
+    padding: 5px 10px;
   }
   .photo-file-name {
     display: none;
@@ -1843,14 +1863,22 @@
   }
   .blend-slot-btns-row .btn { flex: 1; min-width: 0; padding: 4px 4px; font-size: 0.66rem; }
 
-  /* Studio Utility Bar (History + Quick Variation Pack) */
+  /* Studio Utility Bar (Always 1-Row 3-Column Grid even on Mobile) */
   .studio-util-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
     margin-bottom: 10px;
-    flex-wrap: wrap;
+  }
+  .studio-util-bar .btn {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 4px;
+    font-size: 0.69rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    gap: 3px;
   }
   .history-grid {
     display: grid;
@@ -1924,10 +1952,8 @@
     .studio-acc-summary { max-width: 125px; font-size: 0.64rem; padding: 2px 6px; }
     .filter-right { flex-wrap: wrap; }
     .search-box { flex: 1 1 100%; }
-    .photo-pick-row { flex-wrap: wrap; gap: 6px; }
-    .photo-pick-main { flex: 1 1 100%; }
-    .photo-pick-restore { flex: 1 1 auto; }
-    .photo-pick-clear { flex: 0 0 auto; min-width: 50px; }
+    .studio-util-bar .btn { font-size: 0.65rem; padding: 5px 2px; }
+    .photo-top-actions .btn { font-size: 0.68rem; padding: 6px 4px; }
     .api-key-row { flex-wrap: wrap; }
     .api-key-row .form-input { flex: 1 1 100%; }
     .precision-topbar { flex-wrap: wrap; padding: 6px 8px; gap: 5px; }
@@ -2267,11 +2293,9 @@
         <button type="button" id="subtabEditBtn" onclick="switchStudioSource('edit')">編集/仕上げ</button>
       </div>
       <div class="studio-util-bar">
-        <button type="button" class="btn btn-outline btn-xs" onclick="openHistoryModal()">🕒 生成履歴 <span id="historyCountBadge">(0)</span></button>
-        <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline btn-xs" onclick="openMyCharModal()">👤 マイキャラ</button>
-          <button type="button" class="btn btn-outline btn-xs" onclick="useCurrentStudioAsRef()">📌 現在の画像を参照に</button>
-        </div>
+        <button type="button" class="btn btn-outline btn-xs" onclick="openHistoryModal()">🕒 履歴<span id="historyCountBadge">(0)</span></button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="openMyCharModal()">👤 マイキャラ</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="useCurrentStudioAsRef()">📌 参照セット</button>
       </div>
       <div class="studio-grid">
         <!-- Source Panel (AI / Photo / Blend) -->
@@ -2462,16 +2486,18 @@
 
         <!-- SUB-PANEL B: COMPACT PHOTO UPLOAD + AI CONVERT / IDENTITY PRESERVATION -->
         <div id="studioSourcePhoto" style="display:none;">
-          <div class="photo-pick-row">
-            <label class="btn btn-primary btn-sm photo-pick-main" for="photoFileInput">
-              ＋ 写真・画像を選択
-            </label>
+          <div class="photo-action-box">
+            <div class="photo-top-actions">
+              <label class="btn btn-primary btn-sm" for="photoFileInput" style="cursor:pointer;">
+                ＋ 写真・画像を選択
+              </label>
+              <button type="button" id="receiveSceneFlowBtn" class="btn btn-secondary btn-sm" onclick="receiveFromSceneFlowManual()">SceneFlowから受取</button>
+            </div>
             <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" style="display:none;" onchange="handlePhotoUpload(event)">
-            <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-sm photo-pick-restore" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
-            <button type="button" id="clearPhotoBtn" class="btn btn-danger btn-sm photo-pick-clear" onclick="clearStudioImage()" disabled>消去</button>
-          </div>
-          <div style="margin-top:6px;">
-            <button type="button" id="receiveSceneFlowBtn" class="btn btn-secondary btn-sm" style="width:100%;" onclick="receiveFromSceneFlowManual()">SceneFlowから画像を受取</button>
+            <div class="photo-sub-actions">
+              <button type="button" id="restoreOrigPhotoBtn" class="btn btn-outline btn-xs photo-pick-restore" onclick="restoreOriginalPhoto()" disabled>元写真に戻す</button>
+              <button type="button" id="clearPhotoBtn" class="btn btn-danger btn-xs photo-pick-clear" onclick="clearStudioImage()" disabled>消去</button>
+            </div>
           </div>
           <div id="photoFileName" class="photo-file-name" role="button" tabindex="0" onclick="openOrigPhotoModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOrigPhotoModal();}" title="タップして元写真をプレビュー確認"></div>
 
@@ -2545,6 +2571,14 @@
                 <button type="button" data-temp="balanced" class="active" onclick="setAiTemperaturePreset('balanced')">標準</button>
                 <button type="button" data-temp="creative" onclick="setAiTemperaturePreset('creative')">創造的</button>
               </div>
+            </div>
+
+            <div class="toggle-row" style="margin-top:0; margin-bottom:7px; padding:6px 0;">
+              <span>生成後に自動で背景を透過する（純白／純緑を切り抜き）</span>
+              <label class="switch">
+                <input type="checkbox" id="photoAutoRemoveBgToggle" checked onchange="setPhotoAutoRemoveBg(this.checked, true)">
+                <span class="slider"></span>
+              </label>
             </div>
 
             <!-- Batch Count Selector (1 / 2 / 4) -->
@@ -4572,6 +4606,8 @@ let appState = {
   blendSelectedPresetId: 'wear_item',
   blendBgColor: 'white',
   blendAutoRemoveBg: true,
+  photoAutoRemoveBg: true,
+  photoAutoRemoveBgUserOverride: null,
   aiTemperaturePreset: 'balanced',
   chipCatCollapsed: { styles: false, chars: false, poses: false },
   recentHistory: [],
@@ -4993,17 +5029,15 @@ async function handleAddLayerImageUpload(e) {
     e.target.value = '';
     return showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
   }
-  const loading = document.getElementById('studioLoading');
-  loading.classList.add('active');
-  document.getElementById('studioLoadingText').textContent = 'レイヤー画像を読み込んでいます…';
+  setStudioLoadingStatus(true, 'レイヤー画像を読み込んでいます…');
   try {
     const img = await loadAndResizeFile(file, 1024);
     const shortName = (file.name || '').replace(/\.[^.]+$/, '').slice(0, 14) || `レイヤー ${appState.layers.length + 1}`;
     await addNewLayerFromImage(img, shortName, false);
   } catch (err) {
-    alert('読み込みエラー: ' + err.message);
+    showToast('レイヤー読込エラー: ' + (err.message || err), true);
   } finally {
-    loading.classList.remove('active');
+    setStudioLoadingStatus(false);
     e.target.value = '';
   }
 }
@@ -5053,8 +5087,12 @@ async function addStickerAsLayer(id, type) {
   const item = findStickerItem(id, type);
   if (!item) return;
   closeLayerStickerModal();
-  const img = await loadImage(item.dataUrl);
-  await addNewLayerFromImage(img, (item.label || 'スタンプ').slice(0, 14), false, 0.72);
+  try {
+    const img = await loadImage(item.dataUrl);
+    await addNewLayerFromImage(img, (item.label || 'スタンプ').slice(0, 14), false, 0.72);
+  } catch (err) {
+    showToast('スタンプのレイヤー追加に失敗しました: ' + (err.message || err), true);
+  }
 }
 
 const DECO_PART_COLORS = [
@@ -5459,9 +5497,13 @@ async function addDecoPartAsLayer(partId) {
     return showToast(`レイヤーは最大${MAX_STUDIO_LAYERS}枚までです`);
   }
   closeDecoPartsModal();
-  const dataUrl = renderDecoPartCanvas(part.id, appState.decoPartColor || '#facc15', 512).toDataURL('image/png');
-  const img = await loadImage(dataUrl);
-  await addNewLayerFromImage(img, part.name, false, part.defaultScale);
+  try {
+    const dataUrl = renderDecoPartCanvas(part.id, appState.decoPartColor || '#facc15', 512).toDataURL('image/png');
+    const img = await loadImage(dataUrl);
+    await addNewLayerFromImage(img, part.name, false, part.defaultScale);
+  } catch (err) {
+    showToast('デコパーツ追加エラー: ' + (err.message || err), true);
+  }
 }
 
 function onLayerOpacityChange(val) {
@@ -6069,6 +6111,7 @@ function loadSettings() {
     const savedTemp = localStorage.getItem('sf_aiTemperaturePreset') || 'balanced';
     appState.aiTemperaturePreset = AI_TEMPERATURE_PRESETS[savedTemp] ? savedTemp : 'balanced';
     appState.blendAutoRemoveBg = localStorage.getItem('sf_blendAutoRemoveBg') !== 'false';
+    appState.photoAutoRemoveBg = localStorage.getItem('sf_photoAutoRemoveBg') !== 'false';
     const savedCollapsed = JSON.parse(localStorage.getItem('sf_chipCatCollapsed') || 'null');
     if (savedCollapsed && typeof savedCollapsed === 'object') {
       appState.chipCatCollapsed = {
@@ -6130,6 +6173,7 @@ function saveMeta() {
   safeSetStorage('sf_aiBatchCount', String(appState.aiBatchCount || 1));
   safeSetStorage('sf_aiTemperaturePreset', appState.aiTemperaturePreset || 'balanced');
   safeSetStorage('sf_blendAutoRemoveBg', String(appState.blendAutoRemoveBg !== false));
+  safeSetStorage('sf_photoAutoRemoveBg', String(appState.photoAutoRemoveBg !== false));
   safeSetStorage('sf_chipCatCollapsed', appState.chipCatCollapsed || { styles: false, chars: false, poses: false });
   safeSetStorage('sf_variationPacks', appState.variationPacks || DEFAULT_VARIATION_PACKS);
 }
@@ -9215,45 +9259,50 @@ async function changeDetailStickerGroup(newGroup) {
 }
 async function detailAction(act) {
   const item = appState.detailItem; if (!item) return;
-  if (act === 'delete') {
-    if (!confirm(`「${item.label}」を削除しますか？`)) return;
-    await dbDelete(item.id); appState.customStickers = appState.customStickers.filter(x => x.id !== item.id);
-    delete appState.favorites[item.id]; saveMeta(); updateStatsUI(); renderPalette(); closeDetailModal(); showToast('削除しました'); return;
-  }
-  if (act === 'use_ref') { setRefImage(item.dataUrl, `参照: ${item.label}`); closeDetailModal(); switchView('studio'); switchStudioSource('ai'); showToast('参照画像にセットしました'); return; }
-  if (act === 'to_studio') {
-    pushStudioHistory();
-    if (item.raw && item.raw.projectData && Array.isArray(item.raw.projectData.layers) && item.raw.projectData.layers.length) {
-      const hasAnim = hasStickerAnimation(item.raw);
-      if (hasAnim && item.raw.projectData.animType === 'ai_motion') {
-        showToast('AIモーションを含めてスタジオへ復元中…');
-      }
-      const ok = await restoreStudioFromProjectData(item.raw.projectData);
-      if (ok) {
-        closeDetailModal(); switchView('studio'); switchStudioSource('edit', true);
-        showToast(hasAnim ? '文字・レイヤー・アニメーションを編集可能な状態で読み込みました' : '文字・レイヤーを編集可能な状態で読み込みました');
-        return;
-      }
+  try {
+    if (act === 'delete') {
+      if (!confirm(`「${item.label}」を削除しますか？`)) return;
+      await dbDelete(item.id); appState.customStickers = appState.customStickers.filter(x => x.id !== item.id);
+      delete appState.favorites[item.id]; saveMeta(); updateStatsUI(); renderPalette(); closeDetailModal(); showToast('削除しました'); return;
     }
-    await loadImageObjIntoStudio(await loadImage(item.dataUrl), false);
-    closeDetailModal(); switchView('studio'); switchStudioSource('edit', true); showToast('「編集/仕上げ」タブに読み込みました'); return;
+    if (act === 'use_ref') { setRefImage(item.dataUrl, `参照: ${item.label}`); closeDetailModal(); switchView('studio'); switchStudioSource('ai'); showToast('参照画像にセットしました'); return; }
+    if (act === 'to_studio') {
+      pushStudioHistory();
+      if (item.raw && item.raw.projectData && Array.isArray(item.raw.projectData.layers) && item.raw.projectData.layers.length) {
+        const hasAnim = hasStickerAnimation(item.raw);
+        if (hasAnim && item.raw.projectData.animType === 'ai_motion') {
+          showToast('AIモーションを含めてスタジオへ復元中…');
+        }
+        const ok = await restoreStudioFromProjectData(item.raw.projectData);
+        if (ok) {
+          closeDetailModal(); switchView('studio'); switchStudioSource('edit', true);
+          showToast(hasAnim ? '文字・レイヤー・アニメーションを編集可能な状態で読み込みました' : '文字・レイヤーを編集可能な状態で読み込みました');
+          return;
+        }
+      }
+      await loadImageObjIntoStudio(await loadImage(item.dataUrl), false);
+      closeDetailModal(); switchView('studio'); switchStudioSource('edit', true); showToast('「編集/仕上げ」タブに読み込みました'); return;
+    }
+    if (act === 'gif_download' || act === 'gif_share') {
+      const hasAnim = item.type === 'custom' && hasStickerAnimation(item.raw);
+      showToast(hasAnim ? 'アニメーション透過GIFを生成中…' : '透過GIFを生成中…');
+      await new Promise(r => setTimeout(r, 20));
+      const gifBlob = hasAnim
+        ? await buildProjectDataAnimatedGifBlob(item.raw.projectData)
+        : await buildExportGifBlob(item.dataUrl);
+      const suffix = hasAnim ? (item.raw.projectData.animType === 'ai_motion' ? 'ai_motion' : item.raw.projectData.animType) : 'wechat';
+      if (act === 'gif_download') downloadBlob(gifBlob, `${item.id}_${suffix}.gif`);
+      else await shareStickerBlob(gifBlob, `${item.id}_${suffix}.gif`, 'image/gif');
+      return;
+    }
+    const blob = await buildExportBlob(item.dataUrl);
+    if (act === 'copy') await copyStickerBlob(blob, item.id);
+    else if (act === 'share') await shareStickerBlob(blob, `${item.id}.png`, 'image/png');
+    else if (act === 'download') downloadBlob(blob, `${item.id}.png`);
+  } catch (err) {
+    console.error(err);
+    showToast('操作エラー: ' + (err.message || err), true);
   }
-  if (act === 'gif_download' || act === 'gif_share') {
-    const hasAnim = item.type === 'custom' && hasStickerAnimation(item.raw);
-    showToast(hasAnim ? 'アニメーション透過GIFを生成中…' : '透過GIFを生成中…');
-    await new Promise(r => setTimeout(r, 20));
-    const gifBlob = hasAnim
-      ? await buildProjectDataAnimatedGifBlob(item.raw.projectData)
-      : await buildExportGifBlob(item.dataUrl);
-    const suffix = hasAnim ? (item.raw.projectData.animType === 'ai_motion' ? 'ai_motion' : item.raw.projectData.animType) : 'wechat';
-    if (act === 'gif_download') downloadBlob(gifBlob, `${item.id}_${suffix}.gif`);
-    else await shareStickerBlob(gifBlob, `${item.id}_${suffix}.gif`, 'image/gif');
-    return;
-  }
-  const blob = await buildExportBlob(item.dataUrl);
-  if (act === 'copy') await copyStickerBlob(blob, item.id);
-  else if (act === 'share') await shareStickerBlob(blob, `${item.id}.png`, 'image/png');
-  else if (act === 'download') downloadBlob(blob, `${item.id}.png`);
 }
 
 /* ==========================================================================
@@ -9339,6 +9388,7 @@ async function undoStudio() {
   stopAnimPreview();
   const snap = appState.studioHistory.pop();
   updateUndoBtnState();
+  try {
 
   if (snap.originalPhotoSrc !== undefined) {
     appState.originalPhotoImage = snap.originalPhotoSrc ? await loadImage(snap.originalPhotoSrc) : null;
@@ -9437,6 +9487,10 @@ async function undoStudio() {
   }
   updateAccordionSummaries();
   showToast('1つ前の状態に戻しました');
+  } catch (err) {
+    console.error(err);
+    showToast('元に戻す処理でエラーが発生しました: ' + (err.message || err), true);
+  }
 }
 
 const AI_ACTION_BTN_IDS = [
@@ -9590,6 +9644,18 @@ function getActiveSubjectConfig() {
   return PHOTO_SUBJECT_CONFIG[appState.photoSubject] || PHOTO_SUBJECT_CONFIG.person;
 }
 
+function setPhotoAutoRemoveBg(enabled, isManual = false) {
+  appState.photoAutoRemoveBg = !!enabled;
+  if (isManual) appState.photoAutoRemoveBgUserOverride = appState.photoAutoRemoveBg;
+  const el = document.getElementById('photoAutoRemoveBgToggle');
+  if (el) el.checked = appState.photoAutoRemoveBg;
+  // Keep any existing photo candidates in sync with live toggle
+  if (Array.isArray(appState.candidates?.photo) && appState.candidates.photo.length) {
+    appState.candidates.photo.forEach(c => { c.autoBg = appState.photoAutoRemoveBg; });
+  }
+  saveMeta();
+}
+
 function setPhotoSubject(subjKey) {
   if (!PHOTO_SUBJECT_CONFIG[subjKey]) return;
   appState.photoSubject = subjKey;
@@ -9605,6 +9671,14 @@ function setPhotoSubject(subjKey) {
   if (b0) b0.textContent = cfg.touches.photo_base.label;
   if (b1) b1.textContent = cfg.touches.portrait.label;
   if (b2) b2.textContent = cfg.touches.chibi.label;
+  // Auto-sync photo auto-BG toggle when switching to/from Scenery so there is no contradiction
+  const hasExplicitBgChip = appState.selectedPhotoAiIds.has('white_bg') || appState.selectedPhotoAiIds.has('green_bg');
+  if (subjKey === 'scenery' && !hasExplicitBgChip) {
+    setPhotoAutoRemoveBg(false, false);
+  } else if (subjKey !== 'scenery') {
+    const nextVal = appState.photoAutoRemoveBgUserOverride !== null ? appState.photoAutoRemoveBgUserOverride : true;
+    setPhotoAutoRemoveBg(nextVal, false);
+  }
   setPhotoTouch(appState.photoTouch);
 }
 
@@ -9648,7 +9722,12 @@ function quickSetOutputSizeForUpscale(sizeStr) {
 }
 function togglePhotoAiChip(id) {
   if (appState.selectedPhotoAiIds.has(id)) appState.selectedPhotoAiIds.delete(id);
-  else appState.selectedPhotoAiIds.add(id);
+  else {
+    appState.selectedPhotoAiIds.add(id);
+    if (id === 'white_bg' || id === 'green_bg') {
+      setPhotoAutoRemoveBg(true, false);
+    }
+  }
   initPhotoAiChips();
 }
 function clearPhotoAiChips() {
@@ -9803,13 +9882,7 @@ async function convertPhotoWithAi() {
       : 'Keep the subject centered with clean margin. Do NOT add random text unless explicitly requested.');
 
     const basePrompt = promptSegments.filter(Boolean).join('\n');
-    const shouldAutoBg = isSceneryNoCutout
-      ? false
-      : (appState.selectedPhotoAiIds.has('white_bg')
-        || appState.selectedPhotoAiIds.has('green_bg')
-        || appState.selectedPhotoAiIds.has('yuru')
-        || appState.selectedPhotoAiIds.has('anime')
-        || appState.selectedPhotoAiIds.has('chibi'));
+    const shouldAutoBg = isSceneryNoCutout ? false : (appState.photoAutoRemoveBg !== false);
 
     const { results, errors } = await runBatchAiGeneration({
       count: batchCount,
@@ -9914,8 +9987,7 @@ async function regeneratePhotoSameTaste() {
 
     await recordRecentHistoryItem(newImg, userInst || '同じテイスト再生成(写真)', 'photo');
     pushStudioHistory();
-    const prevBgRemove = document.getElementById('bgRemoveToggle').checked;
-    const shouldAutoBg = isSceneryNoCutout ? false : prevBgRemove;
+    const shouldAutoBg = isSceneryNoCutout ? false : (appState.photoAutoRemoveBg !== false);
     await loadImageObjIntoStudio(newImg, shouldAutoBg);
     switchStudioSource('edit', true);
     showToast('同じテイストで再生成しました（「戻す」で前に戻せます）');
@@ -10121,6 +10193,7 @@ function clearMyCharCustomImg() {
 async function saveMyCharacter() {
   const name = document.getElementById('mcNameInput').value.trim(), promptTxt = document.getElementById('mcPromptInput').value.trim();
   if (!name) return showToast('キャラ名を入力してください');
+  try {
   let thumbUrl = null;
   if (appState.mcPendingThumbUrl) {
     thumbUrl = await compressThumbDataUrl(appState.mcPendingThumbUrl, 192, 0.82);
@@ -10149,6 +10222,9 @@ async function saveMyCharacter() {
   else clearRefImage();
   resetMyCharForm();
   saveMeta(); renderMyChars(); renderMyCharManageList(); closeMyCharModal(); showToast(`マイキャラ「${name}」を登録しました`);
+  } catch (err) {
+    showToast('マイキャラ保存エラー: ' + (err.message || err), true);
+  }
 }
 function toggleMyChar(id) {
   if (appState.activeMyCharId === id) {
@@ -13084,6 +13160,7 @@ async function initApp() {
   updateBatchCountUI();
   updateTemperatureUI();
   setBlendAutoRemoveBg(appState.blendAutoRemoveBg !== false);
+  setPhotoAutoRemoveBg(appState.photoAutoRemoveBg !== false, false);
   initBlendUI();
   await loadRecentHistory();
   const importedFromBridge = await checkAndImportFromFlowBridge({ manual: false });
@@ -13733,27 +13810,68 @@ function renderTabCandidates(tabKey) {
       <div class="candidate-footer">
         <span class="candidate-label">${escapeHtml(item.label || `案 #${idx + 1}`)}</span>
         <div class="candidate-footer-btns">
-          <button type="button" class="btn btn-outline btn-xs" style="padding:2px 5px; font-size:0.62rem;" onclick="event.stopPropagation(); saveSingleCandidateToMyStickers('${tabKey}', ${idx})">保存</button>
-          <button type="button" class="btn btn-outline btn-xs" style="padding:2px 5px; font-size:0.62rem;" onclick="event.stopPropagation(); adoptCandidate('${tabKey}', ${idx}, true)">編集</button>
+          <button type="button" class="btn btn-outline btn-xs" style="padding:2px 4px; font-size:0.61rem;" onclick="event.stopPropagation(); saveSingleCandidateToMyStickers('${tabKey}', ${idx})" title="マイスタンプへ直接保存">保存</button>
+          <button type="button" class="btn btn-outline btn-xs" style="padding:2px 4px; font-size:0.61rem;" onclick="event.stopPropagation(); sendCandidateToRef('${tabKey}', ${idx})" title="参照画像にセット">参照</button>
+          <button type="button" class="btn btn-outline btn-xs" style="padding:2px 4px; font-size:0.61rem;" onclick="event.stopPropagation(); adoptCandidate('${tabKey}', ${idx}, true)" title="編集スタジオで開く">編集</button>
         </div>
       </div>
     </div>
   `).join('');
 }
 
+function resolveCandidateAutoBg(tabKey, item) {
+  if (tabKey === 'photo') return appState.photoAutoRemoveBg !== false;
+  if (tabKey === 'blend') return appState.blendAutoRemoveBg !== false;
+  return item ? (item.autoBg !== false) : true;
+}
+
+function renderCandidateForSaveDataUrl(img, useAutoBg = true) {
+  if (!useAutoBg) return shrinkImageToDataUrl(img, 512);
+  try {
+    const tmpLayer = createStudioLayer(img, {
+      name: 'save_tmp',
+      removeBg: true,
+      chromaGlobal: true,
+      bgTolerance: 38,
+      edgeShrink: 0
+    });
+    const res = renderSingleLayerToCanvas(tmpLayer, 0);
+    return res.canvas.toDataURL('image/png');
+  } catch (e) {
+    return shrinkImageToDataUrl(img, 512);
+  }
+}
+
+function sendCandidateToRef(tabKey, idx) {
+  const list = appState.candidates[tabKey] || [];
+  const item = list[idx];
+  if (!item) return;
+  const dataUrl = item.dataUrl || shrinkImageToDataUrl(item.img, 512);
+  setRefImage(dataUrl, `候補: ${item.label || '#' + (idx + 1)}`);
+  switchStudioSource('ai', true);
+  showToast(`候補 #${idx + 1}（${item.label}）を参照画像にセットしました`);
+}
+
 async function adoptCandidate(tabKey, idx, goToEdit = false) {
   const list = appState.candidates[tabKey] || [];
   const item = list[idx];
   if (!item) return;
-  appState.selectedCandidateIdx[tabKey] = idx;
-  renderTabCandidates(tabKey);
-  pushStudioHistory();
-  await loadImageObjIntoStudio(item.img, item.autoBg !== false);
-  if (goToEdit) {
-    switchStudioSource('edit', true);
-    showToast(`候補 #${idx + 1}（${item.label}）を編集キャンバスに採用しました`);
-  } else {
-    showToast(`候補 #${idx + 1}（${item.label}）をキャンバスにセットしました`);
+  try {
+    appState.selectedCandidateIdx[tabKey] = idx;
+    renderTabCandidates(tabKey);
+    const useAutoBg = resolveCandidateAutoBg(tabKey, item);
+    item.autoBg = useAutoBg;
+    pushStudioHistory();
+    await loadImageObjIntoStudio(item.img, useAutoBg);
+    if (goToEdit) {
+      switchStudioSource('edit', true);
+      showToast(`候補 #${idx + 1}（${item.label}）を編集キャンバスに採用しました（背景透過${useAutoBg ? 'ON' : 'OFF'}）`);
+    } else {
+      showToast(`候補 #${idx + 1}（${item.label}）をキャンバスにセットしました（背景透過${useAutoBg ? 'ON' : 'OFF'}）`);
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('候補の採用に失敗しました: ' + (err.message || err), true);
   }
 }
 
@@ -13763,12 +13881,13 @@ async function saveSingleCandidateToMyStickers(tabKey, idx) {
   if (!c) return showToast('保存する候補が見つかりません');
   const group = appState.studioSaveGroup || '未分類';
   try {
+    const useAutoBg = resolveCandidateAutoBg(tabKey, c);
     const item = {
       id: 'st_' + Date.now() + '_' + idx,
       label: c.label || `候補 #${idx + 1}`,
       group,
       tags: `${c.label || ''} 候補保存 ${group}`.trim(),
-      dataUrl: shrinkImageToDataUrl(c.img, 512),
+      dataUrl: renderCandidateForSaveDataUrl(c.img, useAutoBg),
       createdAt: Date.now()
     };
     await dbPut(item);
@@ -13809,12 +13928,13 @@ async function saveAllCandidatesToMyStickers(tabKey) {
   try {
     for (let i = 0; i < list.length; i++) {
       const c = list[i];
+      const useAutoBg = resolveCandidateAutoBg(tabKey, c);
       const item = {
         id: 'st_' + Date.now() + '_' + i,
         label: c.label || `候補 #${i + 1}`,
         group,
         tags: `${c.label || ''} 一括保存 ${group}`.trim(),
-        dataUrl: shrinkImageToDataUrl(c.img, 512),
+        dataUrl: renderCandidateForSaveDataUrl(c.img, useAutoBg),
         createdAt: Date.now() + i
       };
       await dbPut(item);
@@ -13858,6 +13978,9 @@ function setBlendAutoRemoveBg(enabled) {
   appState.blendAutoRemoveBg = !!enabled;
   const el = document.getElementById('blendAutoRemoveBgToggle');
   if (el) el.checked = appState.blendAutoRemoveBg;
+  if (Array.isArray(appState.candidates?.blend) && appState.candidates.blend.length) {
+    appState.candidates.blend.forEach(c => { c.autoBg = appState.blendAutoRemoveBg; });
+  }
   saveMeta();
 }
 
@@ -14373,11 +14496,7 @@ async function runVariationPackGeneration() {
   const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
   const est4 = (unitCost * 4).toFixed(2);
   const itemSummary = pack.items.map((it, i) => `${i + 1}. ${it.label}`).join(' / ');
-  if (!confirm(`「${pack.name}」の4種を一括生成しますか？
-
-内容: ${itemSummary}
-使用モデル: ${model.name}
-消費目安: API 4回（約$${est4}）`)) {
+  if (!confirm(`「${pack.name}」の4種を一括生成しますか？\n\n内容: ${itemSummary}\n使用モデル: ${model.name}\n消費目安: API 4回（約$${est4}）`)) {
     return;
   }
 
