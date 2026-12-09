@@ -2337,6 +2337,132 @@
     .preview-stage { max-width: 420px; }
     .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; }
   }
+
+    /* === V6 COMMERCIAL UPGRADE STYLES === */
+    .segment-4 {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+      background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .segment-4 button {
+      border: none; background: transparent; color: var(--text-muted); font-size: 0.72rem;
+      font-weight: 700; padding: 6px 4px; border-radius: 7px; cursor: pointer;
+      transition: all 0.15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .segment-4 button.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.18));
+      color: #fff; box-shadow: inset 0 0 0 1px rgba(56,189,248,0.45);
+    }
+    @media (max-width: 440px) {
+      .segment-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .smart-routing-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 9px; margin-bottom: 10px; border-radius: 9px;
+      background: rgba(56,189,248,0.07); border: 1px solid rgba(56,189,248,0.22);
+      flex-wrap: wrap;
+    }
+    .smart-routing-cost {
+      font-size: 0.71rem; color: var(--text-muted); font-weight: 600;
+      display: flex; align-items: center; gap: 5px; min-width: 0;
+    }
+    .smart-routing-cost strong { color: #38bdf8; }
+    .model-cost-badge {
+      display: inline-block; font-size: 0.63rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; margin-left: 5px;
+      background: rgba(56,189,248,0.14); color: #38bdf8;
+      border: 1px solid rgba(56,189,248,0.3); vertical-align: middle;
+    }
+
+    .brand-palette-box {
+      margin: 8px 0 10px; padding: 9px 10px; border-radius: 10px;
+      background: rgba(15,23,42,0.55); border: 1px solid var(--border);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .brand-palette-box.is-highlight {
+      border-color: rgba(56,189,248,0.55);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.2);
+    }
+    .brand-palette-dots {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 7px 0;
+    }
+    .brand-dot-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 8px 4px 5px; border-radius: 999px; cursor: pointer;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.68rem; font-weight: 700; font-family: monospace;
+    }
+    .brand-dot-btn:hover { border-color: var(--secondary); }
+    .brand-dot-swatch {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.45); flex-shrink: 0;
+    }
+    .brand-preset-row {
+      display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px;
+    }
+
+    .logo-text-box {
+      margin: 6px 0 8px; padding: 8px 10px; border-radius: 9px;
+      background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3);
+      display: none;
+    }
+    .logo-text-box.open { display: block; }
+
+    .varpack-reorder-btn {
+      padding: 2px 5px !important; font-size: 0.62rem !important; min-width: 22px;
+      line-height: 1.1;
+    }
+    .varpack-item-row-v6 {
+      display: grid; grid-template-columns: 22px 92px minmax(0, 1fr) auto;
+      gap: 4px; align-items: center; margin-bottom: 5px;
+    }
+    @media (max-width: 420px) {
+      .varpack-item-row-v6 {
+        grid-template-columns: 20px 76px minmax(0, 1fr) auto;
+      }
+    }
+
+    .mockup-tabs {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+      margin-bottom: 10px;
+    }
+    .mockup-tabs button {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
+      border-radius: 8px; padding: 7px 4px; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .mockup-tabs button.active {
+      background: rgba(56,189,248,0.16); color: #fff; border-color: #38bdf8;
+    }
+    .mockup-stage-wrap {
+      width: 100%; display: flex; justify-content: center; align-items: center;
+      background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 10px; overflow: hidden;
+    }
+    .mockup-stage-wrap canvas {
+      max-width: 100%; height: auto; border-radius: 10px; display: block;
+    }
+    .mockup-swatch-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .mockup-swatch-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 999px; padding: 4px 10px; font-size: 0.7rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .mockup-swatch-btn.active { border-color: #38bdf8; color: #38bdf8; }
+    .routing-card {
+      padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); margin-bottom: 8px;
+    }
+    .routing-card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      margin-bottom: 4px; flex-wrap: wrap;
+    }
+    .routing-card-title { font-size: 0.8rem; font-weight: 800; color: var(--text); }
+    .routing-card-desc { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 7px; }
+
 </style>
 </head>
 <body>
@@ -2438,9 +2564,16 @@
 
         <!-- SUB-PANEL A: AI GENERATION -->
         <div id="studioSourceAi">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
             <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">使用モデル</span>
             <span id="activeModelPill" style="font-size:0.72rem; background:var(--bg); border:1px solid var(--border); padding:4px 9px; border-radius:6px; color:var(--secondary); cursor:pointer; font-weight:700;" onclick="switchView('settings')"></span>
+          </div>
+          <div id="smartRoutingBar" class="smart-routing-bar">
+            <div class="smart-routing-cost">
+              <span>単価目安:</span>
+              <strong id="activeModelUnitCost">約$0.025/枚</strong>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" onclick="openSmartRoutingModal()">⚡ 用途別おすすめ切替</button>
           </div>
 
           <h3>
@@ -2509,12 +2642,46 @@
           </div>
 
           <h3><span>被写体タイプ</span></h3>
-          <div id="aiSubjectSegment" class="segment-3" style="margin-top:0; margin-bottom:6px;">
+          <div id="aiSubjectSegment" class="segment-4" style="margin-top:0; margin-bottom:6px;">
             <button type="button" data-subject="person" class="active" onclick="setAiSubject('person')">人物・キャラ</button>
-            <button type="button" data-subject="object" onclick="setAiSubject('object')">小物・料理・ペット</button>
+            <button type="button" data-subject="object" onclick="setAiSubject('object')">小物・料理</button>
             <button type="button" data-subject="scenery" onclick="setAiSubject('scenery')">風景・建物</button>
+            <button type="button" data-subject="logo" onclick="setAiSubject('logo')">ロゴ・アイコン</button>
           </div>
           <div id="aiSubjectDesc" class="touch-desc" style="margin-top:0;">キャラクター・人物を中心に生き生きと描写します。</div>
+
+          <div id="aiLogoTextBox" class="logo-text-box">
+            <div style="font-size:0.72rem; font-weight:700; color:#34d399; margin-bottom:4px;">ロゴ内テキスト（任意・英語/日本語OK）</div>
+            <input type="text" id="aiLogoTextInput" class="form-input" maxlength="40" placeholder="例：CAFE LUNA / StampFlow（空欄ならシンボルマークのみ）" style="padding:6px 9px; font-size:0.76rem;">
+          </div>
+
+          <!-- Brand Color Palette Lock (3-5 colors) -->
+          <div id="brandPaletteBox" class="brand-palette-box">
+            <div class="toggle-row" style="padding:0; border:none;">
+              <span style="font-size:0.75rem; font-weight:700;">🎨 ブランドカラー固定（3〜5色指定）</span>
+              <label class="switch">
+                <input type="checkbox" id="brandPaletteToggle" onchange="toggleBrandPaletteEnabled(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div id="brandPaletteControls" style="display:none;">
+              <div id="brandPaletteDots" class="brand-palette-dots"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                <span style="font-size:0.66rem; color:var(--text-muted);">各色タップで変更（ロゴ・統一デザイン向け）</span>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" id="brandColorAddBtn" class="btn btn-outline btn-xs" onclick="addBrandPaletteColor()">＋色追加</button>
+                  <button type="button" id="brandColorDelBtn" class="btn btn-outline btn-xs" onclick="removeBrandPaletteColor()">−削除</button>
+                </div>
+              </div>
+              <div class="brand-preset-row">
+                <button type="button" class="phrase-chip" onclick="applyBrandPalettePreset('tech')">テック青</button>
+                <button type="button" class="phrase-chip" onclick="applyBrandPalettePreset('cafe')">カフェ暖色</button>
+                <button type="button" class="phrase-chip" onclick="applyBrandPalettePreset('luxury')">高級モノトーン</button>
+                <button type="button" class="phrase-chip" onclick="applyBrandPalettePreset('neon')">ポップネオン</button>
+                <button type="button" class="phrase-chip" onclick="applyBrandPalettePreset('wa')">和モダン</button>
+              </div>
+            </div>
+          </div>
 
           <h3><span>プロンプト（日本語OK・自動英訳対応・チップ未選択可）</span></h3>
           <textarea id="aiPromptInput" class="form-textarea" placeholder="例：赤いマグカップを持つ三毛猫 / 湯気の立つコーヒー / 富士山のミニチュアアイコン 等"></textarea>
@@ -3347,6 +3514,8 @@
           <button class="btn btn-outline" onclick="exportStudioGif('share')">透過GIF共有</button>
           <button class="btn btn-outline" onclick="shareStudioSticker()">PNG共有</button>
           <button class="btn btn-outline" onclick="downloadStudioSticker()">PNG保存</button>
+          <button type="button" class="btn btn-accent" onclick="openMockupModal('studio')">📱 実利用プレビュー</button>
+          <button type="button" class="btn btn-outline" style="border-color:rgba(56,189,248,0.45); color:#38bdf8;" onclick="sendStudioToSceneFlow()">🎬 SceneFlowへ送る</button>
         </div>
         <div class="wechat-note">
           ※WeChatへは『透過GIF保存』→ WeChatの☺スタンプ → ♡お気に入り → ＋ から追加すると確実です
@@ -3913,6 +4082,8 @@
       <button class="btn btn-outline" onclick="detailAction('to_studio')">スタジオで編集</button>
       <button class="btn btn-outline" onclick="detailAction('to_blend_a')">2画像合成Aへ</button>
       <button class="btn btn-outline" onclick="detailAction('to_blend_b')">2画像合成Bへ</button>
+      <button class="btn btn-accent" onclick="detailAction('mockup')">📱 実利用プレビュー</button>
+      <button class="btn btn-outline" style="border-color:rgba(56,189,248,0.45); color:#38bdf8;" onclick="detailAction('to_sceneflow')">🎬 SceneFlowへ送る</button>
       <button id="detailDeleteBtn" class="btn btn-danger" style="display:none;" onclick="detailAction('delete')">削除</button>
     </div>
   </div>
@@ -4056,15 +4227,15 @@
   </div>
 </div>
 
-<!-- ==================== MODAL: CUSTOMIZABLE 4-VARIATION EXPRESSION / GREETING PACK ==================== -->
+<!-- ==================== MODAL: CUSTOMIZABLE 4/8-VARIATION EXPRESSION / GREETING PACK ==================== -->
 <div id="variationPackModal" class="modal-backdrop" style="z-index: 230;" onclick="if(event.target===this) closeVariationPackModal()">
-  <div class="modal-box" style="max-width:500px; max-height:90vh; overflow-y:auto;">
+  <div class="modal-box" style="max-width:520px; max-height:90vh; overflow-y:auto;">
     <div class="modal-header">
-      <h3>🎭 表情・挨拶4種一括生成（カスタム対応）</h3>
+      <h3>🎭 表情・挨拶 4種/8種 一括生成</h3>
       <button class="close-btn" onclick="closeVariationPackModal()">×</button>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-      <span style="font-size:0.72rem; color:var(--text-muted);">パックを選択・編集して4種まとめて生成できます</span>
+      <span style="font-size:0.72rem; color:var(--text-muted);">4種または8種パックを選択・編集・並替して一括生成できます</span>
       <div style="display:flex; gap:5px;">
         <button type="button" class="btn btn-outline btn-xs" onclick="openVarPackEditor(null)">＋ 新規パック</button>
         <button type="button" class="btn btn-outline btn-xs" onclick="resetVariationPacksToDefault()">初期パック復元</button>
@@ -4081,23 +4252,15 @@
         <input type="text" id="vpEditIcon" class="form-input" maxlength="4" placeholder="🎭" style="text-align:center;">
         <input type="text" id="vpEditName" class="form-input" maxlength="32" placeholder="パック名（例：猫のゆる日常）">
       </div>
-      <div style="font-size:0.69rem; color:var(--text-muted); margin:6px 0 4px; font-weight:700;">4つの表情・挨拶（左：表示ラベル / 右：ポーズ・表情の指示 日本語OK）</div>
-      <div class="varpack-item-row">
-        <input type="text" id="vpEditLabel0" class="form-input" placeholder="ラベル1" style="padding:5px 7px; font-size:0.74rem;">
-        <input type="text" id="vpEditPose0" class="form-input" placeholder="例：笑顔でOKサインをする" style="padding:5px 7px; font-size:0.74rem;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+        <span style="font-size:0.71rem; font-weight:700; color:var(--text-muted);">バリエーション数</span>
+        <div id="vpEditCountSegment" class="segment-2" style="width:150px; margin:0;">
+          <button type="button" data-vpcount="4" class="active" onclick="setVarPackEditorCount(4)">4種</button>
+          <button type="button" data-vpcount="8" onclick="setVarPackEditorCount(8)">8種</button>
+        </div>
       </div>
-      <div class="varpack-item-row">
-        <input type="text" id="vpEditLabel1" class="form-input" placeholder="ラベル2" style="padding:5px 7px; font-size:0.74rem;">
-        <input type="text" id="vpEditPose1" class="form-input" placeholder="例：両手を合わせて感謝する" style="padding:5px 7px; font-size:0.74rem;">
-      </div>
-      <div class="varpack-item-row">
-        <input type="text" id="vpEditLabel2" class="form-input" placeholder="ラベル3" style="padding:5px 7px; font-size:0.74rem;">
-        <input type="text" id="vpEditPose2" class="form-input" placeholder="例：コーヒーを持ってほっと一息" style="padding:5px 7px; font-size:0.74rem;">
-      </div>
-      <div class="varpack-item-row">
-        <input type="text" id="vpEditLabel3" class="form-input" placeholder="ラベル4" style="padding:5px 7px; font-size:0.74rem;">
-        <input type="text" id="vpEditPose3" class="form-input" placeholder="例：丁寧にお辞儀する" style="padding:5px 7px; font-size:0.74rem;">
-      </div>
+      <div style="font-size:0.68rem; color:var(--text-muted); margin:4px 0; font-weight:700;">表情・挨拶一覧（ラベル / 指示 日本語OK / ▲▼で並替）</div>
+      <div id="vpEditItemsContainer"></div>
       <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
         <button type="button" class="btn btn-outline btn-xs" onclick="closeVarPackEditor()">キャンセル</button>
         <button type="button" class="btn btn-primary btn-xs" onclick="saveVarPackFromEditor()">パックを保存</button>
@@ -4111,8 +4274,78 @@
     <div id="varPackPreviewBox" class="varpack-preview-box"></div>
 
     <button type="button" id="runVarPackBtn" class="btn btn-primary btn-full" onclick="runVariationPackGeneration()">
-      🎭 内容を確認して4種を一括生成
+      🎭 内容を確認して一括生成
     </button>
+  </div>
+</div>
+
+<!-- ==================== MODAL: REAL-USE MOCKUP PREVIEW (CANVA LEVEL) ==================== -->
+<div id="mockupModal" class="modal-backdrop" style="z-index: 235;" onclick="if(event.target===this) closeMockupModal()">
+  <div class="modal-box" style="max-width:480px; max-height:92vh; overflow-y:auto;">
+    <div class="modal-header">
+      <h3>📱 実利用プレビュー（モックアップ）</h3>
+      <button class="close-btn" onclick="closeMockupModal()">×</button>
+    </div>
+    <div id="mockupTabs" class="mockup-tabs">
+      <button type="button" data-mode="chat" class="active" onclick="setMockupMode('chat')">💬 LINE風</button>
+      <button type="button" data-mode="tshirt" onclick="setMockupMode('tshirt')">👕 Tシャツ</button>
+      <button type="button" data-mode="sticker" onclick="setMockupMode('sticker')">🏷️ ステッカー</button>
+      <button type="button" data-mode="mug" onclick="setMockupMode('mug')">☕ マグカップ</button>
+    </div>
+    <div id="mockupSwatchRow" class="mockup-swatch-row"></div>
+    <div class="mockup-stage-wrap">
+      <canvas id="mockupCanvas" width="420" height="420"></canvas>
+    </div>
+    <div class="btn-grid-2">
+      <button type="button" class="btn btn-primary" onclick="downloadMockupImage()">モックアップPNG保存</button>
+      <button type="button" class="btn btn-success" onclick="exportMockupSourceSticker('gif')">元スタンプGIF保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: SMART PROVIDER ROUTING & COST GUIDE ==================== -->
+<div id="smartRoutingModal" class="modal-backdrop" style="z-index: 235;" onclick="if(event.target===this) closeSmartRoutingModal()">
+  <div class="modal-box" style="max-width:480px; max-height:90vh; overflow-y:auto;">
+    <div class="modal-header">
+      <h3>⚡ 用途別おすすめモデル &amp; コスト比較</h3>
+      <button class="close-btn" onclick="closeSmartRoutingModal()">×</button>
+    </div>
+    <p style="font-size:0.74rem; color:var(--text-muted); margin:0 0 10px; line-height:1.45;">
+      目的に最適なプロバイダ・モデルへワンタップで切り替えられます（APIキー未登録の場合は設定画面へ案内します）。
+    </p>
+    <div class="routing-card">
+      <div class="routing-card-head">
+        <span class="routing-card-title">🎨 文字入り・ロゴ・イラスト量産</span>
+        <span class="model-cost-badge">約$0.025/枚</span>
+      </div>
+      <div class="routing-card-desc">
+        <strong>Alibaba Qwen-Image 3.0</strong>（<code>qwen-image-3.0</code>）<br>
+        日本語・英語のロゴ文字描画、アニメ/イラスト調スタンプ、4種・8種一括量産に最適。
+      </div>
+      <button type="button" class="btn btn-primary btn-xs btn-full" onclick="applySmartRoutingPreset('qwen_mass')">この設定に切替（Alibaba Qwen 3.0）</button>
+    </div>
+    <div class="routing-card">
+      <div class="routing-card-head">
+        <span class="routing-card-title">📸 元写真の顔維持・リアル変換</span>
+        <span class="model-cost-badge">約$0.025/枚</span>
+      </div>
+      <div class="routing-card-desc">
+        <strong>fal.ai FLUX Kontext Dev</strong>（<code>fal-ai/flux-kontext/dev</code>）<br>
+        人物・ペットの元写真から顔立ちや雰囲気を自然に保ったままスタンプ化・微調整したい時に最適。
+      </div>
+      <button type="button" class="btn btn-secondary btn-xs btn-full" onclick="applySmartRoutingPreset('flux_photo')">この設定に切替（fal.ai FLUX Kontext）</button>
+    </div>
+    <div class="routing-card">
+      <div class="routing-card-head">
+        <span class="routing-card-title">🧩 2画像合成・細部指示・万能バランス</span>
+        <span class="model-cost-badge">約$0.025/枚</span>
+      </div>
+      <div class="routing-card-desc">
+        <strong>Gemini Nano Banana 2 Lite</strong>（<code>gemini-3.1-flash-lite-image</code>）<br>
+        複数画像の合成、細かい構図指示、安定稼働と低コストを両立したい時の定番。
+      </div>
+      <button type="button" class="btn btn-accent btn-xs btn-full" onclick="applySmartRoutingPreset('gemini_blend')">この設定に切替（Gemini Nano Banana 2 Lite）</button>
+    </div>
   </div>
 </div>
 
@@ -4755,6 +4988,10 @@ let appState = {
   chipCatCollapsed: { styles: false, chars: false, poses: false },
   recentHistory: [],
   variationPacks: [],
+  brandPalette: ['#0f172a', '#2563eb', '#38bdf8', '#f8fafc'],
+  brandPaletteEnabled: false,
+  varPackEditorCount: 4,
+  varPackEditorItems: [],
   selectedVarPackId: 'basic_react',
   editingVarPackId: null
 };
@@ -4878,8 +5115,48 @@ const DEFAULT_VARIATION_PACKS = [
       { label: '大好き',     pose: 'sending floating pink hearts with both hands and a radiant smile' },
       { label: 'ありがとう', pose: 'smiling warmly while holding a cute bouquet of pastel flowers' }
     ]
+  },
+  {
+    id: 'full_daily_8',
+    icon: '🌟',
+    name: '定番フルセット (8種)',
+    desc: 'おはよう・OK・ありがとう・お疲れ様・爆笑・びっくり・ぺこり・おやすみ',
+    items: [
+      { label: 'おはよう',   pose: 'stretching cheerfully in the morning with a bright sunny smile' },
+      { label: 'OK!',       pose: 'smiling brightly and making a cheerful OK hand sign with cute sparkles' },
+      { label: 'ありがとう', pose: 'clasping hands together with a warm grateful smile and tiny floating hearts' },
+      { label: 'お疲れ様',   pose: 'holding a steaming warm cup of coffee or tea with a gentle relaxing smile' },
+      { label: '爆笑',       pose: 'laughing out loud with happy tears of joy, holding belly cheerfully' },
+      { label: 'びっくり',   pose: 'wide-eyed surprised shock expression jumping slightly in astonishment' },
+      { label: 'ぺこり',     pose: 'bowing politely with a friendly respectful smile' },
+      { label: 'おやすみ',   pose: 'sleeping peacefully curled up on a soft pillow with tiny dream stars' }
+    ]
+  },
+  {
+    id: 'business_full_8',
+    icon: '📊',
+    name: 'ビジネス完全版 (8種)',
+    desc: '承知しました・確認します・お願いします・感謝・進捗OK・相談・お疲れ様・応援',
+    items: [
+      { label: '承知しました', pose: 'giving a crisp polite salute or neat nod with confident friendly smile' },
+      { label: '確認します',   pose: 'holding a tiny notepad or magnifying glass with a focused helpful expression' },
+      { label: 'お願いします', pose: 'bowing politely with both hands together making a courteous request' },
+      { label: '感謝',         pose: 'bowing warmly with both hands together in sincere gratitude' },
+      { label: '進捗OK',       pose: 'giving a confident thumbs up beside a tiny checkmark sparkle' },
+      { label: 'ちょっと相談', pose: 'raising one hand politely with a thoughtful friendly expression' },
+      { label: 'お疲れ様です', pose: 'offering a warm cup of tea with a gentle supportive smile' },
+      { label: '応援',         pose: 'doing an energetic encouraging fist pump with bright cheerful sparkles' }
+    ]
   }
 ];
+
+const BRAND_PALETTE_PRESETS = {
+  tech:   ['#0f172a', '#2563eb', '#38bdf8', '#f8fafc'],
+  cafe:   ['#451a03', '#b45309', '#f59e0b', '#fef3c7'],
+  luxury: ['#111827', '#d4af37', '#f3f4f6'],
+  neon:   ['#1e1b4b', '#ec4899', '#06b6d4', '#facc15'],
+  wa:     ['#7f1d1d', '#14532d', '#d97706', '#fef9c3']
+};
 
 const presetThumbCache = {};
 const brushMaskCanvas = document.createElement('canvas');
@@ -5704,17 +5981,18 @@ function onActiveLayerCutoutChange(withHistory) {
 function encodeAnimatedTransparentGif(canvases, delayCs = 12) {
   const validCanvases = (Array.isArray(canvases) ? canvases : []).filter(c => c && c.width > 0 && c.height > 0);
   if (!validCanvases.length) throw new Error('GIFエンコード対象の有効な画像フレームがありません');
-  const frames = validCanvases.length >= 2 ? validCanvases : [validCanvases[0], validCanvases[0]];
+  const isStaticGif = validCanvases.length === 1;
+  const frames = isStaticGif ? [validCanvases[0], validCanvases[0]] : validCanvases;
   const w = frames[0].width, h = frames[0].height;
   const totalPx = w * h;
   const frameRgbas = frames.map(c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data);
 
-  // Build global color histogram across all frames
+  // Build global color histogram across all frames (alpha >= 180 avoids dark semi-transparent halos)
   const hist = new Map();
   for (let f = 0; f < frameRgbas.length; f++) {
     const rgba = frameRgbas[f];
     for (let i = 0; i < totalPx; i++) {
-      if (rgba[i * 4 + 3] < 200) continue;
+      if (rgba[i * 4 + 3] < 180) continue;
       const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
       const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
       let e = hist.get(key);
@@ -5738,7 +6016,7 @@ function encodeAnimatedTransparentGif(canvases, delayCs = 12) {
   const mapFrameToIndices = (rgba) => {
     const indices = new Uint8Array(totalPx);
     for (let i = 0; i < totalPx; i++) {
-      if (rgba[i * 4 + 3] < 200) { indices[i] = 255; continue; }
+      if (rgba[i * 4 + 3] < 180) { indices[i] = 255; continue; }
       const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2];
       const ck = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
       let best = colorCache.get(ck);
@@ -5771,14 +6049,16 @@ function encodeAnimatedTransparentGif(canvases, delayCs = 12) {
   writeStr('NETSCAPE2.0');
   out.push(0x03, 0x01, 0x00, 0x00, 0x00);
 
-  const safeDelay = Math.max(2, Math.round(delayCs));
+  const safeDelay = isStaticGif ? 100 : Math.max(2, Math.round(delayCs));
+  // Static 2-frame WeChat-compat GIF uses Disposal=1 (0x05) to eliminate frame-clear flicker; animated uses Disposal=2 (0x09)
+  const gcePacked = isStaticGif ? 0x05 : 0x09;
 
   // Write each frame
   for (let f = 0; f < frameRgbas.length; f++) {
     const indices = mapFrameToIndices(frameRgbas[f]);
 
-    // Graphic Control Extension: Disposal Method = 2 (0x08) | Transparent Flag = 1 (0x01) => 0x09
-    out.push(0x21, 0xf9, 0x04, 0x09);
+    // Graphic Control Extension
+    out.push(0x21, 0xf9, 0x04, gcePacked);
     writeU16(safeDelay);
     out.push(255, 0x00);
 
@@ -5871,6 +6151,7 @@ const FLOW_BRIDGE_DB_NAME = 'FlowBridgeDB';
 const FLOW_BRIDGE_DB_VER = 1;
 const FLOW_BRIDGE_STORE = 'transfer';
 const FLOW_BRIDGE_KEY = 'sceneflow_to_stampflow';
+const FLOW_BRIDGE_OUT_KEY = 'stampflow_to_sceneflow';
 let isImportingFromFlowBridge = false;
 
 function openFlowBridgeDB() {
@@ -5968,6 +6249,11 @@ async function checkAndImportFromFlowBridge(opts = {}) {
     switchView('studio');
     switchStudioSource('edit', true);
     try { saveStudioDraftNow(); } catch (_) {}
+    setStudioResultStatus({
+      type: 'success',
+      message: `🎬 SceneFlowから「${title}」を受信しました`,
+      subtext: '編集/仕上げタブで背景透過・フチ付け・文字入れを行うか、「写真変換」タブでAIアレンジできます。'
+    });
     showToast(`SceneFlowから「${title}」を読み込みました！`);
     return true;
   } catch (e) {
@@ -5975,6 +6261,78 @@ async function checkAndImportFromFlowBridge(opts = {}) {
     return false;
   } finally {
     isImportingFromFlowBridge = false;
+  }
+}
+
+async function bridgePutTransfer(record) {
+  const bdb = await openFlowBridgeDB();
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = bdb.transaction(FLOW_BRIDGE_STORE, 'readwrite');
+      tx.objectStore(FLOW_BRIDGE_STORE).put(record);
+      tx.oncomplete = () => {
+        try { bdb.close(); } catch (_) {}
+        resolve(true);
+      };
+      tx.onerror = () => {
+        const err = tx.error || new Error('FlowBridgeDB書込エラー');
+        try { bdb.close(); } catch (_) {}
+        reject(err);
+      };
+    } catch (e) {
+      try { bdb.close(); } catch (_) {}
+      reject(e);
+    }
+  });
+}
+
+async function sendStickerToSceneFlow(dataUrl, title = 'StampFlow素材') {
+  if (!dataUrl) return showToast('送信する画像がありません', true);
+  try {
+    const payload = {
+      id: FLOW_BRIDGE_OUT_KEY,
+      dataUrl,
+      title: String(title || 'StampFlow素材').trim() || 'StampFlow素材',
+      source: 'stampflow',
+      timestamp: Date.now()
+    };
+    await bridgePutTransfer(payload);
+    try { localStorage.setItem('sf_flowBridgeToScenePing', String(payload.timestamp)); } catch (_) {}
+    const sfUrl = (appState.sceneFlowUrl || '').trim();
+    if (sfUrl && !/^\s*javascript:/i.test(sfUrl)) {
+      const sep = sfUrl.includes('?') ? '&' : '?';
+      const targetUrl = `${sfUrl}${sep}from=stampflow&t=${payload.timestamp}`;
+      const win = window.open(targetUrl, 'SceneFlowWindow', 'noopener');
+      if (win) {
+        showToast(`SceneFlowへ「${payload.title}」を送信し、SceneFlowを開きました！`);
+      } else {
+        showToast(`「${payload.title}」をFlowBridgeに保存しました（SceneFlowを開いて受け取ってください）`);
+      }
+    } else {
+      showToast(`「${payload.title}」をFlowBridgeへ送信待機にセットしました（設定画面でSceneFlow URLを登録すると自動起動できます）`);
+    }
+    return true;
+  } catch (e) {
+    console.error(e);
+    showToast('SceneFlowへの送信に失敗しました: ' + (e.message || e), true);
+    return false;
+  }
+}
+
+async function sendStudioToSceneFlow() {
+  if (!appState.rawStudioImage) return showToast('先にスタジオへ画像を読み込むか生成してください');
+  try {
+    const blob = await buildExportBlob(getStudioExportDataUrl());
+    const dataUrl = await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = () => rej(new Error('PNG変換に失敗しました'));
+      fr.readAsDataURL(blob);
+    });
+    const label = (getActiveTextObj()?.text || appState.originalPhotoName || 'StampFlowスタンプ').trim().slice(0, 32);
+    await sendStickerToSceneFlow(dataUrl, label);
+  } catch (e) {
+    showToast('送信準備エラー: ' + (e.message || e), true);
   }
 }
 
@@ -6270,6 +6628,11 @@ function loadSettings() {
     if (!appState.variationPacks.some(p => p.id === appState.selectedVarPackId)) {
       appState.selectedVarPackId = appState.variationPacks[0]?.id || 'basic_react';
     }
+    const savedBrandPal = JSON.parse(localStorage.getItem('sf_brandPalette') || 'null');
+    if (Array.isArray(savedBrandPal) && savedBrandPal.length >= 3 && savedBrandPal.length <= 5) {
+      appState.brandPalette = savedBrandPal.map(c => /^#[0-9a-f]{6}$/i.test(String(c)) ? String(c).toLowerCase() : '#2563eb');
+    }
+    appState.brandPaletteEnabled = localStorage.getItem('sf_brandPaletteEnabled') === 'true';
     const customModels = JSON.parse(localStorage.getItem('sf_customModels') || '[]');
     appState.models = [...DEFAULT_MODELS, ...customModels];
     const aliCustomModels = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS);
@@ -6319,6 +6682,8 @@ function saveMeta() {
   safeSetStorage('sf_photoAutoRemoveBg', String(appState.photoAutoRemoveBg !== false));
   safeSetStorage('sf_chipCatCollapsed', appState.chipCatCollapsed || { styles: false, chars: false, poses: false });
   safeSetStorage('sf_variationPacks', appState.variationPacks || DEFAULT_VARIATION_PACKS);
+  safeSetStorage('sf_brandPalette', appState.brandPalette || BRAND_PALETTE_PRESETS.tech);
+  safeSetStorage('sf_brandPaletteEnabled', String(!!appState.brandPaletteEnabled));
 }
 
 /* ==========================================================================
@@ -9103,10 +9468,14 @@ function updateEditTextColorUI() {
 
 function openColorModal(target) {
   const validTargets = ['text', 'stroke', 'outline', 'shadow', 'deco', 'edit_text'];
-  appState.colorModalTarget = validTargets.includes(target) ? target : 'text';
+  const isBrandTarget = typeof target === 'string' && /^brand_[0-4]$/.test(target);
+  appState.colorModalTarget = (validTargets.includes(target) || isBrandTarget) ? target : 'text';
   const t = getActiveTextObj();
   let curHex = t.color;
-  if (appState.colorModalTarget === 'stroke') curHex = t.stroke;
+  if (isBrandTarget) {
+    const bIdx = parseInt(target.split('_')[1], 10) || 0;
+    curHex = (appState.brandPalette && appState.brandPalette[bIdx]) || '#2563eb';
+  } else if (appState.colorModalTarget === 'stroke') curHex = t.stroke;
   else if (appState.colorModalTarget === 'outline') curHex = appState.outlineColor || '#ffffff';
   else if (appState.colorModalTarget === 'shadow') curHex = (appState.shadow && appState.shadow.color) || '#000000';
   else if (appState.colorModalTarget === 'deco') curHex = appState.decoPartColor || '#facc15';
@@ -9121,7 +9490,9 @@ function openColorModal(target) {
     deco: 'デコパーツの色を選択',
     edit_text: 'スタンプ文字色を選択'
   };
-  document.getElementById('colorModalTitle').textContent = titleMap[appState.colorModalTarget];
+  document.getElementById('colorModalTitle').textContent = isBrandTarget
+    ? `ブランドカラー #${parseInt(target.split('_')[1], 10) + 1} を選択`
+    : titleMap[appState.colorModalTarget];
   syncColorModalHslFromHex(curHex, true);
   renderColorModalBody(curHex);
   document.getElementById('colorModal').classList.add('open');
@@ -9141,6 +9512,15 @@ function renderColorModalBody(curHex) {
 }
 function pickModalColor(hex) {
   const norm = hex.toLowerCase();
+  if (typeof appState.colorModalTarget === 'string' && /^brand_[0-4]$/.test(appState.colorModalTarget)) {
+    const bIdx = parseInt(appState.colorModalTarget.split('_')[1], 10) || 0;
+    if (!Array.isArray(appState.brandPalette)) appState.brandPalette = [...BRAND_PALETTE_PRESETS.tech];
+    appState.brandPalette[bIdx] = norm;
+    saveMeta();
+    renderBrandPaletteUI();
+    closeColorModal();
+    return;
+  }
   if (appState.colorModalTarget === 'deco') {
     setDecoPartColor(norm);
     closeColorModal();
@@ -9418,6 +9798,8 @@ async function detailAction(act) {
       delete appState.favorites[item.id]; saveMeta(); updateStatsUI(); renderPalette(); closeDetailModal(); showToast('削除しました'); return;
     }
     if (act === 'use_ref') { setRefImage(item.dataUrl, `参照: ${item.label}`); closeDetailModal(); switchView('studio'); switchStudioSource('ai'); showToast('参照画像にセットしました'); return; }
+    if (act === 'mockup') { closeDetailModal(); openMockupModal('detail', item); return; }
+    if (act === 'to_sceneflow') { await sendStickerToSceneFlow(item.dataUrl, item.label || 'StampFlowスタンプ'); return; }
     if (act === 'to_blend_a' || act === 'to_blend_b') {
       const slot = act === 'to_blend_a' ? 'A' : 'B';
       if (slot === 'A') appState.blendSlotA = { dataUrl: item.dataUrl, name: item.label || 'スタンプ画像' };
@@ -10150,30 +10532,48 @@ async function regeneratePhotoSameTaste() {
     && !appState.selectedPhotoAiIds.has('white_bg')
     && !appState.selectedPhotoAiIds.has('green_bg');
 
-  const promptSegments = [
-    'Use the attached image as the STRICT style, linework, color palette, and taste reference. Faithfully preserve the exact same art style, shading, and visual taste.'
-  ];
-  if (hasCustomAdjust) {
-    promptSegments.push('Generate a new variation while PRIORITIZING the following user adjustments and preset instructions:');
-    promptSegments.push(...chosenPrompts);
-    if (userInst) promptSegments.push(`User fine-tune instruction (HIGHEST PRIORITY): ${userInst}.`);
-  } else {
-    promptSegments.push('Generate a fresh alternate variation in the exact same art style and taste, subtly varying the expression, pose, angle, or small details while keeping the subject unmistakably the same.');
-  }
-  if (isSceneryNoCutout) {
-    promptSegments.push('SCENERY COMPOSITION RULE: Do NOT erase the sky, ground, or background to plain white. Preserve the full scenic composition.');
-  } else {
-    promptSegments.push('Keep the subject cleanly centered with generous margin and a clean uniform background (matching the source white or chroma-key green background if present).');
-    promptSegments.push(NO_STICKER_BORDER_RULE);
-  }
-  promptSegments.push('Do NOT add random text unless explicitly requested.');
-
   setAiBusyState(true, 'photoRegenSameTasteBtn', '再生成・微調整中…');
-  setStudioLoadingStatus(true, '同じテイストで再生成・微調整中…');
+  setStudioLoadingStatus(true, 'プロンプトを最適化中…');
 
   try {
+    let translatedInst = userInst;
+    if (userInst) {
+      const tr = await translatePromptToEnglishIfNeeded(userInst);
+      translatedInst = tr.translated || userInst;
+    }
+    const negText = buildNegativePromptString({ excludeNoGlassesIfWearing: hasGlassesMention(userInst + ' ' + translatedInst) });
+    const eyewearRule = buildEyewearGuardRule({
+      userPromptText: userInst + ' ' + translatedInst,
+      isPhotoConvert: true,
+      hasRefImage: true,
+      subjectType: appState.photoSubject || 'person'
+    });
+
+    const promptSegments = [];
+    // Place user's translated fine-tune instruction at the VERY FRONT (highest priority)
+    if (translatedInst) {
+      promptSegments.push(`USER FINE-TUNE INSTRUCTION (HIGHEST PRIORITY): ${translatedInst}.`);
+    }
+    promptSegments.push('Use the attached image as the STRICT style, linework, color palette, and taste reference. Faithfully preserve the exact same art style, shading, and visual taste.');
+    if (chosenPrompts.length) {
+      promptSegments.push(...chosenPrompts);
+    } else if (!translatedInst) {
+      promptSegments.push('Generate a fresh alternate variation in the exact same art style and taste, subtly varying the expression, pose, angle, or small details while keeping the subject unmistakably the same.');
+    }
+    if (eyewearRule) promptSegments.push(eyewearRule);
+    if (isSceneryNoCutout) {
+      promptSegments.push('SCENERY COMPOSITION RULE: Do NOT erase the sky, ground, or background to plain white. Preserve the full scenic composition.');
+    } else {
+      promptSegments.push('Keep the subject cleanly centered with generous margin and a clean uniform background (matching the source white or chroma-key green background if present).');
+      promptSegments.push(NO_STICKER_BORDER_RULE);
+    }
+    promptSegments.push('Do NOT add random text unless explicitly requested.');
+    if (negText) promptSegments.push(`STRICT EXCLUSIONS (DO NOT INCLUDE): ${negText}.`);
+
+    setStudioLoadingStatus(true, '同じテイストで再生成・微調整中…');
     const newImg = await requestAiImageGeneration({
       prompt: promptSegments.join('\n'),
+      negativePrompt: negText,
       inputImageDataUrl: `data:image/png;base64,${b64}`,
       temperature: getActiveAiTemperature(),
       onStatus: (msg) => setStudioLoadingStatus(true, msg)
@@ -10585,7 +10985,8 @@ async function handleCustomBgUpload(e) {
 const AI_SUBJECT_DESC = {
   person: 'キャラクター・人物を中心に生き生きと描写します。',
   object: '雑貨・食べ物・動物を魅力的かつ立体的に描写します。',
-  scenery: '背景を白抜きにせず、風景・建物をまとまりのあるカード/イラスト構図で描写します（自動透過OFF）。'
+  scenery: '背景を白抜きにせず、風景・建物をまとまりのあるカード/イラスト構図で描写します（自動透過OFF）。',
+  logo: 'フラット/ベクター調の洗練されたロゴ・エンブレム・アイコンを生成します（ロゴ文字やブランドカラー固定に対応）。'
 };
 function setAiSubject(subjKey) {
   if (!AI_SUBJECT_DESC[subjKey]) return;
@@ -10596,6 +10997,7 @@ function setAiSubject(subjKey) {
   const desc = document.getElementById('aiSubjectDesc');
   if (desc) desc.textContent = AI_SUBJECT_DESC[subjKey];
   const isScenery = subjKey === 'scenery';
+  const isLogo = subjKey === 'logo';
   const bgSeg = document.getElementById('aiBgColorSegment');
   if (bgSeg) {
     bgSeg.classList.toggle('is-disabled', isScenery);
@@ -10603,6 +11005,10 @@ function setAiSubject(subjKey) {
   }
   const bgHint = document.getElementById('aiBgColorHint');
   if (bgHint) bgHint.style.display = isScenery ? 'inline' : 'none';
+  const logoBox = document.getElementById('aiLogoTextBox');
+  if (logoBox) logoBox.classList.toggle('open', isLogo);
+  const bpBox = document.getElementById('brandPaletteBox');
+  if (bpBox) bpBox.classList.toggle('is-highlight', isLogo);
 }
 function setAiBgColor(bgKey) {
   if (appState.aiSubject === 'scenery') return;
@@ -10623,12 +11029,14 @@ async function generateAiSticker() {
   const pose = appState.selectedPoseIdx !== null ? appState.aiPoses[appState.selectedPoseIdx] : null;
   const myChar = appState.activeMyCharId ? appState.myChars.find(x => x.id === appState.activeMyCharId) : null;
   const userExtra = document.getElementById('aiPromptInput').value.trim();
-  if (!style && !charObj && !pose && !myChar && !userExtra) return showToast('プロンプトを入力するか、クイック選択を選んでください');
+  const aiSubject = appState.aiSubject || 'person';
+  const isLogo = aiSubject === 'logo';
+  const logoText = isLogo ? (document.getElementById('aiLogoTextInput')?.value || '').trim() : '';
+  if (!style && !charObj && !pose && !myChar && !userExtra && !logoText) return showToast('プロンプトを入力するか、クイック選択を選んでください');
 
   const batchCount = appState.aiBatchCount || 1;
   const autoSys = document.getElementById('autoStickerPrompt').checked;
-  const noText = document.getElementById('noTextInAi').checked;
-  const aiSubject = appState.aiSubject || 'person';
+  const noText = document.getElementById('noTextInAi').checked && !logoText;
   const isScenery = aiSubject === 'scenery';
   const isGreenBg = !isScenery && appState.aiBgColor === 'green';
   const bgColorSpec = isGreenBg
@@ -10651,8 +11059,8 @@ async function generateAiSticker() {
 
     const combinedUserText = [myChar?.prompt, charObj?.prompt, pose?.prompt, userExtra, translatedExtra].filter(Boolean).join(' ');
     const hasExplicitCharacter = !!(myChar?.prompt || charObj || appState.refImageDataUrl);
-    const inferredInanimate = !hasExplicitCharacter && !isScenery && isLikelyInanimatePrompt(userExtra + ' ' + translatedExtra);
-    const effectiveSubject = inferredInanimate ? 'object' : aiSubject;
+    const inferredInanimate = !hasExplicitCharacter && !isScenery && !isLogo && isLikelyInanimatePrompt(userExtra + ' ' + translatedExtra);
+    const effectiveSubject = isLogo ? 'logo' : (inferredInanimate ? 'object' : aiSubject);
 
     const eyewearRule = buildEyewearGuardRule({
       userPromptText: combinedUserText,
@@ -10676,13 +11084,20 @@ async function generateAiSticker() {
       promptParts.push("Reference consistency: Keep the exact same character design, colors, and art style as the provided reference image, and draw a new sticker variation. Completely ignore any text, letters, speech bubbles, or frames in the reference image.");
     }
 
-    if (effectiveSubject === 'object') {
+    if (effectiveSubject === 'logo') {
+      promptParts.push('Create a professional, clean flat vector-style graphic logo / emblem / icon design with crisp geometric shapes, balanced negative space, sharp edges, and high scalability. Do NOT add unrequested mascots, characters, photorealistic textures, or busy backgrounds.');
+      if (logoText) {
+        promptParts.push(`LOGO TYPOGRAPHY (RENDER CLEANLY AND LEGIBLY): Include the exact text "${logoText}" integrated cleanly into the logo design with sharp, balanced commercial typography.`);
+      }
+    } else if (effectiveSubject === 'object') {
       promptParts.push('Create a charming chat sticker illustration depicting ONLY the requested object/food/subject with clean, appealing, dimensional details. Do NOT add any unrequested people, animals, pets, mascots, or extra characters.');
     } else if (isScenery) {
       promptParts.push('Create a cohesive, well-composed square or gently rounded-card chat sticker illustration of the requested scenery or architecture with full sky and background intact. Do NOT isolate onto a plain white or green cutout background.');
     } else {
       promptParts.push('Create a vivid, expressive chat sticker illustration focused strictly on the requested subject without adding unrequested extra animals or background characters.');
     }
+    const brandPalRule = buildBrandPalettePromptRule();
+    if (brandPalRule) promptParts.push(brandPalRule);
 
     if (eyewearRule) promptParts.push(eyewearRule);
     if (autoSys) {
@@ -12563,6 +12978,11 @@ function updateProviderStudioUI() {
   if (pill) {
     pill.textContent = `[${meta.name}] ${activeM ? activeM.name : getActiveModelId(pid)}`;
   }
+  const unitCostEl = document.getElementById('activeModelUnitCost');
+  if (unitCostEl) {
+    const c = (activeM && typeof activeM.estCost === 'number') ? activeM.estCost : 0.035;
+    unitCostEl.textContent = `約$${c.toFixed(3).replace(/0$/, '')}/枚`;
+  }
   const genBtn = document.getElementById('generateBtn');
   if (genBtn && !appState.isAiBusy) {
     genBtn.textContent = meta.btnLabel;
@@ -12611,7 +13031,7 @@ function renderProviderModelList(providerId) {
         const isSel = m.id === appState.selectedModelId, isDef = DEFAULT_MODELS.some(d => d.id === m.id);
         return `<div class="model-item ${isSel ? 'selected' : ''}" onclick="selectModel('${escapeAttr(m.id)}')">
           <div class="model-info">
-            <div class="model-name"><span>${isSel ? '●' : '○'} ${escapeHtml(m.name)}</span>${m.recommended ? '<span class="rec-badge">推奨</span>' : ''}</div>
+            <div class="model-name"><span>${isSel ? '●' : '○'} ${escapeHtml(m.name)}</span>${m.recommended ? '<span class="rec-badge">推奨</span>' : ''}${typeof m.estCost === 'number' ? `<span class="model-cost-badge">約$${m.estCost.toFixed(3).replace(/0$/, '')}/枚</span>` : ''}</div>
             <div class="model-id">${escapeHtml(m.id)}</div><div class="model-desc">${escapeHtml(m.desc || 'カスタム登録モデル')}</div>
           </div>
           ${!isDef ? `<button class="mini-btn" style="flex:0;" onclick="deleteCustomModel(event, '${escapeAttr(m.id)}')">削除</button>` : ''}
@@ -12638,7 +13058,7 @@ function renderProviderModelList(providerId) {
       : '<span class="t2i-only-badge">生成のみ</span>';
     return `<div class="model-item ${isSel ? 'selected' : ''}" onclick="selectProviderModel('${providerId}', '${escapeAttr(m.id)}')">
       <div class="model-info">
-        <div class="model-name"><span>${isSel ? '●' : '○'} ${escapeHtml(m.name)}</span>${m.recommended ? '<span class="rec-badge">推奨</span>' : ''}${capBadge}</div>
+        <div class="model-name"><span>${isSel ? '●' : '○'} ${escapeHtml(m.name)}</span>${m.recommended ? '<span class="rec-badge">推奨</span>' : ''}${capBadge}${typeof m.estCost === 'number' ? `<span class="model-cost-badge">約$${m.estCost.toFixed(3).replace(/0$/, '')}/枚</span>` : ''}</div>
         <div class="model-id">${escapeHtml(m.id)}</div><div class="model-desc">${escapeHtml(m.desc || 'カスタム登録モデル')}</div>
       </div>
       ${!isDef ? `<button type="button" class="btn btn-danger btn-xs" style="flex-shrink:0;" onclick="deleteProviderCustomModel(event, '${providerId}', '${escapeAttr(m.id)}')">削除</button>` : ''}
@@ -13461,6 +13881,7 @@ async function initApp() {
   updateTemperatureUI();
   setBlendAutoRemoveBg(appState.blendAutoRemoveBg !== false);
   setPhotoAutoRemoveBg(appState.photoAutoRemoveBg !== false, false);
+  renderBrandPaletteUI();
   initBlendUI();
   await loadRecentHistory();
   const importedFromBridge = await checkAndImportFromFlowBridge({ manual: false });
@@ -14135,22 +14556,23 @@ function clearRecentPrompts() {
 }
 
 function buildEyewearGuardRule({ userPromptText = '', extractedTraits = '', isPhotoConvert = false, hasRefImage = false, subjectType = 'person' }) {
-  if (subjectType === 'scenery' || subjectType === 'object') return '';
+  if (subjectType === 'scenery' || subjectType === 'object' || subjectType === 'logo') return '';
   if (hasGlassesMention(userPromptText)) return '';
   if (!isPhotoConvert && !hasRefImage && isLikelyInanimatePrompt(userPromptText)) return '';
   if (isPhotoConvert) {
     if (traitsIndicateNoGlasses(extractedTraits)) {
-      return 'STRICT NO-GLASSES RULE: The subject in the source photo is NOT wearing glasses. Do NOT add eyeglasses, spectacles, sunglasses, or fake glasses frames (bare eyes without glasses).';
+      return 'EYEWEAR FIDELITY: The subject in the source photo is not wearing glasses; match the source photo faithfully without adding unrequested glasses.';
     }
     if (traitsIndicateWearingGlasses(extractedTraits)) {
-      return 'EYEWEAR RULE: Faithfully keep the exact glasses worn in the source photo.';
+      return 'EYEWEAR FIDELITY: Faithfully keep the exact glasses worn in the source photo.';
     }
-    return 'STRICT EYEWEAR FIDELITY: Only draw glasses if clearly worn in the source photo; otherwise DO NOT add glasses, spectacles, or sunglasses (bare eyes without glasses).';
+    return 'EYEWEAR FIDELITY: Match the source photo faithfully regarding eyewear; only draw glasses if worn in the source photo.';
   }
   if (hasRefImage) {
-    return 'EYEWEAR RULE: Only draw glasses if clearly present in the reference image or explicitly requested; otherwise DO NOT add glasses, spectacles, or sunglasses (bare eyes without glasses).';
+    return 'EYEWEAR FIDELITY: Match the reference image faithfully regarding eyewear; do not add unrequested glasses unless present in the reference.';
   }
-  if (appState.negativeChipIds.has('no_glasses') || subjectType === 'person') {
+  // Strictly opt-in via the user's "めがね禁止" chip (never forced by default)
+  if (appState.negativeChipIds.has('no_glasses')) {
     return 'EYEWEAR RULE: bare eyes, no glasses, no eyeglasses, no spectacles, no sunglasses.';
   }
   return '';
@@ -14260,7 +14682,7 @@ async function runBatchAiGeneration({
   onProgress = null,
   maxRetries = 2
 }) {
-  const total = Math.max(1, Math.min(4, Number(count) || 1));
+  const total = Math.max(1, Math.min(8, Number(count) || 1));
   const providerId = getActiveProviderId();
   // Alibaba / Qwen 3.0 enforces strict concurrent QPS limits (often 1-2); run sequentially with spacing
   const maxConcurrency = providerId === 'alibaba' ? 1 : Math.min(2, total);
@@ -14964,18 +15386,35 @@ function renderVariationPackCards() {
   if (!packs.some(p => p.id === appState.selectedVarPackId)) {
     appState.selectedVarPackId = packs[0].id;
   }
-  grid.innerHTML = packs.map(p => `
+  grid.innerHTML = packs.map((p, idx) => {
+    const cnt = (p.items || []).length || 4;
+    return `
     <div class="choice-card ${appState.selectedVarPackId === p.id ? 'active' : ''}" onclick="selectVariationPack('${p.id}')">
       <div class="varpack-card-row">
-        <div class="choice-card-title"><span>${escapeHtml(p.icon || '🎭')}</span><span>${escapeHtml(p.name)}</span></div>
+        <div class="choice-card-title"><span>${escapeHtml(p.icon || '🎭')}</span><span>${escapeHtml(p.name)}</span><span class="model-cost-badge">${cnt}種</span></div>
         <div class="varpack-card-actions">
+          <button type="button" class="btn btn-outline btn-xs varpack-reorder-btn" ${idx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); moveVariationPack('${p.id}', -1)" title="上へ">▲</button>
+          <button type="button" class="btn btn-outline btn-xs varpack-reorder-btn" ${idx === packs.length - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); moveVariationPack('${p.id}', 1)" title="下へ">▼</button>
           <button type="button" class="btn btn-outline btn-xs" style="padding:2px 6px; font-size:0.64rem;" onclick="event.stopPropagation(); openVarPackEditor('${p.id}')">編集</button>
           <button type="button" class="btn btn-danger btn-xs" style="padding:2px 6px; font-size:0.64rem;" onclick="event.stopPropagation(); deleteVariationPack('${p.id}')">削除</button>
         </div>
       </div>
       <div class="choice-card-desc">${escapeHtml(p.desc || (p.items || []).map(x => x.label).join('・'))}</div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
+}
+
+function moveVariationPack(packId, dir) {
+  const packs = getVariationPacks();
+  const idx = packs.findIndex(p => p.id === packId);
+  const next = idx + dir;
+  if (idx < 0 || next < 0 || next >= packs.length) return;
+  const tmp = packs[idx];
+  packs[idx] = packs[next];
+  packs[next] = tmp;
+  appState.variationPacks = packs;
+  saveMeta();
+  renderVariationPackCards();
 }
 
 function renderVariationPackPreview() {
@@ -14983,9 +15422,11 @@ function renderVariationPackPreview() {
   if (!box) return;
   const packs = getVariationPacks();
   const pack = packs.find(p => p.id === appState.selectedVarPackId) || packs[0];
+  const items = Array.isArray(pack.items) ? pack.items : [];
+  const itemCount = Math.max(1, Math.min(8, items.length || 4));
   const model = getActiveModelObj();
   const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
-  const est4 = (unitCost * 4).toFixed(2);
+  const estTotal = (unitCost * itemCount).toFixed(2);
   const hasBase = !!(appState.rawStudioImage || appState.refImageDataUrl);
   const baseLabel = appState.rawStudioImage
     ? '現在のキャンバス画像を使用'
@@ -14993,25 +15434,82 @@ function renderVariationPackPreview() {
   const bgLabel = appState.aiBgColor === 'green' ? '純緑背景' : '純白背景';
 
   box.innerHTML = `
-    <div style="font-weight:700; color:var(--text);">生成内容の確認：${escapeHtml(pack.icon || '🎭')} ${escapeHtml(pack.name)}</div>
+    <div style="font-weight:700; color:var(--text);">生成内容の確認：${escapeHtml(pack.icon || '🎭')} ${escapeHtml(pack.name)}（${itemCount}種）</div>
     <div class="varpack-preview-items">
-      ${(pack.items || []).slice(0, 4).map((it, i) => `<div class="varpack-preview-item" title="${escapeHtml(it.pose)}">${i + 1}. ${escapeHtml(it.label)}</div>`).join('')}
+      ${items.slice(0, 8).map((it, i) => `<div class="varpack-preview-item" title="${escapeHtml(it.pose)}">${i + 1}. ${escapeHtml(it.label)}</div>`).join('')}
     </div>
     <div style="font-size:0.69rem; color:${hasBase ? 'var(--text-muted)' : '#fca5a5'};">
       ベース画像：${escapeHtml(baseLabel)} ／ 背景：${bgLabel}
     </div>
     <div class="varpack-cost-warn">
-      ⚠️ <strong>API 4回消費（概算 約$${est4} / ${escapeHtml(model.name)}）</strong>。一部が失敗しても成功分は候補ギャラリーに表示されます。
+      ⚠️ <strong>API ${itemCount}回消費（概算 約$${estTotal} / ${escapeHtml(model.name)}）</strong>。一部が失敗しても成功分は候補ギャラリーに表示されます。
     </div>
   `;
   const runBtn = document.getElementById('runVarPackBtn');
-  if (runBtn) runBtn.disabled = !hasBase || appState.isAiBusy;
+  if (runBtn) {
+    runBtn.disabled = !hasBase || appState.isAiBusy;
+    runBtn.textContent = `🎭 内容を確認して${itemCount}種を一括生成`;
+  }
 }
 
 function selectVariationPack(id) {
   appState.selectedVarPackId = id;
   renderVariationPackCards();
   renderVariationPackPreview();
+}
+
+function syncVarPackEditorDomToState() {
+  const count = appState.varPackEditorCount || 4;
+  if (!Array.isArray(appState.varPackEditorItems)) appState.varPackEditorItems = [];
+  for (let i = 0; i < count; i++) {
+    const lEl = document.getElementById('vpEditLabel' + i);
+    const pEl = document.getElementById('vpEditPose' + i);
+    if (lEl && pEl) {
+      appState.varPackEditorItems[i] = { label: lEl.value, pose: pEl.value };
+    }
+  }
+}
+
+function renderVarPackEditorItems() {
+  const container = document.getElementById('vpEditItemsContainer');
+  if (!container) return;
+  const count = appState.varPackEditorCount === 8 ? 8 : 4;
+  document.querySelectorAll('#vpEditCountSegment button').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.vpcount) === count);
+  });
+  while (appState.varPackEditorItems.length < count) {
+    appState.varPackEditorItems.push({ label: '', pose: '' });
+  }
+  container.innerHTML = Array.from({ length: count }, (_, i) => {
+    const it = appState.varPackEditorItems[i] || { label: '', pose: '' };
+    return `
+      <div class="varpack-item-row-v6">
+        <span style="font-size:0.68rem; color:var(--text-muted); text-align:center; font-weight:700;">${i + 1}</span>
+        <input type="text" id="vpEditLabel${i}" class="form-input" value="${escapeAttr(it.label || '')}" placeholder="ラベル${i + 1}" style="padding:5px 6px; font-size:0.73rem;">
+        <input type="text" id="vpEditPose${i}" class="form-input" value="${escapeAttr(it.pose || '')}" placeholder="表情・ポーズ指示（日本語OK）" style="padding:5px 6px; font-size:0.73rem;">
+        <div style="display:flex; gap:2px;">
+          <button type="button" class="btn btn-outline btn-xs varpack-reorder-btn" ${i === 0 ? 'disabled' : ''} onclick="moveVarPackEditorItem(${i}, -1)" title="上へ">▲</button>
+          <button type="button" class="btn btn-outline btn-xs varpack-reorder-btn" ${i === count - 1 ? 'disabled' : ''} onclick="moveVarPackEditorItem(${i}, 1)" title="下へ">▼</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function setVarPackEditorCount(n) {
+  syncVarPackEditorDomToState();
+  appState.varPackEditorCount = n === 8 ? 8 : 4;
+  renderVarPackEditorItems();
+}
+
+function moveVarPackEditorItem(idx, dir) {
+  syncVarPackEditorDomToState();
+  const count = appState.varPackEditorCount === 8 ? 8 : 4;
+  const next = idx + dir;
+  if (idx < 0 || next < 0 || next >= count) return;
+  const tmp = appState.varPackEditorItems[idx];
+  appState.varPackEditorItems[idx] = appState.varPackEditorItems[next];
+  appState.varPackEditorItems[next] = tmp;
+  renderVarPackEditorItems();
 }
 
 function openVarPackEditor(packId) {
@@ -15024,11 +15522,10 @@ function openVarPackEditor(packId) {
   if (titleEl) titleEl.textContent = target ? `パックを編集: ${target.name}` : '新しいパックを作成';
   document.getElementById('vpEditIcon').value = target ? (target.icon || '🎭') : '🎨';
   document.getElementById('vpEditName').value = target ? (target.name || '') : '';
-  for (let i = 0; i < 4; i++) {
-    const it = target && target.items && target.items[i] ? target.items[i] : { label: '', pose: '' };
-    document.getElementById('vpEditLabel' + i).value = it.label || '';
-    document.getElementById('vpEditPose' + i).value = it.pose || '';
-  }
+  const srcItems = target && Array.isArray(target.items) ? target.items : [];
+  appState.varPackEditorCount = srcItems.length > 4 ? 8 : 4;
+  appState.varPackEditorItems = srcItems.map(it => ({ label: it.label || '', pose: it.pose || '' }));
+  renderVarPackEditorItems();
   box.classList.add('open');
 }
 
@@ -15039,14 +15536,17 @@ function closeVarPackEditor() {
 }
 
 function saveVarPackFromEditor() {
+  syncVarPackEditorDomToState();
   const icon = (document.getElementById('vpEditIcon').value || '🎭').trim().slice(0, 4) || '🎭';
   const name = (document.getElementById('vpEditName').value || '').trim();
   if (!name) return showToast('パック名を入力してください');
+  const count = appState.varPackEditorCount === 8 ? 8 : 4;
   const items = [];
-  for (let i = 0; i < 4; i++) {
-    const label = (document.getElementById('vpEditLabel' + i).value || '').trim();
-    const pose = (document.getElementById('vpEditPose' + i).value || '').trim();
-    if (!label || !pose) return showToast(`4つすべてのラベルと表情・ポーズ指示を入力してください（${i + 1}番目が未入力）`);
+  for (let i = 0; i < count; i++) {
+    const raw = appState.varPackEditorItems[i] || {};
+    const label = String(raw.label || '').trim();
+    const pose = String(raw.pose || '').trim();
+    if (!label || !pose) return showToast(`${count}つすべてのラベルと表情・ポーズ指示を入力してください（${i + 1}番目が未入力）`);
     items.push({ label, pose });
   }
   const desc = items.map(x => x.label).join('・');
@@ -15060,12 +15560,12 @@ function saveVarPackFromEditor() {
       target.items = items;
       appState.selectedVarPackId = target.id;
     }
-    showToast(`パック「${name}」を更新しました`);
+    showToast(`パック「${name}」（${count}種）を更新しました`);
   } else {
     const newPack = { id: 'vp_' + Date.now(), icon, name, desc, items };
     packs.unshift(newPack);
     appState.selectedVarPackId = newPack.id;
-    showToast(`パック「${name}」を追加しました`);
+    showToast(`パック「${name}」（${count}種）を追加しました`);
   }
   saveMeta();
   closeVarPackEditor();
@@ -15091,14 +15591,14 @@ function deleteVariationPack(packId) {
 }
 
 function resetVariationPacksToDefault() {
-  if (!confirm('表情・挨拶パックを初期の8種に戻しますか？（カスタムパックは上書きされます）')) return;
+  if (!confirm(`表情・挨拶パックを初期の${DEFAULT_VARIATION_PACKS.length}種（4種・8種）に戻しますか？（カスタムパックは上書きされます）`)) return;
   appState.variationPacks = JSON.parse(JSON.stringify(DEFAULT_VARIATION_PACKS));
   appState.selectedVarPackId = appState.variationPacks[0].id;
   closeVarPackEditor();
   saveMeta();
   renderVariationPackCards();
   renderVariationPackPreview();
-  showToast('初期の8パックに復元しました');
+  showToast(`初期の${DEFAULT_VARIATION_PACKS.length}パックに復元しました`);
 }
 
 async function runVariationPackGeneration() {
@@ -15118,11 +15618,17 @@ async function runVariationPackGeneration() {
 
   const packs = getVariationPacks();
   const pack = packs.find(p => p.id === appState.selectedVarPackId) || packs[0];
+  const items = Array.isArray(pack.items) ? pack.items.slice(0, 8) : [];
+  const itemCount = Math.max(1, items.length);
   const model = getActiveModelObj();
   const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
-  const est4 = (unitCost * 4).toFixed(2);
-  const itemSummary = pack.items.map((it, i) => `${i + 1}. ${it.label}`).join(' / ');
-  if (!confirm(`「${pack.name}」の4種を一括生成しますか？\n\n内容: ${itemSummary}\n使用モデル: ${model.name}\n消費目安: API 4回（約$${est4}）`)) {
+  const estTotal = (unitCost * itemCount).toFixed(2);
+  const itemSummary = items.map((it, i) => `${i + 1}. ${it.label}`).join(' / ');
+  if (!confirm(`「${pack.name}」の${itemCount}種を一括生成しますか？
+
+内容: ${itemSummary}
+使用モデル: ${model.name}
+消費目安: API ${itemCount}回（約$${estTotal}）`)) {
     return;
   }
 
@@ -15132,24 +15638,26 @@ async function runVariationPackGeneration() {
     : 'Pure solid flat white (#FFFFFF)';
   const negText = buildNegativePromptString({});
   const eyewearRule = buildEyewearGuardRule({ isPhotoConvert: false, hasRefImage: true, subjectType: 'person' });
+  const brandPalRule = buildBrandPalettePromptRule();
 
   closeVariationPackModal();
   switchStudioSource('ai', true);
-  setAiBusyState(true, 'runVarPackBtn', '4種を生成中…');
-  setStudioLoadingStatus(true, `「${pack.name}」の4バリエーションを同時生成中…`);
+  setAiBusyState(true, 'runVarPackBtn', `${itemCount}種を生成中…`);
+  setStudioLoadingStatus(true, `「${pack.name}」の${itemCount}バリエーションを生成中…`);
 
   try {
     const { results, errors } = await runBatchAiGeneration({
-      count: 4,
-      customLabels: pack.items.map(it => it.label),
+      count: itemCount,
+      customLabels: items.map(it => it.label),
       buildPrompt: async (idx) => {
-        const it = pack.items[idx] || pack.items[0];
+        const it = items[idx] || items[0];
         const trPose = await translatePromptToEnglishIfNeeded(it.pose || it.label || '');
         const poseEn = trPose.translated || it.pose;
         const parts = [
           `PRIMARY EXPRESSION / POSE (HIGHEST PRIORITY): ${poseEn}.`,
           'Use the attached image as the STRICT character and art-style reference. Faithfully preserve the exact same character design, face, hair, outfit, colors, and illustration style.',
           eyewearRule,
+          brandPalRule,
           `CRITICAL LAYOUT RULES: Single centered subject with generous clean margin around all sides. ${bgColorSpec} background with ZERO shadows, ZERO gradients, ZERO text, ZERO speech bubbles.`,
           NO_STICKER_BORDER_RULE
         ];
@@ -15177,17 +15685,17 @@ async function runVariationPackGeneration() {
       dataUrl: r.img.src,
       label: r.label,
       autoBg: true
-    })), 0, { requestedCount: 4, errors, title: `「${pack.name}」生成の一部エラー` });
+    })), 0, { requestedCount: itemCount, errors, title: `「${pack.name}」生成の一部エラー` });
 
     const failNote = errors.length ? `（${errors.length}枚失敗）` : '';
     setStudioResultStatus({
       type: errors.length ? 'warn' : 'success',
-      message: `${errors.length ? '⚠️' : '✅'} 「${pack.name}」 ${results.length}/4枚 生成完了${failNote}`,
-      subtext: errors.length ? summarizeBatchErrors(errors) : '4種すべて生成されました。カードをタップして採用・一括保存できます。',
+      message: `${errors.length ? '⚠️' : '✅'} 「${pack.name}」 ${results.length}/${itemCount}枚 生成完了${failNote}`,
+      subtext: errors.length ? summarizeBatchErrors(errors) : `${itemCount}種すべて生成されました。カードをタップして採用・一括保存できます。`,
       errorTitle: errors.length ? `「${pack.name}」の一部エラー` : '',
       errorObj: errors.length ? buildAggregatedBatchError(errors) : null
     });
-    showToast(`「${pack.name}」から${results.length}/4種を生成しました${failNote}！タップで比較・一括保存できます`, errors.length > 0);
+    showToast(`「${pack.name}」から${results.length}/${itemCount}種を生成しました${failNote}！タップで比較・一括保存できます`, errors.length > 0);
   } catch (err) {
     console.error(err);
     setStudioResultStatus({
@@ -15202,6 +15710,363 @@ async function runVariationPackGeneration() {
   } finally {
     setStudioLoadingStatus(false);
     setAiBusyState(false);
+  }
+}
+
+/* ==========================================================================
+   V6: BRAND COLOR PALETTE LOCK (3-5 HEX COLORS)
+   ========================================================================== */
+function renderBrandPaletteUI() {
+  const toggle = document.getElementById('brandPaletteToggle');
+  const controls = document.getElementById('brandPaletteControls');
+  const dots = document.getElementById('brandPaletteDots');
+  if (toggle) toggle.checked = !!appState.brandPaletteEnabled;
+  if (controls) controls.style.display = appState.brandPaletteEnabled ? 'block' : 'none';
+  if (!Array.isArray(appState.brandPalette) || appState.brandPalette.length < 3) {
+    appState.brandPalette = [...BRAND_PALETTE_PRESETS.tech];
+  }
+  if (dots) {
+    dots.innerHTML = appState.brandPalette.map((hex, i) => `
+      <button type="button" class="brand-dot-btn" onclick="openColorModal('brand_${i}')" title="ブランドカラー #${i + 1}">
+        <span class="brand-dot-swatch" style="background:${hex};"></span>
+        <span>${hex.toUpperCase()}</span>
+      </button>
+    `).join('');
+  }
+  const addBtn = document.getElementById('brandColorAddBtn');
+  const delBtn = document.getElementById('brandColorDelBtn');
+  if (addBtn) addBtn.disabled = appState.brandPalette.length >= 5;
+  if (delBtn) delBtn.disabled = appState.brandPalette.length <= 3;
+}
+
+function toggleBrandPaletteEnabled(checked) {
+  appState.brandPaletteEnabled = !!checked;
+  saveMeta();
+  renderBrandPaletteUI();
+}
+
+function addBrandPaletteColor() {
+  if (!Array.isArray(appState.brandPalette)) appState.brandPalette = [...BRAND_PALETTE_PRESETS.tech];
+  if (appState.brandPalette.length >= 5) return;
+  const fallbacks = ['#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#f43f5e'];
+  appState.brandPalette.push(fallbacks[appState.brandPalette.length % fallbacks.length]);
+  saveMeta();
+  renderBrandPaletteUI();
+}
+
+function removeBrandPaletteColor() {
+  if (!Array.isArray(appState.brandPalette) || appState.brandPalette.length <= 3) return;
+  appState.brandPalette.pop();
+  saveMeta();
+  renderBrandPaletteUI();
+}
+
+function applyBrandPalettePreset(key) {
+  const preset = BRAND_PALETTE_PRESETS[key];
+  if (!preset) return;
+  appState.brandPalette = [...preset];
+  appState.brandPaletteEnabled = true;
+  saveMeta();
+  renderBrandPaletteUI();
+  showToast('ブランドカラープリセットを適用しました');
+}
+
+function buildBrandPalettePromptRule() {
+  if (!appState.brandPaletteEnabled || !Array.isArray(appState.brandPalette) || appState.brandPalette.length < 3) {
+    return '';
+  }
+  const list = appState.brandPalette.map(c => c.toUpperCase()).join(', ');
+  return `STRICT BRAND COLOR PALETTE: Use ONLY and harmoniously apply these exact brand hex colors for the design: ${list}. Keep color consistency across all elements.`;
+}
+
+/* ==========================================================================
+   V6: SMART PROVIDER ROUTING & COST GUIDE MODAL
+   ========================================================================== */
+function openSmartRoutingModal() {
+  document.getElementById('smartRoutingModal')?.classList.add('open');
+}
+
+function closeSmartRoutingModal() {
+  document.getElementById('smartRoutingModal')?.classList.remove('open');
+}
+
+function applySmartRoutingPreset(presetKey) {
+  const map = {
+    qwen_mass:    { provider: 'alibaba', modelId: 'qwen-image-3.0', label: 'Alibaba Qwen-Image 3.0' },
+    flux_photo:   { provider: 'fal',     modelId: 'fal-ai/flux-kontext/dev', label: 'fal.ai FLUX Kontext Dev' },
+    gemini_blend: { provider: 'gemini',  modelId: 'gemini-3.1-flash-lite-image', label: 'Gemini Nano Banana 2 Lite' }
+  };
+  const cfg = map[presetKey];
+  if (!cfg) return;
+  appState.aiProvider = cfg.provider;
+  if (cfg.provider === 'alibaba') appState.alibabaModelId = cfg.modelId;
+  else if (cfg.provider === 'fal') appState.falModelId = cfg.modelId;
+  else appState.selectedModelId = cfg.modelId;
+  saveMeta();
+  updateProviderSettingsUI();
+  renderAllProviderModelLists();
+  closeSmartRoutingModal();
+  if (!getActiveApiKey(cfg.provider)) {
+    switchView('settings');
+    showToast(`${cfg.label} に切り替えました。APIキーを入力して保存してください`);
+  } else {
+    showToast(`おすすめ設定「${cfg.label}」に切り替えました！`);
+  }
+}
+
+/* ==========================================================================
+   V6: REAL-USE MOCKUP PREVIEW MODAL (LINE CHAT / T-SHIRT / STICKER / MUG)
+   ========================================================================== */
+let mockupState = {
+  mode: 'chat',
+  variant: 'default',
+  sourceType: 'studio',
+  detailItem: null,
+  imgObj: null
+};
+
+const MOCKUP_VARIANTS = {
+  chat:    [{ id: 'light', label: 'LINE水色', color: '#7494c0' }, { id: 'dark', label: 'ダークトーク', color: '#1e293b' }],
+  tshirt:  [{ id: 'white', label: 'ホワイト', color: '#f8fafc' }, { id: 'black', label: 'ブラック', color: '#18181b' }, { id: 'navy', label: 'ネイビー', color: '#1e3a5f' }, { id: 'gray', label: 'グレー', color: '#cbd5e1' }],
+  sticker: [{ id: 'laptop', label: 'PC天板', color: '#334155' }, { id: 'wood', label: '木目デスク', color: '#b48a64' }],
+  mug:     [{ id: 'white', label: '白マグ', color: '#f8fafc' }, { id: 'cream', label: 'クリーム', color: '#fef3c7' }]
+};
+
+async function openMockupModal(sourceType = 'studio', detailItem = null) {
+  try {
+    let dataUrl = null;
+    if (sourceType === 'detail' && detailItem && detailItem.dataUrl) {
+      dataUrl = detailItem.dataUrl;
+    } else {
+      if (!appState.rawStudioImage) return showToast('先にスタジオへ画像を読み込むか生成してください');
+      dataUrl = getStudioExportDataUrl();
+    }
+    mockupState.sourceType = sourceType;
+    mockupState.detailItem = detailItem || null;
+    mockupState.imgObj = await loadImage(dataUrl);
+    if (!MOCKUP_VARIANTS[mockupState.mode]) mockupState.mode = 'chat';
+    mockupState.variant = MOCKUP_VARIANTS[mockupState.mode][0].id;
+    renderMockupControls();
+    renderMockupCanvas();
+    document.getElementById('mockupModal')?.classList.add('open');
+  } catch (e) {
+    showToast('モックアップ表示エラー: ' + (e.message || e), true);
+  }
+}
+
+function closeMockupModal() {
+  document.getElementById('mockupModal')?.classList.remove('open');
+}
+
+function setMockupMode(mode) {
+  if (!MOCKUP_VARIANTS[mode]) return;
+  mockupState.mode = mode;
+  mockupState.variant = MOCKUP_VARIANTS[mode][0].id;
+  renderMockupControls();
+  renderMockupCanvas();
+}
+
+function setMockupVariant(variantId) {
+  mockupState.variant = variantId;
+  renderMockupControls();
+  renderMockupCanvas();
+}
+
+function renderMockupControls() {
+  document.querySelectorAll('#mockupTabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mockupState.mode);
+  });
+  const row = document.getElementById('mockupSwatchRow');
+  if (!row) return;
+  const list = MOCKUP_VARIANTS[mockupState.mode] || [];
+  row.innerHTML = list.map(v => `
+    <button type="button" class="mockup-swatch-btn ${mockupState.variant === v.id ? 'active' : ''}" onclick="setMockupVariant('${v.id}')">
+      <span class="brand-dot-swatch" style="width:12px; height:12px; background:${v.color};"></span>
+      <span>${escapeHtml(v.label)}</span>
+    </button>
+  `).join('');
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function renderMockupCanvas() {
+  const cv = document.getElementById('mockupCanvas');
+  if (!cv || !mockupState.imgObj) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const img = mockupState.imgObj;
+  ctx.clearRect(0, 0, W, H);
+
+  const drawStickerFit = (cx, cy, maxSize) => {
+    const sc = Math.min(maxSize / img.width, maxSize / img.height);
+    const dw = img.width * sc, dh = img.height * sc;
+    ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+  };
+
+  if (mockupState.mode === 'chat') {
+    const isDark = mockupState.variant === 'dark';
+    ctx.fillStyle = isDark ? '#1e293b' : '#8cabd9';
+    ctx.fillRect(0, 0, W, H);
+    // Header bar
+    ctx.fillStyle = isDark ? '#0f172a' : '#2c3e50';
+    ctx.fillRect(0, 0, W, 48);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('←  トークルーム', 16, 30);
+    // Incoming message bubble
+    ctx.fillStyle = isDark ? '#334155' : '#ffffff';
+    drawRoundedRectPath(ctx, 20, 72, 235, 44, 16);
+    ctx.fill();
+    ctx.fillStyle = isDark ? '#f1f5f9' : '#1e293b';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('新しいスタンプできた？見せて！', 34, 99);
+    // Outgoing sticker (right side)
+    drawStickerFit(W - 115, 222, 162);
+    ctx.fillStyle = isDark ? 'rgba(255,255,255,0.65)' : 'rgba(15,23,42,0.65)';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('既読', W - 235, 275);
+    ctx.fillText('14:32', W - 239, 290);
+    // Outgoing reply bubble
+    ctx.fillStyle = '#8ce673';
+    drawRoundedRectPath(ctx, W - 205, 326, 185, 40, 16);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '13px sans-serif';
+    ctx.fillText('こんな感じになったよ！', W - 188, 351);
+    return;
+  }
+
+  if (mockupState.mode === 'tshirt') {
+    const bgMap = { white: '#f8fafc', black: '#18181b', navy: '#1e3a5f', gray: '#cbd5e1' };
+    const teeFill = bgMap[mockupState.variant] || '#f8fafc';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, H);
+    // Subtle studio backdrop radial glow
+    const grad = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, 250);
+    grad.addColorStop(0, '#334155'); grad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    // Crew-neck T-shirt silhouette
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 10;
+    ctx.fillStyle = teeFill;
+    ctx.beginPath();
+    ctx.moveTo(155, 58);
+    ctx.quadraticCurveTo(210, 92, 265, 58); // collar
+    ctx.lineTo(318, 76);
+    ctx.lineTo(388, 152); // right sleeve
+    ctx.lineTo(342, 202);
+    ctx.lineTo(310, 170);
+    ctx.lineTo(310, 378);
+    ctx.lineTo(110, 378);
+    ctx.lineTo(110, 170);
+    ctx.lineTo(78, 202);
+    ctx.lineTo(32, 152); // left sleeve
+    ctx.lineTo(102, 76);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // Collar rib line
+    ctx.strokeStyle = mockupState.variant === 'black' ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.15)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(152, 62);
+    ctx.quadraticCurveTo(210, 98, 268, 62);
+    ctx.stroke();
+    // Chest print
+    drawStickerFit(210, 206, 138);
+    return;
+  }
+
+  if (mockupState.mode === 'sticker') {
+    const isWood = mockupState.variant === 'wood';
+    ctx.fillStyle = isWood ? '#b48a64' : '#334155';
+    ctx.fillRect(0, 0, W, H);
+    if (isWood) {
+      ctx.strokeStyle = 'rgba(92,58,28,0.18)'; ctx.lineWidth = 2;
+      for (let y = 16; y < H; y += 22) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(140, y + 5, 280, y - 5, W, y); ctx.stroke();
+      }
+    } else {
+      // Laptop lid metallic sheen
+      const lg = ctx.createLinearGradient(0, 0, W, H);
+      lg.addColorStop(0, '#475569'); lg.addColorStop(0.5, '#334155'); lg.addColorStop(1, '#1e293b');
+      ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2;
+      drawRoundedRectPath(ctx, 26, 26, W - 52, H - 52, 18); ctx.stroke();
+    }
+    // Die-cut vinyl drop shadow & sticker
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.42)'; ctx.shadowBlur = 16; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 9;
+    drawStickerFit(W / 2, H / 2, 236);
+    ctx.restore();
+    // Subtle glossy diagonal sheen
+    const sheen = ctx.createLinearGradient(90, 90, 320, 320);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.14)');
+    sheen.addColorStop(0.45, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(85, 85, 250, 250);
+    return;
+  }
+
+  if (mockupState.mode === 'mug') {
+    const mugFill = mockupState.variant === 'cream' ? '#fef3c7' : '#f8fafc';
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#0f172a');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // Table shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath(); ctx.ellipse(205, 355, 118, 22, 0, 0, Math.PI * 2); ctx.fill();
+    // Mug handle
+    ctx.strokeStyle = mugFill; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.arc(312, 218, 48, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+    ctx.strokeStyle = 'rgba(15,23,42,0.14)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(312, 218, 38, -Math.PI * 0.4, Math.PI * 0.4); ctx.stroke();
+    // Mug body
+    const cyl = ctx.createLinearGradient(100, 0, 305, 0);
+    cyl.addColorStop(0, '#cbd5e1');
+    cyl.addColorStop(0.22, mugFill);
+    cyl.addColorStop(0.75, mugFill);
+    cyl.addColorStop(1, '#94a3b8');
+    ctx.fillStyle = cyl;
+    drawRoundedRectPath(ctx, 102, 95, 202, 252, 20);
+    ctx.fill();
+    // Top rim ellipse
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.ellipse(203, 99, 100, 14, 0, 0, Math.PI * 2); ctx.fill();
+    // Sticker printed on mug center
+    drawStickerFit(203, 226, 138);
+  }
+}
+
+function downloadMockupImage() {
+  const cv = document.getElementById('mockupCanvas');
+  if (!cv) return;
+  cv.toBlob((blob) => {
+    if (!blob) return showToast('モックアップの保存に失敗しました', true);
+    downloadBlob(blob, `stampflow_mockup_${mockupState.mode}_${Date.now()}.png`);
+  }, 'image/png');
+}
+
+async function exportMockupSourceSticker(fmt) {
+  if (mockupState.sourceType === 'detail' && mockupState.detailItem) {
+    appState.detailItem = mockupState.detailItem;
+    await detailAction(fmt === 'gif' ? 'gif_download' : 'download');
+  } else {
+    if (fmt === 'gif') await exportStudioGif('download');
+    else await downloadStudioSticker();
   }
 }
 
