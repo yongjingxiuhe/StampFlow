@@ -7273,24 +7273,131 @@ async function requestAiImageGeneration({ prompt, negativePrompt = '', inputImag
 /* ==========================================================================
    4. PRESET STICKER RENDERER
    ========================================================================== */
+function _parseOutlineColorRgba(colorStr) {
+  const c = String(colorStr || '#ffffff').trim();
+  const m6 = c.match(/^#([0-9a-fA-F]{6})$/);
+  if (m6) {
+    const n = parseInt(m6[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const m3 = c.match(/^#([0-9a-fA-F]{3})$/);
+  if (m3) {
+    return [
+      parseInt(m3[1][0] + m3[1][0], 16),
+      parseInt(m3[1][1] + m3[1][1], 16),
+      parseInt(m3[1][2] + m3[1][2], 16)
+    ];
+  }
+  try {
+    const tmp = document.createElement('canvas');
+    tmp.width = 1; tmp.height = 1;
+    const tctx = tmp.getContext('2d', { willReadFrequently: true });
+    tctx.fillStyle = '#ffffff';
+    tctx.fillStyle = c;
+    tctx.fillRect(0, 0, 1, 1);
+    const px = tctx.getImageData(0, 0, 1, 1).data;
+    return [px[0], px[1], px[2]];
+  } catch (_) {
+    return [255, 255, 255];
+  }
+}
+
+function _edt1d(f, n, out, v, z) {
+  let k = 0;
+  v[0] = 0;
+  z[0] = -1e20;
+  z[1] = 1e20;
+  for (let q = 1; q < n; q++) {
+    let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    while (s <= z[k]) {
+      k--;
+      s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+    }
+    k++;
+    v[k] = q;
+    z[k] = s;
+    z[k + 1] = 1e20;
+  }
+  k = 0;
+  for (let q = 0; q < n; q++) {
+    while (z[k + 1] < q) k++;
+    const dx = q - v[k];
+    out[q] = dx * dx + f[v[k]];
+  }
+}
+
 function applyDieCutOutline(targetCtx, artCanvas, outlinePx = 12, withShadow = true, outlineColor = '#ffffff', shadowOpts = null) {
   const W = artCanvas.width, H = artCanvas.height;
-  const sil = document.createElement('canvas'); sil.width = W; sil.height = H;
-  const sctx = sil.getContext('2d');
-  sctx.drawImage(artCanvas, 0, 0);
-  sctx.globalCompositeOperation = 'source-in';
-  sctx.fillStyle = outlineColor || '#ffffff'; sctx.fillRect(0, 0, W, H);
+  const r = Math.max(0, Number(outlinePx) || 0);
+  if (r <= 0 || W <= 0 || H <= 0) {
+    targetCtx.drawImage(artCanvas, 0, 0);
+    return;
+  }
 
+  const artCtx = artCanvas.getContext('2d', { willReadFrequently: true });
+  const srcData = artCtx.getImageData(0, 0, W, H).data;
+  const N = W * H;
+  const INF = 1e9;
+  const grid = new Float32Array(N);
+  let hasFg = false;
+  for (let p = 0; p < N; p++) {
+    if (srcData[p * 4 + 3] >= 110) {
+      grid[p] = 0;
+      hasFg = true;
+    } else {
+      grid[p] = INF;
+    }
+  }
+  if (!hasFg) {
+    targetCtx.drawImage(artCanvas, 0, 0);
+    return;
+  }
+
+  const maxDim = Math.max(W, H);
+  const fBuf = new Float32Array(maxDim);
+  const outBuf = new Float32Array(maxDim);
+  const vBuf = new Int32Array(maxDim);
+  const zBuf = new Float32Array(maxDim + 1);
+
+  // Horizontal pass (rows)
+  for (let y = 0; y < H; y++) {
+    const rowOff = y * W;
+    for (let x = 0; x < W; x++) fBuf[x] = grid[rowOff + x];
+    _edt1d(fBuf, W, outBuf, vBuf, zBuf);
+    for (let x = 0; x < W; x++) grid[rowOff + x] = outBuf[x];
+  }
+  // Vertical pass (columns)
+  for (let x = 0; x < W; x++) {
+    for (let y = 0; y < H; y++) fBuf[y] = grid[y * W + x];
+    _edt1d(fBuf, H, outBuf, vBuf, zBuf);
+    for (let y = 0; y < H; y++) grid[y * W + x] = outBuf[y];
+  }
+
+  const [cr, cg, cb] = _parseOutlineColorRgba(outlineColor || '#ffffff');
   const outLayer = document.createElement('canvas'); outLayer.width = W; outLayer.height = H;
-  const octx = outLayer.getContext('2d');
-  for (let i = 0; i < 20; i++) {
-    const a = (Math.PI * 2 * i) / 20;
-    octx.drawImage(sil, Math.cos(a) * outlinePx, Math.sin(a) * outlinePx);
+  const octx = outLayer.getContext('2d', { willReadFrequently: true });
+  const outImg = octx.createImageData(W, H);
+  const od = outImg.data;
+  const rSq = r * r;
+  const rOuter = r + 1.0;
+  const rOuterSq = rOuter * rOuter;
+
+  for (let p = 0; p < N; p++) {
+    const dSq = grid[p];
+    if (dSq >= rOuterSq) continue;
+    const pi = p * 4;
+    od[pi] = cr;
+    od[pi + 1] = cg;
+    od[pi + 2] = cb;
+    if (dSq <= rSq) {
+      od[pi + 3] = 255;
+    } else {
+      const dist = Math.sqrt(dSq);
+      od[pi + 3] = Math.max(0, Math.min(255, Math.round((rOuter - dist) * 255)));
+    }
   }
-  for (let i = 0; i < 10; i++) {
-    const a = (Math.PI * 2 * i) / 10;
-    octx.drawImage(sil, Math.cos(a) * (outlinePx * 0.5), Math.sin(a) * (outlinePx * 0.5));
-  }
+  octx.putImageData(outImg, 0, 0);
+
   targetCtx.save();
   if (withShadow) {
     if (shadowOpts) {
@@ -12287,6 +12394,123 @@ function cleanCutoutEdgesForZeroOutline(d, W, H, bgR, bgG, bgB, isChromaGreen, t
   }
 }
 
+function removeCutoutDustIslands(d, maskData, W, H, bgR, bgG, bgB, isChromaGreen, tol) {
+  const N = W * H;
+  // 1. Clear faint semi-transparent background fringe unless protected by Restore Brush
+  for (let p = 0; p < N; p++) {
+    const i = p * 4;
+    if (d[i + 3] === 0) continue;
+    const isProtected = maskData && maskData[i + 3] > 20 && maskData[i + 1] > 128;
+    if (!isProtected && d[i + 3] < 48) {
+      d[i + 3] = 0;
+    }
+  }
+
+  // 2. 8-connected component labeling to remove tiny floating dust/shadow specks
+  const labels = new Int32Array(N);
+  const queue = new Int32Array(N);
+  const compSizes = [0];
+  const compProtected = [0];
+  const compSumR = [0];
+  const compSumG = [0];
+  const compSumB = [0];
+  const compMaxA = [0];
+  let nextCid = 1;
+  let maxCompSize = 0;
+
+  for (let start = 0; start < N; start++) {
+    if (labels[start] !== 0 || d[start * 4 + 3] < 48) continue;
+    const cid = nextCid++;
+    let head = 0, tail = 0;
+    queue[tail++] = start;
+    labels[start] = cid;
+
+    let size = 0, prot = 0, sR = 0, sG = 0, sB = 0, maxA = 0;
+    while (head < tail) {
+      const p = queue[head++];
+      const i = p * 4;
+      size++;
+      sR += d[i]; sG += d[i + 1]; sB += d[i + 2];
+      if (d[i + 3] > maxA) maxA = d[i + 3];
+      if (!prot && maskData && maskData[i + 3] > 20 && maskData[i + 1] > 128) prot = 1;
+
+      const x = p % W;
+      const y = (p - x) / W;
+      const yMin = y > 0 ? y - 1 : 0;
+      const yMax = y < H - 1 ? y + 1 : H - 1;
+      const xMin = x > 0 ? x - 1 : 0;
+      const xMax = x < W - 1 ? x + 1 : W - 1;
+      for (let ny = yMin; ny <= yMax; ny++) {
+        const row = ny * W;
+        for (let nx = xMin; nx <= xMax; nx++) {
+          const np = row + nx;
+          if (labels[np] === 0 && d[np * 4 + 3] >= 48) {
+            labels[np] = cid;
+            queue[tail++] = np;
+          }
+        }
+      }
+    }
+
+    compSizes.push(size);
+    compProtected.push(prot);
+    compSumR.push(sR);
+    compSumG.push(sG);
+    compSumB.push(sB);
+    compMaxA.push(maxA);
+    if (size > maxCompSize) maxCompSize = size;
+  }
+
+  // Only despeckle when a clear main subject exists
+  if (maxCompSize < 300 || nextCid <= 2) return;
+
+  const removeCid = new Uint8Array(nextCid);
+  const bgDistThr = Math.max(60, (Number(tol) || 38) * 2.0);
+  const bgDistThrSq = bgDistThr * bgDistThr;
+  let anyRemoved = false;
+
+  for (let cid = 1; cid < nextCid; cid++) {
+    if (compProtected[cid]) continue;
+    const sz = compSizes[cid];
+    if (sz === maxCompSize) continue;
+
+    if (sz <= 24) {
+      removeCid[cid] = 1;
+      anyRemoved = true;
+      continue;
+    }
+    if (sz <= 160 && compMaxA[cid] < 140) {
+      removeCid[cid] = 1;
+      anyRemoved = true;
+      continue;
+    }
+    if (sz <= 90) {
+      const avgR = compSumR[cid] / sz;
+      const avgG = compSumG[cid] / sz;
+      const avgB = compSumB[cid] / sz;
+      const dr = avgR - bgR, dg = avgG - bgG, db = avgB - bgB;
+      let nearBg = (dr * dr + dg * dg + db * db <= bgDistThrSq);
+      if (!nearBg && !isChromaGreen) {
+        const drW = avgR - 255, dgW = avgG - 255, dbW = avgB - 255;
+        nearBg = (drW * drW + dgW * dgW + dbW * dbW <= bgDistThrSq);
+      }
+      if (nearBg) {
+        removeCid[cid] = 1;
+        anyRemoved = true;
+      }
+    }
+  }
+
+  if (anyRemoved) {
+    for (let p = 0; p < N; p++) {
+      const cid = labels[p];
+      if (cid > 0 && removeCid[cid]) {
+        d[p * 4 + 3] = 0;
+      }
+    }
+  }
+}
+
 function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlphaFrameImg = null) {
   const W = 512, H = 512;
   const alphaSourceImg = lockedAlphaFrameImg || overrideImg || layer.img;
@@ -12382,6 +12606,9 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
     }
   }
 
+  if (removeBg) {
+    removeCutoutDustIslands(d, maskData, W, H, bgR, bgG, bgB, isChromaGreen, tol);
+  }
   if (shrinkPx > 0) erodeAlphaChannel(d, W, H, shrinkPx);
   if (outline <= 0) {
     cleanCutoutEdgesForZeroOutline(d, W, H, bgR, bgG, bgB, isChromaGreen, tol, removeBg);
