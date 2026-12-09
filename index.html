@@ -4458,6 +4458,7 @@
    ========================================================================== */
 const DEFAULT_MODELS = [
   { id: 'gemini-3.1-flash-lite-image', name: 'Nano Banana 2 Lite', desc: '超高速・低コスト（スタンプ量産におすすめ）', estCost: 0.025, recommended: true },
+  { id: 'gemini-nano-banana-3', name: 'Nano Banana 3', desc: '最新世代・高精細バランス型画像生成モデル', estCost: 0.034, recommended: true },
   { id: 'gemini-nano-banana-2.1', name: 'Nano Banana 2.1', desc: '最新世代・画質とテキスト描画のバランスが優秀', estCost: 0.039, recommended: true },
   { id: 'gemini-3.1-flash-image', name: 'Nano Banana 2', desc: '高効率・高品質な標準画像生成モデル', estCost: 0.034, recommended: false },
   { id: 'gemini-3-pro-image', name: 'Nano Banana Pro', desc: '最高品質・繊細な描き込みや複雑な構図向け', estCost: 0.067, recommended: false },
@@ -6848,7 +6849,7 @@ function loadSettings() {
       appState.brandPalette = savedBrandPal.map(c => /^#[0-9a-f]{6}$/i.test(String(c)) ? String(c).toLowerCase() : '#2563eb');
     }
     appState.brandPaletteEnabled = localStorage.getItem('sf_brandPaletteEnabled') === 'true';
-    const customModels = safeJsonParseStorage('sf_customModels', []);
+    const customModels = sanitizeProviderCustomModels('sf_customModels', DEFAULT_MODELS);
     appState.models = [...DEFAULT_MODELS, ...customModels];
     const aliCustomModels = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS);
     appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...aliCustomModels];
@@ -13972,7 +13973,7 @@ async function importBackupJson(event) {
     if (!data || data.app !== 'StampFlow') throw new Error('StampFlowのバックアップファイルではありません');
     if (data.favorites && typeof data.favorites === 'object') appState.favorites = { ...appState.favorites, ...data.favorites };
     if (data.useCounts && typeof data.useCounts === 'object') appState.useCounts = { ...appState.useCounts, ...data.useCounts };
-    if (Array.isArray(data.customModels)) { safeSetStorage('sf_customModels', data.customModels); appState.models = [...DEFAULT_MODELS, ...data.customModels]; }
+    if (Array.isArray(data.customModels)) { safeSetStorage('sf_customModels', data.customModels); const cleanGemini = sanitizeProviderCustomModels('sf_customModels', DEFAULT_MODELS); appState.models = [...DEFAULT_MODELS, ...cleanGemini]; }
     if (data.aiProvider && AI_PROVIDERS[data.aiProvider]) appState.aiProvider = data.aiProvider;
     if (data.alibabaRegion && ALIBABA_REGIONS[data.alibabaRegion]) appState.alibabaRegion = data.alibabaRegion;
     if (typeof data.alibabaBaseUrl === 'string') appState.alibabaBaseUrl = normalizeAlibabaBaseUrl(data.alibabaBaseUrl);
@@ -15620,6 +15621,12 @@ function setAiBatchCount(count) {
   updateBatchCountUI();
 }
 
+function formatEstUsd(amount) {
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return '0.00';
+  return n.toFixed(3).replace(/0$/, '');
+}
+
 function updateBatchCountUI() {
   const cnt = appState.aiBatchCount || 1;
   document.querySelectorAll('[data-batch-group] button').forEach(btn => {
@@ -15627,7 +15634,7 @@ function updateBatchCountUI() {
   });
   const model = getActiveModelObj();
   const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
-  const est = (unitCost * cnt).toFixed(2);
+  const est = formatEstUsd(unitCost * cnt);
   document.querySelectorAll('[data-batch-cost]').forEach(el => {
     el.textContent = `約$${est}`;
   });
@@ -16626,7 +16633,7 @@ function renderVariationPackPreview() {
   const itemCount = Math.max(1, Math.min(8, items.length || 4));
   const model = getActiveModelObj();
   const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
-  const estTotal = (unitCost * itemCount).toFixed(2);
+  const estTotal = formatEstUsd(unitCost * itemCount);
   const hasBase = !!(appState.rawStudioImage || appState.refImageDataUrl);
   const baseLabel = appState.rawStudioImage
     ? '現在のキャンバス画像を使用'
@@ -16822,7 +16829,7 @@ async function runVariationPackGeneration() {
   const itemCount = Math.max(1, items.length);
   const model = getActiveModelObj();
   const unitCost = (model && typeof model.estCost === 'number') ? model.estCost : 0.035;
-  const estTotal = (unitCost * itemCount).toFixed(2);
+  const estTotal = formatEstUsd(unitCost * itemCount);
   const itemSummary = items.map((it, i) => `${i + 1}. ${it.label}`).join(' / ');
   if (!confirm(`「${pack.name}」の${itemCount}種を一括生成しますか？
 
