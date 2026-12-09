@@ -8590,7 +8590,7 @@ function sampleCornerBgColor(img) {
   const bgR = cnt ? Math.round(rSum / cnt) : 255;
   const bgG = cnt ? Math.round(gSum / cnt) : 255;
   const bgB = cnt ? Math.round(bSum / cnt) : 255;
-  const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
+  const isChromaGreen = isChromaGreenPixel(bgR, bgG, bgB, 38, 'detect');
   const bgCss = isChromaGreen ? `rgb(${bgR},${bgG},${bgB})` : '#ffffff';
   return { bgR, bgG, bgB, isChromaGreen, bgCss, data: sdata };
 }
@@ -11199,21 +11199,25 @@ async function generateAiSticker() {
       } else if (effectiveSubject === 'logo') {
         falParts.push('clean flat vector graphic logo icon design, crisp geometric shapes, sharp edges');
       } else if (effectiveSubject === 'object') {
-        falParts.push('clean detailed digital illustration of a single isolated object');
+        falParts.push('clean 2D cel-shaded sticker illustration of a single isolated object with a crisp continuous dark outer contour line');
       } else if (isScenery) {
         falParts.push('cohesive vibrant square illustration card with full scenic background');
       } else {
-        falParts.push('vivid expressive cute illustration');
+        falParts.push('vivid expressive 2D sticker illustration with crisp clean outer contour lines');
       }
       if (effectiveSubject === 'logo' && logoText) {
         falParts.push(`featuring exact legible typography "${logoText}"`);
       }
       if (effectiveSubject === 'object' || noAnthroRequested) {
-        falParts.push('pure inanimate object, realistic proportions, without any face or eyes');
+        falParts.push('pure inanimate object, natural proportions, without any face or eyes');
       }
       if (brandPalRule) falParts.push(brandPalRule);
       if (autoSys && !isScenery) {
-        falParts.push(`centered single subject with generous margin, isolated on a pure solid flat ${isGreenBg ? 'chroma-key green (#00FF00)' : 'white (#FFFFFF)'} background, crisp clean edges directly touching the background, flat lighting, no drop shadow`);
+        if (isGreenBg) {
+          falParts.push('centered single floating subject with generous margin on a 100% uniform flat solid chroma-key green (#00FF00) background, zero background lighting gradient, zero floor or tabletop, zero cast shadow, zero green color bounce or reflection on the subject, crisp clean outer edges');
+        } else {
+          falParts.push('centered single floating subject with generous margin on a 100% uniform flat solid pure white (#FFFFFF) background, zero background lighting gradient, zero floor or tabletop, zero cast shadow, crisp continuous contrasting outer contour line separating subject from background');
+        }
       }
       if (noText) falParts.push('purely visual artwork without any text');
       basePrompt = falParts.filter(Boolean).join(', ') + '.';
@@ -11237,11 +11241,15 @@ async function generateAiSticker() {
           promptParts.push(`LOGO TYPOGRAPHY (RENDER CLEANLY AND LEGIBLY): Include the exact text "${logoText}" integrated cleanly into the logo design with sharp, balanced commercial typography.`);
         }
       } else if (effectiveSubject === 'object') {
-        promptParts.push('Create a clean, appealing illustration depicting strictly ONLY the requested single inanimate object with dimensional details, without adding any face, eyes, or extra subjects.');
+        promptParts.push(style
+          ? 'Create a clean, appealing illustration depicting strictly ONLY the requested single inanimate object with crisp clean outer edges, without adding any face, eyes, or extra subjects.'
+          : 'Create a clean, appealing 2D cel-shaded sticker illustration depicting strictly ONLY the requested single inanimate object with a crisp continuous contrasting outer contour line, without adding any face, eyes, or extra subjects.');
       } else if (isScenery) {
         promptParts.push('Create a cohesive, well-composed square illustration card of the requested scenery or architecture with full sky and background intact.');
       } else {
-        promptParts.push('Create a vivid, expressive illustration focused strictly on the requested subject only.');
+        promptParts.push(style
+          ? 'Create a vivid, expressive illustration focused strictly on the requested subject only.'
+          : 'Create a vivid, expressive 2D sticker illustration focused strictly on the requested subject only, with clean crisp outer contour lines.');
       }
       if (noAnthroRequested && effectiveSubject !== 'object') {
         promptParts.push('Keep the subject strictly inanimate without any face, eyes, or anthropomorphism.');
@@ -11252,8 +11260,10 @@ async function generateAiSticker() {
       if (autoSys) {
         if (isScenery) {
           promptParts.push('LAYOUT: Well-balanced cohesive illustration card composition filling the frame cleanly with crisp outlines and rich atmosphere.');
+        } else if (isGreenBg) {
+          promptParts.push(`LAYOUT: Single centered floating subject with generous clean margin around all sides on a 100% uniform, unlit, completely flat solid chroma-key green (#00FF00) background. CRITICAL: Zero background lighting gradient, zero studio cyclorama, zero floor or tabletop surface, zero cast shadow, zero green color bounce or reflection onto the subject, zero frame, and crisp clean outer edges.`);
         } else {
-          promptParts.push(`LAYOUT: Single centered subject with generous clean margin around all sides on ${bgColorSpec} background, completely uniform flat background, zero shadows, zero gradients, zero frame.`);
+          promptParts.push(`LAYOUT: Single centered floating subject with generous clean margin around all sides on a 100% uniform, unlit, completely flat solid pure white (#FFFFFF) background. CRITICAL: Zero background lighting gradient, zero studio cyclorama, zero floor or tabletop surface, zero cast shadow, zero frame, and a crisp continuous contrasting outer contour line around the entire subject so light or white areas never merge into the white background.`);
         }
       }
       if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
@@ -12511,6 +12521,77 @@ function removeCutoutDustIslands(d, maskData, W, H, bgR, bgG, bgB, isChromaGreen
   }
 }
 
+// HSV-aware chroma-key green classifier: handles AI-generated green gradients, lime highlights,
+// and green floor shadows without erasing white/neutral subjects that have mild green bounce light.
+function isChromaGreenPixel(r, g, b, tol = 38, mode = 'flood') {
+  const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+  if (g !== maxC || maxC < 36) return false;
+  const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+  const delta = maxC - minC;
+  if (delta < 18) return false;
+  const hue = 60 * (((b - r) / delta) + 2); // Since g === maxC, hue is in [60, 180]
+  if (hue < 62 || hue > 168) return false;
+  const sat = delta / maxC;
+  const val = maxC / 255;
+  if (val < 0.14) return false;
+
+  if (mode === 'detect') {
+    return sat >= 0.42 && (g - r) >= 18 && (g - b) >= 42;
+  }
+  const t = Math.max(0, Math.min(1, (tol - 5) / 95));
+  if (mode === 'global') {
+    const satMin = Math.max(0.34, 0.62 - t * 0.28);
+    const grMin = Math.max(15, 26 - t * 11);
+    const gbMin = Math.max(30, 60 - t * 30);
+    return sat >= satMin && (g - r) >= grMin && (g - b) >= gbMin;
+  }
+  // mode === 'flood' (exterior connected background)
+  const satMin = Math.max(0.28, 0.56 - t * 0.28);
+  const grMin = Math.max(12, 22 - t * 10);
+  const gbMin = Math.max(24, 52 - t * 28);
+  return sat >= satMin && (g - r) >= grMin && (g - b) >= gbMin;
+}
+
+function detectBorderBgProfile(origData, W, H, rect) {
+  const x0 = Math.min(W - 1, Math.max(0, Math.round(rect.dx + 2)));
+  const x1 = Math.min(W - 1, Math.max(0, Math.round(rect.dx + rect.bboxW - 3)));
+  const y0 = Math.min(H - 1, Math.max(0, Math.round(rect.dy + 2)));
+  const y1 = Math.min(H - 1, Math.max(0, Math.round(rect.dy + rect.bboxH - 3)));
+  const xm = Math.round((x0 + x1) * 0.5);
+  const ym = Math.round((y0 + y1) * 0.5);
+  const samplePts = [
+    [x0, y0], [x1, y0], [x0, y1], [x1, y1],
+    [xm, y0], [xm, y1], [x0, ym], [x1, ym]
+  ];
+  const samples = [];
+  const greenSamples = [];
+  for (const [sx, sy] of samplePts) {
+    const si = (sy * W + sx) * 4;
+    if (origData[si + 3] >= 128) {
+      const r = origData[si], g = origData[si + 1], b = origData[si + 2];
+      samples.push([r, g, b]);
+      if (isChromaGreenPixel(r, g, b, 38, 'detect')) {
+        greenSamples.push([r, g, b]);
+      }
+    }
+  }
+  if (!samples.length) {
+    return { bgR: 255, bgG: 255, bgB: 255, isChromaGreen: false };
+  }
+  const isChromaGreen = greenSamples.length >= Math.max(2, Math.ceil(samples.length * 0.45));
+  const pool = isChromaGreen ? greenSamples : samples;
+  const medianOf = (idx) => {
+    const arr = pool.map(p => p[idx]).sort((a, b) => a - b);
+    return arr[Math.floor(arr.length / 2)];
+  };
+  return {
+    bgR: medianOf(0),
+    bgG: medianOf(1),
+    bgB: medianOf(2),
+    isChromaGreen
+  };
+}
+
 function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlphaFrameImg = null) {
   const W = 512, H = 512;
   const alphaSourceImg = lockedAlphaFrameImg || overrideImg || layer.img;
@@ -12523,23 +12604,7 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
   drawLayerSourceImage(octx, alphaSourceImg, layer, rect);
   const origData = octx.getImageData(0, 0, W, H).data;
 
-  let bgR = 255, bgG = 255, bgB = 255;
-  const samplePts = [
-    [rect.dx + 2, rect.dy + 2],
-    [rect.dx + rect.bboxW - 3, rect.dy + 2],
-    [rect.dx + 2, rect.dy + rect.bboxH - 3],
-    [rect.dx + rect.bboxW - 3, rect.dy + rect.bboxH - 3]
-  ];
-  for (const [px, py] of samplePts) {
-    const sx = Math.min(W - 1, Math.max(0, px));
-    const sy = Math.min(H - 1, Math.max(0, py));
-    const si = (sy * W + sx) * 4;
-    if (origData[si + 3] >= 128) {
-      bgR = origData[si]; bgG = origData[si + 1]; bgB = origData[si + 2];
-      break;
-    }
-  }
-  const isChromaGreen = (bgG > 140 && (bgG - bgR) > 40 && (bgG - bgB) > 40);
+  const { bgR, bgG, bgB, isChromaGreen } = detectBorderBgProfile(origData, W, H, rect);
   const removeBg = !!layer.removeBg;
   const chromaGlobal = !!layer.chromaGlobal;
   const tol = layer.bgTolerance !== undefined ? layer.bgTolerance : 38;
@@ -12560,13 +12625,17 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
     let head = 0, tail = 0;
     for (let x = 0; x < W; x++) { queue[tail++] = x; visited[x] = 1; const b = (H - 1) * W + x; queue[tail++] = b; visited[b] = 1; }
     for (let y = 1; y < H - 1; y++) { const l = y * W; queue[tail++] = l; visited[l] = 1; const r = y * W + (W - 1); queue[tail++] = r; visited[r] = 1; }
-    const tolSq = (tol * 1.75) * (tol * 1.75);
+    const effTol = tol <= 15 ? (tol * 1.15) : (15 * 1.15 + (tol - 15) * 1.82);
+    const tolSq = effTol * effTol;
     while (head < tail) {
       const p = queue[head++], pi = p * 4;
-      const dr = d[pi] - bgR, dg = d[pi + 1] - bgG, db = d[pi + 2] - bgB;
+      const r = d[pi], g = d[pi + 1], b = d[pi + 2];
+      const dr = r - bgR, dg = g - bgG, db = b - bgB;
       let match = (dr * dr + dg * dg + db * db <= tolSq);
-      if (!match && !isChromaGreen) {
-        const drW = d[pi] - 255, dgW = d[pi + 1] - 255, dbW = d[pi + 2] - 255;
+      if (!match && isChromaGreen) {
+        match = isChromaGreenPixel(r, g, b, tol, 'flood');
+      } else if (!match && !isChromaGreen) {
+        const drW = r - 255, dgW = g - 255, dbW = b - 255;
         match = (drW * drW + dgW * dgW + dbW * dbW <= tolSq);
       }
       if (match) {
@@ -12583,6 +12652,10 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
       for (let i = 0; i < d.length; i += 4) {
         if (d[i + 3] === 0) continue;
         const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (isChromaGreenPixel(r, g, b, tol, 'global')) {
+          d[i + 3] = 0;
+          continue;
+        }
         if (g > 110 && (g - r) > 35 && (g - b) > 35) {
           const dr = r - bgR, dg = g - bgG, db = b - bgB;
           if (dr * dr + dg * dg + db * db <= globalTolSq) {
@@ -12591,8 +12664,9 @@ function renderSingleLayerToCanvas(layer, outline, overrideImg = null, lockedAlp
           }
         }
         const maxRB = Math.max(r, b);
-        if (g > maxRB + 15) {
-          d[i + 1] = Math.round(maxRB + (g - maxRB) * 0.15);
+        if (g > maxRB + 4) {
+          const excess = g - maxRB;
+          d[i + 1] = Math.round(maxRB + excess * (excess > 14 ? 0.08 : 0.20));
         }
       }
     }
@@ -14683,8 +14757,12 @@ const OFFLINE_JA_EN_PHRASES = [
   ['メロンパン', 'Japanese melonpan bread'],
   ['クロワッサン', 'fresh baked croissant'],
   ['目玉焼き', 'sunny-side up fried egg'],
+  ['陶器のコップ', 'ceramic cup'],
+  ['陶器のカップ', 'ceramic cup'],
   ['マグカップ', 'ceramic coffee mug'],
   ['コーヒーカップ', 'coffee cup and saucer'],
+  ['陶器', 'ceramic'],
+  ['コップ', 'cup'],
   ['湯気の立つ', 'steaming hot'],
   ['湯気の出る', 'steaming hot'],
   ['湯気が出る', 'steaming hot'],
