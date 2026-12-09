@@ -10342,7 +10342,7 @@ async function extractPhotoIdentityTraits(b64, subjectKey = 'person') {
   return '';
 }
 
-const NO_STICKER_BORDER_RULE = "STRICT NO-BORDER RULE: Do NOT draw any white sticker border, colored sticker border, die-cut margin, thick external sticker outline, white halo, glow, or drop shadow around the subject. The subject's natural outer edges MUST directly touch the pure flat solid background with crisp clean edges, because border width (including 0px) is controlled exclusively by the app afterward.";
+const NO_STICKER_BORDER_RULE = "EDGE RULE: The subject's natural outer edges MUST directly touch the pure flat solid background with crisp clean edges and zero outer margin, halo, or drop shadow.";
 
 async function convertPhotoWithAi() {
   if (appState.isAiBusy) return;
@@ -11050,17 +11050,22 @@ async function generateAiSticker() {
   try {
     let translatedExtra = userExtra;
     let didTranslate = false;
+    let translateMethod = 'none';
+    let hasUntranslatedJa = false;
     if (userExtra) {
       setStudioLoadingStatus(true, 'プロンプトを英語へ最適化中…');
       const tr = await translatePromptToEnglishIfNeeded(userExtra);
       translatedExtra = tr.translated;
       didTranslate = tr.didTranslate;
+      translateMethod = tr.method || 'none';
+      hasUntranslatedJa = !!tr.hasUntranslatedJapanese;
     }
 
     const combinedUserText = [myChar?.prompt, charObj?.prompt, pose?.prompt, userExtra, translatedExtra].filter(Boolean).join(' ');
     const hasExplicitCharacter = !!(myChar?.prompt || charObj || appState.refImageDataUrl);
     const inferredInanimate = !hasExplicitCharacter && !isScenery && !isLogo && isLikelyInanimatePrompt(userExtra + ' ' + translatedExtra);
     const effectiveSubject = isLogo ? 'logo' : (inferredInanimate ? 'object' : aiSubject);
+    const noAnthroRequested = /擬人化禁止|擬人化なし|擬人化しない|no anthropomorph|inanimate/i.test((appState.negativeCustomText || '') + ' ' + userExtra);
 
     const eyewearRule = buildEyewearGuardRule({
       userPromptText: combinedUserText,
@@ -11069,55 +11074,95 @@ async function generateAiSticker() {
       hasRefImage: !!appState.refImageDataUrl,
       subjectType: effectiveSubject
     });
-    const negText = buildNegativePromptString({ excludeNoGlassesIfWearing: hasGlassesMention(combinedUserText) });
-
-    let promptParts = [];
-    // Place user's translated prompt at the VERY FRONT (highest weight for image models)
-    if (translatedExtra) {
-      promptParts.push(`PRIMARY SUBJECT & REQUEST (HIGHEST PRIORITY): ${translatedExtra}.`);
-    }
-    if (myChar?.prompt) promptParts.push(`Character definition: ${myChar.prompt}.`);
-    if (charObj) promptParts.push(`Character: ${charObj.prompt}.`);
-    if (pose) promptParts.push(`Pose / Expression: ${pose.prompt}.`);
-    if (style) promptParts.push(`Art style: ${style.prompt}.`);
-    if (appState.refImageDataUrl) {
-      promptParts.push("Reference consistency: Keep the exact same character design, colors, and art style as the provided reference image, and draw a new sticker variation. Completely ignore any text, letters, speech bubbles, or frames in the reference image.");
-    }
-
-    if (effectiveSubject === 'logo') {
-      promptParts.push('Create a professional, clean flat vector-style graphic logo / emblem / icon design with crisp geometric shapes, balanced negative space, sharp edges, and high scalability. Do NOT add unrequested mascots, characters, photorealistic textures, or busy backgrounds.');
-      if (logoText) {
-        promptParts.push(`LOGO TYPOGRAPHY (RENDER CLEANLY AND LEGIBLY): Include the exact text "${logoText}" integrated cleanly into the logo design with sharp, balanced commercial typography.`);
-      }
-    } else if (effectiveSubject === 'object') {
-      promptParts.push('Create a charming chat sticker illustration depicting ONLY the requested object/food/subject with clean, appealing, dimensional details. Do NOT add any unrequested people, animals, pets, mascots, or extra characters.');
-    } else if (isScenery) {
-      promptParts.push('Create a cohesive, well-composed square or gently rounded-card chat sticker illustration of the requested scenery or architecture with full sky and background intact. Do NOT isolate onto a plain white or green cutout background.');
-    } else {
-      promptParts.push('Create a vivid, expressive chat sticker illustration focused strictly on the requested subject without adding unrequested extra animals or background characters.');
-    }
+    const negText = await buildNegativePromptStringAsync({ excludeNoGlassesIfWearing: hasGlassesMention(combinedUserText) });
+    const isFalTextToImage = getActiveProviderId() === 'fal' && !appState.refImageDataUrl;
     const brandPalRule = buildBrandPalettePromptRule();
-    if (brandPalRule) promptParts.push(brandPalRule);
 
-    if (eyewearRule) promptParts.push(eyewearRule);
-    if (autoSys) {
-      if (isScenery) {
-        promptParts.push('LAYOUT: Well-balanced cohesive illustration card composition filling the frame cleanly with crisp outlines and rich atmosphere.');
+    let basePrompt = '';
+    if (isFalTextToImage) {
+      // FLUX / fal.ai concise positive-only prompt path:
+      // Avoids CLIP 77-token truncation and "Pink Elephant" negative-word hallucinations (e.g. animals/kanji/border).
+      const falParts = [];
+      if (translatedExtra) falParts.push(translatedExtra);
+      if (myChar?.prompt) falParts.push(myChar.prompt);
+      if (charObj) falParts.push(charObj.prompt);
+      if (pose) falParts.push(pose.prompt);
+      if (style) {
+        falParts.push(style.prompt);
+      } else if (effectiveSubject === 'logo') {
+        falParts.push('clean flat vector graphic logo icon design, crisp geometric shapes, sharp edges');
+      } else if (effectiveSubject === 'object') {
+        falParts.push('clean detailed digital illustration of a single isolated object');
+      } else if (isScenery) {
+        falParts.push('cohesive vibrant square illustration card with full scenic background');
       } else {
-        promptParts.push(`LAYOUT: Single centered subject with generous clean margin around all sides on ${bgColorSpec} background, ZERO unrequested animals or extra characters, ZERO shadows, ZERO gradients, ZERO checkerboard, ZERO circular frame or border.`);
+        falParts.push('vivid expressive cute illustration');
       }
-    }
-    if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
-    if (noText) promptParts.push('Do NOT include any text, letters, kanji, or speech bubbles in the image.');
-    if (negText) promptParts.push(`STRICT EXCLUSIONS (DO NOT INCLUDE): ${negText}.`);
+      if (effectiveSubject === 'logo' && logoText) {
+        falParts.push(`featuring exact legible typography "${logoText}"`);
+      }
+      if (effectiveSubject === 'object' || noAnthroRequested) {
+        falParts.push('pure inanimate object, realistic proportions, without any face or eyes');
+      }
+      if (brandPalRule) falParts.push(brandPalRule);
+      if (autoSys && !isScenery) {
+        falParts.push(`centered single subject with generous margin, isolated on a pure solid flat ${isGreenBg ? 'chroma-key green (#00FF00)' : 'white (#FFFFFF)'} background, crisp clean edges directly touching the background, flat lighting, no drop shadow`);
+      }
+      if (noText) falParts.push('purely visual artwork without any text');
+      basePrompt = falParts.filter(Boolean).join(', ') + '.';
+    } else {
+      let promptParts = [];
+      // Place user's translated prompt at the VERY FRONT (highest weight for image models)
+      if (translatedExtra) {
+        promptParts.push(`PRIMARY SUBJECT (HIGHEST PRIORITY): ${translatedExtra}.`);
+      }
+      if (myChar?.prompt) promptParts.push(`Character definition: ${myChar.prompt}.`);
+      if (charObj) promptParts.push(`Character: ${charObj.prompt}.`);
+      if (pose) promptParts.push(`Pose / Expression: ${pose.prompt}.`);
+      if (style) promptParts.push(`Art style: ${style.prompt}.`);
+      if (appState.refImageDataUrl) {
+        promptParts.push("Reference consistency: Keep the exact same character design, colors, and art style as the provided reference image, and draw a new sticker variation. Ignore any text or frames in the reference image.");
+      }
 
-    const basePrompt = promptParts.join(' ');
+      if (effectiveSubject === 'logo') {
+        promptParts.push('Create a professional, clean flat vector-style graphic logo / emblem / icon design with crisp geometric shapes, balanced negative space, sharp edges, and high scalability.');
+        if (logoText) {
+          promptParts.push(`LOGO TYPOGRAPHY (RENDER CLEANLY AND LEGIBLY): Include the exact text "${logoText}" integrated cleanly into the logo design with sharp, balanced commercial typography.`);
+        }
+      } else if (effectiveSubject === 'object') {
+        promptParts.push('Create a clean, appealing illustration depicting strictly ONLY the requested single inanimate object with dimensional details, without adding any face, eyes, or extra subjects.');
+      } else if (isScenery) {
+        promptParts.push('Create a cohesive, well-composed square illustration card of the requested scenery or architecture with full sky and background intact.');
+      } else {
+        promptParts.push('Create a vivid, expressive illustration focused strictly on the requested subject only.');
+      }
+      if (noAnthroRequested && effectiveSubject !== 'object') {
+        promptParts.push('Keep the subject strictly inanimate without any face, eyes, or anthropomorphism.');
+      }
+      if (brandPalRule) promptParts.push(brandPalRule);
+
+      if (eyewearRule) promptParts.push(eyewearRule);
+      if (autoSys) {
+        if (isScenery) {
+          promptParts.push('LAYOUT: Well-balanced cohesive illustration card composition filling the frame cleanly with crisp outlines and rich atmosphere.');
+        } else {
+          promptParts.push(`LAYOUT: Single centered subject with generous clean margin around all sides on ${bgColorSpec} background, completely uniform flat background, zero shadows, zero gradients, zero frame.`);
+        }
+      }
+      if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
+      if (noText) promptParts.push('Purely visual artwork with zero text, lettering, or speech bubbles.');
+      if (negText) promptParts.push(`EXCLUSIONS: ${negText}.`);
+      basePrompt = promptParts.join(' ');
+    }
+
     setStudioLoadingStatus(true, `[${getActiveProviderMeta().name}] ${activeModel.name} で${batchCount > 1 ? batchCount + '枚を' : ''}生成中…`);
 
     const { results, errors } = await runBatchAiGeneration({
       count: batchCount,
       buildPrompt: (idx, total) => total > 1
-        ? `${basePrompt} Variation #${idx + 1} of ${total}: subtle natural variation in composition or angle while keeping the exact requested subject.`
+        ? (isFalTextToImage
+            ? `${basePrompt} Angle and framing variation ${idx + 1}.`
+            : `${basePrompt} Variation #${idx + 1} of ${total}: subtle natural variation in composition or angle while keeping the exact requested subject.`)
         : basePrompt,
       negativePrompt: negText,
       inputImageDataUrl: appState.refImageDataUrl || null,
@@ -11138,7 +11183,15 @@ async function generateAiSticker() {
     pushStudioHistory();
     await loadImageObjIntoStudio(results[0].img, !isScenery);
 
-    const transSub = didTranslate ? `🌐 英訳適用: "${translatedExtra}"` : '';
+    let transSub = '';
+    if (didTranslate) {
+      const label = (translateMethod === 'offline' || translateMethod === 'offline-partial') ? '🌐 簡易英訳適用' : '🌐 自動英訳適用';
+      transSub = `${label}: "${translatedExtra}"`;
+    }
+    if (getActiveProviderId() === 'fal' && hasUntranslatedJa) {
+      const warnMsg = '⚠️ fal.ai（FLUX系）は日本語プロンプトを直接理解しにくいため、英語入力か設定画面でGemini/Alibabaキーを併用登録すると高精度な自動英訳が働きます。';
+      transSub = transSub ? `${transSub} / ${warnMsg}` : warnMsg;
+    }
     if (batchCount > 1) {
       setTabCandidates('ai', results.map((r, i) => ({
         img: r.img,
@@ -12544,6 +12597,10 @@ function getStaticStudioExportSource() {
   staticCanvas.width = 512; staticCanvas.height = 512;
   renderStudioPostProcess(staticCanvas, null, false);
   return staticCanvas;
+}
+function getStudioExportDataUrl() {
+  const src = getStaticStudioExportSource();
+  return src ? src.toDataURL('image/png') : '';
 }
 async function copyStudioSticker() {
   if (!appState.rawStudioImage) return showToast('先に画像を読み込んでください');
@@ -14321,7 +14378,9 @@ window.addEventListener('keydown', (e) => {
     origPhotoModal: closeOrigPhotoModal,
     aiErrorModal: closeAiErrorModal,
     historyModal: closeHistoryModal,
-    variationPackModal: closeVariationPackModal
+    variationPackModal: closeVariationPackModal,
+    mockupModal: closeMockupModal,
+    smartRoutingModal: closeSmartRoutingModal
   };
   if (closerMap[topModal.id]) closerMap[topModal.id]();
   else topModal.classList.remove('open');
@@ -14369,94 +14428,314 @@ function isLikelyInanimatePrompt(text) {
 
 const promptTranslationCache = new Map();
 
+const OFFLINE_JA_EN_PHRASES = [
+  // Multi-word visual phrases (matched longest-first)
+  ['湯気の立つコーヒー', 'steaming hot cup of coffee'],
+  ['湯気の出るコーヒー', 'steaming hot cup of coffee'],
+  ['湯気のあるコーヒー', 'steaming hot cup of coffee'],
+  ['温かいコーヒー', 'warm steaming cup of coffee'],
+  ['ホットコーヒー', 'hot steaming cup of coffee'],
+  ['アイスコーヒー', 'iced coffee in a clear glass'],
+  ['カフェラテ', 'cafe latte with foam art'],
+  ['ラテアート', 'cafe latte with latte art'],
+  ['抹茶ラテ', 'matcha green tea latte'],
+  ['タピオカミルクティー', 'boba bubble milk tea'],
+  ['ミルクティー', 'milk tea'],
+  ['ショートケーキ', 'strawberry shortcake slice'],
+  ['チーズケーキ', 'cheesecake slice'],
+  ['パンケーキ', 'fluffy pancakes with butter and syrup'],
+  ['ハンバーガー', 'delicious hamburger'],
+  ['フライドポテト', 'crispy french fries'],
+  ['オムライス', 'Japanese omurice'],
+  ['おにぎり', 'Japanese rice ball onigiri'],
+  ['たこ焼き', 'Japanese takoyaki'],
+  ['鯛焼き', 'Japanese taiyaki'],
+  ['たい焼き', 'Japanese taiyaki'],
+  ['ソフトクリーム', 'soft serve ice cream cone'],
+  ['アイスクリーム', 'ice cream'],
+  ['メロンパン', 'Japanese melonpan bread'],
+  ['クロワッサン', 'fresh baked croissant'],
+  ['目玉焼き', 'sunny-side up fried egg'],
+  ['マグカップ', 'ceramic coffee mug'],
+  ['コーヒーカップ', 'coffee cup and saucer'],
+  ['湯気の立つ', 'steaming hot'],
+  ['湯気の出る', 'steaming hot'],
+  ['湯気が出る', 'steaming hot'],
+  ['湯気のある', 'steaming hot'],
+  ['擬人化禁止', 'no anthropomorphism, no face or eyes on object'],
+  ['擬人化なし', 'no anthropomorphism, no face or eyes on object'],
+  ['擬人化しない', 'no anthropomorphism, no face or eyes on object'],
+  ['擬人化', 'anthropomorphism'],
+  ['人物なし', 'no people'],
+  ['動物なし', 'no animals'],
+  ['文字なし', 'no text'],
+  ['背景なし', 'plain solid background'],
+  ['手描き風', 'hand-drawn illustration style'],
+  ['水彩風', 'soft watercolor illustration style'],
+  ['アニメ風', 'clean anime illustration style'],
+  ['ドット絵', 'retro pixel art style'],
+  ['フラットデザイン', 'clean flat vector design'],
+  ['ミニマル', 'minimalist clean design'],
+  ['リアルな', 'realistic detailed'],
+  ['かわいい', 'cute charming'],
+  ['可愛い', 'cute charming'],
+  ['おしゃれな', 'stylish aesthetic'],
+  ['おしゃれ', 'stylish aesthetic'],
+  ['シンプルな', 'simple clean'],
+  ['シンプル', 'simple clean'],
+  ['ふわふわ', 'fluffy soft'],
+  ['キラキラ', 'sparkling'],
+  ['パステル', 'soft pastel colors'],
+  ['レトロな', 'vintage retro'],
+  ['レトロ', 'vintage retro'],
+  ['柴犬', 'Shiba Inu dog'],
+  ['三毛猫', 'calico cat'],
+  ['黒猫', 'black cat'],
+  ['白猫', 'white cat'],
+  ['ハムスター', 'cute hamster'],
+  ['ペンギン', 'cute penguin'],
+  ['うさぎ', 'cute rabbit'],
+  ['ウサギ', 'cute rabbit'],
+  ['パンダ', 'cute panda'],
+  ['インコ', 'cute parakeet'],
+  ['東京タワー', 'Tokyo Tower'],
+  ['富士山', 'Mount Fuji'],
+  ['ひまわり', 'bright sunflower'],
+  ['観葉植物', 'potted houseplant'],
+  ['スニーカー', 'sneaker shoe'],
+  ['パソコン', 'laptop computer'],
+  ['ノートパソコン', 'laptop computer'],
+  ['スマートフォン', 'smartphone'],
+  ['スマホ', 'smartphone'],
+  ['ヘッドホン', 'headphones'],
+  ['サングラス', 'sunglasses'],
+  ['コーヒー', 'cup of coffee'],
+  ['珈琲', 'cup of coffee'],
+  ['紅茶', 'cup of black tea'],
+  ['抹茶', 'bowl of matcha green tea'],
+  ['緑茶', 'cup of Japanese green tea'],
+  ['お茶', 'cup of tea'],
+  ['ビール', 'frothy glass of beer'],
+  ['ワイン', 'glass of wine'],
+  ['ジュース', 'glass of fruit juice'],
+  ['ラーメン', 'steaming bowl of ramen'],
+  ['うどん', 'steaming bowl of udon noodles'],
+  ['そば', 'Japanese soba noodles'],
+  ['寿司', 'Japanese sushi'],
+  ['すし', 'Japanese sushi'],
+  ['カレー', 'plate of Japanese curry rice'],
+  ['パスタ', 'plate of pasta'],
+  ['ピザ', 'slice of pizza'],
+  ['弁当', 'Japanese bento box'],
+  ['ケーキ', 'cake'],
+  ['パン', 'fresh bread'],
+  ['チョコ', 'chocolate'],
+  ['りんご', 'red apple'],
+  ['いちご', 'fresh strawberry'],
+  ['バナナ', 'yellow banana'],
+  ['レモン', 'fresh lemon'],
+  ['さくらんぼ', 'cherries'],
+  ['もも', 'ripe peach'],
+  ['ぶどう', 'grapes'],
+  ['みかん', 'mandarin orange'],
+  ['カップ', 'cup'],
+  ['グラス', 'glass'],
+  ['ボトル', 'bottle'],
+  ['湯気', 'rising steam'],
+  ['桜', 'cherry blossoms'],
+  ['バラ', 'red rose'],
+  ['花束', 'flower bouquet'],
+  ['花', 'flower'],
+  ['猫', 'cat'],
+  ['ねこ', 'cat'],
+  ['ネコ', 'cat'],
+  ['犬', 'dog'],
+  ['いぬ', 'dog'],
+  ['イヌ', 'dog'],
+  ['くま', 'bear'],
+  ['クマ', 'bear'],
+  ['鳥', 'bird'],
+  ['女の子', 'girl'],
+  ['男の子', 'boy'],
+  ['女性', 'woman'],
+  ['男性', 'man'],
+  ['赤ちゃん', 'baby'],
+  ['笑顔', 'happy smiling expression'],
+  ['カメラ', 'camera'],
+  ['時計', 'watch'],
+  ['本', 'book'],
+  ['ノート', 'notebook'],
+  ['バッグ', 'bag'],
+  ['帽子', 'hat'],
+  ['靴', 'shoes'],
+  ['車', 'car'],
+  ['電車', 'train'],
+  ['飛行機', 'airplane'],
+  ['ハート', 'heart icon'],
+  ['星', 'star'],
+  ['月', 'crescent moon'],
+  ['太陽', 'bright sun'],
+  ['雲', 'fluffy cloud'],
+  ['虹', 'rainbow'],
+  ['海', 'ocean'],
+  ['山', 'mountain'],
+  ['空', 'sky'],
+  ['家', 'house'],
+  ['城', 'castle'],
+  ['神社', 'Japanese shrine'],
+  ['ロゴ', 'logo'],
+  ['アイコン', 'icon']
+];
+
+function offlineTranslateJapanesePrompt(text) {
+  let working = String(text || '').trim();
+  if (!working) return { translated: '', didTranslate: false, hasUntranslatedJapanese: false };
+  const sorted = OFFLINE_JA_EN_PHRASES.slice().sort((a, b) => b[0].length - a[0].length);
+  let replacedAny = false;
+  for (const [ja, en] of sorted) {
+    if (working.includes(ja)) {
+      working = working.split(ja).join(` ${en} `);
+      replacedAny = true;
+    }
+  }
+  if (!replacedAny) {
+    return { translated: text, didTranslate: false, hasUntranslatedJapanese: /[\u3040-\u30FF\u4E00-\u9FFF]/.test(text) };
+  }
+  // Strip leftover Japanese punctuation & grammatical particles between translated English chunks
+  working = working
+    .replace(/[、。・「」『』（）()【】]/g, ', ')
+    .replace(/(?:^|\s)[のとにでをはがもやへ]+(?=\s|$)/g, ' ')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/(,\s*){2,}/g, ', ')
+    .replace(/^,\s*|,\s*$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const hasRemainingJa = /[\u3040-\u30FF\u4E00-\u9FFF]/.test(working);
+  if (!hasRemainingJa && working.length >= 2) {
+    return { translated: working, didTranslate: true, method: 'offline', hasUntranslatedJapanese: false };
+  }
+  // If mostly English was extracted, strip stray untranslated particles/chars only if substantial English exists
+  const englishOnly = working.replace(/[\u3040-\u30FF\u4E00-\u9FFF]+/g, ' ').replace(/\s+/g, ' ').replace(/^,\s*|,\s*$/g, '').trim();
+  if (englishOnly.length >= 4 && englishOnly.split(/\s+/).length >= 1) {
+    return { translated: englishOnly, didTranslate: true, method: 'offline-partial', hasUntranslatedJapanese: hasRemainingJa };
+  }
+  return { translated: text, didTranslate: false, hasUntranslatedJapanese: true };
+}
+
 async function translatePromptToEnglishIfNeeded(text) {
   const original = String(text || '').trim();
-  if (!original) return { translated: '', didTranslate: false, original: '' };
+  if (!original) return { translated: '', didTranslate: false, hasUntranslatedJapanese: false, original: '' };
   // Pure ASCII already (English)
   if (!/[^\x00-\x7F]/.test(original)) {
-    return { translated: original, didTranslate: false, original };
+    return { translated: original, didTranslate: false, hasUntranslatedJapanese: false, original };
   }
   if (promptTranslationCache.has(original)) {
     return promptTranslationCache.get(original);
   }
 
-  const providerId = getActiveProviderId();
-  const apiKey = getActiveApiKey(providerId);
-  if (!apiKey || providerId === 'fal') {
-    return { translated: original, didTranslate: false, original };
+  const activeProviderId = getActiveProviderId();
+  // Build ordered list of available LLM translation backends (also works when fal.ai is active if Gemini/Alibaba key is saved!)
+  const translatorCandidates = [];
+  if (activeProviderId === 'alibaba') {
+    if (getActiveApiKey('alibaba')) translatorCandidates.push({ id: 'alibaba', key: getActiveApiKey('alibaba') });
+    if (getActiveApiKey('gemini')) translatorCandidates.push({ id: 'gemini', key: getActiveApiKey('gemini') });
+  } else {
+    if (getActiveApiKey('gemini')) translatorCandidates.push({ id: 'gemini', key: getActiveApiKey('gemini') });
+    if (getActiveApiKey('alibaba')) translatorCandidates.push({ id: 'alibaba', key: getActiveApiKey('alibaba') });
   }
 
   const sysInstruction = 'Translate the following Japanese image generation prompt into concise, natural English for an AI image generator. Preserve every concrete object, action, mood, and detail accurately without adding unrequested animals, people, or extra items. Output ONLY the English translation with no quotes or explanations.';
 
-  try {
-    let translated = '';
-    if (providerId === 'gemini') {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const data = await safeFetchJson(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `${sysInstruction}\n\nText: ${original}` }] }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 200 }
-        })
-      }, 'gemini');
-      const parts = [];
-      for (const c of (data.candidates || [])) {
-        for (const p of (c.content?.parts || [])) {
-          if (p.text) parts.push(p.text.trim());
-        }
-      }
-      translated = parts.join(' ').trim();
-    } else if (providerId === 'alibaba') {
-      const chatEndpoint = `${getAlibabaBaseUrl()}/compatible-mode/v1/chat/completions`;
-      const modelsToTry = Array.from(new Set([
-        'qwen-turbo',
-        (appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL).trim(),
-        'qwen-plus'
-      ].filter(Boolean)));
-      for (const mName of modelsToTry) {
-        try {
-          const data = await safeFetchJson(chatEndpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-              model: mName,
-              temperature: 0.1,
-              max_tokens: 200,
-              messages: [
-                { role: 'system', content: sysInstruction },
-                { role: 'user', content: original }
-              ]
-            })
-          }, 'alibaba');
-          const content = data?.choices?.[0]?.message?.content;
-          if (typeof content === 'string' && content.trim()) {
-            translated = content.trim();
-            break;
+  for (const cand of translatorCandidates) {
+    try {
+      let translated = '';
+      if (cand.id === 'gemini') {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cand.key)}`;
+        const data = await safeFetchJson(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${sysInstruction}\n\nText: ${original}` }] }],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 200 }
+          })
+        }, 'gemini');
+        const parts = [];
+        for (const c of (data.candidates || [])) {
+          for (const p of (c.content?.parts || [])) {
+            if (p.text) parts.push(p.text.trim());
           }
-        } catch (modelErr) {
-          console.warn(`Alibaba translate fallback (${mName}):`, modelErr.message || modelErr);
+        }
+        translated = parts.join(' ').trim();
+      } else if (cand.id === 'alibaba') {
+        const chatEndpoint = `${getAlibabaBaseUrl()}/compatible-mode/v1/chat/completions`;
+        const modelsToTry = Array.from(new Set([
+          'qwen-turbo',
+          (appState.alibabaVisionModel || DEFAULT_ALIBABA_VISION_MODEL).trim(),
+          'qwen-plus'
+        ].filter(Boolean)));
+        for (const mName of modelsToTry) {
+          try {
+            const data = await safeFetchJson(chatEndpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${cand.key}`
+              },
+              body: JSON.stringify({
+                model: mName,
+                temperature: 0.1,
+                max_tokens: 200,
+                messages: [
+                  { role: 'system', content: sysInstruction },
+                  { role: 'user', content: original }
+                ]
+              })
+            }, 'alibaba');
+            const content = data?.choices?.[0]?.message?.content;
+            if (typeof content === 'string' && content.trim()) {
+              translated = content.trim();
+              break;
+            }
+          } catch (modelErr) {
+            console.warn(`Alibaba translate fallback (${mName}):`, modelErr.message || modelErr);
+          }
         }
       }
-    }
 
-    translated = translated.replace(/^["'「『]+|["'」』]+$/g, '').replace(/\s+/g, ' ').trim();
-    if (translated && translated.length >= 2) {
-      const result = { translated, didTranslate: true, original };
-      if (promptTranslationCache.size > 60) {
-        const firstKey = promptTranslationCache.keys().next().value;
-        promptTranslationCache.delete(firstKey);
+      translated = translated.replace(/^["'「『]+|["'」』]+$/g, '').replace(/\s+/g, ' ').trim();
+      if (translated && translated.length >= 2) {
+        const result = { translated, didTranslate: true, method: cand.id, hasUntranslatedJapanese: /[\u3040-\u30FF\u4E00-\u9FFF]/.test(translated), original };
+        if (promptTranslationCache.size > 60) {
+          const firstKey = promptTranslationCache.keys().next().value;
+          promptTranslationCache.delete(firstKey);
+        }
+        promptTranslationCache.set(original, result);
+        return result;
       }
-      promptTranslationCache.set(original, result);
-      return result;
+    } catch (err) {
+      console.warn(`Prompt auto-translation (${cand.id}) failed:`, err.message || err);
     }
-  } catch (err) {
-    console.warn('Prompt auto-translation skipped (falling back to original):', err.message || err);
   }
-  return { translated: original, didTranslate: false, original };
+
+  // Fallback: built-in offline visual dictionary (critical for fal.ai / FLUX when no Gemini/Alibaba key is saved)
+  const offline = offlineTranslateJapanesePrompt(original);
+  if (offline.didTranslate && offline.translated) {
+    const result = {
+      translated: offline.translated,
+      didTranslate: true,
+      method: offline.method || 'offline',
+      hasUntranslatedJapanese: !!offline.hasUntranslatedJapanese,
+      original
+    };
+    if (promptTranslationCache.size > 60) {
+      const firstKey = promptTranslationCache.keys().next().value;
+      promptTranslationCache.delete(firstKey);
+    }
+    promptTranslationCache.set(original, result);
+    return result;
+  }
+
+  return { translated: original, didTranslate: false, method: 'none', hasUntranslatedJapanese: /[\u3040-\u30FF\u4E00-\u9FFF]/.test(original), original };
 }
 
 function setStudioResultStatus({ type = 'info', message = '', subtext = '', errorTitle = '', errorObj = null } = {}) {
@@ -14612,16 +14891,26 @@ function clearNegativeOptions() {
   showToast('除外指定をすべて解除しました');
 }
 
-function buildNegativePromptString({ excludeNoGlassesIfWearing = false } = {}) {
+function buildNegativePromptString({ excludeNoGlassesIfWearing = false, translatedCustomText = null } = {}) {
   const parts = [];
   for (const opt of NEGATIVE_CHIP_OPTIONS) {
     if (!appState.negativeChipIds.has(opt.id)) continue;
     if (opt.id === 'no_glasses' && excludeNoGlassesIfWearing) continue;
     parts.push(opt.prompt);
   }
-  const custom = (appState.negativeCustomText || '').trim();
-  if (custom) parts.push(`Avoid: ${custom}`);
+  const custom = (translatedCustomText !== null ? translatedCustomText : (appState.negativeCustomText || '')).trim();
+  if (custom) parts.push(custom);
   return parts.join(', ');
+}
+
+async function buildNegativePromptStringAsync({ excludeNoGlassesIfWearing = false } = {}) {
+  const rawCustom = (appState.negativeCustomText || '').trim();
+  let customEn = rawCustom;
+  if (rawCustom && /[^\x00-\x7F]/.test(rawCustom)) {
+    const tr = await translatePromptToEnglishIfNeeded(rawCustom);
+    customEn = tr.translated || rawCustom;
+  }
+  return buildNegativePromptString({ excludeNoGlassesIfWearing, translatedCustomText: customEn });
 }
 
 /* --- Batch 1 / 2 / 4 Generation Engine & Candidate Gallery --- */
