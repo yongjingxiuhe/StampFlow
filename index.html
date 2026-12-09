@@ -2542,6 +2542,205 @@
     .routing-card-title { font-size: 0.8rem; font-weight: 800; color: var(--text); }
     .routing-card-desc { font-size: 0.71rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 7px; }
 
+    /* === Stamp Composition Recipe & Prompt Clear / Undo === */
+    .recipe-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 8px 0 10px;
+      overflow: hidden;
+    }
+    .recipe-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      user-select: none;
+      background: rgba(148, 163, 184, 0.06);
+      border-bottom: 1px solid transparent;
+    }
+    .recipe-panel.open .recipe-panel-head {
+      border-bottom-color: var(--border);
+    }
+    .recipe-panel-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .recipe-panel-count {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+    .recipe-panel-chevron {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      transition: transform 0.16s ease;
+    }
+    .recipe-panel.open .recipe-panel-chevron {
+      transform: rotate(180deg);
+    }
+    .recipe-panel-body {
+      display: none;
+      padding: 9px 10px 10px;
+    }
+    .recipe-panel.open .recipe-panel-body {
+      display: block;
+    }
+    .recipe-sub-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .recipe-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .recipe-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      text-align: left;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+    .recipe-chip:hover {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .recipe-chip.active {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--primary);
+    }
+    .recipe-chip.my-preset-chip {
+      border-style: dashed;
+      padding-right: 5px;
+    }
+    .recipe-chip-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 2px;
+      line-height: 1;
+    }
+    .recipe-chip-del:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: #ef4444;
+    }
+    .recipe-divider {
+      border-top: 1px solid var(--border);
+      margin: 8px 0;
+    }
+    .my-preset-save-form {
+      display: none;
+      gap: 6px;
+      align-items: center;
+      margin: 6px 0 8px;
+      flex-wrap: wrap;
+    }
+    .my-preset-save-form.open {
+      display: flex;
+    }
+    .my-preset-save-form input {
+      flex: 1 1 150px;
+      min-width: 120px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.75rem;
+    }
+    .my-preset-empty {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 2px 0;
+    }
+    .prompt-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .prompt-clear-btn {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .prompt-clear-btn:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+    }
+    .prompt-undo-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.1);
+      font-size: 0.72rem;
+      color: var(--text);
+    }
+    .prompt-undo-bar.show {
+      display: flex;
+    }
+    .prompt-undo-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
 </style>
 </head>
 <body>
@@ -2762,8 +2961,45 @@
             </div>
           </div>
 
-          <h3><span>プロンプト（日本語OK・自動英訳対応・チップ未選択可）</span></h3>
-          <textarea id="aiPromptInput" class="form-textarea" placeholder="例：赤いマグカップを持つ三毛猫 / 湯気の立つコーヒー / 富士山のミニチュアアイコン 等"></textarea>
+          <div id="compositionRecipePanel" class="recipe-panel open">
+            <div class="recipe-panel-head" onclick="toggleCompositionRecipePanel()" role="button" tabindex="0" aria-expanded="true">
+              <div class="recipe-panel-title">
+                <span>🎨 スタンプ構図レシピ</span>
+                <span id="compositionRecipeCount" class="recipe-panel-count">おすすめ6</span>
+              </div>
+              <span class="recipe-panel-chevron">▾</span>
+            </div>
+            <div class="recipe-panel-body">
+              <div class="recipe-sub-label">
+                <span>おすすめスタンプ構図プリセット（キャラ・参照画像は維持）</span>
+              </div>
+              <div id="recommendedPresetsContainer" class="recipe-chip-grid" aria-label="おすすめスタンプ構図プリセット"></div>
+              <div class="recipe-divider"></div>
+              <div class="recipe-sub-label">
+                <span>★ マイプリセット</span>
+                <button type="button" class="btn btn-outline btn-xs" onclick="toggleSaveMyPresetForm()">＋ 現在の構図をマイプリセット保存</button>
+              </div>
+              <div id="myPresetSaveForm" class="my-preset-save-form">
+                <input type="text" id="myPresetNameInput" maxlength="40" placeholder="プリセット名（例：柴犬・挨拶セット）" onkeydown="if(event.key==='Enter'){event.preventDefault();saveCurrentAsMyPreset();}">
+                <button type="button" class="btn btn-primary btn-xs" onclick="saveCurrentAsMyPreset()">保存</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="toggleSaveMyPresetForm(false)">キャンセル</button>
+              </div>
+              <div id="myPresetsContainer" class="recipe-chip-grid" aria-label="保存済みマイプリセット"></div>
+            </div>
+          </div>
+
+          <h3 class="prompt-header-row">
+            <span>プロンプト（日本語OK・自動英訳対応・チップ未選択可）</span>
+            <button type="button" id="aiPromptClearBtn" class="prompt-clear-btn" onclick="clearAiPromptInput()" title="プロンプトを消去">× クリア</button>
+          </h3>
+          <textarea id="aiPromptInput" class="form-textarea" placeholder="例：赤いマグカップを持つ三毛猫 / 湯気の立つコーヒー / 富士山のミニチュアアイコン 等" oninput="hideAiPromptUndoBar()"></textarea>
+          <div id="aiPromptUndoBar" class="prompt-undo-bar" role="status" aria-live="polite">
+            <span>プロンプトを消去しました</span>
+            <span class="prompt-undo-actions">
+              <button type="button" class="btn btn-primary btn-xs" onclick="undoClearAiPrompt()">↩ 元に戻す</button>
+              <button type="button" class="prompt-clear-btn" onclick="hideAiPromptUndoBar()" title="閉じる">×</button>
+            </span>
+          </div>
           <div id="aiPromptHistoryBar" class="prompt-history-bar" aria-label="直近のプロンプト履歴"></div>
 
           <div class="toggle-row" style="margin-top:4px;">
@@ -5032,6 +5268,10 @@ let appState = {
   selectedStyleIdx: null,
   selectedCharIdx: null,
   selectedPoseIdx: null,
+  customPresets: [],
+  activeRecipePresetId: null,
+  recipePanelOpen: true,
+  lastClearedAiPrompt: '',
   selectedPhotoAiIds: new Set(),
   photoSubject: 'person',
   photoTouch: 'portrait',
@@ -6920,6 +7160,12 @@ function loadSettings() {
     rebuildProviderModels('gemini');
     rebuildProviderModels('alibaba');
     rebuildProviderModels('fal');
+    const savedCustomPresets = safeJsonParseStorage('sf_custom_presets', []);
+    appState.customPresets = Array.isArray(savedCustomPresets)
+      ? savedCustomPresets.filter(p => p && typeof p === 'object' && typeof p.name === 'string')
+      : [];
+    const savedRecipeOpen = localStorage.getItem('sf_recipePanelOpen');
+    if (savedRecipeOpen !== null) appState.recipePanelOpen = savedRecipeOpen !== 'false';
   } catch (e) {
     appState.aiProvider = 'gemini';
     appState.hiddenPresetModels = { gemini: [], alibaba: [], fal: [] };
@@ -6930,6 +7176,7 @@ function loadSettings() {
     appState.aiChars  = JSON.parse(JSON.stringify(DEFAULT_AI_CHARS));
     appState.aiPoses  = JSON.parse(JSON.stringify(DEFAULT_AI_POSES));
     appState.variationPacks = JSON.parse(JSON.stringify(DEFAULT_VARIATION_PACKS));
+    appState.customPresets = [];
   }
 }
 
@@ -6967,6 +7214,8 @@ function saveMeta() {
   safeSetStorage('sf_brandPalette', appState.brandPalette || BRAND_PALETTE_PRESETS.tech);
   safeSetStorage('sf_brandPaletteEnabled', String(!!appState.brandPaletteEnabled));
   safeSetStorage('sf_hiddenPresetModels', appState.hiddenPresetModels || { gemini: [], alibaba: [], fal: [] });
+  safeSetStorage('sf_custom_presets', appState.customPresets || []);
+  safeSetStorage('sf_recipePanelOpen', String(appState.recipePanelOpen !== false));
 }
 
 /* ==========================================================================
@@ -11400,6 +11649,299 @@ function setAiSubject(subjKey) {
   const bpBox = document.getElementById('brandPaletteBox');
   if (bpBox) bpBox.classList.toggle('is-highlight', isLogo);
 }
+
+/* ==========================================================================
+   STAMP COMPOSITION RECIPES (RECOMMENDED + MY PRESETS) & PROMPT CLEAR/UNDO
+   ========================================================================== */
+const RECOMMENDED_COMPOSITION_PRESETS = [
+  {
+    id: 'greet_smile',
+    icon: '👋',
+    label: '基本の挨拶・笑顔',
+    desc: '上半身バストアップ・正面で明るく手を振る・太め白フチ・純白背景',
+    prompt: '正面を向いて明るく笑顔で手を振る上半身バストアップ構図。LINEスタンプ向けに視認性の高い太めの白いダイカットフチ取り、はっきりした主線、純白単色背景（#FFFFFF・背景透過最適化）。(bust-up upper body composition facing forward with a bright cheerful smile waving hand, thick clean white die-cut sticker outline, crisp bold lineart, pure solid #FFFFFF white background optimized for transparent cutout)',
+    bgColor: 'white',
+    autoStickerPrompt: true,
+    noTextInAi: true
+  },
+  {
+    id: 'full_reaction',
+    icon: '💥',
+    label: '全力リアクション',
+    desc: '爆笑・驚き・ガーンのオーバーリアクション・汗/集中線・太めフチ・純白背景',
+    prompt: '感情豊かなオーバーリアクション構図（爆笑・驚き・ガーンの表情を大きく強調）。コミカルな汗マークや集中線エフェクト付き、太めの白いダイカットフチ取り、純白単色背景（#FFFFFF・背景透過最適化）。(expressive exaggerated over-reaction pose emphasizing big laugh, shock, or dramatic emotion, comic sweat drops and dynamic speed lines effect, thick white die-cut sticker outline, pure solid #FFFFFF white background)',
+    bgColor: 'white',
+    autoStickerPrompt: true,
+    noTextInAi: true
+  },
+  {
+    id: 'bow_thanks',
+    icon: '🙏',
+    label: 'お辞儀・感謝',
+    desc: '丁寧にお辞儀（ペコリ）または両手でハート・温かい表情・太めフチ・純白背景',
+    prompt: '丁寧にお辞儀するポーズ（ペコリ）または両手でハートを作る温かい感謝の構図。やさしい笑顔、小さなハートや控えめなキラキラ装飾、太めの白いダイカットフチ取り、純白単色背景（#FFFFFF・背景透過最適化）。(warm grateful expression, polite bow or making a heart with both hands, subtle tiny heart accents, thick white die-cut sticker outline, pure solid #FFFFFF white background)',
+    bgColor: 'white',
+    autoStickerPrompt: true,
+    noTextInAi: true
+  },
+  {
+    id: 'chibi_sd',
+    icon: '🧸',
+    label: 'ゆるかわSD・2頭身',
+    desc: '頭大きめのちびキャラ比率・太い主線・シンプル塗り・視認性重視・純白背景',
+    prompt: 'ゆるかわ2頭身SDちびキャラ比率のデフォルメ構図。頭大きめで表情がひと目で伝わるスタンプ視認性重視のバランス、太めの主線、シンプルな塗り、太めの白いダイカットフチ取り、純白単色背景（#FFFFFF・背景透過最適化）。(cute 2-head-tall chibi SD super-deformed proportions, oversized expressive head for instant sticker readability, bold clean outlines, simple flat cel shading, thick white die-cut sticker border, pure solid #FFFFFF white background)',
+    bgColor: 'white',
+    autoStickerPrompt: true,
+    noTextInAi: true
+  },
+  {
+    id: 'speech_bubble',
+    icon: '💬',
+    label: 'セリフ枠・吹き出し付き',
+    desc: '横または上部にシンプルな白抜き吹き出しスペース（文字入れ向け）・純白背景',
+    prompt: 'キャラクターの横または上部に視認性の高いシンプルな吹き出し・強調文字用スペース（内側は白抜きの空欄・文字なし）を配置した構図。表情豊かなバストアップ、太めの白いダイカットフチ取り、純白単色背景（#FFFFFF・背景透過最適化）。(expressive bust-up character with a clean blank white speech bubble placed beside or above as a caption space with no text inside, thick white die-cut sticker outline, pure solid #FFFFFF white background)',
+    bgColor: 'white',
+    autoStickerPrompt: true,
+    noTextInAi: true
+  },
+  {
+    id: 'four_panel_emotions',
+    icon: '🎭',
+    label: '4コマ風・感情連作',
+    desc: '喜怒哀楽のメリハリ強調クローズアップ構図（4枚バッチ推奨）・純白背景',
+    prompt: '1つの感情テーマで喜怒哀楽のメリハリを強調したスタンプ向けクローズアップ構図。表情と手のジェスチャーを大きく魅せ、連作セットで並べても統一感が出る太めの白いダイカットフチ取り、純白単色背景（#FFFFFF・背景透過最適化）。(expressive close-up sticker composition emphasizing vivid emotional contrast for a cohesive 4-variation reaction series, dynamic facial expression and hand gesture, thick white die-cut sticker outline, pure solid #FFFFFF white background)',
+    bgColor: 'white',
+    autoStickerPrompt: true,
+    noTextInAi: true,
+    batchCount: 4
+  }
+];
+
+function toggleCompositionRecipePanel(forceOpen) {
+  appState.recipePanelOpen = typeof forceOpen === 'boolean' ? forceOpen : !appState.recipePanelOpen;
+  const panel = document.getElementById('compositionRecipePanel');
+  if (panel) {
+    panel.classList.toggle('open', appState.recipePanelOpen);
+    const head = panel.querySelector('.recipe-panel-head');
+    if (head) head.setAttribute('aria-expanded', String(appState.recipePanelOpen));
+  }
+  saveMeta();
+}
+
+function renderCompositionPresets() {
+  const panel = document.getElementById('compositionRecipePanel');
+  if (panel) {
+    panel.classList.toggle('open', appState.recipePanelOpen !== false);
+    const head = panel.querySelector('.recipe-panel-head');
+    if (head) head.setAttribute('aria-expanded', String(appState.recipePanelOpen !== false));
+  }
+  const recEl = document.getElementById('recommendedPresetsContainer');
+  if (recEl) {
+    recEl.innerHTML = RECOMMENDED_COMPOSITION_PRESETS.map(p => `
+      <button type="button" class="recipe-chip ${appState.activeRecipePresetId === p.id ? 'active' : ''}" onclick="applyRecommendedCompositionPreset('${p.id}')" title="${escapeHtml(p.desc)}">
+        <span>${p.icon}</span><span>${escapeHtml(p.label)}</span>
+      </button>
+    `).join('');
+  }
+  const myList = Array.isArray(appState.customPresets) ? appState.customPresets : [];
+  const countEl = document.getElementById('compositionRecipeCount');
+  if (countEl) {
+    countEl.textContent = myList.length ? `おすすめ${RECOMMENDED_COMPOSITION_PRESETS.length} / マイ${myList.length}` : `おすすめ${RECOMMENDED_COMPOSITION_PRESETS.length}`;
+  }
+  const myEl = document.getElementById('myPresetsContainer');
+  if (myEl) {
+    if (!myList.length) {
+      myEl.innerHTML = `<span class="my-preset-empty">保存済みのマイプリセットはまだありません</span>`;
+    } else {
+      myEl.innerHTML = myList.map(p => {
+        const metaParts = [p.styleLabel, p.charLabel, p.poseLabel].filter(Boolean);
+        const tip = [metaParts.length ? `設定: ${metaParts.join(' / ')}` : '', p.prompt || ''].filter(Boolean).join(' — ');
+        return `
+          <div class="recipe-chip my-preset-chip ${appState.activeRecipePresetId === p.id ? 'active' : ''}" role="button" tabindex="0" onclick="applyCustomPreset('${escapeHtml(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();applyCustomPreset('${escapeHtml(p.id)}');}" title="${escapeHtml(tip)}">
+            <span>★ ${escapeHtml(p.name)}</span>
+            <button type="button" class="recipe-chip-del" onclick="deleteCustomPreset(event, '${escapeHtml(p.id)}')" title="このマイプリセットを削除" aria-label="${escapeHtml(p.name)}を削除">×</button>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+}
+
+function applyRecommendedCompositionPreset(presetId) {
+  const preset = RECOMMENDED_COMPOSITION_PRESETS.find(p => p.id === presetId);
+  if (!preset) return;
+  const input = document.getElementById('aiPromptInput');
+  if (input) {
+    input.value = preset.prompt;
+    hideAiPromptUndoBar();
+  }
+  if (appState.aiSubject === 'scenery' || appState.aiSubject === 'logo') {
+    setAiSubject('person');
+  }
+  if (preset.bgColor) setAiBgColor(preset.bgColor);
+  const autoChk = document.getElementById('autoStickerPrompt');
+  if (autoChk && typeof preset.autoStickerPrompt === 'boolean') autoChk.checked = preset.autoStickerPrompt;
+  const noTextChk = document.getElementById('noTextInAi');
+  if (noTextChk && typeof preset.noTextInAi === 'boolean') noTextChk.checked = preset.noTextInAi;
+  if (preset.batchCount && typeof setAiBatchCount === 'function') {
+    setAiBatchCount(preset.batchCount);
+  }
+  appState.activeRecipePresetId = preset.id;
+  renderCompositionPresets();
+  showToast(`構図レシピ「${preset.label}」を適用しました（キャラ・参照画像は維持）`);
+}
+
+function toggleSaveMyPresetForm(forceOpen) {
+  const form = document.getElementById('myPresetSaveForm');
+  if (!form) return;
+  const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !form.classList.contains('open');
+  form.classList.toggle('open', nextOpen);
+  if (nextOpen) {
+    const nameInput = document.getElementById('myPresetNameInput');
+    if (nameInput) {
+      nameInput.value = '';
+      setTimeout(() => nameInput.focus(), 20);
+    }
+  }
+}
+
+function saveCurrentAsMyPreset() {
+  const nameInput = document.getElementById('myPresetNameInput');
+  const name = (nameInput?.value || '').trim();
+  if (!name) {
+    showToast('マイプリセット名を入力してください');
+    if (nameInput) nameInput.focus();
+    return;
+  }
+  const promptText = (document.getElementById('aiPromptInput')?.value || '').trim();
+  const styleItem = appState.selectedStyleIdx !== null ? appState.aiStyles[appState.selectedStyleIdx] : null;
+  const charItem = appState.selectedCharIdx !== null ? appState.aiChars[appState.selectedCharIdx] : null;
+  const poseItem = appState.selectedPoseIdx !== null ? appState.aiPoses[appState.selectedPoseIdx] : null;
+  if (!promptText && !styleItem && !charItem && !poseItem && !appState.activeMyCharId) {
+    showToast('プロンプトまたはキャラクター・ポーズ・スタイルを設定してから保存してください');
+    return;
+  }
+  const preset = {
+    id: 'mypreset_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    name: name.slice(0, 40),
+    prompt: promptText,
+    styleIdx: appState.selectedStyleIdx,
+    styleLabel: styleItem ? styleItem.label : null,
+    charIdx: appState.selectedCharIdx,
+    charLabel: charItem ? charItem.label : null,
+    poseIdx: appState.selectedPoseIdx,
+    poseLabel: poseItem ? poseItem.label : null,
+    activeMyCharId: appState.activeMyCharId || null,
+    aiSubject: appState.aiSubject || 'person',
+    aiBgColor: appState.aiBgColor || 'white',
+    aiBatchCount: appState.aiBatchCount || 1,
+    autoStickerPrompt: !!document.getElementById('autoStickerPrompt')?.checked,
+    noTextInAi: !!document.getElementById('noTextInAi')?.checked,
+    createdAt: Date.now()
+  };
+  if (!Array.isArray(appState.customPresets)) appState.customPresets = [];
+  appState.customPresets.unshift(preset);
+  appState.activeRecipePresetId = preset.id;
+  saveMeta();
+  toggleSaveMyPresetForm(false);
+  renderCompositionPresets();
+  showToast(`マイプリセット「${preset.name}」を保存しました`);
+}
+
+function resolveChipIdxFromPreset(list, savedLabel, savedIdx) {
+  if (savedLabel) {
+    const byLabel = list.findIndex(item => item && item.label === savedLabel);
+    if (byLabel >= 0) return byLabel;
+  }
+  if (typeof savedIdx === 'number' && savedIdx >= 0 && savedIdx < list.length) {
+    return savedIdx;
+  }
+  return null;
+}
+
+function applyCustomPreset(presetId) {
+  const list = Array.isArray(appState.customPresets) ? appState.customPresets : [];
+  const preset = list.find(p => p.id === presetId);
+  if (!preset) return;
+  const input = document.getElementById('aiPromptInput');
+  if (input) {
+    input.value = preset.prompt || '';
+    hideAiPromptUndoBar();
+  }
+  appState.selectedStyleIdx = resolveChipIdxFromPreset(appState.aiStyles || [], preset.styleLabel, preset.styleIdx);
+  appState.selectedCharIdx = resolveChipIdxFromPreset(appState.aiChars || [], preset.charLabel, preset.charIdx);
+  appState.selectedPoseIdx = resolveChipIdxFromPreset(appState.aiPoses || [], preset.poseLabel, preset.poseIdx);
+  if (preset.activeMyCharId && appState.myChars.some(c => c.id === preset.activeMyCharId)) {
+    appState.activeMyCharId = preset.activeMyCharId;
+  } else if (preset.activeMyCharId === null) {
+    appState.activeMyCharId = null;
+  }
+  initStudioChips();
+  renderMyChars();
+  if (preset.aiSubject) setAiSubject(preset.aiSubject);
+  if (preset.aiBgColor) setAiBgColor(preset.aiBgColor);
+  if (preset.aiBatchCount && typeof setAiBatchCount === 'function') setAiBatchCount(preset.aiBatchCount);
+  const autoChk = document.getElementById('autoStickerPrompt');
+  if (autoChk && typeof preset.autoStickerPrompt === 'boolean') autoChk.checked = preset.autoStickerPrompt;
+  const noTextChk = document.getElementById('noTextInAi');
+  if (noTextChk && typeof preset.noTextInAi === 'boolean') noTextChk.checked = preset.noTextInAi;
+  appState.activeRecipePresetId = preset.id;
+  renderCompositionPresets();
+  showToast(`マイプリセット「${preset.name}」を呼び出しました`);
+}
+
+function deleteCustomPreset(event, presetId) {
+  if (event) event.stopPropagation();
+  const list = Array.isArray(appState.customPresets) ? appState.customPresets : [];
+  const idx = list.findIndex(p => p.id === presetId);
+  if (idx < 0) return;
+  const removed = list.splice(idx, 1)[0];
+  if (appState.activeRecipePresetId === presetId) appState.activeRecipePresetId = null;
+  saveMeta();
+  renderCompositionPresets();
+  showToast(`マイプリセット「${removed.name}」を削除しました`);
+}
+
+function clearAiPromptInput() {
+  const input = document.getElementById('aiPromptInput');
+  if (!input) return;
+  const current = input.value;
+  if (!current) {
+    input.focus();
+    return;
+  }
+  if (current.trim().length >= 10) {
+    appState.lastClearedAiPrompt = current;
+    const bar = document.getElementById('aiPromptUndoBar');
+    if (bar) bar.classList.add('show');
+  } else {
+    appState.lastClearedAiPrompt = '';
+    hideAiPromptUndoBar();
+  }
+  input.value = '';
+  appState.activeRecipePresetId = null;
+  renderCompositionPresets();
+  input.focus();
+}
+
+function undoClearAiPrompt() {
+  const input = document.getElementById('aiPromptInput');
+  if (!input || !appState.lastClearedAiPrompt) {
+    hideAiPromptUndoBar();
+    return;
+  }
+  input.value = appState.lastClearedAiPrompt;
+  appState.lastClearedAiPrompt = '';
+  hideAiPromptUndoBar();
+  input.focus();
+  showToast('消去したプロンプトを元に戻しました');
+}
+
+function hideAiPromptUndoBar() {
+  const bar = document.getElementById('aiPromptUndoBar');
+  if (bar) bar.classList.remove('show');
+}
+
 function setAiBgColor(bgKey) {
   if (appState.aiSubject === 'scenery') return;
   appState.aiBgColor = bgKey === 'green' ? 'green' : 'white';
@@ -14086,6 +14628,7 @@ async function exportBackupJson() {
       falModelId: appState.falModelId,
       falCustomModels: safeJsonParseStorage('sf_falCustomModels', []),
       hiddenPresetModels: appState.hiddenPresetModels || { gemini: [], alibaba: [], fal: [] },
+      customPresets: appState.customPresets || [],
       corsProxyUrl: appState.corsProxyUrl,
       sceneFlowUrl: appState.sceneFlowUrl || '',
       brandPalette: appState.brandPalette,
@@ -14158,6 +14701,13 @@ async function importBackupJson(event) {
     if (Array.isArray(data.variationPacks) && data.variationPacks.length) appState.variationPacks = data.variationPacks;
     if (Array.isArray(data.myChars)) appState.myChars = data.myChars;
     if (Array.isArray(data.quickPhrases) && data.quickPhrases.length) appState.quickPhrases = data.quickPhrases;
+    const importedCustomPresets = Array.isArray(data.customPresets)
+      ? data.customPresets
+      : (Array.isArray(data.sf_custom_presets) ? data.sf_custom_presets : null);
+    if (importedCustomPresets) {
+      appState.customPresets = importedCustomPresets.filter(p => p && typeof p === 'object' && typeof p.name === 'string');
+      safeSetStorage('sf_custom_presets', appState.customPresets);
+    }
     if (data.selectedModelId) appState.selectedModelId = data.selectedModelId;
 
     let addedStickers = 0;
@@ -14239,6 +14789,7 @@ async function importBackupJson(event) {
     if (corsEl) corsEl.value = appState.corsProxyUrl;
     saveMeta(); populateGroupSelects(); initStudioChips(); initQuickPhraseChips(); updateProviderSettingsUI(); renderModelList(); renderMyChars(); updateStatsUI(); renderPalette();
     if (typeof renderBrandPaletteUI === 'function') renderBrandPaletteUI();
+    if (typeof renderCompositionPresets === 'function') renderCompositionPresets();
     const skipNote = (skippedStickers || skippedHistory)
       ? `（容量上限等で一部スキップ: スタンプ${skippedStickers} / 履歴${skippedHistory}）`
       : '';
@@ -14788,6 +15339,7 @@ async function initApp() {
   setBlendAutoRemoveBg(appState.blendAutoRemoveBg !== false);
   setPhotoAutoRemoveBg(appState.photoAutoRemoveBg !== false, false);
   renderBrandPaletteUI();
+  renderCompositionPresets();
   initBlendUI();
   await loadRecentHistory();
   const importedFromBridge = await checkAndImportFromFlowBridge({ manual: false });
