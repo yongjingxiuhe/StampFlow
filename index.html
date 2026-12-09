@@ -2311,6 +2311,85 @@
     font-size: 0.62rem;
     min-width: 0;
   }
+  .history-card-thumb-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .history-res-badge {
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #e2e8f0;
+    font-size: 0.56rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    pointer-events: none;
+    line-height: 1.3;
+  }
+  .history-del-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(15, 23, 42, 0.78);
+    color: #f8fafc;
+    font-size: 0.75rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .history-del-btn:hover {
+    background: var(--danger, #ef4444);
+    border-color: var(--danger, #ef4444);
+  }
+  .history-load-more-wrap {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    padding: 6px 0 2px;
+  }
+  .backup-options-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .backup-opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+  }
+  .backup-opt-row select {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.74rem;
+    max-width: 100%;
+  }
+  .backup-size-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .backup-size-hint.warn {
+    color: #f59e0b;
+  }
 
   @media (max-width: 360px) {
     header { padding: 0 8px; gap: 4px; }
@@ -3714,10 +3793,29 @@
 
         <h3><span>JSONバックアップ / 復元</span></h3>
         <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0;">
-          マイスタンプ・グループ・マイキャラ・カスタム選択肢・お気に入り・モデル設定をJSONで書き出し／復元できます。（APIキーは含まれません）
+          マイスタンプ・生成履歴（最大100件）・グループ・マイキャラ・カスタム選択肢・お気に入り・モデル設定をJSONで書き出し／復元できます。（APIキーは含まれません）
         </p>
+        <div class="backup-options-box">
+          <div class="backup-opt-row">
+            <label for="backupHistoryLimit">生成履歴のバックアップ件数</label>
+            <select id="backupHistoryLimit" onchange="updateBackupSizeEstimateUI()">
+              <option value="all" selected>全件を含める（最大100件）</option>
+              <option value="50">直近50件まで</option>
+              <option value="20">直近20件まで</option>
+              <option value="0">生成履歴を含めない（軽量）</option>
+            </select>
+          </div>
+          <div class="backup-opt-row">
+            <label for="backupHistoryQuality">履歴画像の画質</label>
+            <select id="backupHistoryQuality" onchange="updateBackupSizeEstimateUI()">
+              <option value="full" selected>無劣化の元画像（高画質・大容量）</option>
+              <option value="thumb">サムネイルのみ（軽量・省容量）</option>
+            </select>
+          </div>
+          <div id="backupSizeEstimate" class="backup-size-hint">推定サイズを計算中...</div>
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
-          <button class="btn btn-secondary" onclick="exportBackupJson()">JSONバックアップ</button>
+          <button id="exportBackupBtn" class="btn btn-secondary" onclick="exportBackupJson()">JSONバックアップ</button>
           <label class="btn btn-outline" style="cursor:pointer;">
             JSONから復元
             <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)">
@@ -4214,14 +4312,17 @@
 
 <!-- ==================== MODAL: RECENT GENERATION HISTORY ==================== -->
 <div id="historyModal" class="modal-backdrop" style="z-index: 230;" onclick="if(event.target===this) closeHistoryModal()">
-  <div class="modal-box" style="max-width:480px;">
+  <div class="modal-box" style="max-width:500px;">
     <div class="modal-header">
-      <h3>🕒 直近の生成履歴（最大12件）</h3>
+      <h3>🕒 生成履歴（最大100件）</h3>
       <button class="close-btn" onclick="closeHistoryModal()">×</button>
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
-      <span style="font-size:0.73rem; color:var(--text-muted);">タップで編集キャンバスへ再読込、または参照/合成スロットへ送れます。</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+      <span id="historyStorageInfo" style="font-size:0.72rem; color:var(--text-muted);">0 / 100件</span>
       <button type="button" class="btn btn-danger btn-xs" onclick="clearRecentHistory()">履歴クリア</button>
+    </div>
+    <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">
+      一覧は軽量サムネイルで高速表示し、編集・参照・合成・保存時は無劣化の元画像を読み込みます。
     </div>
     <div id="historyGrid" class="history-grid"></div>
   </div>
@@ -6144,7 +6245,8 @@ function buildAnimatedExportGifBlob(sourceCanvases, delayCs = 12) {
 /* ==========================================================================
    3. INDEXEDDB & LOCAL STORAGE
    ========================================================================== */
-const DB_NAME = 'StampFlowDB', DB_VER = 2, STORE_NAME = 'stickers', DRAFT_STORE_NAME = 'studio_drafts';
+const DB_NAME = 'StampFlowDB', DB_VER = 3, STORE_NAME = 'stickers', DRAFT_STORE_NAME = 'studio_drafts';
+const HISTORY_META_STORE = 'generation_history', HISTORY_FULL_STORE = 'generation_history_full';
 const STUDIO_DRAFT_META_KEY = 'sf_studioDraftMeta';
 let db = null;
 const FLOW_BRIDGE_DB_NAME = 'FlowBridgeDB';
@@ -6376,9 +6478,122 @@ function openDB() {
       const d = e.target.result;
       if (!d.objectStoreNames.contains(STORE_NAME)) d.createObjectStore(STORE_NAME, { keyPath: 'id' });
       if (!d.objectStoreNames.contains(DRAFT_STORE_NAME)) d.createObjectStore(DRAFT_STORE_NAME, { keyPath: 'id' });
+      if (!d.objectStoreNames.contains(HISTORY_META_STORE)) d.createObjectStore(HISTORY_META_STORE, { keyPath: 'id' });
+      if (!d.objectStoreNames.contains(HISTORY_FULL_STORE)) d.createObjectStore(HISTORY_FULL_STORE, { keyPath: 'id' });
     };
-    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onsuccess = (e) => {
+      db = e.target.result;
+      db.onversionchange = () => { try { db.close(); } catch (_) {} };
+      resolve(db);
+    };
     req.onerror = (e) => reject(e.target.error);
+  });
+}
+function dbGetAllHistoryMeta() {
+  return new Promise((res) => {
+    try {
+      if (!db || !db.objectStoreNames.contains(HISTORY_META_STORE)) return res([]);
+      const req = db.transaction(HISTORY_META_STORE, 'readonly').objectStore(HISTORY_META_STORE).getAll();
+      req.onsuccess = () => {
+        const list = Array.isArray(req.result) ? req.result : [];
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        res(list);
+      };
+      req.onerror = () => res([]);
+    } catch (_) {
+      res([]);
+    }
+  });
+}
+function dbPutHistoryItem(metaObj, fullDataUrl) {
+  return new Promise((res, rej) => {
+    try {
+      if (!db || !db.objectStoreNames.contains(HISTORY_META_STORE) || !db.objectStoreNames.contains(HISTORY_FULL_STORE)) {
+        return rej(new Error('履歴ストア(IndexedDB)が利用できません'));
+      }
+      const tx = db.transaction([HISTORY_META_STORE, HISTORY_FULL_STORE], 'readwrite');
+      tx.objectStore(HISTORY_META_STORE).put(metaObj);
+      if (fullDataUrl) {
+        tx.objectStore(HISTORY_FULL_STORE).put({ id: metaObj.id, fullDataUrl });
+      }
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error || new Error('履歴の保存に失敗しました'));
+      tx.onabort = () => rej(tx.error || new Error('履歴の保存が中断されました（容量不足の可能性があります）'));
+    } catch (err) {
+      rej(err);
+    }
+  });
+}
+function dbGetHistoryFull(id) {
+  return new Promise((res) => {
+    try {
+      if (!id || !db || !db.objectStoreNames.contains(HISTORY_FULL_STORE)) return res(null);
+      const req = db.transaction(HISTORY_FULL_STORE, 'readonly').objectStore(HISTORY_FULL_STORE).get(id);
+      req.onsuccess = () => res((req.result && req.result.fullDataUrl) ? req.result.fullDataUrl : null);
+      req.onerror = () => res(null);
+    } catch (_) {
+      res(null);
+    }
+  });
+}
+function dbGetAllHistoryFullMap() {
+  return new Promise((res) => {
+    try {
+      if (!db || !db.objectStoreNames.contains(HISTORY_FULL_STORE)) return res(new Map());
+      const req = db.transaction(HISTORY_FULL_STORE, 'readonly').objectStore(HISTORY_FULL_STORE).getAll();
+      req.onsuccess = () => {
+        const map = new Map();
+        const rows = Array.isArray(req.result) ? req.result : [];
+        for (const r of rows) {
+          if (r && r.id && r.fullDataUrl) map.set(r.id, r.fullDataUrl);
+        }
+        res(map);
+      };
+      req.onerror = () => res(new Map());
+    } catch (_) {
+      res(new Map());
+    }
+  });
+}
+function dbDeleteHistoryItems(ids) {
+  return new Promise((res) => {
+    try {
+      if (!Array.isArray(ids) || !ids.length || !db || !db.objectStoreNames.contains(HISTORY_META_STORE)) return res(false);
+      const stores = db.objectStoreNames.contains(HISTORY_FULL_STORE)
+        ? [HISTORY_META_STORE, HISTORY_FULL_STORE]
+        : [HISTORY_META_STORE];
+      const tx = db.transaction(stores, 'readwrite');
+      const metaStore = tx.objectStore(HISTORY_META_STORE);
+      const fullStore = stores.length > 1 ? tx.objectStore(HISTORY_FULL_STORE) : null;
+      for (const id of ids) {
+        if (!id) continue;
+        metaStore.delete(id);
+        if (fullStore) fullStore.delete(id);
+      }
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+      tx.onabort = () => res(false);
+    } catch (_) {
+      res(false);
+    }
+  });
+}
+function dbClearHistory() {
+  return new Promise((res, rej) => {
+    try {
+      if (!db || !db.objectStoreNames.contains(HISTORY_META_STORE)) return res(false);
+      const stores = db.objectStoreNames.contains(HISTORY_FULL_STORE)
+        ? [HISTORY_META_STORE, HISTORY_FULL_STORE]
+        : [HISTORY_META_STORE];
+      const tx = db.transaction(stores, 'readwrite');
+      tx.objectStore(HISTORY_META_STORE).clear();
+      if (stores.length > 1) tx.objectStore(HISTORY_FULL_STORE).clear();
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error || new Error('履歴クリアエラー'));
+      tx.onabort = () => rej(tx.error || new Error('履歴クリアが中断されました'));
+    } catch (err) {
+      rej(err);
+    }
   });
 }
 function dbPutDraft(draftObj) {
@@ -6532,7 +6747,7 @@ function sanitizeProviderCustomModels(storageKey, defaultModels) {
   const defaultIds = new Set(defaultModels.map(d => d.id));
   let raw = [];
   try {
-    const parsed = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const parsed = safeJsonParseStorage(storageKey, []);
     raw = Array.isArray(parsed) ? parsed : [];
   } catch (e) {
     raw = [];
@@ -6585,19 +6800,19 @@ function loadSettings() {
     appState.presetLang = localStorage.getItem('sf_presetLang') || 'ja';
     appState.showHint = localStorage.getItem('sf_showHint') !== 'false';
     appState.selectedModelId = localStorage.getItem('sf_modelId') || DEFAULT_MODELS[0].id;
-    appState.favorites = JSON.parse(localStorage.getItem('sf_favorites') || '{}');
-    appState.useCounts = JSON.parse(localStorage.getItem('sf_useCounts') || '{}');
+    appState.favorites = safeJsonParseStorage('sf_favorites', {});
+    appState.useCounts = safeJsonParseStorage('sf_useCounts', {});
     appState.genCount = parseInt(localStorage.getItem('sf_genCount') || '0', 10) || 0;
     appState.estCost = parseFloat(localStorage.getItem('sf_estCost') || '0') || 0;
     const savedBatch = parseInt(localStorage.getItem('sf_aiBatchCount') || '1', 10);
     appState.aiBatchCount = [1, 2, 4].includes(savedBatch) ? savedBatch : 1;
-    appState.myChars = JSON.parse(localStorage.getItem('sf_myChars') || '[]');
-    appState.customGroups = JSON.parse(localStorage.getItem('sf_customGroups') || '["仕事用","日常","趣味"]');
-    const savedPhrases = JSON.parse(localStorage.getItem('sf_quickPhrases') || 'null');
+    appState.myChars = safeJsonParseStorage('sf_myChars', []);
+    appState.customGroups = safeJsonParseStorage('sf_customGroups', ['仕事用', '日常', '趣味']);
+    const savedPhrases = safeJsonParseStorage('sf_quickPhrases', null);
     appState.quickPhrases = (Array.isArray(savedPhrases) && savedPhrases.length) ? savedPhrases : [...QUICK_PHRASES];
-    const savedStyles = JSON.parse(localStorage.getItem('sf_aiStyles') || 'null');
-    const savedChars  = JSON.parse(localStorage.getItem('sf_aiChars')  || 'null');
-    const savedPoses  = JSON.parse(localStorage.getItem('sf_aiPoses')  || 'null');
+    const savedStyles = safeJsonParseStorage('sf_aiStyles', null);
+    const savedChars  = safeJsonParseStorage('sf_aiChars',  null);
+    const savedPoses  = safeJsonParseStorage('sf_aiPoses',  null);
     const v2PresetMigrated = localStorage.getItem('sf_presetsV2Merged') === '1';
     if (!v2PresetMigrated) {
       appState.aiStyles = mergeDefaultPresets(savedStyles, DEFAULT_AI_STYLES);
@@ -6613,7 +6828,7 @@ function loadSettings() {
     appState.aiTemperaturePreset = AI_TEMPERATURE_PRESETS[savedTemp] ? savedTemp : 'balanced';
     appState.blendAutoRemoveBg = localStorage.getItem('sf_blendAutoRemoveBg') !== 'false';
     appState.photoAutoRemoveBg = localStorage.getItem('sf_photoAutoRemoveBg') !== 'false';
-    const savedCollapsed = JSON.parse(localStorage.getItem('sf_chipCatCollapsed') || 'null');
+    const savedCollapsed = safeJsonParseStorage('sf_chipCatCollapsed', null);
     if (savedCollapsed && typeof savedCollapsed === 'object') {
       appState.chipCatCollapsed = {
         styles: !!savedCollapsed.styles,
@@ -6621,19 +6836,19 @@ function loadSettings() {
         poses: !!savedCollapsed.poses
       };
     }
-    const savedVarPacks = JSON.parse(localStorage.getItem('sf_variationPacks') || 'null');
+    const savedVarPacks = safeJsonParseStorage('sf_variationPacks', null);
     appState.variationPacks = (Array.isArray(savedVarPacks) && savedVarPacks.length)
       ? savedVarPacks
       : JSON.parse(JSON.stringify(DEFAULT_VARIATION_PACKS));
     if (!appState.variationPacks.some(p => p.id === appState.selectedVarPackId)) {
       appState.selectedVarPackId = appState.variationPacks[0]?.id || 'basic_react';
     }
-    const savedBrandPal = JSON.parse(localStorage.getItem('sf_brandPalette') || 'null');
+    const savedBrandPal = safeJsonParseStorage('sf_brandPalette', null);
     if (Array.isArray(savedBrandPal) && savedBrandPal.length >= 3 && savedBrandPal.length <= 5) {
       appState.brandPalette = savedBrandPal.map(c => /^#[0-9a-f]{6}$/i.test(String(c)) ? String(c).toLowerCase() : '#2563eb');
     }
     appState.brandPaletteEnabled = localStorage.getItem('sf_brandPaletteEnabled') === 'true';
-    const customModels = JSON.parse(localStorage.getItem('sf_customModels') || '[]');
+    const customModels = safeJsonParseStorage('sf_customModels', []);
     appState.models = [...DEFAULT_MODELS, ...customModels];
     const aliCustomModels = sanitizeProviderCustomModels('sf_alibabaCustomModels', DEFAULT_ALIBABA_MODELS);
     appState.alibabaModels = [...DEFAULT_ALIBABA_MODELS, ...aliCustomModels];
@@ -13516,7 +13731,7 @@ function deleteProviderCustomModel(e, providerId, id) {
   const storageKey = isAli ? 'sf_alibabaCustomModels' : 'sf_falCustomModels';
   let cm = [];
   try {
-    const parsed = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    const parsed = safeJsonParseStorage(storageKey, []);
     cm = Array.isArray(parsed) ? parsed.filter(m => m && m.id !== id && escapeAttr(m.id) !== id) : [];
   } catch (err) {
     cm = [];
@@ -13630,37 +13845,133 @@ function updateStatsUI() {
   document.getElementById('statCustomCount').textContent = appState.customStickers.length;
   document.getElementById('statGenCount').textContent = appState.genCount;
   document.getElementById('statEstCost').textContent = '$' + appState.estCost.toFixed(2);
+  updateBackupSizeEstimateUI();
 }
 function resetGenStats() { appState.genCount = 0; appState.estCost = 0; saveMeta(); updateStatsUI(); showToast('リセットしました'); }
 
-function exportBackupJson() {
-  const payload = {
-    app: 'StampFlow', version: 7, exportedAt: new Date().toISOString(),
-    aiProvider: appState.aiProvider,
-    favorites: appState.favorites, useCounts: appState.useCounts, selectedModelId: appState.selectedModelId,
-    customModels: JSON.parse(localStorage.getItem('sf_customModels') || '[]'),
-    alibabaRegion: appState.alibabaRegion,
-    alibabaBaseUrl: appState.alibabaBaseUrl,
-    alibabaPromptExtend: !!appState.alibabaPromptExtend,
-    alibabaModelId: appState.alibabaModelId,
-    alibabaCustomModels: JSON.parse(localStorage.getItem('sf_alibabaCustomModels') || '[]'),
-    alibabaVisionModel: appState.alibabaVisionModel,
-    falModelId: appState.falModelId,
-    falCustomModels: JSON.parse(localStorage.getItem('sf_falCustomModels') || '[]'),
-    corsProxyUrl: appState.corsProxyUrl,
-    customGroups: appState.customGroups, aiStyles: appState.aiStyles, aiChars: appState.aiChars, aiPoses: appState.aiPoses,
-    variationPacks: appState.variationPacks,
-    myChars: appState.myChars, quickPhrases: appState.quickPhrases, customStickers: appState.customStickers
-  };
-  downloadBlob(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `StampFlow_backup_${new Date().toISOString().slice(0, 10)}.json`);
+function formatBytesHuman(bytes) {
+  const b = Math.max(0, Number(bytes) || 0);
+  if (b < 1024) return `${b} B`;
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+function getBackupHistorySelection() {
+  const limitEl = document.getElementById('backupHistoryLimit');
+  const qualEl = document.getElementById('backupHistoryQuality');
+  const limitVal = limitEl ? limitEl.value : 'all';
+  const quality = qualEl ? qualEl.value : 'full';
+  const limit = limitVal === 'all' ? MAX_RECENT_HISTORY : Math.max(0, parseInt(limitVal, 10) || 0);
+  if (qualEl) qualEl.disabled = (limit === 0);
+  const historyList = Array.isArray(appState.recentHistory) ? appState.recentHistory : [];
+  const selected = limit > 0 ? historyList.slice(0, limit) : [];
+  return { limit, quality, selected };
+}
+
+function updateBackupSizeEstimateUI() {
+  const el = document.getElementById('backupSizeEstimate');
+  if (!el) return;
+  const { limit, quality, selected } = getBackupHistorySelection();
+  let stickerBytes = 0;
+  for (const s of (appState.customStickers || [])) {
+    stickerBytes += (s && s.dataUrl ? s.dataUrl.length : 0) + 256;
+  }
+  let charBytes = 0;
+  for (const c of (appState.myChars || [])) {
+    charBytes += (c && c.refImage ? c.refImage.length : 0) + 256;
+  }
+  let historyBytes = 0;
+  for (const h of selected) {
+    const thumbLen = h.thumbBytes || (h.thumbDataUrl ? h.thumbDataUrl.length : 0);
+    const fullLen = (quality === 'full' && h.hasFull !== false) ? (h.fullBytes || thumbLen) : 0;
+    historyBytes += thumbLen + fullLen + 320;
+  }
+  const totalBytes = stickerBytes + charBytes + historyBytes + 24000;
+  const mb = totalBytes / (1024 * 1024);
+  const histLabel = limit === 0
+    ? '生成履歴 0件（除外）'
+    : `生成履歴 ${selected.length}件（${quality === 'full' ? '無劣化元画像込' : 'サムネのみ軽量'}）`;
+  let text = `推定サイズ: 約 ${formatBytesHuman(totalBytes)}（マイスタンプ ${(appState.customStickers || []).length}件 + ${histLabel}）`;
+  if (mb >= 35) {
+    text += ' ⚠ 容量が大きいため、モバイル環境では「直近20〜50件」または「サムネイルのみ」の選択を推奨します。';
+    el.classList.add('warn');
+  } else {
+    el.classList.remove('warn');
+  }
+  el.textContent = text;
+}
+
+async function exportBackupJson() {
+  const btn = document.getElementById('exportBackupBtn');
+  const prevText = btn ? btn.textContent : '';
+  try {
+    if (btn) { btn.disabled = true; btn.textContent = 'バックアップ作成中...'; }
+    const { limit, quality, selected } = getBackupHistorySelection();
+    let generationHistory = [];
+    if (limit > 0 && selected.length) {
+      const fullMap = (quality === 'full') ? await dbGetAllHistoryFullMap() : new Map();
+      generationHistory = selected.map(h => {
+        const fullDataUrl = (quality === 'full') ? (fullMap.get(h.id) || null) : null;
+        return {
+          id: h.id,
+          thumbDataUrl: h.thumbDataUrl || h.dataUrl || '',
+          fullDataUrl,
+          hasFull: !!fullDataUrl,
+          prompt: h.prompt || '',
+          sourceType: h.sourceType || 'ai',
+          provider: h.provider || '',
+          model: h.model || '',
+          width: h.width || 0,
+          height: h.height || 0,
+          fullBytes: fullDataUrl ? fullDataUrl.length : 0,
+          thumbBytes: (h.thumbDataUrl || h.dataUrl || '').length,
+          createdAt: h.createdAt || Date.now()
+        };
+      });
+    }
+    const payload = {
+      app: 'StampFlow', version: 8, exportedAt: new Date().toISOString(),
+      aiProvider: appState.aiProvider,
+      favorites: appState.favorites, useCounts: appState.useCounts, selectedModelId: appState.selectedModelId,
+      customModels: safeJsonParseStorage('sf_customModels', []),
+      alibabaRegion: appState.alibabaRegion,
+      alibabaBaseUrl: appState.alibabaBaseUrl,
+      alibabaPromptExtend: !!appState.alibabaPromptExtend,
+      alibabaModelId: appState.alibabaModelId,
+      alibabaCustomModels: safeJsonParseStorage('sf_alibabaCustomModels', []),
+      alibabaVisionModel: appState.alibabaVisionModel,
+      falModelId: appState.falModelId,
+      falCustomModels: safeJsonParseStorage('sf_falCustomModels', []),
+      corsProxyUrl: appState.corsProxyUrl,
+      sceneFlowUrl: appState.sceneFlowUrl || '',
+      brandPalette: appState.brandPalette,
+      brandPaletteEnabled: !!appState.brandPaletteEnabled,
+      customGroups: appState.customGroups, aiStyles: appState.aiStyles, aiChars: appState.aiChars, aiPoses: appState.aiPoses,
+      variationPacks: appState.variationPacks,
+      myChars: appState.myChars, quickPhrases: appState.quickPhrases,
+      customStickers: appState.customStickers,
+      generationHistory,
+      backupHistoryQuality: limit === 0 ? 'none' : quality
+    };
+    const jsonText = JSON.stringify(payload);
+    const blob = new Blob([jsonText], { type: 'application/json' });
+    downloadBlob(blob, `StampFlow_backup_${new Date().toISOString().slice(0, 10)}.json`);
+    showToast(`JSONバックアップを書き出しました（約 ${formatBytesHuman(blob.size)} / 履歴 ${generationHistory.length}件）`);
+  } catch (err) {
+    showToast('バックアップ作成エラー: ' + (err.message || err) + '（件数を減らすかサムネイルのみをお試しください）', true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = prevText || 'JSONバックアップ'; }
+  }
+}
+
 async function importBackupJson(event) {
   const file = event.target.files[0]; if (!file) return;
   try {
-    const data = JSON.parse(await file.text());
-    if (data.app !== 'StampFlow') throw new Error('StampFlowのバックアップファイルではありません');
-    if (data.favorites) appState.favorites = { ...appState.favorites, ...data.favorites };
-    if (data.useCounts) appState.useCounts = { ...appState.useCounts, ...data.useCounts };
+    const rawText = await file.text();
+    const data = JSON.parse(rawText);
+    if (!data || data.app !== 'StampFlow') throw new Error('StampFlowのバックアップファイルではありません');
+    if (data.favorites && typeof data.favorites === 'object') appState.favorites = { ...appState.favorites, ...data.favorites };
+    if (data.useCounts && typeof data.useCounts === 'object') appState.useCounts = { ...appState.useCounts, ...data.useCounts };
     if (Array.isArray(data.customModels)) { safeSetStorage('sf_customModels', data.customModels); appState.models = [...DEFAULT_MODELS, ...data.customModels]; }
     if (data.aiProvider && AI_PROVIDERS[data.aiProvider]) appState.aiProvider = data.aiProvider;
     if (data.alibabaRegion && ALIBABA_REGIONS[data.alibabaRegion]) appState.alibabaRegion = data.alibabaRegion;
@@ -13676,6 +13987,16 @@ async function importBackupJson(event) {
     if (data.falModelId) appState.falModelId = data.falModelId;
     if (Array.isArray(data.falCustomModels)) { safeSetStorage('sf_falCustomModels', data.falCustomModels); const cleanFal = sanitizeProviderCustomModels('sf_falCustomModels', DEFAULT_FAL_MODELS); appState.falModels = [...DEFAULT_FAL_MODELS, ...cleanFal]; }
     if (typeof data.corsProxyUrl === 'string') appState.corsProxyUrl = data.corsProxyUrl;
+    if (typeof data.sceneFlowUrl === 'string') {
+      appState.sceneFlowUrl = data.sceneFlowUrl;
+      safeSetStorage('sf_sceneFlowUrl', data.sceneFlowUrl);
+      const sfEl = document.getElementById('sceneFlowUrlInput');
+      if (sfEl) sfEl.value = appState.sceneFlowUrl;
+    }
+    if (Array.isArray(data.brandPalette) && data.brandPalette.length >= 3 && data.brandPalette.length <= 5) {
+      appState.brandPalette = data.brandPalette.map(c => /^#[0-9a-f]{6}$/i.test(String(c)) ? String(c).toLowerCase() : '#2563eb');
+    }
+    if (typeof data.brandPaletteEnabled === 'boolean') appState.brandPaletteEnabled = data.brandPaletteEnabled;
     if (Array.isArray(data.customGroups)) appState.customGroups = data.customGroups;
     if (Array.isArray(data.aiStyles)) appState.aiStyles = data.aiStyles;
     if (Array.isArray(data.aiChars)) appState.aiChars = data.aiChars;
@@ -13684,11 +14005,77 @@ async function importBackupJson(event) {
     if (Array.isArray(data.myChars)) appState.myChars = data.myChars;
     if (Array.isArray(data.quickPhrases) && data.quickPhrases.length) appState.quickPhrases = data.quickPhrases;
     if (data.selectedModelId) appState.selectedModelId = data.selectedModelId;
-    let added = 0;
+
+    let addedStickers = 0;
+    let skippedStickers = 0;
     if (Array.isArray(data.customStickers)) {
-      for (const s of data.customStickers) { if (s.id && s.dataUrl) { await dbPut(s); added++; } }
+      for (const s of data.customStickers) {
+        if (s && s.id && s.dataUrl) {
+          try {
+            await dbPut(s);
+            addedStickers++;
+          } catch (_) {
+            skippedStickers++;
+          }
+        }
+      }
       appState.customStickers = (await dbGetAll()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
+
+    let restoredHistory = 0;
+    let skippedHistory = 0;
+    if (Array.isArray(data.generationHistory) && data.generationHistory.length) {
+      const sortedIncoming = [...data.generationHistory]
+        .filter(h => h && (h.thumbDataUrl || h.fullDataUrl || h.dataUrl))
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .slice(0, MAX_RECENT_HISTORY);
+      for (const h of sortedIncoming) {
+        const id = h.id || ('hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+        let thumbDataUrl = h.thumbDataUrl || '';
+        const fullDataUrl = h.fullDataUrl || (!h.thumbDataUrl && h.dataUrl ? h.dataUrl : null);
+        if (!thumbDataUrl && fullDataUrl) {
+          try {
+            const img = await loadImage(fullDataUrl);
+            thumbDataUrl = makeHistoryThumbDataUrl(img, HISTORY_THUMB_DIM);
+          } catch (_) {
+            thumbDataUrl = fullDataUrl;
+          }
+        }
+        const meta = {
+          id,
+          thumbDataUrl,
+          hasFull: !!fullDataUrl,
+          prompt: String(h.prompt || '').slice(0, 240),
+          sourceType: h.sourceType || 'ai',
+          provider: h.provider || '',
+          model: h.model || '',
+          width: Number(h.width) || 0,
+          height: Number(h.height) || 0,
+          fullBytes: fullDataUrl ? fullDataUrl.length : 0,
+          thumbBytes: thumbDataUrl ? thumbDataUrl.length : 0,
+          createdAt: Number(h.createdAt) || Date.now()
+        };
+        try {
+          await dbPutHistoryItem(meta, fullDataUrl);
+          restoredHistory++;
+        } catch (err) {
+          // On quota error, try saving thumbnail-only so metadata isn't lost
+          if (fullDataUrl && thumbDataUrl) {
+            try {
+              meta.hasFull = false;
+              meta.fullBytes = 0;
+              await dbPutHistoryItem(meta, null);
+              restoredHistory++;
+              continue;
+            } catch (_) {}
+          }
+          skippedHistory++;
+        }
+      }
+      await pruneHistoryStoreToCap();
+      await loadRecentHistory();
+    }
+
     const aliBaseEl = document.getElementById('alibabaBaseUrlInput');
     if (aliBaseEl) aliBaseEl.value = appState.alibabaBaseUrl;
     const aliVisEl = document.getElementById('alibabaVisionModelInput');
@@ -13697,9 +14084,16 @@ async function importBackupJson(event) {
     const corsEl = document.getElementById('corsProxyUrlInput');
     if (corsEl) corsEl.value = appState.corsProxyUrl;
     saveMeta(); populateGroupSelects(); initStudioChips(); initQuickPhraseChips(); updateProviderSettingsUI(); renderModelList(); renderMyChars(); updateStatsUI(); renderPalette();
-    showToast(`復元完了（マイスタンプ ${added}件）`);
-  } catch (err) { alert('復元エラー: ' + err.message); }
-  finally { event.target.value = ''; }
+    if (typeof renderBrandPaletteUI === 'function') renderBrandPaletteUI();
+    const skipNote = (skippedStickers || skippedHistory)
+      ? `（容量上限等で一部スキップ: スタンプ${skippedStickers} / 履歴${skippedHistory}）`
+      : '';
+    showToast(`復元完了（マイスタンプ ${addedStickers}件 / 生成履歴 ${restoredHistory}件）${skipNote}`);
+  } catch (err) {
+    showToast('復元エラー: ' + (err.message || err), true);
+  } finally {
+    event.target.value = '';
+  }
 }
 async function clearAllMyStickers() {
   if (!confirm('マイスタンプをすべて削除しますか？')) return;
@@ -15784,47 +16178,197 @@ async function generateBlendedSticker() {
   }
 }
 
-/* --- Recent Generation History Gallery (Persistent in IndexedDB) --- */
+/* --- Recent Generation History Gallery (Dual-Stored in IndexedDB: Meta+Thumb & Lossless Full, Max 100) --- */
 const HISTORY_DRAFT_KEY = 'recent_history';
-const MAX_RECENT_HISTORY = 12;
+const MAX_RECENT_HISTORY = 100;
+const HISTORY_THUMB_DIM = 240;
+const HISTORY_PAGE_SIZE = 20;
+let historyRenderLimit = HISTORY_PAGE_SIZE;
+
+function extractLosslessImageDataUrl(img) {
+  if (img && typeof img.src === 'string' && img.src.startsWith('data:image/')) {
+    return img.src;
+  }
+  const w = (img && (img.naturalWidth || img.width)) || 512;
+  const h = (img && (img.naturalHeight || img.height)) || 512;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, w);
+  c.height = Math.max(1, h);
+  const cctx = c.getContext('2d');
+  cctx.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}
+
+function makeHistoryThumbDataUrl(img, maxDim = HISTORY_THUMB_DIM) {
+  const w = (img && (img.naturalWidth || img.width)) || 240;
+  const h = (img && (img.naturalHeight || img.height)) || 240;
+  const sc = (w > maxDim || h > maxDim) ? Math.min(maxDim / w, maxDim / h) : 1;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * sc));
+  c.height = Math.max(1, Math.round(h * sc));
+  const cctx = c.getContext('2d');
+  cctx.imageSmoothingEnabled = true;
+  cctx.imageSmoothingQuality = 'high';
+  cctx.drawImage(img, 0, 0, c.width, c.height);
+  try {
+    const webp = c.toDataURL('image/webp', 0.82);
+    if (webp && webp.startsWith('data:image/webp')) return webp;
+  } catch (_) {}
+  return c.toDataURL('image/png');
+}
+
+async function pruneHistoryStoreToCap(cap = MAX_RECENT_HISTORY) {
+  const all = await dbGetAllHistoryMeta();
+  if (all.length > cap) {
+    const overflowIds = all.slice(cap).map(x => x.id).filter(Boolean);
+    if (overflowIds.length) await dbDeleteHistoryItems(overflowIds);
+    return all.slice(0, cap);
+  }
+  return all;
+}
+
+async function migrateLegacyHistoryIfNeeded() {
+  try {
+    const legacy = await dbGetDraft(HISTORY_DRAFT_KEY);
+    if (!legacy || !Array.isArray(legacy.items) || !legacy.items.length) return;
+    for (const oldItem of legacy.items) {
+      if (!oldItem) continue;
+      const fullDataUrl = oldItem.fullDataUrl || oldItem.dataUrl || '';
+      if (!fullDataUrl) continue;
+      const id = oldItem.id || ('hist_' + (oldItem.createdAt || Date.now()) + '_' + Math.random().toString(36).slice(2, 6));
+      let thumbDataUrl = oldItem.thumbDataUrl || '';
+      let width = Number(oldItem.width) || 0;
+      let height = Number(oldItem.height) || 0;
+      if (!thumbDataUrl) {
+        try {
+          const img = await loadImage(fullDataUrl);
+          width = img.naturalWidth || img.width || 0;
+          height = img.naturalHeight || img.height || 0;
+          thumbDataUrl = makeHistoryThumbDataUrl(img, HISTORY_THUMB_DIM);
+        } catch (_) {
+          thumbDataUrl = fullDataUrl;
+        }
+      }
+      const meta = {
+        id,
+        thumbDataUrl,
+        hasFull: true,
+        prompt: String(oldItem.prompt || '').slice(0, 240),
+        sourceType: oldItem.sourceType || 'ai',
+        provider: oldItem.provider || '',
+        model: oldItem.model || '',
+        width,
+        height,
+        fullBytes: fullDataUrl.length,
+        thumbBytes: thumbDataUrl.length,
+        createdAt: Number(oldItem.createdAt) || Date.now()
+      };
+      try {
+        await dbPutHistoryItem(meta, fullDataUrl);
+      } catch (_) {}
+    }
+    await dbDeleteDraft(HISTORY_DRAFT_KEY);
+  } catch (_) {}
+}
 
 async function loadRecentHistory() {
   try {
-    const rec = await dbGetDraft(HISTORY_DRAFT_KEY);
-    appState.recentHistory = (rec && Array.isArray(rec.items)) ? rec.items : [];
+    await migrateLegacyHistoryIfNeeded();
+    appState.recentHistory = await pruneHistoryStoreToCap(MAX_RECENT_HISTORY);
   } catch (e) {
     appState.recentHistory = [];
   }
   updateHistoryBadgeUI();
+  updateBackupSizeEstimateUI();
 }
 
 function updateHistoryBadgeUI() {
   const el = document.getElementById('historyCountBadge');
   if (el) el.textContent = `(${appState.recentHistory.length})`;
+  const info = document.getElementById('historyStorageInfo');
+  if (info) {
+    const totalFullBytes = appState.recentHistory.reduce((acc, h) => acc + (h.fullBytes || 0) + (h.thumbBytes || 0), 0);
+    info.textContent = `${appState.recentHistory.length} / ${MAX_RECENT_HISTORY}件（保存容量 約 ${formatBytesHuman(totalFullBytes)}）`;
+  }
+}
+
+function isQuotaError(err) {
+  if (!err) return false;
+  const name = String(err.name || '');
+  const msg = String(err.message || '');
+  return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota|容量/i.test(msg);
 }
 
 async function recordRecentHistoryItem(img, promptText, sourceType = 'ai') {
   try {
-    const dataUrl = shrinkImageToDataUrl(img, 512);
-    const item = {
+    if (!img) return;
+    const fullDataUrl = extractLosslessImageDataUrl(img);
+    const thumbDataUrl = makeHistoryThumbDataUrl(img, HISTORY_THUMB_DIM);
+    const meta = {
       id: 'hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      dataUrl,
-      prompt: String(promptText || '').slice(0, 50),
+      thumbDataUrl,
+      hasFull: true,
+      prompt: String(promptText || '').slice(0, 240),
       sourceType,
       provider: getActiveProviderMeta().name,
       model: getActiveModelObj().name,
+      width: img.naturalWidth || img.width || 0,
+      height: img.naturalHeight || img.height || 0,
+      fullBytes: fullDataUrl.length,
+      thumbBytes: thumbDataUrl.length,
       createdAt: Date.now()
     };
-    appState.recentHistory.unshift(item);
-    if (appState.recentHistory.length > MAX_RECENT_HISTORY) {
-      appState.recentHistory = appState.recentHistory.slice(0, MAX_RECENT_HISTORY);
+
+    let saved = false;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        await dbPutHistoryItem(meta, fullDataUrl);
+        saved = true;
+        break;
+      } catch (err) {
+        if (!isQuotaError(err) || appState.recentHistory.length === 0) break;
+        // Auto-prune oldest 10 items to recover storage quota
+        const pruneCount = Math.min(10, appState.recentHistory.length);
+        const dropIds = appState.recentHistory.slice(-pruneCount).map(x => x.id);
+        appState.recentHistory = appState.recentHistory.slice(0, appState.recentHistory.length - pruneCount);
+        await dbDeleteHistoryItems(dropIds);
+      }
     }
-    updateHistoryBadgeUI();
-    await dbPutDraft({ id: HISTORY_DRAFT_KEY, items: appState.recentHistory });
-  } catch (e) {}
+
+    if (!saved) {
+      // Fallback: save thumbnail-only so history entry is still recorded
+      try {
+        meta.hasFull = false;
+        meta.fullBytes = 0;
+        await dbPutHistoryItem(meta, null);
+        saved = true;
+        showToast('ストレージ残量不足のため、今回の履歴は軽量サムネイルのみで保存しました', true);
+      } catch (_) {}
+    }
+
+    if (saved) {
+      appState.recentHistory.unshift(meta);
+      if (appState.recentHistory.length > MAX_RECENT_HISTORY) {
+        const overflow = appState.recentHistory.slice(MAX_RECENT_HISTORY);
+        appState.recentHistory = appState.recentHistory.slice(0, MAX_RECENT_HISTORY);
+        await dbDeleteHistoryItems(overflow.map(x => x.id));
+      }
+      updateHistoryBadgeUI();
+      updateBackupSizeEstimateUI();
+    }
+  } catch (_) {}
+}
+
+async function resolveHistoryFullDataUrl(item) {
+  if (!item) return { dataUrl: '', isFull: false };
+  const fullDataUrl = await dbGetHistoryFull(item.id);
+  if (fullDataUrl) return { dataUrl: fullDataUrl, isFull: true };
+  return { dataUrl: item.thumbDataUrl || item.dataUrl || '', isFull: false };
 }
 
 function openHistoryModal() {
+  historyRenderLimit = HISTORY_PAGE_SIZE;
+  updateHistoryBadgeUI();
   renderHistoryModalGrid();
   document.getElementById('historyModal').classList.add('open');
 }
@@ -15833,20 +16377,50 @@ function closeHistoryModal() {
   document.getElementById('historyModal').classList.remove('open');
 }
 
+function loadMoreHistoryItems() {
+  historyRenderLimit += HISTORY_PAGE_SIZE;
+  renderHistoryModalGrid();
+}
+
+async function deleteHistoryItem(idx) {
+  const h = appState.recentHistory[idx];
+  if (!h) return;
+  try {
+    await dbDeleteHistoryItems([h.id]);
+    appState.recentHistory.splice(idx, 1);
+    updateHistoryBadgeUI();
+    updateBackupSizeEstimateUI();
+    renderHistoryModalGrid();
+    showToast('履歴を1件削除しました');
+  } catch (err) {
+    showToast('履歴削除エラー: ' + (err.message || err), true);
+  }
+}
+
 function renderHistoryModalGrid() {
   const grid = document.getElementById('historyGrid');
   if (!grid) return;
+  updateHistoryBadgeUI();
   if (!appState.recentHistory.length) {
-    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px 10px; font-size:0.76rem; color:var(--text-muted);">まだ生成履歴がありません。AI生成・写真変換・2画像合成を行うと自動でここに保存されます。</div>`;
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px 10px; font-size:0.76rem; color:var(--text-muted);">まだ生成履歴がありません。AI生成・写真変換・2画像合成を行うと自動でここに保存されます（最大100件）。</div>`;
     return;
   }
-  grid.innerHTML = appState.recentHistory.map((h, idx) => {
-    const dt = new Date(h.createdAt);
-    const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+  const visible = appState.recentHistory.slice(0, historyRenderLimit);
+  const cardsHtml = visible.map((h, idx) => {
+    const dt = new Date(h.createdAt || Date.now());
+    const dateStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+    const thumbSrc = h.thumbDataUrl || h.dataUrl || '';
+    const resLabel = (h.hasFull === false)
+      ? '軽量'
+      : (h.width && h.height ? `${h.width}×${h.height}` : '元画質');
     return `
       <div class="history-card">
-        <img class="history-thumb" src="${h.dataUrl}" alt="" onclick="loadHistoryItemToCanvas(${idx})">
-        <div class="history-meta" title="${escapeHtml(h.prompt || '')}">${escapeHtml(timeStr)}・${escapeHtml(h.provider || '')} / ${escapeHtml(h.prompt || '生成画像')}</div>
+        <div class="history-card-thumb-wrap">
+          <img class="history-thumb" src="${thumbSrc}" loading="lazy" decoding="async" alt="" onclick="loadHistoryItemToCanvas(${idx})">
+          <span class="history-res-badge">${escapeHtml(resLabel)}</span>
+          <button type="button" class="history-del-btn" title="この履歴を削除" onclick="event.stopPropagation(); deleteHistoryItem(${idx})">×</button>
+        </div>
+        <div class="history-meta" title="${escapeHtml(h.prompt || '')}">${escapeHtml(dateStr)}・${escapeHtml(h.provider || '')} / ${escapeHtml(h.prompt || '生成画像')}</div>
         <div class="history-actions-v2">
           <button type="button" class="btn btn-primary btn-xs" onclick="loadHistoryItemToCanvas(${idx})">編集へ</button>
           <button type="button" class="btn btn-secondary btn-xs" onclick="saveHistoryItemToMyStickers(${idx})">保存</button>
@@ -15857,41 +16431,67 @@ function renderHistoryModalGrid() {
         </div>
       </div>`;
   }).join('');
+
+  const remaining = appState.recentHistory.length - visible.length;
+  const loadMoreHtml = remaining > 0
+    ? `<div class="history-load-more-wrap"><button type="button" class="btn btn-outline btn-sm" onclick="loadMoreHistoryItems()">もっと見る（残り ${remaining}件）</button></div>`
+    : '';
+  grid.innerHTML = cardsHtml + loadMoreHtml;
 }
 
 async function loadHistoryItemToCanvas(idx) {
   const h = appState.recentHistory[idx];
   if (!h) return;
   try {
-    const img = await loadImage(h.dataUrl);
+    const { dataUrl, isFull } = await resolveHistoryFullDataUrl(h);
+    if (!dataUrl) throw new Error('画像データが見つかりません');
+    const img = await loadImage(dataUrl);
     pushStudioHistory();
     await loadImageObjIntoStudio(img, true);
     closeHistoryModal();
     switchStudioSource('edit', true);
-    showToast('履歴から編集キャンバスへ読み込みました');
+    showToast(isFull
+      ? '履歴から無劣化の元画像を編集キャンバスへ読み込みました'
+      : '履歴から編集キャンバスへ読み込みました（軽量サムネイル）');
   } catch (err) {
-    showToast('履歴画像の読み込みに失敗しました', true);
+    showToast('履歴画像の読み込みに失敗しました: ' + (err.message || err), true);
   }
 }
 
-function sendHistoryToRef(idx) {
+async function sendHistoryToRef(idx) {
   const h = appState.recentHistory[idx];
   if (!h) return;
-  setRefImage(h.dataUrl, `履歴: ${h.prompt || '生成画像'}`);
-  closeHistoryModal();
-  switchStudioSource('ai', true);
-  showToast('履歴画像を参照画像にセットしました');
+  try {
+    const { dataUrl, isFull } = await resolveHistoryFullDataUrl(h);
+    if (!dataUrl) throw new Error('画像データが見つかりません');
+    setRefImage(dataUrl, `履歴: ${h.prompt || '生成画像'}`);
+    closeHistoryModal();
+    switchStudioSource('ai', true);
+    showToast(isFull
+      ? '履歴の元画像を参照画像にセットしました'
+      : '履歴画像を参照画像にセットしました（軽量サムネイル）');
+  } catch (err) {
+    showToast('参照画像のセットに失敗しました: ' + (err.message || err), true);
+  }
 }
 
-function sendHistoryToBlend(idx, slot) {
+async function sendHistoryToBlend(idx, slot) {
   const h = appState.recentHistory[idx];
   if (!h) return;
-  if (slot === 'A') appState.blendSlotA = { dataUrl: h.dataUrl, name: h.prompt || '履歴画像' };
-  else appState.blendSlotB = { dataUrl: h.dataUrl, name: h.prompt || '履歴画像' };
-  updateBlendSlotUI(slot);
-  closeHistoryModal();
-  switchStudioSource('blend', true);
-  showToast(`履歴画像を2画像合成のスロット${slot}にセットしました`);
+  try {
+    const { dataUrl, isFull } = await resolveHistoryFullDataUrl(h);
+    if (!dataUrl) throw new Error('画像データが見つかりません');
+    if (slot === 'A') appState.blendSlotA = { dataUrl, name: h.prompt || '履歴画像' };
+    else appState.blendSlotB = { dataUrl, name: h.prompt || '履歴画像' };
+    updateBlendSlotUI(slot);
+    closeHistoryModal();
+    switchStudioSource('blend', true);
+    showToast(isFull
+      ? `履歴の元画像を2画像合成のスロット${slot}にセットしました`
+      : `履歴画像を2画像合成のスロット${slot}にセットしました（軽量サムネイル）`);
+  } catch (err) {
+    showToast('2画像合成へのセットに失敗しました: ' + (err.message || err), true);
+  }
 }
 
 async function saveHistoryItemToMyStickers(idx) {
@@ -15899,19 +16499,23 @@ async function saveHistoryItemToMyStickers(idx) {
   if (!h) return;
   const group = appState.studioSaveGroup || '未分類';
   try {
+    const { dataUrl, isFull } = await resolveHistoryFullDataUrl(h);
+    if (!dataUrl) throw new Error('画像データが見つかりません');
     const item = {
       id: 'st_' + Date.now() + '_' + idx,
       label: (h.prompt || '履歴スタンプ').slice(0, 24),
       group,
       tags: `${h.prompt || ''} 履歴保存 ${group}`.trim(),
-      dataUrl: h.dataUrl,
+      dataUrl,
       createdAt: Date.now()
     };
     await dbPut(item);
     appState.customStickers.unshift(item);
     updateStatsUI();
     renderPalette();
-    showToast(`履歴からマイスタンプ（${group}）へ保存しました！`);
+    showToast(isFull
+      ? `履歴の元画像をマイスタンプ（${group}）へ保存しました！`
+      : `履歴からマイスタンプ（${group}）へ保存しました（軽量サムネイル）`);
   } catch (err) {
     showToast('履歴保存エラー: ' + (err.message || err), true);
   }
@@ -15942,11 +16546,13 @@ function reuseHistoryPrompt(idx) {
 
 async function clearRecentHistory() {
   if (!appState.recentHistory.length) return;
-  if (!confirm('直近の生成履歴をすべて削除しますか？')) return;
+  if (!confirm('生成履歴をすべて削除しますか？')) return;
   try {
     appState.recentHistory = [];
-    updateHistoryBadgeUI();
+    await dbClearHistory();
     await dbDeleteDraft(HISTORY_DRAFT_KEY);
+    updateHistoryBadgeUI();
+    updateBackupSizeEstimateUI();
     renderHistoryModalGrid();
     showToast('生成履歴をクリアしました');
   } catch (err) {
