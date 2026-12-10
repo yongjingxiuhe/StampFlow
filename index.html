@@ -2741,6 +2741,821 @@
       flex-shrink: 0;
     }
 
+
+  /* ==================== 2-STAGE DRAFT GRID & REFINE WORKFLOW ==================== */
+  .gen-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 4px;
+    margin-top: 8px;
+    border-radius: 10px;
+    background: var(--bg-soft, rgba(15, 23, 42, 0.55));
+    border: 1px solid var(--border);
+  }
+  .gen-mode-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 7px;
+    padding: 7px 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    line-height: 1.2;
+  }
+  .gen-mode-btn:hover {
+    color: var(--text);
+    background: rgba(148, 163, 184, 0.08);
+  }
+  .gen-mode-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.22));
+    border-color: rgba(56, 189, 248, 0.45);
+    color: var(--text);
+    box-shadow: 0 1px 6px rgba(56, 189, 248, 0.14);
+  }
+
+  .draft-mode-bar {
+    margin-top: 8px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.06);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .draft-mode-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .draft-mode-bar-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .draft-cost-pill {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #34d399;
+    white-space: nowrap;
+  }
+  .draft-model-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .draft-model-row label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .draft-model-select {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.74rem;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card, #0f172a);
+    color: var(--text);
+  }
+  .draft-mode-note {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .draft-workspace {
+    display: none;
+    margin-top: 12px;
+    padding: 11px;
+    border-radius: 12px;
+    background: var(--card, rgba(15, 23, 42, 0.72));
+    border: 1px solid rgba(56, 189, 248, 0.32);
+  }
+  .draft-workspace.active {
+    display: block;
+  }
+  .draft-workspace-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .draft-view-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--border);
+  }
+  .draft-view-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .draft-view-tab.active {
+    background: var(--primary, #38bdf8);
+    color: #0b1120;
+  }
+  .draft-view-tab:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .draft-workspace-status {
+    font-size: 0.71rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .draft-grid-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .draft-card {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.55);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .draft-card.selected {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+  }
+  .draft-card.is-refined {
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+  .draft-thumb-wrap {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 14px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .draft-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .draft-slot-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    backdrop-filter: blur(4px);
+  }
+  .draft-refined-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.9);
+    color: #052e16;
+  }
+  .draft-seed-badge {
+    position: absolute;
+    bottom: 5px;
+    left: 6px;
+    font-size: 0.62rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #cbd5e1;
+    max-width: calc(100% - 12px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .draft-card-loading,
+  .draft-card-error {
+    aspect-ratio: 1 / 1;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 7px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background: rgba(15, 23, 42, 0.4);
+  }
+  .draft-card-error {
+    background: rgba(239, 68, 68, 0.08);
+    color: #fca5a5;
+  }
+  .draft-card-error-msg {
+    font-size: 0.66rem;
+    line-height: 1.35;
+    max-height: 3.9em;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .draft-card-actions {
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .draft-refine-trigger {
+    width: 100%;
+    font-size: 0.71rem !important;
+    font-weight: 800 !important;
+    padding: 6px 8px !important;
+    background: linear-gradient(135deg, #f59e0b, #eab308) !important;
+    color: #1c1917 !important;
+    border: none !important;
+  }
+  .draft-refine-trigger:hover {
+    filter: brightness(1.06);
+  }
+  .draft-card-subactions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .draft-card-subactions button {
+    font-size: 0.66rem !important;
+    padding: 4px 3px !important;
+    white-space: nowrap;
+  }
+
+  /* Refine Workflow Panel */
+  .refine-panel {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 11px;
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), rgba(15, 23, 42, 0.78));
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .refine-panel.open {
+    display: block;
+  }
+  .refine-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .refine-panel-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #fde68a;
+  }
+  .refine-target-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .refine-target-thumb {
+    width: 58px;
+    height: 58px;
+    border-radius: 7px;
+    object-fit: contain;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .refine-target-meta {
+    font-size: 0.71rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    min-width: 0;
+  }
+  .refine-target-meta strong {
+    color: var(--text);
+    display: block;
+    font-size: 0.76rem;
+    margin-bottom: 2px;
+  }
+  .refine-field {
+    margin-bottom: 9px;
+  }
+  .refine-field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .refine-mode-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .refine-mode-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.55);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .refine-mode-card.active {
+    border-color: rgba(245, 158, 11, 0.7);
+    background: rgba(245, 158, 11, 0.12);
+  }
+  .refine-mode-card input[type="radio"] {
+    margin-top: 2px;
+    accent-color: #f59e0b;
+  }
+  .refine-mode-card-body strong {
+    display: block;
+    font-size: 0.73rem;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .refine-mode-card-body span {
+    display: block;
+    font-size: 0.67rem;
+    color: var(--text-muted);
+    line-height: 1.38;
+  }
+  .refine-strength-row {
+    padding: 8px 9px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid var(--border);
+  }
+  .refine-strength-row input[type="range"] {
+    width: 100%;
+    margin: 4px 0 2px;
+    accent-color: #f59e0b;
+  }
+  .refine-strength-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.64rem;
+    color: var(--text-muted);
+  }
+  .refine-warn-box {
+    display: none;
+    margin-bottom: 8px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fde68a;
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+  .refine-warn-box.show {
+    display: block;
+  }
+
+  /* Refined Result Panel */
+  .refined-result-panel {
+    display: none;
+  }
+  .refined-result-panel.active {
+    display: block;
+  }
+  .refined-result-stage {
+    border-radius: 10px;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 16px 16px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 340px;
+    overflow: hidden;
+  }
+  .refined-result-stage img {
+    max-width: 100%;
+    max-height: 310px;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .refined-result-meta {
+    margin-top: 8px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .refined-history-pills {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .refined-history-pill {
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.55);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .refined-history-pill.active {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.18);
+    color: #a7f3d0;
+  }
+
+  /* Draft Zoom Lightbox */
+  .draft-zoom-img-wrap {
+    border-radius: 10px;
+    background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 16px 16px;
+    border: 1px solid var(--border);
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 62vh;
+    overflow: hidden;
+  }
+  .draft-zoom-img-wrap img {
+    max-width: 100%;
+    max-height: 58vh;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* History Refined Badge */
+  .history-refined-badge {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.92);
+    color: #052e16;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+
+
+/* ==================== DUAL REF SLOTS (STYLE REF --sref & CHAR REF --cref) ==================== */
+.dual-ref-section {
+  margin-bottom: 10px;
+}
+.dual-ref-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 520px) {
+  .dual-ref-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.dual-ref-slot {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1.5px dashed rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.dual-ref-slot.style-slot.has-img {
+  border-style: solid;
+  border-color: rgba(168, 85, 247, 0.72);
+  background: rgba(88, 28, 135, 0.16);
+}
+.dual-ref-slot.char-slot.has-img {
+  border-style: solid;
+  border-color: rgba(56, 189, 248, 0.72);
+  background: rgba(14, 116, 144, 0.16);
+}
+.dual-ref-slot.drag-over {
+  border-style: solid;
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+.dual-ref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.dual-ref-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.25;
+}
+.dual-ref-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.dual-ref-tag.sref {
+  background: rgba(168, 85, 247, 0.22);
+  color: #e9d5ff;
+  border: 1px solid rgba(192, 132, 252, 0.4);
+}
+.dual-ref-tag.cref {
+  background: rgba(56, 189, 248, 0.22);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+.dual-ref-clear-x {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+}
+.dual-ref-slot.has-img .dual-ref-clear-x {
+  display: inline-flex;
+}
+.dual-ref-clear-x:hover {
+  background: rgba(239, 68, 68, 0.35);
+}
+.dual-ref-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.45);
+  cursor: pointer;
+}
+.dual-ref-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #ffffff;
+  flex-shrink: 0;
+  display: none;
+}
+.dual-ref-slot.has-img .dual-ref-thumb {
+  display: block;
+}
+.dual-ref-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.dual-ref-slot.has-img .dual-ref-placeholder {
+  display: none;
+}
+.dual-ref-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dual-ref-status {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dual-ref-sub {
+  font-size: 0.63rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+.dual-ref-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dual-ref-actions .btn-xs {
+  font-size: 0.64rem;
+  padding: 3px 6px;
+}
+.dual-ref-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+.dual-ref-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+.dual-ref-slider-row label {
+  white-space: nowrap;
+  font-weight: 700;
+  color: var(--text);
+}
+.dual-ref-slider-row input[type="range"] {
+  flex: 1;
+  min-width: 60px;
+  accent-color: #a855f7;
+  height: 4px;
+}
+.char-slot .dual-ref-slider-row input[type="range"] {
+  accent-color: #38bdf8;
+}
+.dual-ref-val {
+  min-width: 34px;
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.dual-ref-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dual-ref-chip {
+  font-size: 0.63rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.5);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.dual-ref-chip.active {
+  background: rgba(168, 85, 247, 0.25);
+  border-color: rgba(192, 132, 252, 0.75);
+  color: #f3e8ff;
+}
+.dual-ref-scope-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.dual-ref-scope-btn {
+  font-size: 0.63rem;
+  font-weight: 700;
+  padding: 4px 5px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.5);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.25;
+  transition: all 0.14s ease;
+}
+.dual-ref-scope-btn.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #e0f2fe;
+}
+.dual-ref-fallback-badge {
+  display: none;
+  margin-top: 7px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+.dual-ref-fallback-badge.visible {
+  display: block;
+}
+.history-pick-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #e0f2fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.history-pick-banner.visible {
+  display: flex;
+}
+.history-ref-badges {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+.history-ref-badge {
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  line-height: 1.3;
+}
+.history-ref-badge.sref {
+  background: rgba(126, 34, 206, 0.85);
+  color: #f3e8ff;
+}
+.history-ref-badge.cref {
+  background: rgba(3, 105, 161, 0.88);
+  color: #e0f2fe;
+}
+.draft-card-ref-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 4px;
+}
+.draft-card-ref-row .btn-xs {
+  font-size: 0.62rem;
+  padding: 3px 4px;
+}
+
 </style>
 </head>
 <body>
@@ -2861,22 +3676,90 @@
           <div id="myCharList" class="char-card-list" style="margin-bottom:8px;"></div>
 
           <h3>
-            <span>参照画像（見本をベースに新規生成）</span>
+            <span>参照コントロール（画風 / キャラ固定）</span>
+            <button type="button" id="clearAllRefsBtn" class="btn btn-danger btn-xs" style="display:none;" onclick="clearAllRefImages()">参照を全クリア</button>
           </h3>
-          <div class="ref-box" style="margin-bottom:8px;">
-            <img id="refImgThumb" class="ref-thumb" src="" alt="" style="display:none;">
-            <div class="ref-box-body">
-              <div id="refImgStatus" style="font-size:0.72rem; color:var(--text-muted); white-space:normal; word-break:break-word; line-height:1.35;">参照画像なし（テキストのみで生成）</div>
-              <div class="ref-box-actions">
-                <label class="btn btn-outline btn-xs" style="cursor:pointer;">
-                  画像選択
-                  <input type="file" accept="image/*" style="display:none;" onchange="handleRefImageUpload(event)">
+          <div id="dualRefSection" class="dual-ref-section">
+            <div class="dual-ref-grid">
+              <!-- Slot A: Style Ref (--sref) -->
+              <div id="styleRefSlot" class="dual-ref-slot style-slot"
+                   ondragover="handleDualRefDragOver(event, 'style')"
+                   ondragleave="handleDualRefDragLeave(event, 'style')"
+                   ondrop="handleDualRefDrop(event, 'style')">
+                <div class="dual-ref-head">
+                  <span class="dual-ref-title">🎨 画風・タッチ <span class="dual-ref-tag sref">--sref</span></span>
+                  <button type="button" id="clearStyleRefBtn" class="dual-ref-clear-x" title="画風参照をクリア" onclick="clearStyleRefImage()">×</button>
+                </div>
+                <label class="dual-ref-dropzone" title="クリックまたはドロップで画風参照画像を設定">
+                  <img id="styleRefThumb" class="dual-ref-thumb" src="" alt="画風参照">
+                  <div class="dual-ref-placeholder">🎨</div>
+                  <div class="dual-ref-meta">
+                    <div id="styleRefStatus" class="dual-ref-status">未設定（画風なし）</div>
+                    <div class="dual-ref-sub">線・塗り・配色のみ継承</div>
+                  </div>
+                  <input id="styleRefFileInput" type="file" accept="image/*" style="display:none;" onchange="handleStyleRefUpload(event)">
                 </label>
-                <button type="button" class="btn btn-outline btn-xs" onclick="useCurrentStudioAsRef()">現画像をセット</button>
-                <button type="button" id="clearRefBtn" class="btn btn-danger btn-xs" style="display:none;" onclick="clearRefImage()">解除</button>
+                <div class="dual-ref-actions">
+                  <button type="button" class="btn btn-outline btn-xs" onclick="setRefFromCanvas('style')">キャンバス</button>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="openHistoryForRefPick('style')">履歴</button>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="setRefFromSceneFlow('style')">SceneFlow</button>
+                </div>
+                <div class="dual-ref-controls">
+                  <div class="dual-ref-slider-row">
+                    <label for="styleRefWeightSlider">強さ</label>
+                    <input id="styleRefWeightSlider" type="range" min="0.2" max="1.0" step="0.05" value="0.6" oninput="setStyleRefWeight(this.value)">
+                    <span id="styleRefWeightVal" class="dual-ref-val">0.60</span>
+                  </div>
+                  <div class="dual-ref-chips">
+                    <button type="button" id="styleElemChip_line" class="dual-ref-chip active" onclick="toggleStyleRefElement('line')">線・タッチ</button>
+                    <button type="button" id="styleElemChip_shading" class="dual-ref-chip active" onclick="toggleStyleRefElement('shading')">塗り・質感</button>
+                    <button type="button" id="styleElemChip_palette" class="dual-ref-chip active" onclick="toggleStyleRefElement('palette')">配色トーン</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Slot B: Character Ref (--cref) -->
+              <div id="charRefSlot" class="dual-ref-slot char-slot"
+                   ondragover="handleDualRefDragOver(event, 'char')"
+                   ondragleave="handleDualRefDragLeave(event, 'char')"
+                   ondrop="handleDualRefDrop(event, 'char')">
+                <div class="dual-ref-head">
+                  <span class="dual-ref-title">🧸 キャラ固定 <span class="dual-ref-tag cref">--cref</span></span>
+                  <button type="button" id="clearCharRefBtn" class="dual-ref-clear-x" title="キャラ固定をクリア" onclick="clearCharRefImage()">×</button>
+                </div>
+                <label class="dual-ref-dropzone" title="クリックまたはドロップでキャラ参照画像を設定">
+                  <img id="charRefThumb" class="dual-ref-thumb" src="" alt="キャラ参照">
+                  <div class="dual-ref-placeholder">🧸</div>
+                  <div class="dual-ref-meta">
+                    <div id="charRefStatus" class="dual-ref-status">未設定（キャラ固定なし）</div>
+                    <div class="dual-ref-sub">顔・頭身・特徴を保持</div>
+                  </div>
+                  <input id="charRefFileInput" type="file" accept="image/*" style="display:none;" onchange="handleCharRefUpload(event)">
+                </label>
+                <div class="dual-ref-actions">
+                  <button type="button" class="btn btn-outline btn-xs" onclick="pickMyCharForCharRef()">マイキャラ</button>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="setRefFromCanvas('char')">キャンバス</button>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="openHistoryForRefPick('char')">履歴</button>
+                </div>
+                <div class="dual-ref-controls">
+                  <div class="dual-ref-scope-seg">
+                    <button type="button" id="charScopeBtn_face" class="dual-ref-scope-btn active" onclick="setCharRefScope('face_silhouette')">顔・頭身・特徴のみ</button>
+                    <button type="button" id="charScopeBtn_full" class="dual-ref-scope-btn" onclick="setCharRefScope('full_character')">顔＋服装・全身</button>
+                  </div>
+                  <div class="dual-ref-slider-row">
+                    <label for="charRefWeightSlider">一致度</label>
+                    <input id="charRefWeightSlider" type="range" min="0.4" max="1.0" step="0.05" value="0.85" oninput="setCharRefWeight(this.value)">
+                    <span id="charRefWeightVal" class="dual-ref-val">0.85</span>
+                  </div>
+                </div>
               </div>
             </div>
+            <div id="refDualFallbackBadge" class="dual-ref-fallback-badge"></div>
           </div>
+          <!-- Legacy hidden anchors for backwards compatibility -->
+          <img id="refImgThumb" src="" alt="" style="display:none;">
+          <span id="refImgStatus" style="display:none;"></span>
+          <button type="button" id="clearRefBtn" style="display:none;" onclick="clearRefImage()"></button>
           <div id="refBoxGuide" class="ref-box-guide"></div>
 
           <h3>
@@ -3048,8 +3931,33 @@
             </div>
           </div>
 
+          <!-- Generation Mode Switcher: Normal Batch vs 4-Image Draft Grid (2x2) -->
+          <div class="gen-mode-switch" role="tablist" aria-label="生成モード切替">
+            <button type="button" id="genModeNormalBtn" class="gen-mode-btn active" role="tab" aria-selected="true" onclick="setAiGenMode('normal')">
+              <span>⚡ 通常生成</span>
+            </button>
+            <button type="button" id="genModeDraftGridBtn" class="gen-mode-btn" role="tab" aria-selected="false" onclick="setAiGenMode('draft_grid')">
+              <span>🧩 4枚グリッド比較（2×2）</span>
+            </button>
+          </div>
+
+          <!-- Draft Grid Config Bar (visible in draft_grid mode) -->
+          <div id="draftGridConfigBar" class="draft-mode-bar" style="display:none;">
+            <div class="draft-mode-bar-head">
+              <span class="draft-mode-bar-title">⚡ ドラフト用モデル（2×2比較）</span>
+              <span id="draftGridCostBadge" class="draft-cost-pill">4枚合計 約$0.012</span>
+            </div>
+            <div class="draft-model-row">
+              <label for="draftModelSelect">モデル</label>
+              <select id="draftModelSelect" class="draft-model-select" onchange="onDraftModelSelectChange(this.value)"></select>
+            </div>
+            <div class="draft-mode-note">
+              軽量・低コストモデルで4案を同時比較し、気に入った1枚を選んで本命モデルで清書（Refine）できます。
+            </div>
+          </div>
+
           <!-- Batch Count Selector (1 / 2 / 4) -->
-          <div class="batch-count-bar">
+          <div id="aiBatchCountBar" class="batch-count-bar">
             <div class="batch-count-left">
               <span>同時生成枚数</span>
               <span class="batch-cost-badge" data-batch-cost>約$0.03</span>
@@ -3088,6 +3996,106 @@
             </div>
             <div id="aiCandidatesStatus" class="candidates-status"></div>
             <div id="aiCandidatesGrid" class="candidates-grid"></div>
+          </div>
+
+          <!-- 2-Stage Draft Grid (2x2) & Refine Workspace -->
+          <div id="draftGridWorkspace" class="draft-workspace">
+            <div class="draft-workspace-head">
+              <div class="draft-view-tabs" role="tablist">
+                <button type="button" id="draftViewTabGrid" class="draft-view-tab active" onclick="switchDraftWorkspaceView('grid')">🧩 4枚グリッド (2×2)</button>
+                <button type="button" id="draftViewTabRefined" class="draft-view-tab" onclick="switchDraftWorkspaceView('refined')" disabled>✨ 清書結果 <span id="refinedCountBadge"></span></button>
+              </div>
+              <button type="button" class="btn btn-outline btn-xs" onclick="clearDraftGridOnly()">グリッドを閉じる</button>
+            </div>
+            <div id="draftWorkspaceStatus" class="draft-workspace-status"></div>
+
+            <!-- View A: 2x2 Draft Grid + Refine Panel -->
+            <div id="draftGridPanel">
+              <div id="draftGridCards" class="draft-grid-2x2"></div>
+
+              <!-- Collapsible Refine Panel -->
+              <div id="refineWorkflowPanel" class="refine-panel">
+                <div class="refine-panel-head">
+                  <span id="refinePanelTitle" class="refine-panel-title">★ 本命モデルで清書（Refine）</span>
+                  <button type="button" class="btn btn-outline btn-xs" onclick="closeRefinePanel()">閉じる</button>
+                </div>
+
+                <div class="refine-target-row">
+                  <img id="refineTargetThumb" class="refine-target-thumb" src="" alt="">
+                  <div id="refineTargetMeta" class="refine-target-meta"></div>
+                </div>
+
+                <div class="refine-field">
+                  <div class="refine-field-label">
+                    <span>清書に使う本命モデル</span>
+                    <span id="refineEstCostBadge" class="draft-cost-pill">1枚 約$0.034</span>
+                  </div>
+                  <select id="refineModelSelect" class="draft-model-select" onchange="onRefineModelSelectChange(this.value)"></select>
+                </div>
+
+                <div class="refine-field">
+                  <div class="refine-field-label"><span>清書モード</span></div>
+                  <div class="refine-mode-cards">
+                    <label id="refineModeCardImg2Img" class="refine-mode-card active" onclick="setRefineMode('img2img')">
+                      <input type="radio" name="refineModeRadio" id="refineModeImg2Img" value="img2img" checked>
+                      <div class="refine-mode-card-body">
+                        <strong>A. 構図・ポーズ維持で高精細化（Image-to-Image / 推奨）</strong>
+                        <span>選んだドラフト画像をベースに、表情・ポーズ・構図を維持したまま線画・塗り・質感を本命モデルで清書します。</span>
+                      </div>
+                    </label>
+                    <label id="refineModeCardSeed" class="refine-mode-card" onclick="setRefineMode('prompt_seed')">
+                      <input type="radio" name="refineModeRadio" id="refineModeSeed" value="prompt_seed">
+                      <div class="refine-mode-card-body">
+                        <strong>B. 同条件・高画質再生成（Prompt + Seed引き継ぎ）</strong>
+                        <span>ドラフトと同じプロンプト・シード値（対応モデル時）を引き継いで本命モデルでゼロから高画質生成します。</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="refineStrengthWrap" class="refine-field refine-strength-row">
+                  <div class="refine-field-label">
+                    <span>アレンジ強度（Strength / 忠実度）</span>
+                    <strong id="refineStrengthVal" style="color:#fde68a;">0.55</strong>
+                  </div>
+                  <input type="range" id="refineStrengthSlider" min="0.35" max="0.75" step="0.05" value="0.55" oninput="onRefineStrengthChange(this.value)">
+                  <div class="refine-strength-scale">
+                    <span>0.35（構図に忠実）</span>
+                    <span>0.55（標準）</span>
+                    <span>0.75（大胆に高精細化）</span>
+                  </div>
+                </div>
+
+                <div id="refineCompatWarn" class="refine-warn-box"></div>
+
+                <div class="refine-field">
+                  <div class="refine-field-label">
+                    <span>プロンプト微調整（任意・清書前に追記/修正可）</span>
+                  </div>
+                  <textarea id="refinePromptInput" class="form-textarea" rows="2" placeholder="例: 目のハイライトをくっきり、輪郭線をより綺麗に、表情を少し明るく…"></textarea>
+                </div>
+
+                <button type="button" id="refineRunBtn" class="btn btn-primary btn-full" onclick="runRefineFromDraft()">
+                  ✨ 本命モデルで清書を実行
+                </button>
+              </div>
+            </div>
+
+            <!-- View B: Refined Result Panel -->
+            <div id="refinedResultPanel" class="refined-result-panel">
+              <div id="refinedHistoryPills" class="refined-history-pills"></div>
+              <div class="refined-result-stage">
+                <img id="refinedResultImg" src="" alt="清書結果">
+              </div>
+              <div id="refinedResultMeta" class="refined-result-meta"></div>
+              <div class="btn-grid-2" style="margin-top:9px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="switchStudioSource('edit', true)">編集/透過仕上げへ →</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="saveActiveRefinedToMyStickers()">マイスタンプに保存</button>
+              </div>
+              <button type="button" class="btn btn-outline btn-full btn-sm" style="margin-top:6px;" onclick="switchDraftWorkspaceView('grid')">
+                🧩 4枚グリッドに戻って別案を比較・清書する
+              </button>
+            </div>
           </div>
 
           <!-- Relocated Secondary Tool: 4-Variation Expression/Greeting Pack -->
@@ -4569,6 +5577,10 @@
       <span id="historyStorageInfo" style="font-size:0.72rem; color:var(--text-muted);">0 / 100件</span>
       <button type="button" class="btn btn-danger btn-xs" onclick="clearRecentHistory()">履歴クリア</button>
     </div>
+    <div id="historyPickBanner" class="history-pick-banner">
+      <span id="historyPickBannerText">画像を選択してください</span>
+      <button type="button" class="btn btn-outline btn-xs" onclick="cancelHistoryRefPick()">通常表示に戻す</button>
+    </div>
     <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">
       一覧は軽量サムネイルで高速表示し、編集・参照・合成・保存時は無劣化の元画像を読み込みます。
     </div>
@@ -4694,6 +5706,31 @@
         複数画像の合成、細かい構図指示、安定稼働と低コストを両立したい時の定番。
       </div>
       <button type="button" class="btn btn-accent btn-xs btn-full" onclick="applySmartRoutingPreset('gemini_blend')">この設定に切替（Gemini Nano Banana 2 Lite）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: DRAFT GRID ZOOM PREVIEW ==================== -->
+<div id="draftZoomModal" class="modal-backdrop" onclick="if(event.target===this) closeDraftZoomModal()">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-head">
+      <div id="draftZoomTitle" class="modal-title">🔍 ドラフト拡大確認</div>
+      <button type="button" class="modal-close" onclick="closeDraftZoomModal()">✕</button>
+    </div>
+    <div class="draft-zoom-img-wrap">
+      <img id="draftZoomImg" src="" alt="ドラフト拡大プレビュー">
+    </div>
+    <div id="draftZoomMeta" style="margin-top:8px; font-size:0.73rem; color:var(--text-muted); line-height:1.45;"></div>
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+      <button type="button" class="btn btn-primary btn-full draft-refine-trigger" onclick="refineFromDraftZoomModal()">★ この案を本命モデルで清書（Refine）</button>
+      <div class="btn-grid-2">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="sendFromDraftZoomModal()">スタジオへ送る</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="saveFromDraftZoomModal()">マイスタンプに保存</button>
+      </div>
+      <div class="btn-grid-2">
+        <button type="button" class="btn btn-outline btn-sm" onclick="setStyleRefFromDraftZoomModal()">🎨 画風にセット</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="setCharRefFromDraftZoomModal()">🧸 キャラ固定</button>
+      </div>
     </div>
   </div>
 </div>
@@ -5237,6 +6274,20 @@ let appState = {
   falModels: [],
   falModelId: DEFAULT_FAL_MODELS[0].id,
   hiddenPresetModels: { gemini: [], alibaba: [], fal: [] },
+  genMode: 'normal',
+  draftGrid: {
+    slots: [],
+    activeView: 'grid',
+    selectedDraftIdx: null,
+    zoomIdx: null,
+    draftModelKey: '',
+    refineModelKey: '',
+    refineMode: 'img2img',
+    refineStrength: 0.55,
+    refinedResults: [],
+    activeRefinedIdx: 0,
+    lastContext: null
+  },
   animWasPlayingBeforeHide: false,
   corsProxyUrl: '',
   sceneFlowUrl: '',
@@ -5277,6 +6328,19 @@ let appState = {
   photoTouch: 'portrait',
   photoConvertSource: 'original',
   refImageDataUrl: null,
+  styleRef: {
+    dataUrl: null,
+    label: '',
+    weight: 0.6,
+    elements: { line: true, shading: true, palette: true }
+  },
+  charRef: {
+    dataUrl: null,
+    label: '',
+    weight: 0.85,
+    scope: 'face_silhouette'
+  },
+  historyPickTarget: null,
   // Studio state
   originalPhotoImage: null,
   originalPhotoName: '',
@@ -7557,7 +8621,7 @@ async function callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl =
   return `data:${mime};base64,${imgPart.data}`;
 }
 
-async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, negativePrompt = '', inputImageDataUrl = null, inputImageDataUrls = null, onStatus = null }) {
+async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, negativePrompt = '', inputImageDataUrl = null, inputImageDataUrls = null, seed = null, onStatus = null }) {
   const baseUrl = getAlibabaBaseUrl();
   const imgs = Array.isArray(inputImageDataUrls) && inputImageDataUrls.length
     ? inputImageDataUrls
@@ -7579,7 +8643,7 @@ async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, negative
       body: JSON.stringify({
         model: modelId,
         input: inputObj,
-        parameters: { size: '1024*1024', n: 1, watermark: false }
+        parameters: { size: '1024*1024', n: 1, watermark: false, ...(Number.isInteger(seed) ? { seed } : {}) }
       })
     }, 'alibaba');
   } else {
@@ -7589,6 +8653,7 @@ async function callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, negative
     content.push({ text: prompt });
     const params = { prompt_extend: Boolean(appState.alibabaPromptExtend) };
     if (negativePrompt) params.negative_prompt = negativePrompt;
+    if (Number.isInteger(seed)) params.seed = seed;
     data = await safeFetchJson(endpoint, {
       method: 'POST',
       headers: {
@@ -7636,6 +8701,26 @@ function extractFalImageFromPayload(data) {
   return null;
 }
 
+function extractAllFalImagesFromPayload(data) {
+  if (!data || typeof data !== 'object') return [];
+  const out = [];
+  const list = Array.isArray(data.images)
+    ? data.images
+    : (Array.isArray(data?.output?.images) ? data.output.images : (Array.isArray(data?.data) ? data.data : null));
+  if (list && list.length) {
+    for (const item of list) {
+      if (typeof item === 'string' && item.trim()) out.push(item.trim());
+      else if (item?.url && typeof item.url === 'string') out.push(item.url.trim());
+      else if (item?.b64_json) out.push(`data:image/png;base64,${item.b64_json}`);
+    }
+  }
+  if (!out.length) {
+    const single = extractFalImageFromPayload(data);
+    if (single) out.push(single);
+  }
+  return out;
+}
+
 async function buildSideBySideCompositeDataUrl(dataUrlA, dataUrlB) {
   const [imgA, imgB] = await Promise.all([loadImage(dataUrlA), loadImage(dataUrlB)]);
   const c = document.createElement('canvas');
@@ -7662,7 +8747,7 @@ async function buildSideBySideCompositeDataUrl(dataUrlA, dataUrlB) {
   return c.toDataURL('image/png');
 }
 
-async function callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl = null, inputImageDataUrls = null, onStatus = null }) {
+async function callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl = null, inputImageDataUrls = null, seed = null, strength = null, onStatus = null }) {
   const cleanModelId = String(modelId || '').trim().replace(/^\/+/, '');
   if (!cleanModelId) throw new Error('fal.ai のモデルIDが指定されていません。');
   const endpoint = `https://fal.run/${cleanModelId}`;
@@ -7689,6 +8774,10 @@ async function callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl = nu
         num_images: 1,
         output_format: 'png'
       };
+  if (Number.isInteger(seed)) payload.seed = seed;
+  if (effectiveImageUrl && typeof strength === 'number' && Number.isFinite(strength)) {
+    payload.strength = Math.max(0.1, Math.min(0.95, strength));
+  }
 
   if (onStatus) onStatus(`[fal.ai] ${cleanModelId} へリクエスト送信中…`);
   let data = await safeFetchJson(endpoint, {
@@ -7776,10 +8865,74 @@ async function callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl = nu
   return imgSrc.startsWith('data:') ? imgSrc : `data:image/png;base64,${imgSrc}`;
 }
 
-async function requestAiImageGeneration({ prompt, negativePrompt = '', inputImageDataUrl = null, inputImageDataUrls = null, temperature = null, onStatus = null }) {
-  const providerId = getActiveProviderId();
+async function callFalMultiImageApi({ modelId, apiKey, prompt, numImages = 4, seed = null, onStatus = null }) {
+  const cleanModelId = String(modelId || '').trim().replace(/^\/+/, '');
+  if (!cleanModelId) throw new Error('fal.ai のモデルIDが指定されていません。');
+  const endpoint = `https://fal.run/${cleanModelId}`;
+  const authHeaders = { 'Authorization': `Key ${apiKey}` };
+  const payload = {
+    prompt,
+    image_size: 'square_hd',
+    num_images: Math.max(1, Math.min(4, numImages || 4)),
+    output_format: 'png'
+  };
+  if (Number.isInteger(seed)) payload.seed = seed;
+
+  if (onStatus) onStatus(`[fal.ai] ${cleanModelId} で${payload.num_images}枚同時リクエスト中…`);
+  let data = await safeFetchJson(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify(payload)
+  }, 'fal');
+
+  let rawUrls = extractAllFalImagesFromPayload(data);
+  if (!rawUrls.length && (data?.status_url || data?.response_url || data?.request_id)) {
+    const reqId = data.request_id || '';
+    const statusUrl = data.status_url || (reqId ? `https://queue.fal.run/${cleanModelId}/requests/${encodeURIComponent(reqId)}/status` : '');
+    let responseUrl = data.response_url || (reqId ? `https://queue.fal.run/${cleanModelId}/requests/${encodeURIComponent(reqId)}` : '');
+    if (statusUrl) {
+      const maxAttempts = 45;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const curStatus = String(data?.status || '').toUpperCase();
+        if (curStatus === 'COMPLETED' || curStatus === 'SUCCEEDED') break;
+        if (curStatus === 'FAILED' || curStatus === 'ERROR' || curStatus === 'CANCELLED') {
+          throw new Error(data?.error || data?.message || `fal.ai キュー処理が失敗しました (${curStatus})`);
+        }
+        if (onStatus) onStatus(`[fal.ai] 4枚グリッド生成中… (${attempt + 1}/${maxAttempts})`);
+        await new Promise(r => setTimeout(r, 2000));
+        data = await safeFetchJson(statusUrl, { method: 'GET', headers: authHeaders }, 'fal');
+        if (data?.response_url) responseUrl = data.response_url;
+        rawUrls = extractAllFalImagesFromPayload(data);
+        if (rawUrls.length) break;
+      }
+    }
+    if (!rawUrls.length && responseUrl) {
+      if (onStatus) onStatus('[fal.ai] 生成結果を取得中…');
+      const finalData = await safeFetchJson(responseUrl, { method: 'GET', headers: authHeaders }, 'fal');
+      rawUrls = extractAllFalImagesFromPayload(finalData);
+      if (finalData) data = finalData;
+    }
+  }
+  if (!rawUrls.length) throw new Error('fal.ai APIから画像が返されませんでした。');
+
+  const returnedSeed = Number.isInteger(data?.seed) ? data.seed : (Number.isInteger(seed) ? seed : null);
+  const safeUrls = await Promise.all(rawUrls.map(async (u) => {
+    if (/^https?:\/\//i.test(u)) return await fetchImageUrlAsSafeDataUrl(u, 'fal');
+    return u.startsWith('data:') ? u : `data:image/png;base64,${u}`;
+  }));
+  return {
+    dataUrls: safeUrls,
+    seed: returnedSeed
+  };
+}
+
+async function requestAiImageGeneration({ prompt, negativePrompt = '', inputImageDataUrl = null, inputImageDataUrls = null, temperature = null, providerId: overrideProviderId = null, modelId: overrideModelId = null, seed = null, strength = null, onStatus = null }) {
+  const providerId = overrideProviderId || getActiveProviderId();
   const apiKey = getActiveApiKey(providerId);
-  const modelObj = getActiveModelObj(providerId);
+  const list = getProviderModels(providerId);
+  const modelObj = overrideModelId
+    ? (list.find(m => m.id === overrideModelId) || { id: overrideModelId, name: overrideModelId, estCost: 0.035, supportsEdit: providerId === 'gemini' })
+    : getActiveModelObj(providerId);
   const modelId = modelObj.id;
   if (!apiKey) {
     throw new Error(`${getActiveProviderMeta(providerId).fullName} のAPIキーが未設定です。設定画面から登録してください。`);
@@ -7787,9 +8940,9 @@ async function requestAiImageGeneration({ prompt, negativePrompt = '', inputImag
 
   let safeDataUrl;
   if (providerId === 'alibaba') {
-    safeDataUrl = await callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, negativePrompt, inputImageDataUrl, inputImageDataUrls, onStatus });
+    safeDataUrl = await callAlibabaImageApi({ modelId, modelObj, apiKey, prompt, negativePrompt, inputImageDataUrl, inputImageDataUrls, seed, onStatus });
   } else if (providerId === 'fal') {
-    safeDataUrl = await callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl, inputImageDataUrls, onStatus });
+    safeDataUrl = await callFalImageApi({ modelId, apiKey, prompt, inputImageDataUrl, inputImageDataUrls, seed, strength, onStatus });
   } else {
     safeDataUrl = await callGeminiImageApi({ modelId, apiKey, prompt, inputImageDataUrl, inputImageDataUrls, temperature });
   }
@@ -10684,7 +11837,8 @@ const AI_ACTION_BTN_IDS = [
   'photoRegenSameTasteBtn',
   'blendGenerateBtn',
   'runVarPackBtn',
-  'generateAiMotionBtn'
+  'generateAiMotionBtn',
+  'refineRunBtn'
 ];
 
 function setAiBusyState(isBusy, activeBtnId = null, busyText = '処理中…') {
@@ -10743,7 +11897,9 @@ function updateStudioImageDependentButtons() {
 }
 
 function clearStudioImage() {
-  if (!appState.rawStudioImage && !appState.originalPhotoImage) return showToast('クリアする画像がありません');
+  const hasDraftGrid = !!(appState.draftGrid && (appState.draftGrid.slots.length || appState.draftGrid.refinedResults.length));
+  if (!appState.rawStudioImage && !appState.originalPhotoImage && !hasDraftGrid) return showToast('クリアする画像がありません');
+  if (hasDraftGrid) resetDraftGridState(true);
   stopAnimPreview();
   pushStudioHistory();
   appState.originalPhotoImage = null;
@@ -11486,34 +12642,11 @@ function deleteMyChar(e, id) {
   showToast(`マイキャラ「${target.name}」を削除しました`);
 }
 
-function setRefImage(dataUrl, label = '参照画像セット済み', guideText = '') {
-  appState.refImageDataUrl = dataUrl;
-  const t = document.getElementById('refImgThumb');
-  if (t) { t.src = dataUrl; t.style.display = 'block'; }
-  const st = document.getElementById('refImgStatus');
-  if (st) st.textContent = label;
-  const clr = document.getElementById('clearRefBtn');
-  if (clr) clr.style.display = 'inline-flex';
-  const guideEl = document.getElementById('refBoxGuide');
-  if (guideEl) {
-    const msg = guideText || '📌 参照画像セット中：この画像を見本に、同じキャラや雰囲気のまま別ポーズ・別表情をAI生成できます。';
-    guideEl.textContent = msg;
-    guideEl.classList.add('visible');
-  }
+function setRefImage(dataUrl, label = 'キャラ固定セット済み', guideText = '') {
+  setCharRefImage(dataUrl, label, guideText);
 }
 function clearRefImage() {
-  appState.refImageDataUrl = null;
-  const t = document.getElementById('refImgThumb');
-  if (t) t.style.display = 'none';
-  const st = document.getElementById('refImgStatus');
-  if (st) st.textContent = '参照画像なし（テキストのみで生成）';
-  const clr = document.getElementById('clearRefBtn');
-  if (clr) clr.style.display = 'none';
-  const guideEl = document.getElementById('refBoxGuide');
-  if (guideEl) {
-    guideEl.textContent = '';
-    guideEl.classList.remove('visible');
-  }
+  clearCharRefImage(true);
 }
 async function handleRefImageUpload(e) {
   const file = e.target.files[0]; if (!file) return;
@@ -11952,8 +13085,10 @@ function setAiBgColor(bgKey) {
 
 async function generateAiSticker() {
   if (appState.isAiBusy) return;
+  if (appState.genMode === 'draft_grid') {
+    return await generateDraftGrid4();
+  }
   if (!getActiveApiKey()) { updateProviderStudioUI(); return showToast(`先に${getActiveProviderMeta().fullName}のAPIキーを登録してください`); }
-  if (appState.refImageDataUrl && !checkImageEditCapabilityOrWarn('参照画像付き生成', true)) return;
   document.getElementById('apiKeyWarn').style.display = 'none';
 
   const style = appState.selectedStyleIdx !== null ? appState.aiStyles[appState.selectedStyleIdx] : null;
@@ -11964,7 +13099,7 @@ async function generateAiSticker() {
   const aiSubject = appState.aiSubject || 'person';
   const isLogo = aiSubject === 'logo';
   const logoText = isLogo ? (document.getElementById('aiLogoTextInput')?.value || '').trim() : '';
-  if (!style && !charObj && !pose && !myChar && !userExtra && !logoText) return showToast('プロンプトを入力するか、クイック選択を選んでください');
+  if (!style && !charObj && !pose && !myChar && !userExtra && !logoText && !hasAnyDualRefImage()) return showToast('プロンプトを入力するか、クイック選択・参照画像を選んでください');
 
   const batchCount = appState.aiBatchCount || 1;
   const autoSys = document.getElementById('autoStickerPrompt').checked;
@@ -11993,8 +13128,16 @@ async function generateAiSticker() {
       hasUntranslatedJa = !!tr.hasUntranslatedJapanese;
     }
 
+    const dualRefReq = await prepareDualRefRequest({
+      providerId: getActiveProviderId(),
+      modelObj: activeModel,
+      isScenery,
+      isGreenBg
+    });
+    const hasAnySentRefImg = !!(dualRefReq.inputImageDataUrl || (dualRefReq.inputImageDataUrls && dualRefReq.inputImageDataUrls.length));
+
     const combinedUserText = [myChar?.prompt, charObj?.prompt, pose?.prompt, userExtra, translatedExtra].filter(Boolean).join(' ');
-    const hasExplicitCharacter = !!(myChar?.prompt || charObj || appState.refImageDataUrl);
+    const hasExplicitCharacter = !!(myChar?.prompt || charObj || dualRefReq.hasCharacterRef);
     const inferredInanimate = !hasExplicitCharacter && !isScenery && !isLogo && isLikelyInanimatePrompt(userExtra + ' ' + translatedExtra);
     const effectiveSubject = isLogo ? 'logo' : (inferredInanimate ? 'object' : aiSubject);
     const noAnthroRequested = /擬人化禁止|擬人化なし|擬人化しない|no anthropomorph|inanimate/i.test((appState.negativeCustomText || '') + ' ' + userExtra);
@@ -12003,11 +13146,11 @@ async function generateAiSticker() {
       userPromptText: combinedUserText,
       extractedTraits: '',
       isPhotoConvert: false,
-      hasRefImage: !!appState.refImageDataUrl,
+      hasRefImage: !!dualRefReq.hasCharacterRef,
       subjectType: effectiveSubject
     });
     const negText = await buildNegativePromptStringAsync({ excludeNoGlassesIfWearing: hasGlassesMention(combinedUserText) });
-    const isFalTextToImage = getActiveProviderId() === 'fal' && !appState.refImageDataUrl;
+    const isFalTextToImage = getActiveProviderId() === 'fal' && !hasAnySentRefImg;
     const brandPalRule = buildBrandPalettePromptRule();
 
     let basePrompt = '';
@@ -12044,6 +13187,7 @@ async function generateAiSticker() {
           falParts.push('centered single floating subject with generous margin on a 100% uniform flat solid pure white (#FFFFFF) background, zero background lighting gradient, zero floor or tabletop, zero cast shadow, crisp continuous contrasting outer contour line separating subject from background');
         }
       }
+      if (dualRefReq.rolePromptPrefix) falParts.push(dualRefReq.rolePromptPrefix);
       if (noText) falParts.push('purely visual artwork without any text');
       basePrompt = falParts.filter(Boolean).join(', ') + '.';
     } else {
@@ -12056,8 +13200,8 @@ async function generateAiSticker() {
       if (charObj) promptParts.push(`Character: ${charObj.prompt}.`);
       if (pose) promptParts.push(`Pose / Expression: ${pose.prompt}.`);
       if (style) promptParts.push(`Art style: ${style.prompt}.`);
-      if (appState.refImageDataUrl) {
-        promptParts.push("Reference consistency: Keep the exact same character design, colors, and art style as the provided reference image, and draw a new sticker variation. Ignore any text or frames in the reference image.");
+      if (dualRefReq.rolePromptPrefix) {
+        promptParts.push(dualRefReq.rolePromptPrefix);
       }
 
       if (effectiveSubject === 'logo') {
@@ -12107,7 +13251,8 @@ async function generateAiSticker() {
             : `${basePrompt} Variation #${idx + 1} of ${total}: subtle natural variation in composition or angle while keeping the exact requested subject.`)
         : basePrompt,
       negativePrompt: negText,
-      inputImageDataUrl: appState.refImageDataUrl || null,
+      inputImageDataUrl: dualRefReq.inputImageDataUrl,
+      inputImageDataUrls: dualRefReq.inputImageDataUrls,
       temperature: getActiveAiTemperature(),
       labelPrefix: '生成案',
       onProgress: (done, total, note) => setStudioLoadingStatus(true, `[${getActiveProviderMeta().name}] ${total}枚を生成中… (${done}/${total} 完了${note ? '・' + note : ''})`)
@@ -12119,7 +13264,10 @@ async function generateAiSticker() {
 
     const promptSummary = userExtra || [charObj?.label, pose?.label, style?.label].filter(Boolean).join('・') || 'AI生成スタンプ';
     for (const r of results) {
-      await recordRecentHistoryItem(r.img, promptSummary, 'ai');
+      await recordRecentHistoryItem(r.img, promptSummary, 'ai', {
+        hasStyleRef: dualRefReq.hasStyleRef,
+        hasCharacterRef: dualRefReq.hasCharacterRef
+      });
     }
 
     pushStudioHistory();
@@ -14168,7 +15316,9 @@ function updateProviderStudioUI() {
   }
   const genBtn = document.getElementById('generateBtn');
   if (genBtn && !appState.isAiBusy) {
-    genBtn.textContent = meta.btnLabel;
+    genBtn.textContent = appState.genMode === 'draft_grid'
+      ? '🧩 4枚グリッドをドラフト生成'
+      : meta.btnLabel;
   }
   const hasKey = !!getActiveApiKey(pid);
   const apiWarn = document.getElementById('apiKeyWarn');
@@ -14186,6 +15336,7 @@ function updateProviderStudioUI() {
     blendApiWarn.textContent = `※2画像合成には設定画面で ${meta.fullName} のAPIキー登録が必要です。`;
     blendApiWarn.style.display = (!hasKey && appState.studioTab === 'blend') ? 'block' : 'none';
   }
+  if (typeof updateDualRefFallbackNotice === 'function') updateDualRefFallbackNotice();
   updateBatchCountUI();
 }
 
@@ -14254,6 +15405,9 @@ function renderAllProviderModelLists() {
   renderProviderModelList('alibaba');
   renderProviderModelList('fal');
   updateProviderStudioUI();
+  if (typeof refreshDraftAndRefineModelSelects === 'function') {
+    refreshDraftAndRefineModelSelects();
+  }
 }
 
 function renderModelList() {
@@ -14606,6 +15760,10 @@ async function exportBackupJson() {
           sourceType: h.sourceType || 'ai',
           provider: h.provider || '',
           model: h.model || '',
+          refined: !!h.refined,
+          refineMode: h.refineMode || '',
+          hasStyleRef: !!h.hasStyleRef,
+          hasCharacterRef: !!h.hasCharacterRef,
           width: h.width || 0,
           height: h.height || 0,
           fullBytes: fullDataUrl ? fullDataUrl.length : 0,
@@ -14753,6 +15911,10 @@ async function importBackupJson(event) {
           sourceType: h.sourceType || 'ai',
           provider: h.provider || '',
           model: h.model || '',
+          refined: !!h.refined,
+          refineMode: h.refineMode || '',
+          hasStyleRef: !!h.hasStyleRef,
+          hasCharacterRef: !!h.hasCharacterRef,
           width: Number(h.width) || 0,
           height: Number(h.height) || 0,
           fullBytes: fullDataUrl ? fullDataUrl.length : 0,
@@ -15340,6 +16502,8 @@ async function initApp() {
   setPhotoAutoRemoveBg(appState.photoAutoRemoveBg !== false, false);
   renderBrandPaletteUI();
   renderCompositionPresets();
+  initDraftGridWorkflowUI();
+  initDualRefSlotsUI();
   initBlendUI();
   await loadRecentHistory();
   const importedFromBridge = await checkAndImportFromFlowBridge({ manual: false });
@@ -15781,7 +16945,8 @@ window.addEventListener('keydown', (e) => {
     historyModal: closeHistoryModal,
     variationPackModal: closeVariationPackModal,
     mockupModal: closeMockupModal,
-    smartRoutingModal: closeSmartRoutingModal
+    smartRoutingModal: closeSmartRoutingModal,
+    draftZoomModal: closeDraftZoomModal
   };
   if (closerMap[topModal.id]) closerMap[topModal.id]();
   else topModal.classList.remove('open');
@@ -17011,7 +18176,7 @@ function isQuotaError(err) {
   return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota|容量/i.test(msg);
 }
 
-async function recordRecentHistoryItem(img, promptText, sourceType = 'ai') {
+async function recordRecentHistoryItem(img, promptText, sourceType = 'ai', extraMeta = null) {
   try {
     if (!img) return;
     const fullDataUrl = extractLosslessImageDataUrl(img);
@@ -17022,8 +18187,12 @@ async function recordRecentHistoryItem(img, promptText, sourceType = 'ai') {
       hasFull: true,
       prompt: String(promptText || '').slice(0, 240),
       sourceType,
-      provider: getActiveProviderMeta().name,
-      model: getActiveModelObj().name,
+      provider: (extraMeta && extraMeta.provider) ? extraMeta.provider : getActiveProviderMeta().name,
+      model: (extraMeta && extraMeta.model) ? extraMeta.model : getActiveModelObj().name,
+      refined: !!(extraMeta && extraMeta.refined),
+      refineMode: (extraMeta && extraMeta.refineMode) ? extraMeta.refineMode : '',
+      hasStyleRef: !!(extraMeta && extraMeta.hasStyleRef),
+      hasCharacterRef: !!(extraMeta && extraMeta.hasCharacterRef),
       width: img.naturalWidth || img.width || 0,
       height: img.naturalHeight || img.height || 0,
       fullBytes: fullDataUrl.length,
@@ -17087,6 +18256,8 @@ function openHistoryModal() {
 
 function closeHistoryModal() {
   document.getElementById('historyModal').classList.remove('open');
+  appState.historyPickTarget = null;
+  updateHistoryPickBannerUI();
 }
 
 function loadMoreHistoryItems() {
@@ -17125,19 +18296,35 @@ function renderHistoryModalGrid() {
     const resLabel = (h.hasFull === false)
       ? '軽量'
       : (h.width && h.height ? `${h.width}×${h.height}` : '元画質');
+    const pickTarget = appState.historyPickTarget;
+    const thumbClick = pickTarget === 'style'
+      ? `sendHistoryToStyleRef(${idx})`
+      : (pickTarget === 'char' ? `sendHistoryToCharRef(${idx})` : `loadHistoryItemToCanvas(${idx})`);
+    const refBadgesHtml = (h.hasStyleRef || h.hasCharacterRef)
+      ? `<div class="history-ref-badges">${h.hasStyleRef ? '<span class="history-ref-badge sref">🎨 画風</span>' : ''}${h.hasCharacterRef ? '<span class="history-ref-badge cref">🧸 キャラ</span>' : ''}</div>`
+      : '';
+    const pickActionHtml = pickTarget === 'style'
+      ? `<button type="button" class="btn btn-primary btn-xs" style="grid-column:1/-1;" onclick="sendHistoryToStyleRef(${idx})">🎨 この画像を画風参照にセット</button>`
+      : (pickTarget === 'char'
+        ? `<button type="button" class="btn btn-primary btn-xs" style="grid-column:1/-1;" onclick="sendHistoryToCharRef(${idx})">🧸 この画像をキャラ固定にセット</button>`
+        : '');
     return `
       <div class="history-card">
         <div class="history-card-thumb-wrap">
-          <img class="history-thumb" src="${thumbSrc}" loading="lazy" decoding="async" alt="" onclick="loadHistoryItemToCanvas(${idx})">
+          <img class="history-thumb" src="${thumbSrc}" loading="lazy" decoding="async" alt="" onclick="${thumbClick}">
           <span class="history-res-badge">${escapeHtml(resLabel)}</span>
+          ${h.refined ? '<span class="history-refined-badge">✨ 清書済</span>' : ''}
+          ${refBadgesHtml}
           <button type="button" class="history-del-btn" title="この履歴を削除" onclick="event.stopPropagation(); deleteHistoryItem(${idx})">×</button>
         </div>
         <div class="history-meta" title="${escapeHtml(h.prompt || '')}">${escapeHtml(dateStr)}・${escapeHtml(h.provider || '')} / ${escapeHtml(h.prompt || '生成画像')}</div>
         <div class="history-actions-v2">
+          ${pickActionHtml}
           <button type="button" class="btn btn-primary btn-xs" onclick="loadHistoryItemToCanvas(${idx})">編集へ</button>
           <button type="button" class="btn btn-secondary btn-xs" onclick="saveHistoryItemToMyStickers(${idx})">保存</button>
           <button type="button" class="btn btn-outline btn-xs" onclick="reuseHistoryPrompt(${idx})">指示再利用</button>
-          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToRef(${idx})">参照へ</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToStyleRef(${idx})">🎨 画風にセット</button>
+          <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToCharRef(${idx})">🧸 キャラ固定</button>
           <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToBlend(${idx}, 'A')">合成A</button>
           <button type="button" class="btn btn-outline btn-xs" onclick="sendHistoryToBlend(${idx}, 'B')">合成B</button>
         </div>
@@ -17984,6 +19171,1531 @@ async function exportMockupSourceSticker(fmt) {
     if (fmt === 'gif') await exportStudioGif('download');
     else await downloadStudioSticker();
   }
+}
+
+
+/* ==========================================================================
+   14. TWO-STAGE GENERATION WORKFLOW: 4-IMAGE DRAFT GRID (2x2) -> REFINE
+   ========================================================================== */
+function formatUsdShort(amount) {
+  const n = Number(amount);
+  if (!Number.isFinite(n) || n < 0) return '$0.00';
+  if (n === 0) return '$0';
+  if (n < 0.01) return '$' + n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+  return '$' + n.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+}
+
+function getSelectableWorkflowModels() {
+  const activePid = getActiveProviderId();
+  const order = [activePid, 'fal', 'gemini', 'alibaba'].filter((v, i, a) => a.indexOf(v) === i);
+  const out = [];
+  for (const pid of order) {
+    const hasKey = !!getActiveApiKey(pid);
+    if (pid !== activePid && !hasKey) continue;
+    const pMeta = getActiveProviderMeta(pid);
+    const list = getProviderModels(pid);
+    for (const m of list) {
+      out.push({
+        key: `${pid}::${m.id}`,
+        providerId: pid,
+        providerName: pMeta.name,
+        hasKey,
+        model: m,
+        estCost: (typeof m.estCost === 'number' && Number.isFinite(m.estCost)) ? m.estCost : 0.035
+      });
+    }
+  }
+  return out;
+}
+
+function resolveWorkflowModelEntry(key) {
+  const all = getSelectableWorkflowModels();
+  if (!all.length) return null;
+  if (key) {
+    const exact = all.find(x => x.key === key);
+    if (exact) return exact;
+  }
+  return all[0];
+}
+
+function pickDefaultDraftModelKey(entries) {
+  if (!entries.length) return '';
+  const keyed = entries.filter(e => e.hasKey);
+  const pool = keyed.length ? keyed : entries;
+  const schnell = pool.find(e => /flux[-_/]?schnell|schnell/i.test(e.model.id) || /schnell/i.test(e.model.name));
+  if (schnell) return schnell.key;
+  const sorted = pool.slice().sort((a, b) => a.estCost - b.estCost);
+  return sorted[0] ? sorted[0].key : entries[0].key;
+}
+
+function pickDefaultRefineModelKey(entries) {
+  if (!entries.length) return '';
+  const keyed = entries.filter(e => e.hasKey);
+  const pool = keyed.length ? keyed : entries;
+  const priorityPatterns = [
+    /flux[\s._-]*2[\s._-]*pro/i,
+    /flux[\s._-]*1\.1[\s._-]*pro/i,
+    /flux-pro\/kontext|kontext.*pro/i,
+    /gemini-nano-banana-3/i,
+    /gemini-nano-banana-2\.1/i,
+    /gemini-3-pro-image/i,
+    /qwen-image-3\.0-pro/i,
+    /flux-kontext\/dev/i,
+    /qwen-image-3\.0/i
+  ];
+  for (const pat of priorityPatterns) {
+    const hit = pool.find(e => pat.test(e.model.id) || pat.test(e.model.name));
+    if (hit) return hit.key;
+  }
+  const editPool = pool.filter(e => isModelEditSupported(e.providerId, e.model));
+  const bestPool = editPool.length ? editPool : pool;
+  const sorted = bestPool.slice().sort((a, b) => b.estCost - a.estCost);
+  return sorted[0] ? sorted[0].key : entries[0].key;
+}
+
+function refreshDraftAndRefineModelSelects() {
+  const entries = getSelectableWorkflowModels();
+  const draftSel = document.getElementById('draftModelSelect');
+  const refineSel = document.getElementById('refineModelSelect');
+
+  if (!entries.some(e => e.key === appState.draftGrid.draftModelKey)) {
+    appState.draftGrid.draftModelKey = pickDefaultDraftModelKey(entries);
+  }
+  if (!entries.some(e => e.key === appState.draftGrid.refineModelKey)) {
+    appState.draftGrid.refineModelKey = pickDefaultRefineModelKey(entries);
+  }
+
+  const optionsHtml = entries.map(e => {
+    const costTxt = formatUsdShort(e.estCost);
+    const keyNote = e.hasKey ? '' : ' [APIキー未設定]';
+    const editTag = isModelEditSupported(e.providerId, e.model) ? '' : ' (T2I専用)';
+    return `<option value="${escapeHtml(e.key)}">[${escapeHtml(e.providerName)}] ${escapeHtml(e.model.name)} (約${costTxt}/枚)${editTag}${keyNote}</option>`;
+  }).join('');
+
+  if (draftSel) {
+    draftSel.innerHTML = optionsHtml;
+    draftSel.value = appState.draftGrid.draftModelKey;
+  }
+  if (refineSel) {
+    refineSel.innerHTML = optionsHtml;
+    refineSel.value = appState.draftGrid.refineModelKey;
+  }
+  updateDraftGridCostUI();
+  updateRefinePanelMetaUI();
+}
+
+function updateDraftGridCostUI() {
+  const badge = document.getElementById('draftGridCostBadge');
+  if (!badge) return;
+  const entry = resolveWorkflowModelEntry(appState.draftGrid.draftModelKey);
+  const unit = entry ? entry.estCost : 0.034;
+  const total4 = unit * 4;
+  badge.textContent = `4枚合計 約${formatUsdShort(total4)}（単価 ${formatUsdShort(unit)} × 4）`;
+}
+
+function setAiGenMode(mode) {
+  const next = mode === 'draft_grid' ? 'draft_grid' : 'normal';
+  appState.genMode = next;
+  const normalBtn = document.getElementById('genModeNormalBtn');
+  const draftBtn = document.getElementById('genModeDraftGridBtn');
+  const draftBar = document.getElementById('draftGridConfigBar');
+  const batchBar = document.getElementById('aiBatchCountBar');
+  if (normalBtn) {
+    normalBtn.classList.toggle('active', next === 'normal');
+    normalBtn.setAttribute('aria-selected', next === 'normal' ? 'true' : 'false');
+  }
+  if (draftBtn) {
+    draftBtn.classList.toggle('active', next === 'draft_grid');
+    draftBtn.setAttribute('aria-selected', next === 'draft_grid' ? 'true' : 'false');
+  }
+  if (draftBar) draftBar.style.display = next === 'draft_grid' ? 'flex' : 'none';
+  if (batchBar) batchBar.style.display = next === 'draft_grid' ? 'none' : 'flex';
+  refreshDraftAndRefineModelSelects();
+  updateProviderStudioUI();
+}
+
+function onDraftModelSelectChange(key) {
+  appState.draftGrid.draftModelKey = key;
+  updateDraftGridCostUI();
+  if (typeof updateDualRefFallbackNotice === 'function') updateDualRefFallbackNotice();
+}
+
+function onRefineModelSelectChange(key) {
+  appState.draftGrid.refineModelKey = key;
+  updateRefinePanelMetaUI();
+}
+
+function setRefineMode(mode) {
+  const next = mode === 'prompt_seed' ? 'prompt_seed' : 'img2img';
+  appState.draftGrid.refineMode = next;
+  const rImg = document.getElementById('refineModeImg2Img');
+  const rSeed = document.getElementById('refineModeSeed');
+  const cImg = document.getElementById('refineModeCardImg2Img');
+  const cSeed = document.getElementById('refineModeCardSeed');
+  const sWrap = document.getElementById('refineStrengthWrap');
+  if (rImg) rImg.checked = next === 'img2img';
+  if (rSeed) rSeed.checked = next === 'prompt_seed';
+  if (cImg) cImg.classList.toggle('active', next === 'img2img');
+  if (cSeed) cSeed.classList.toggle('active', next === 'prompt_seed');
+  if (sWrap) sWrap.style.display = next === 'img2img' ? 'block' : 'none';
+  updateRefinePanelMetaUI();
+}
+
+function onRefineStrengthChange(val) {
+  const num = parseFloat(val);
+  if (!Number.isFinite(num)) return;
+  appState.draftGrid.refineStrength = Math.max(0.35, Math.min(0.75, Math.round(num * 100) / 100));
+  const lbl = document.getElementById('refineStrengthVal');
+  if (lbl) lbl.textContent = appState.draftGrid.refineStrength.toFixed(2);
+}
+
+function updateRefinePanelMetaUI() {
+  const entry = resolveWorkflowModelEntry(appState.draftGrid.refineModelKey);
+  const costEl = document.getElementById('refineEstCostBadge');
+  if (costEl && entry) {
+    costEl.textContent = `1枚 約${formatUsdShort(entry.estCost)}`;
+  }
+  const warnEl = document.getElementById('refineCompatWarn');
+  if (warnEl) {
+    if (entry && !entry.hasKey) {
+      warnEl.textContent = `⚠️ ${entry.providerName} のAPIキーが未設定です。設定画面で登録するか別モデルを選んでください。`;
+      warnEl.classList.add('show');
+    } else if (entry && appState.draftGrid.refineMode === 'img2img' && !isModelEditSupported(entry.providerId, entry.model)) {
+      warnEl.textContent = `⚠️ ${entry.model.name} は画像参照（Image-to-Image）非対応のT2I専用モデルです。モードB（Prompt + Seed引き継ぎ）を選ぶか、Gemini / Kontext / Qwen-Image など編集対応モデルを選択してください。`;
+      warnEl.classList.add('show');
+    } else {
+      warnEl.textContent = '';
+      warnEl.classList.remove('show');
+    }
+  }
+}
+
+function initDraftGridWorkflowUI() {
+  refreshDraftAndRefineModelSelects();
+  setAiGenMode(appState.genMode || 'normal');
+  setRefineMode(appState.draftGrid.refineMode || 'img2img');
+  onRefineStrengthChange(appState.draftGrid.refineStrength || 0.55);
+}
+
+async function buildStudioAiPromptPayloadForProvider(targetProviderId, hasInputImage, overrideUserExtra = null, customRefPrompt = null) {
+  const style = appState.selectedStyleIdx !== null ? appState.aiStyles[appState.selectedStyleIdx] : null;
+  const charObj = appState.selectedCharIdx !== null ? appState.aiChars[appState.selectedCharIdx] : null;
+  const pose = appState.selectedPoseIdx !== null ? appState.aiPoses[appState.selectedPoseIdx] : null;
+  const myChar = appState.activeMyCharId ? appState.myChars.find(x => x.id === appState.activeMyCharId) : null;
+  const userExtra = overrideUserExtra !== null
+    ? String(overrideUserExtra).trim()
+    : (document.getElementById('aiPromptInput')?.value || '').trim();
+  const aiSubject = appState.aiSubject || 'person';
+  const isLogo = aiSubject === 'logo';
+  const logoText = isLogo ? (document.getElementById('aiLogoTextInput')?.value || '').trim() : '';
+  const autoSys = !!(document.getElementById('autoStickerPrompt')?.checked);
+  const noText = !!(document.getElementById('noTextInAi')?.checked) && !logoText;
+  const isScenery = aiSubject === 'scenery';
+  const isGreenBg = !isScenery && appState.aiBgColor === 'green';
+
+  let translatedExtra = userExtra;
+  let didTranslate = false;
+  let translateMethod = 'none';
+  let hasUntranslatedJa = false;
+  if (userExtra) {
+    setStudioLoadingStatus(true, 'プロンプトを英語へ最適化中…');
+    const tr = await translatePromptToEnglishIfNeeded(userExtra);
+    translatedExtra = tr.translated;
+    didTranslate = tr.didTranslate;
+    translateMethod = tr.method || 'none';
+    hasUntranslatedJa = !!tr.hasUntranslatedJapanese;
+  }
+
+  const combinedUserText = [myChar?.prompt, charObj?.prompt, pose?.prompt, userExtra, translatedExtra].filter(Boolean).join(' ');
+  const hasExplicitCharacter = !!(myChar?.prompt || charObj || hasInputImage);
+  const inferredInanimate = !hasExplicitCharacter && !isScenery && !isLogo && isLikelyInanimatePrompt(userExtra + ' ' + translatedExtra);
+  const effectiveSubject = isLogo ? 'logo' : (inferredInanimate ? 'object' : aiSubject);
+  const noAnthroRequested = /擬人化禁止|擬人化なし|擬人化しない|no anthropomorph|inanimate/i.test((appState.negativeCustomText || '') + ' ' + userExtra);
+  const eyewearRule = buildEyewearGuardRule({
+    userPromptText: combinedUserText,
+    extractedTraits: '',
+    isPhotoConvert: false,
+    hasRefImage: !!hasInputImage,
+    subjectType: effectiveSubject
+  });
+  const negText = await buildNegativePromptStringAsync({ excludeNoGlassesIfWearing: hasGlassesMention(combinedUserText) });
+  const brandPalRule = buildBrandPalettePromptRule();
+  const isFalT2i = targetProviderId === 'fal' && !hasInputImage;
+
+  let basePrompt = '';
+  if (isFalT2i) {
+    const falParts = [];
+    if (translatedExtra) falParts.push(translatedExtra);
+    if (myChar?.prompt) falParts.push(myChar.prompt);
+    if (charObj) falParts.push(charObj.prompt);
+    if (pose) falParts.push(pose.prompt);
+    if (style) {
+      falParts.push(style.prompt);
+    } else if (effectiveSubject === 'logo') {
+      falParts.push('clean flat vector graphic logo icon design, crisp geometric shapes, sharp edges');
+    } else if (effectiveSubject === 'object') {
+      falParts.push('clean 2D cel-shaded sticker illustration of a single isolated object with a crisp continuous dark outer contour line');
+    } else if (isScenery) {
+      falParts.push('cohesive vibrant square illustration card with full scenic background');
+    } else {
+      falParts.push('vivid expressive 2D sticker illustration with crisp clean outer contour lines');
+    }
+    if (effectiveSubject === 'logo' && logoText) falParts.push(`featuring exact legible typography "${logoText}"`);
+    if (effectiveSubject === 'object' || noAnthroRequested) falParts.push('pure inanimate object, natural proportions, without any face or eyes');
+    if (brandPalRule) falParts.push(brandPalRule);
+    if (autoSys && !isScenery) {
+      if (isGreenBg) {
+        falParts.push('centered single floating subject with generous margin on a 100% uniform flat solid chroma-key green (#00FF00) background, zero background lighting gradient, zero floor or tabletop, zero cast shadow, zero green color bounce or reflection on the subject, crisp clean outer edges');
+      } else {
+        falParts.push('centered single floating subject with generous margin on a 100% uniform flat solid pure white (#FFFFFF) background, zero background lighting gradient, zero floor or tabletop, zero cast shadow, crisp continuous contrasting outer contour line separating subject from background');
+      }
+    }
+    if (customRefPrompt) falParts.push(customRefPrompt);
+    if (noText) falParts.push('purely visual artwork without any text');
+    basePrompt = falParts.filter(Boolean).join(', ') + '.';
+  } else {
+    const promptParts = [];
+    if (translatedExtra) promptParts.push(`PRIMARY SUBJECT (HIGHEST PRIORITY): ${translatedExtra}.`);
+    if (myChar?.prompt) promptParts.push(`Character definition: ${myChar.prompt}.`);
+    if (charObj) promptParts.push(`Character: ${charObj.prompt}.`);
+    if (pose) promptParts.push(`Pose / Expression: ${pose.prompt}.`);
+    if (style) promptParts.push(`Art style: ${style.prompt}.`);
+    if (customRefPrompt) {
+      promptParts.push(customRefPrompt);
+    } else if (hasInputImage) {
+      promptParts.push('Reference consistency: Keep the exact same character design, colors, and art style as the provided reference image, and draw a clean high-quality sticker illustration. Ignore any text or frames in the reference image.');
+    }
+    if (effectiveSubject === 'logo') {
+      promptParts.push('Create a professional, clean flat vector-style graphic logo / emblem / icon design with crisp geometric shapes, balanced negative space, sharp edges, and high scalability.');
+      if (logoText) promptParts.push(`LOGO TYPOGRAPHY (RENDER CLEANLY AND LEGIBLY): Include the exact text "${logoText}" integrated cleanly into the logo design with sharp, balanced commercial typography.`);
+    } else if (effectiveSubject === 'object') {
+      promptParts.push(style
+        ? 'Create a clean, appealing illustration depicting strictly ONLY the requested single inanimate object with crisp clean outer edges, without adding any face, eyes, or extra subjects.'
+        : 'Create a clean, appealing 2D cel-shaded sticker illustration depicting strictly ONLY the requested single inanimate object with a crisp continuous contrasting outer contour line, without adding any face, eyes, or extra subjects.');
+    } else if (isScenery) {
+      promptParts.push('Create a cohesive, well-composed square illustration card of the requested scenery or architecture with full sky and background intact.');
+    } else {
+      promptParts.push(style
+        ? 'Create a vivid, expressive illustration focused strictly on the requested subject only.'
+        : 'Create a vivid, expressive 2D sticker illustration focused strictly on the requested subject only, with clean crisp outer contour lines.');
+    }
+    if (noAnthroRequested && effectiveSubject !== 'object') {
+      promptParts.push('Keep the subject strictly inanimate without any face, eyes, or anthropomorphism.');
+    }
+    if (brandPalRule) promptParts.push(brandPalRule);
+    if (eyewearRule) promptParts.push(eyewearRule);
+    if (autoSys) {
+      if (isScenery) {
+        promptParts.push('LAYOUT: Well-balanced cohesive illustration card composition filling the frame cleanly with crisp outlines and rich atmosphere.');
+      } else if (isGreenBg) {
+        promptParts.push('LAYOUT: Single centered floating subject with generous clean margin around all sides on a 100% uniform, unlit, completely flat solid chroma-key green (#00FF00) background. CRITICAL: Zero background lighting gradient, zero studio cyclorama, zero floor or tabletop surface, zero cast shadow, zero green color bounce or reflection onto the subject, zero frame, and crisp clean outer edges.');
+      } else {
+        promptParts.push('LAYOUT: Single centered floating subject with generous clean margin around all sides on a 100% uniform, unlit, completely flat solid pure white (#FFFFFF) background. CRITICAL: Zero background lighting gradient, zero studio cyclorama, zero floor or tabletop surface, zero cast shadow, zero frame, and a crisp continuous contrasting outer contour line around the entire subject so light or white areas never merge into the white background.');
+      }
+    }
+    if (!isScenery) promptParts.push(NO_STICKER_BORDER_RULE);
+    if (noText) promptParts.push('Purely visual artwork with zero text, lettering, or speech bubbles.');
+    if (negText) promptParts.push(`EXCLUSIONS: ${negText}.`);
+    basePrompt = promptParts.join(' ');
+  }
+
+  const promptSummary = userExtra || [charObj?.label, pose?.label, style?.label].filter(Boolean).join('・') || 'AI生成スタンプ';
+  return {
+    basePrompt,
+    negText,
+    userExtra,
+    translatedExtra,
+    didTranslate,
+    translateMethod,
+    hasUntranslatedJa,
+    isScenery,
+    isFalT2i,
+    promptSummary,
+    hasAnyInput: !!(style || charObj || pose || myChar || userExtra || logoText || hasAnyDualRefImage())
+  };
+}
+
+function buildDraftVariationPrompt(basePrompt, idx, isFalT2i) {
+  const cues = [
+    'balanced centered front-facing composition',
+    'slightly dynamic expressive angle and lively pose nuance',
+    'charming slightly tilted head and warm energetic framing',
+    'bold punchy sticker silhouette with playful expression nuance'
+  ];
+  const cue = cues[idx % cues.length];
+  if (isFalT2i) return `${basePrompt} Variation #${idx + 1}: ${cue}.`;
+  return `${basePrompt} Variation #${idx + 1} of 4: ${cue}, keeping the exact requested subject and sticker style.`;
+}
+
+async function generateDraftGrid4() {
+  if (appState.isAiBusy) return;
+  refreshDraftAndRefineModelSelects();
+  const draftEntry = resolveWorkflowModelEntry(appState.draftGrid.draftModelKey);
+  if (!draftEntry) return showToast('有効なモデルが見つかりません', true);
+  if (!draftEntry.hasKey) {
+    updateProviderStudioUI();
+    return showToast(`先に${getActiveProviderMeta(draftEntry.providerId).fullName}のAPIキーを設定画面で登録してください`, true);
+  }
+  const isSceneryDraft = (appState.aiSubject || 'person') === 'scenery';
+  const isGreenBgDraft = !isSceneryDraft && appState.aiBgColor === 'green';
+  const dualRefReq = await prepareDualRefRequest({
+    providerId: draftEntry.providerId,
+    modelObj: draftEntry.model,
+    isScenery: isSceneryDraft,
+    isGreenBg: isGreenBgDraft
+  });
+  const hasRef = !!(dualRefReq.inputImageDataUrl || (dualRefReq.inputImageDataUrls && dualRefReq.inputImageDataUrls.length));
+
+  const payload = await buildStudioAiPromptPayloadForProvider(draftEntry.providerId, hasRef, null, dualRefReq.rolePromptPrefix || null);
+  if (!payload.hasAnyInput) {
+    return showToast('プロンプトを入力するか、クイック選択を選んでください');
+  }
+  if (payload.userExtra) recordRecentPrompt(payload.userExtra);
+
+  const baseSeed = Math.floor(Math.random() * 900000000) + 10000;
+  const slots = [0, 1, 2, 3].map(idx => ({
+    idx,
+    status: 'loading',
+    img: null,
+    dataUrl: '',
+    seed: baseSeed + idx * 7919,
+    promptUsed: buildDraftVariationPrompt(payload.basePrompt, idx, payload.isFalT2i),
+    error: '',
+    refined: false,
+    providerId: draftEntry.providerId,
+    providerName: draftEntry.providerName,
+    modelId: draftEntry.model.id,
+    modelName: draftEntry.model.name
+  }));
+
+  appState.draftGrid.slots = slots;
+  appState.draftGrid.selectedDraftIdx = null;
+  appState.draftGrid.activeView = 'grid';
+  appState.draftGrid.lastContext = {
+    userExtra: payload.userExtra,
+    translatedExtra: payload.translatedExtra,
+    didTranslate: payload.didTranslate,
+    translateMethod: payload.translateMethod,
+    hasUntranslatedJa: payload.hasUntranslatedJa,
+    negText: payload.negText,
+    isScenery: payload.isScenery,
+    promptSummary: payload.promptSummary,
+    refImageDataUrl: dualRefReq.inputImageDataUrl || null,
+    refImageDataUrls: dualRefReq.inputImageDataUrls || null,
+    hasStyleRef: dualRefReq.hasStyleRef,
+    hasCharacterRef: dualRefReq.hasCharacterRef
+  };
+
+  const ws = document.getElementById('draftGridWorkspace');
+  if (ws) ws.classList.add('active');
+  closeRefinePanel();
+  switchDraftWorkspaceView('grid');
+  renderDraftGridWorkspace();
+  if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  setAiBusyState(true, 'generateBtn', '4枚グリッド生成中…');
+  setStudioLoadingStatus(true, `[${draftEntry.providerName}] ${draftEntry.model.name} で4枚ドラフトを生成中…`);
+
+  try {
+    let filledViaBatch = false;
+    // Efficient num_images=4 batch path for fal.ai text-to-image endpoints
+    if (draftEntry.providerId === 'fal' && !hasRef) {
+      try {
+        const batchRes = await callFalMultiImageApi({
+          modelId: draftEntry.model.id,
+          apiKey: getActiveApiKey('fal'),
+          prompt: payload.basePrompt,
+          numImages: 4,
+          seed: baseSeed,
+          onStatus: msg => setStudioLoadingStatus(true, msg)
+        });
+        const imgs = await Promise.all(batchRes.dataUrls.slice(0, 4).map(u => loadImage(u)));
+        imgs.forEach((img, i) => {
+          slots[i].status = 'ok';
+          slots[i].img = img;
+          slots[i].dataUrl = img.src;
+          slots[i].seed = Number.isInteger(batchRes.seed) ? (batchRes.seed + i) : slots[i].seed;
+          slots[i].promptUsed = payload.basePrompt;
+          slots[i].error = '';
+        });
+        appState.genCount += imgs.length;
+        appState.estCost += imgs.length * draftEntry.estCost;
+        saveMeta();
+        updateStatsUI();
+        renderDraftGridWorkspace();
+        if (imgs.length >= 4) filledViaBatch = true;
+      } catch (batchErr) {
+        // Fallback smoothly to 4 parallel single requests below
+        console.warn('fal multi-image fallback:', batchErr);
+      }
+    }
+
+    if (!filledViaBatch) {
+      const pendingSlots = slots.filter(s => s.status !== 'ok');
+      let doneCnt = 4 - pendingSlots.length;
+      const tasks = pendingSlots.map(async (slot) => {
+        try {
+          const img = await requestAiImageGeneration({
+            prompt: slot.promptUsed,
+            negativePrompt: payload.negText,
+            inputImageDataUrl: dualRefReq.inputImageDataUrl,
+            inputImageDataUrls: dualRefReq.inputImageDataUrls,
+            temperature: getActiveAiTemperature(),
+            providerId: draftEntry.providerId,
+            modelId: draftEntry.model.id,
+            seed: slot.seed,
+            onStatus: null
+          });
+          slot.status = 'ok';
+          slot.img = img;
+          slot.dataUrl = img.src;
+          slot.error = '';
+        } catch (err) {
+          slot.status = 'error';
+          slot.error = err?.message || String(err);
+        } finally {
+          doneCnt += 1;
+          setStudioLoadingStatus(true, `[${draftEntry.providerName}] 4枚グリッド生成中… (${doneCnt}/4 完了)`);
+          renderDraftGridWorkspace();
+        }
+      });
+      await Promise.allSettled(tasks);
+    }
+
+    const okSlots = slots.filter(s => s.status === 'ok');
+    const failCount = 4 - okSlots.length;
+    if (!okSlots.length) {
+      showToast('4枚すべて生成に失敗しました。プロンプトやAPI設定を確認してください', true);
+      setStudioResultStatus({
+        type: 'error',
+        message: '❌ 4枚グリッドの生成に失敗しました',
+        subtext: slots[0]?.error || ''
+      });
+    } else {
+      // Load first succeeded draft to studio canvas preview silently so user can see it immediately
+      pushStudioHistory();
+      await loadImageObjIntoStudio(okSlots[0].img, !payload.isScenery);
+      const statusMsg = failCount
+        ? `⚠️ 4枚中${okSlots.length}枚を生成（${failCount}枚は個別リトライ可）`
+        : `✅ 4枚ドラフトを生成しました！気に入った1枚を選んで「★ 本命で清書」を押してください`;
+      setStudioResultStatus({
+        type: failCount ? 'warn' : 'success',
+        message: statusMsg,
+        subtext: payload.didTranslate ? `🌐 英訳適用: "${payload.translatedExtra}"` : ''
+      });
+      showToast(failCount
+        ? `4枚中${okSlots.length}枚を生成しました（失敗枠はリトライできます）`
+        : '4枚グリッドを生成しました！お気に入りを選んで本命清書できます', failCount > 0);
+    }
+    renderDraftGridWorkspace();
+  } finally {
+    setStudioLoadingStatus(false);
+    setAiBusyState(false);
+  }
+}
+
+async function retryDraftGridSlot(idx) {
+  if (appState.isAiBusy) return showToast('他のAI処理が完了するまでお待ちください');
+  const slot = appState.draftGrid.slots[idx];
+  const ctx = appState.draftGrid.lastContext;
+  if (!slot || !ctx) return;
+  const apiKey = getActiveApiKey(slot.providerId);
+  if (!apiKey) return showToast(`${slot.providerName} のAPIキーが未設定です`, true);
+
+  slot.status = 'loading';
+  slot.error = '';
+  slot.seed = Math.floor(Math.random() * 900000000) + 10000;
+  renderDraftGridWorkspace();
+
+  setAiBusyState(true, 'generateBtn', `#${idx + 1} をリトライ中…`);
+  setStudioLoadingStatus(true, `[${slot.providerName}] #${idx + 1} を再生成中…`);
+  try {
+    const img = await requestAiImageGeneration({
+      prompt: slot.promptUsed,
+      negativePrompt: ctx.negText || '',
+      inputImageDataUrl: ctx.refImageDataUrl || null,
+      inputImageDataUrls: ctx.refImageDataUrls || null,
+      temperature: getActiveAiTemperature(),
+      providerId: slot.providerId,
+      modelId: slot.modelId,
+      seed: slot.seed
+    });
+    slot.status = 'ok';
+    slot.img = img;
+    slot.dataUrl = img.src;
+    slot.error = '';
+    showToast(`#${idx + 1} の再生成が完了しました`);
+  } catch (err) {
+    slot.status = 'error';
+    slot.error = err?.message || String(err);
+    showToast(`#${idx + 1} の再生成に失敗: ${slot.error}`, true);
+  } finally {
+    setStudioLoadingStatus(false);
+    setAiBusyState(false);
+    renderDraftGridWorkspace();
+  }
+}
+
+function renderDraftGridWorkspace() {
+  const ws = document.getElementById('draftGridWorkspace');
+  const grid = document.getElementById('draftGridCards');
+  const statusEl = document.getElementById('draftWorkspaceStatus');
+  const refinedTab = document.getElementById('draftViewTabRefined');
+  const refinedBadge = document.getElementById('refinedCountBadge');
+  if (!ws || !grid) return;
+
+  const slots = appState.draftGrid.slots || [];
+  const refinedList = appState.draftGrid.refinedResults || [];
+  if (!slots.length && !refinedList.length) {
+    ws.classList.remove('active');
+    return;
+  }
+  ws.classList.add('active');
+
+  if (refinedTab) refinedTab.disabled = refinedList.length === 0;
+  if (refinedBadge) refinedBadge.textContent = refinedList.length ? `(${refinedList.length})` : '';
+
+  if (statusEl) {
+    const okCount = slots.filter(s => s.status === 'ok').length;
+    const modelLabel = slots[0] ? `[${slots[0].providerName}] ${slots[0].modelName}` : '';
+    statusEl.textContent = slots.length
+      ? `ドラフト: ${modelLabel}（${okCount}/4 完了） — サムネイルタップで拡大確認、「★ 本命で清書」で高画質仕上げ`
+      : '';
+  }
+
+  grid.innerHTML = slots.map((slot, idx) => {
+    const isSel = appState.draftGrid.selectedDraftIdx === idx;
+    const cls = `draft-card${isSel ? ' selected' : ''}${slot.refined ? ' is-refined' : ''}`;
+    if (slot.status === 'loading') {
+      return `
+        <div class="${cls}">
+          <div class="draft-card-loading">
+            <span class="btn-mini-spinner" style="width:18px; height:18px;"></span>
+            <strong>#${idx + 1} 生成中…</strong>
+          </div>
+        </div>`;
+    }
+    if (slot.status === 'error') {
+      return `
+        <div class="${cls}">
+          <div class="draft-card-error">
+            <span class="draft-slot-badge">#${idx + 1}</span>
+            <strong>⚠️ 生成失敗</strong>
+            <div class="draft-card-error-msg" title="${escapeHtml(slot.error)}">${escapeHtml(slot.error || 'エラーが発生しました')}</div>
+            <button type="button" class="btn btn-outline btn-xs" onclick="retryDraftGridSlot(${idx})">↻ リトライ</button>
+          </div>
+        </div>`;
+    }
+    const seedHtml = Number.isInteger(slot.seed) ? `<span class="draft-seed-badge">Seed: ${slot.seed}</span>` : '';
+    const refBadge = slot.refined ? `<span class="draft-refined-badge">✨ 清書済</span>` : '';
+    return `
+      <div class="${cls}">
+        <div class="draft-thumb-wrap" onclick="openDraftZoomModal(${idx})" title="タップで拡大確認">
+          <img src="${slot.dataUrl}" alt="ドラフト #${idx + 1}">
+          <span class="draft-slot-badge">#${idx + 1}</span>
+          ${refBadge}
+          ${seedHtml}
+        </div>
+        <div class="draft-card-actions">
+          <button type="button" class="btn btn-xs draft-refine-trigger" onclick="openRefinePanelForDraft(${idx})">★ 本命で清書</button>
+          <div class="draft-card-subactions">
+            <button type="button" class="btn btn-outline btn-xs" onclick="openDraftZoomModal(${idx})">🔍 拡大</button>
+            <button type="button" class="btn btn-secondary btn-xs" onclick="sendDraftToStudio(${idx})">スタジオ</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="saveDraftToMyStickers(${idx})">保存</button>
+          </div>
+          <div class="draft-card-ref-row">
+            <button type="button" class="btn btn-outline btn-xs" onclick="setDraftAsStyleRef(${idx})">🎨 画風</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="setDraftAsCharRef(${idx})">🧸 キャラ</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  renderRefinedResultPanel();
+}
+
+function switchDraftWorkspaceView(view) {
+  const next = (view === 'refined' && appState.draftGrid.refinedResults.length > 0) ? 'refined' : 'grid';
+  appState.draftGrid.activeView = next;
+  const tGrid = document.getElementById('draftViewTabGrid');
+  const tRef = document.getElementById('draftViewTabRefined');
+  const pGrid = document.getElementById('draftGridPanel');
+  const pRef = document.getElementById('refinedResultPanel');
+  if (tGrid) tGrid.classList.toggle('active', next === 'grid');
+  if (tRef) tRef.classList.toggle('active', next === 'refined');
+  if (pGrid) pGrid.style.display = next === 'grid' ? 'block' : 'none';
+  if (pRef) pRef.classList.toggle('active', next === 'refined');
+  if (next === 'refined') renderRefinedResultPanel();
+}
+
+function openDraftZoomModal(idx) {
+  const slot = appState.draftGrid.slots[idx];
+  if (!slot || slot.status !== 'ok') return;
+  appState.draftGrid.zoomIdx = idx;
+  const titleEl = document.getElementById('draftZoomTitle');
+  const imgEl = document.getElementById('draftZoomImg');
+  const metaEl = document.getElementById('draftZoomMeta');
+  if (titleEl) titleEl.textContent = `🔍 ドラフト #${idx + 1} 拡大確認`;
+  if (imgEl) imgEl.src = slot.dataUrl;
+  if (metaEl) {
+    const seedTxt = Number.isInteger(slot.seed) ? ` / Seed: ${slot.seed}` : '';
+    metaEl.textContent = `モデル: [${slot.providerName}] ${slot.modelName}${seedTxt}${slot.refined ? ' / ✨ 清書済' : ''}`;
+  }
+  document.getElementById('draftZoomModal')?.classList.add('open');
+}
+
+function closeDraftZoomModal() {
+  document.getElementById('draftZoomModal')?.classList.remove('open');
+}
+
+function refineFromDraftZoomModal() {
+  const idx = appState.draftGrid.zoomIdx;
+  closeDraftZoomModal();
+  if (idx !== null && idx !== undefined) openRefinePanelForDraft(idx);
+}
+
+async function sendFromDraftZoomModal() {
+  const idx = appState.draftGrid.zoomIdx;
+  closeDraftZoomModal();
+  if (idx !== null && idx !== undefined) await sendDraftToStudio(idx);
+}
+
+async function saveFromDraftZoomModal() {
+  const idx = appState.draftGrid.zoomIdx;
+  if (idx !== null && idx !== undefined) await saveDraftToMyStickers(idx);
+}
+
+async function sendDraftToStudio(idx) {
+  const slot = appState.draftGrid.slots[idx];
+  if (!slot || !slot.img) return;
+  const isScenery = !!(appState.draftGrid.lastContext && appState.draftGrid.lastContext.isScenery);
+  pushStudioHistory();
+  await loadImageObjIntoStudio(slot.img, !isScenery);
+  switchStudioSource('edit', true);
+  showToast(`ドラフト #${idx + 1} を編集スタジオへ読み込みました`);
+}
+
+async function saveDraftToMyStickers(idx) {
+  const slot = appState.draftGrid.slots[idx];
+  if (!slot || !slot.dataUrl) return;
+  const ctx = appState.draftGrid.lastContext;
+  const group = appState.studioSaveGroup || '未分類';
+  const labelBase = (ctx?.promptSummary || 'ドラフトスタンプ').slice(0, 20);
+  const item = {
+    id: 'st_' + Date.now() + '_d' + idx,
+    label: `${labelBase} #${idx + 1}`,
+    group,
+    tags: `${ctx?.promptSummary || ''} ドラフト ${group}`.trim(),
+    dataUrl: slot.dataUrl,
+    createdAt: Date.now()
+  };
+  await dbPut(item);
+  appState.customStickers.unshift(item);
+  updateStatsUI();
+  renderPalette();
+  showToast(`ドラフト #${idx + 1} をマイスタンプ（${group}）へ保存しました！`);
+}
+
+function openRefinePanelForDraft(idx) {
+  const slot = appState.draftGrid.slots[idx];
+  if (!slot || slot.status !== 'ok') return;
+  appState.draftGrid.selectedDraftIdx = idx;
+  refreshDraftAndRefineModelSelects();
+
+  const panel = document.getElementById('refineWorkflowPanel');
+  const titleEl = document.getElementById('refinePanelTitle');
+  const thumbEl = document.getElementById('refineTargetThumb');
+  const metaEl = document.getElementById('refineTargetMeta');
+  const promptEl = document.getElementById('refinePromptInput');
+
+  if (titleEl) titleEl.textContent = `★ ドラフト #${idx + 1} を本命モデルで清書（Refine）`;
+  if (thumbEl) thumbEl.src = slot.dataUrl;
+  if (metaEl) {
+    const seedTxt = Number.isInteger(slot.seed) ? `Seed: ${slot.seed}` : 'Seed: 自動';
+    metaEl.innerHTML = `<strong>選択中: ドラフト #${idx + 1}${slot.refined ? '（清書済）' : ''}</strong>元モデル: [${escapeHtml(slot.providerName)}] ${escapeHtml(slot.modelName)}<br>${escapeHtml(seedTxt)}`;
+  }
+  if (promptEl) {
+    promptEl.value = (appState.draftGrid.lastContext?.userExtra || '');
+  }
+
+  setRefineMode(appState.draftGrid.refineMode || 'img2img');
+  updateRefinePanelMetaUI();
+  if (panel) {
+    panel.classList.add('open');
+    setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 40);
+  }
+  renderDraftGridWorkspace();
+}
+
+function closeRefinePanel() {
+  const panel = document.getElementById('refineWorkflowPanel');
+  if (panel) panel.classList.remove('open');
+  appState.draftGrid.selectedDraftIdx = null;
+  renderDraftGridWorkspace();
+}
+
+async function runRefineFromDraft() {
+  if (appState.isAiBusy) return;
+  const idx = appState.draftGrid.selectedDraftIdx;
+  const slot = appState.draftGrid.slots[idx];
+  const ctx = appState.draftGrid.lastContext;
+  if (!slot || slot.status !== 'ok' || !ctx) {
+    return showToast('清書対象のドラフト案を選んでください', true);
+  }
+
+  refreshDraftAndRefineModelSelects();
+  const refineEntry = resolveWorkflowModelEntry(appState.draftGrid.refineModelKey);
+  if (!refineEntry) return showToast('清書用モデルが選択されていません', true);
+  if (!refineEntry.hasKey) {
+    return showToast(`先に${getActiveProviderMeta(refineEntry.providerId).fullName}のAPIキーを設定画面で登録してください`, true);
+  }
+
+  const mode = appState.draftGrid.refineMode || 'img2img';
+  if (mode === 'img2img' && !isModelEditSupported(refineEntry.providerId, refineEntry.model)) {
+    return showToast(`「${refineEntry.model.name}」はImage-to-Image非対応です。モードBを選ぶか対応モデルに切り替えてください`, true);
+  }
+
+  const tweakedUserPrompt = (document.getElementById('refinePromptInput')?.value || '').trim();
+  const strength = appState.draftGrid.refineStrength || 0.55;
+
+  setAiBusyState(true, 'refineRunBtn', '本命モデルで清書中…');
+  setStudioLoadingStatus(true, `[${refineEntry.providerName}] ${refineEntry.model.name} でドラフト #${idx + 1} を清書中…`);
+
+  try {
+    const payload = await buildStudioAiPromptPayloadForProvider(
+      refineEntry.providerId,
+      mode === 'img2img' || !!ctx.refImageDataUrl,
+      tweakedUserPrompt
+    );
+
+    let finalPrompt = payload.basePrompt;
+    let inputImg = null;
+    let seedToUse = null;
+    let strengthToUse = null;
+
+    if (mode === 'img2img') {
+      inputImg = slot.dataUrl;
+      strengthToUse = strength;
+      const fidelityInstruction = strength <= 0.45
+        ? 'Strictly preserve the exact pose, facial expression, silhouette, colors, and sticker composition of the provided draft image while dramatically upgrading linework crispness, shading depth, highlights, and overall illustration finish.'
+        : (strength >= 0.65
+          ? 'Use the provided draft image as a strong compositional and pose reference, and re-render it with rich commercial-grade sticker linework, refined anatomy, luminous colors, and polished shading.'
+          : 'Preserve the pose, expression, and overall composition of the provided draft image while significantly refining line quality, details, lighting, and commercial sticker polish.');
+      finalPrompt = `${fidelityInstruction} ${payload.basePrompt}`;
+    } else {
+      inputImg = ctx.refImageDataUrl || null;
+      seedToUse = Number.isInteger(slot.seed) ? slot.seed : null;
+      finalPrompt = `Masterpiece high-precision commercial sticker finish with crisp clean linework and polished shading. ${payload.basePrompt}`;
+    }
+
+    const refinedImg = await requestAiImageGeneration({
+      prompt: finalPrompt,
+      negativePrompt: payload.negText,
+      inputImageDataUrl: inputImg,
+      temperature: getActiveAiTemperature(),
+      providerId: refineEntry.providerId,
+      modelId: refineEntry.model.id,
+      seed: seedToUse,
+      strength: strengthToUse,
+      onStatus: msg => setStudioLoadingStatus(true, msg)
+    });
+
+    const summary = `[清書 #${idx + 1}] ${payload.promptSummary || ctx.promptSummary || 'AI生成スタンプ'}`;
+    await recordRecentHistoryItem(refinedImg, summary, 'ai', {
+      refined: true,
+      refineMode: mode,
+      provider: refineEntry.providerName,
+      model: refineEntry.model.name,
+      hasStyleRef: !!(ctx && ctx.hasStyleRef) || !!appState.styleRef?.dataUrl,
+      hasCharacterRef: !!(ctx && ctx.hasCharacterRef) || !!appState.charRef?.dataUrl
+    });
+
+    pushStudioHistory();
+    await loadImageObjIntoStudio(refinedImg, !ctx.isScenery);
+
+    slot.refined = true;
+    const refinedRecord = {
+      draftIdx: idx,
+      img: refinedImg,
+      dataUrl: refinedImg.src,
+      providerName: refineEntry.providerName,
+      modelName: refineEntry.model.name,
+      mode,
+      strength: mode === 'img2img' ? strength : null,
+      seed: mode === 'prompt_seed' ? seedToUse : slot.seed,
+      estCost: refineEntry.estCost,
+      promptSummary: summary,
+      createdAt: Date.now()
+    };
+    appState.draftGrid.refinedResults.unshift(refinedRecord);
+    appState.draftGrid.activeRefinedIdx = 0;
+
+    setStudioResultStatus({
+      type: 'success',
+      message: `✨ ドラフト #${idx + 1} を ${refineEntry.model.name} で清書しました！`,
+      subtext: 'メインキャンバスへ反映し、履歴へ「✨ 清書済」として保存しました。4枚グリッドに戻って別案も清書できます。'
+    });
+    renderDraftGridWorkspace();
+    switchDraftWorkspaceView('refined');
+    scrollToStudioPreviewOnMobile();
+    showToast(`✨ ドラフト #${idx + 1} の清書が完了しました！`);
+  } catch (err) {
+    setStudioResultStatus({
+      type: 'error',
+      message: '❌ 清書（Refine）に失敗しました',
+      subtext: err?.message || String(err),
+      errorTitle: '清書エラー',
+      errorObj: err
+    });
+    showToast('清書エラー: ' + (err?.message || err), true);
+    showAiErrorModal('清書（Refine）エラー', err);
+  } finally {
+    setStudioLoadingStatus(false);
+    setAiBusyState(false);
+  }
+}
+
+function renderRefinedResultPanel() {
+  const list = appState.draftGrid.refinedResults || [];
+  const pillsEl = document.getElementById('refinedHistoryPills');
+  const imgEl = document.getElementById('refinedResultImg');
+  const metaEl = document.getElementById('refinedResultMeta');
+  if (!list.length || !imgEl) return;
+
+  const activeIdx = Math.max(0, Math.min(appState.draftGrid.activeRefinedIdx || 0, list.length - 1));
+  appState.draftGrid.activeRefinedIdx = activeIdx;
+  const cur = list[activeIdx];
+
+  if (pillsEl) {
+    pillsEl.innerHTML = list.map((r, i) => `
+      <button type="button" class="refined-history-pill${i === activeIdx ? ' active' : ''}" onclick="selectRefinedResult(${i})">
+        ✨ 案#${r.draftIdx + 1} (${escapeHtml(r.modelName)})
+      </button>`).join('');
+  }
+  imgEl.src = cur.dataUrl;
+  if (metaEl) {
+    const modeLbl = cur.mode === 'img2img'
+      ? `モードA（構図維持 / 強度 ${Number(cur.strength || 0.55).toFixed(2)}）`
+      : `モードB（同条件再生成${Number.isInteger(cur.seed) ? ` / Seed: ${cur.seed}` : ''}）`;
+    metaEl.textContent = `元案: ドラフト #${cur.draftIdx + 1} / 本命モデル: [${cur.providerName}] ${cur.modelName} / ${modeLbl} / 概算 ${formatUsdShort(cur.estCost)}`;
+  }
+}
+
+async function selectRefinedResult(i) {
+  const rec = appState.draftGrid.refinedResults[i];
+  if (!rec) return;
+  appState.draftGrid.activeRefinedIdx = i;
+  renderRefinedResultPanel();
+  const isScenery = !!(appState.draftGrid.lastContext && appState.draftGrid.lastContext.isScenery);
+  pushStudioHistory();
+  await loadImageObjIntoStudio(rec.img, !isScenery);
+  showToast(`清書結果（案#${rec.draftIdx + 1}）をプレビューへ表示しました`);
+}
+
+async function saveActiveRefinedToMyStickers() {
+  const rec = appState.draftGrid.refinedResults[appState.draftGrid.activeRefinedIdx || 0];
+  if (!rec || !rec.dataUrl) return;
+  const group = appState.studioSaveGroup || '未分類';
+  const item = {
+    id: 'st_' + Date.now() + '_ref',
+    label: (rec.promptSummary || '清書スタンプ').slice(0, 24),
+    group,
+    tags: `${rec.promptSummary || ''} 清書 Refined ${group}`.trim(),
+    dataUrl: rec.dataUrl,
+    createdAt: Date.now()
+  };
+  await dbPut(item);
+  appState.customStickers.unshift(item);
+  updateStatsUI();
+  renderPalette();
+  showToast(`清書スタンプをマイスタンプ（${group}）へ保存しました！`);
+}
+
+function clearDraftGridOnly() {
+  resetDraftGridState(false);
+  showToast('4枚グリッドを閉じました');
+}
+
+function resetDraftGridState(silent = false) {
+  appState.draftGrid.slots = [];
+  appState.draftGrid.selectedDraftIdx = null;
+  appState.draftGrid.zoomIdx = null;
+  appState.draftGrid.refinedResults = [];
+  appState.draftGrid.activeRefinedIdx = 0;
+  appState.draftGrid.activeView = 'grid';
+  appState.draftGrid.lastContext = null;
+  const ws = document.getElementById('draftGridWorkspace');
+  if (ws) ws.classList.remove('active');
+  const rp = document.getElementById('refineWorkflowPanel');
+  if (rp) rp.classList.remove('open');
+  closeDraftZoomModal();
+  if (!silent) renderDraftGridWorkspace();
+}
+
+
+/* ==========================================================================
+   DUAL REFERENCE CONTROL (--sref Style Ref & --cref Character Ref)
+   ========================================================================== */
+const _dualRefWhiteBgCache = new Map();
+
+async function flattenDataUrlOnWhiteBg(dataUrl) {
+  if (!dataUrl || typeof dataUrl !== 'string') return null;
+  const cacheKey = dataUrl.length + ':' + dataUrl.slice(0, 64) + ':' + dataUrl.slice(-32);
+  if (_dualRefWhiteBgCache.has(cacheKey)) return _dualRefWhiteBgCache.get(cacheKey);
+  try {
+    const img = await loadImage(dataUrl);
+    const maxDim = 1024;
+    let w = img.naturalWidth || img.width || 512;
+    let h = img.naturalHeight || img.height || 512;
+    if (w > maxDim || h > maxDim) {
+      const r = Math.min(maxDim / w, maxDim / h);
+      w = Math.max(1, Math.round(w * r));
+      h = Math.max(1, Math.round(h * r));
+    }
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const out = c.toDataURL('image/png');
+    if (_dualRefWhiteBgCache.size > 16) _dualRefWhiteBgCache.clear();
+    _dualRefWhiteBgCache.set(cacheKey, out);
+    return out;
+  } catch (_) {
+    return dataUrl;
+  }
+}
+
+function hasAnyDualRefImage() {
+  return !!(appState.styleRef?.dataUrl || appState.charRef?.dataUrl);
+}
+
+function syncLegacyRefImageMirror() {
+  appState.refImageDataUrl = appState.charRef?.dataUrl || appState.styleRef?.dataUrl || null;
+}
+
+function renderDualRefSlotsUI(customGuideText = '') {
+  const s = appState.styleRef || { dataUrl: null, label: '', weight: 0.6, elements: { line: true, shading: true, palette: true } };
+  const c = appState.charRef || { dataUrl: null, label: '', weight: 0.85, scope: 'face_silhouette' };
+
+  const styleSlot = document.getElementById('styleRefSlot');
+  const styleThumb = document.getElementById('styleRefThumb');
+  const styleStatus = document.getElementById('styleRefStatus');
+  if (styleSlot) styleSlot.classList.toggle('has-img', !!s.dataUrl);
+  if (styleThumb) {
+    styleThumb.src = s.dataUrl || '';
+  }
+  if (styleStatus) {
+    styleStatus.textContent = s.dataUrl ? (s.label || '画風参照セット済み') : '未設定（画風なし）';
+  }
+  const swSlider = document.getElementById('styleRefWeightSlider');
+  const swVal = document.getElementById('styleRefWeightVal');
+  if (swSlider) swSlider.value = String(s.weight ?? 0.6);
+  if (swVal) swVal.textContent = Number(s.weight ?? 0.6).toFixed(2);
+
+  ['line', 'shading', 'palette'].forEach(k => {
+    const chip = document.getElementById(`styleElemChip_${k}`);
+    if (chip) chip.classList.toggle('active', !!(s.elements && s.elements[k]));
+  });
+
+  const charSlot = document.getElementById('charRefSlot');
+  const charThumb = document.getElementById('charRefThumb');
+  const charStatus = document.getElementById('charRefStatus');
+  if (charSlot) charSlot.classList.toggle('has-img', !!c.dataUrl);
+  if (charThumb) {
+    charThumb.src = c.dataUrl || '';
+  }
+  if (charStatus) {
+    charStatus.textContent = c.dataUrl ? (c.label || 'キャラ固定セット済み') : '未設定（キャラ固定なし）';
+  }
+  const cwSlider = document.getElementById('charRefWeightSlider');
+  const cwVal = document.getElementById('charRefWeightVal');
+  if (cwSlider) cwSlider.value = String(c.weight ?? 0.85);
+  if (cwVal) cwVal.textContent = Number(c.weight ?? 0.85).toFixed(2);
+
+  const faceBtn = document.getElementById('charScopeBtn_face');
+  const fullBtn = document.getElementById('charScopeBtn_full');
+  if (faceBtn) faceBtn.classList.toggle('active', c.scope !== 'full_character');
+  if (fullBtn) fullBtn.classList.toggle('active', c.scope === 'full_character');
+
+  const clearAllBtn = document.getElementById('clearAllRefsBtn');
+  if (clearAllBtn) {
+    clearAllBtn.style.display = (s.dataUrl || c.dataUrl) ? 'inline-flex' : 'none';
+  }
+
+  const guideEl = document.getElementById('refBoxGuide');
+  if (guideEl) {
+    if (customGuideText) {
+      guideEl.textContent = customGuideText;
+      guideEl.classList.add('visible');
+    } else if (s.dataUrl && c.dataUrl) {
+      guideEl.textContent = '✨ 画風（--sref）× キャラ固定（--cref）の両方が有効です：画風タッチを継承しつつ同一キャラで新ポーズを生成します。';
+      guideEl.classList.add('visible');
+    } else if (s.dataUrl) {
+      guideEl.textContent = '🎨 画風参照（--sref）有効：キャラクターやポーズはコピーせず、線の太さ・塗り・配色トーンのみを継承します。';
+      guideEl.classList.add('visible');
+    } else if (c.dataUrl) {
+      guideEl.textContent = '🧸 キャラ固定（--cref）有効：このキャラクターの特徴を保ったまま、背景色・フチ取りルール優先で新スタンプを生成します。';
+      guideEl.classList.add('visible');
+    } else {
+      guideEl.textContent = '';
+      guideEl.classList.remove('visible');
+    }
+  }
+
+  syncLegacyRefImageMirror();
+  updateDualRefFallbackNotice();
+}
+
+function initDualRefSlotsUI() {
+  renderDualRefSlotsUI();
+}
+
+function setStyleRefImage(dataUrl, label = '画風参照セット済み', guideText = '') {
+  if (!dataUrl) return;
+  appState.styleRef.dataUrl = dataUrl;
+  appState.styleRef.label = label;
+  renderDualRefSlotsUI(guideText);
+}
+
+function clearStyleRefImage(silent = false) {
+  appState.styleRef.dataUrl = null;
+  appState.styleRef.label = '';
+  const inp = document.getElementById('styleRefFileInput');
+  if (inp) inp.value = '';
+  renderDualRefSlotsUI();
+  if (!silent) showToast('画風参照（--sref）を解除しました');
+}
+
+function setCharRefImage(dataUrl, label = 'キャラ固定セット済み', guideText = '') {
+  if (!dataUrl) return;
+  appState.charRef.dataUrl = dataUrl;
+  appState.charRef.label = label;
+  renderDualRefSlotsUI(guideText);
+}
+
+function clearCharRefImage(silent = false) {
+  appState.charRef.dataUrl = null;
+  appState.charRef.label = '';
+  const inp = document.getElementById('charRefFileInput');
+  if (inp) inp.value = '';
+  renderDualRefSlotsUI();
+  if (!silent) showToast('キャラ固定（--cref）を解除しました');
+}
+
+function clearAllRefImages() {
+  appState.styleRef.dataUrl = null;
+  appState.styleRef.label = '';
+  appState.charRef.dataUrl = null;
+  appState.charRef.label = '';
+  appState.activeMyCharId = null;
+  const sInp = document.getElementById('styleRefFileInput');
+  if (sInp) sInp.value = '';
+  const cInp = document.getElementById('charRefFileInput');
+  if (cInp) cInp.value = '';
+  if (typeof renderMyChars === 'function') renderMyChars();
+  renderDualRefSlotsUI();
+  showToast('画風参照・キャラ固定をすべてクリアしました');
+}
+
+function setStyleRefWeight(val) {
+  const n = Math.max(0.2, Math.min(1.0, parseFloat(val) || 0.6));
+  appState.styleRef.weight = Math.round(n * 100) / 100;
+  const el = document.getElementById('styleRefWeightVal');
+  if (el) el.textContent = appState.styleRef.weight.toFixed(2);
+}
+
+function toggleStyleRefElement(key) {
+  if (!appState.styleRef.elements || !(key in appState.styleRef.elements)) return;
+  const elems = appState.styleRef.elements;
+  const activeCount = Object.values(elems).filter(Boolean).length;
+  if (elems[key] && activeCount <= 1) {
+    return showToast('抽出要素は最低1つオンにしてください');
+  }
+  elems[key] = !elems[key];
+  const chip = document.getElementById(`styleElemChip_${key}`);
+  if (chip) chip.classList.toggle('active', !!elems[key]);
+}
+
+function setCharRefScope(scope) {
+  appState.charRef.scope = scope === 'full_character' ? 'full_character' : 'face_silhouette';
+  const faceBtn = document.getElementById('charScopeBtn_face');
+  const fullBtn = document.getElementById('charScopeBtn_full');
+  if (faceBtn) faceBtn.classList.toggle('active', appState.charRef.scope !== 'full_character');
+  if (fullBtn) fullBtn.classList.toggle('active', appState.charRef.scope === 'full_character');
+}
+
+function setCharRefWeight(val) {
+  const n = Math.max(0.4, Math.min(1.0, parseFloat(val) || 0.85));
+  appState.charRef.weight = Math.round(n * 100) / 100;
+  const el = document.getElementById('charRefWeightVal');
+  if (el) el.textContent = appState.charRef.weight.toFixed(2);
+}
+
+async function _loadFileToDualRef(file, slot) {
+  if (!file) return;
+  try {
+    const img = await loadAndResizeFile(file, 768);
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    const dataUrl = c.toDataURL('image/png');
+    const name = file.name ? file.name.slice(0, 26) : (slot === 'style' ? '画風画像' : 'キャラ画像');
+    if (slot === 'style') {
+      setStyleRefImage(dataUrl, `画風: ${name}`);
+      showToast('🎨 画風・タッチ参照（--sref）にセットしました');
+    } else {
+      setCharRefImage(dataUrl, `キャラ: ${name}`);
+      showToast('🧸 キャラ固定（--cref）にセットしました');
+    }
+  } catch (err) {
+    showToast('参照画像の読み込みに失敗しました: ' + (err.message || err), true);
+  }
+}
+
+async function handleStyleRefUpload(e) {
+  const file = e?.target?.files?.[0];
+  await _loadFileToDualRef(file, 'style');
+  if (e?.target) e.target.value = '';
+}
+
+async function handleCharRefUpload(e) {
+  const file = e?.target?.files?.[0];
+  await _loadFileToDualRef(file, 'char');
+  if (e?.target) e.target.value = '';
+}
+
+function handleDualRefDragOver(e, slot) {
+  e.preventDefault();
+  e.stopPropagation();
+  const el = document.getElementById(slot === 'style' ? 'styleRefSlot' : 'charRefSlot');
+  if (el) el.classList.add('drag-over');
+}
+
+function handleDualRefDragLeave(e, slot) {
+  e.preventDefault();
+  const el = document.getElementById(slot === 'style' ? 'styleRefSlot' : 'charRefSlot');
+  if (el) el.classList.remove('drag-over');
+}
+
+async function handleDualRefDrop(e, slot) {
+  e.preventDefault();
+  e.stopPropagation();
+  const el = document.getElementById(slot === 'style' ? 'styleRefSlot' : 'charRefSlot');
+  if (el) el.classList.remove('drag-over');
+  const file = e?.dataTransfer?.files?.[0];
+  if (file && file.type && file.type.startsWith('image/')) {
+    await _loadFileToDualRef(file, slot);
+  } else {
+    showToast('画像ファイルをドロップしてください');
+  }
+}
+
+function setRefFromCanvas(slot) {
+  if (!appState.layers.length && !appState.rawStudioImage) {
+    return showToast('キャンバスに画像がありません');
+  }
+  const raw = captureStudioBaseImageDataUrl(768);
+  if (!raw) return showToast('キャンバス画像を取得できませんでした');
+  if (slot === 'style') {
+    setStyleRefImage(raw, '現在のキャンバス画像');
+    showToast('🎨 キャンバス画像を画風参照（--sref）にセットしました');
+  } else {
+    setCharRefImage(raw, '現在のキャンバス画像');
+    showToast('🧸 キャンバス画像をキャラ固定（--cref）にセットしました');
+  }
+}
+
+function updateHistoryPickBannerUI() {
+  const banner = document.getElementById('historyPickBanner');
+  const textEl = document.getElementById('historyPickBannerText');
+  if (!banner) return;
+  if (appState.historyPickTarget === 'style') {
+    banner.classList.add('visible');
+    if (textEl) textEl.textContent = '🎨 画風参照（--sref）にセットする履歴画像をタップしてください';
+  } else if (appState.historyPickTarget === 'char') {
+    banner.classList.add('visible');
+    if (textEl) textEl.textContent = '🧸 キャラ固定（--cref）にセットする履歴画像をタップしてください';
+  } else {
+    banner.classList.remove('visible');
+  }
+}
+
+function openHistoryForRefPick(slot) {
+  appState.historyPickTarget = slot === 'style' ? 'style' : 'char';
+  updateHistoryPickBannerUI();
+  openHistoryModal();
+}
+
+function cancelHistoryRefPick() {
+  appState.historyPickTarget = null;
+  updateHistoryPickBannerUI();
+  renderHistoryModalGrid();
+}
+
+async function sendHistoryToStyleRef(idx) {
+  const h = appState.recentHistory[idx];
+  if (!h) return;
+  try {
+    const { dataUrl } = await resolveHistoryFullDataUrl(h);
+    if (!dataUrl) throw new Error('画像データが見つかりません');
+    const flat = await flattenDataUrlOnWhiteBg(dataUrl);
+    setStyleRefImage(flat || dataUrl, `履歴: ${(h.prompt || '生成画像').slice(0, 18)}`);
+    closeHistoryModal();
+    switchStudioSource('ai', true);
+    showToast('🎨 履歴画像を画風参照（--sref）にセットしました');
+  } catch (err) {
+    showToast('画風参照への設定に失敗しました: ' + (err.message || err), true);
+  }
+}
+
+async function sendHistoryToCharRef(idx) {
+  const h = appState.recentHistory[idx];
+  if (!h) return;
+  try {
+    const { dataUrl } = await resolveHistoryFullDataUrl(h);
+    if (!dataUrl) throw new Error('画像データが見つかりません');
+    const flat = await flattenDataUrlOnWhiteBg(dataUrl);
+    setCharRefImage(flat || dataUrl, `履歴: ${(h.prompt || '生成画像').slice(0, 18)}`);
+    closeHistoryModal();
+    switchStudioSource('ai', true);
+    showToast('🧸 履歴画像をキャラ固定（--cref）にセットしました');
+  } catch (err) {
+    showToast('キャラ固定への設定に失敗しました: ' + (err.message || err), true);
+  }
+}
+
+async function setRefFromSceneFlow(slot) {
+  try {
+    const rec = await bridgeGetTransfer(FLOW_BRIDGE_KEY);
+    const dataUrl = rec && (rec.dataUrl || rec.imageDataUrl || rec.src);
+    if (!dataUrl) {
+      return showToast('SceneFlowからの転送画像が待機していません（SceneFlow側で「StampFlowへ送る」を実行してください）');
+    }
+    const flat = await flattenDataUrlOnWhiteBg(dataUrl);
+    const label = rec.label ? `SceneFlow: ${String(rec.label).slice(0, 16)}` : 'SceneFlow転送画像';
+    if (slot === 'style') {
+      setStyleRefImage(flat || dataUrl, label);
+      showToast('🎨 SceneFlow画像を画風参照（--sref）にセットしました');
+    } else {
+      setCharRefImage(flat || dataUrl, label);
+      showToast('🧸 SceneFlow画像をキャラ固定（--cref）にセットしました');
+    }
+  } catch (err) {
+    showToast('SceneFlow連携の読み込みに失敗しました: ' + (err.message || err), true);
+  }
+}
+
+function pickMyCharForCharRef() {
+  if (!appState.myChars || !appState.myChars.length) {
+    if (typeof openMyCharModal === 'function') openMyCharModal();
+    showToast('まずマイキャラを登録するとワンタップでキャラ固定できます');
+    return;
+  }
+  const el = document.getElementById('myCharList');
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('マイキャラをタップするとキャラ固定（--cref）に自動セットされます');
+  }
+}
+
+async function setDraftAsStyleRef(idx) {
+  const slot = appState.draftGrid?.slots?.[idx];
+  if (!slot || !slot.dataUrl) return;
+  const flat = await flattenDataUrlOnWhiteBg(slot.dataUrl);
+  setStyleRefImage(flat || slot.dataUrl, `ドラフト #${idx + 1}`);
+  showToast(`🎨 ドラフト #${idx + 1} を画風参照（--sref）にセットしました`);
+}
+
+async function setDraftAsCharRef(idx) {
+  const slot = appState.draftGrid?.slots?.[idx];
+  if (!slot || !slot.dataUrl) return;
+  const flat = await flattenDataUrlOnWhiteBg(slot.dataUrl);
+  setCharRefImage(flat || slot.dataUrl, `ドラフト #${idx + 1}`);
+  showToast(`🧸 ドラフト #${idx + 1} をキャラ固定（--cref）にセットしました`);
+}
+
+async function setStyleRefFromDraftZoomModal() {
+  const idx = appState.draftGrid?.zoomIdx;
+  if (!Number.isInteger(idx)) return;
+  await setDraftAsStyleRef(idx);
+  closeDraftZoomModal();
+}
+
+async function setCharRefFromDraftZoomModal() {
+  const idx = appState.draftGrid?.zoomIdx;
+  if (!Number.isInteger(idx)) return;
+  await setDraftAsCharRef(idx);
+  closeDraftZoomModal();
+}
+
+function getProviderRefCapabilities(providerId, modelObj = null) {
+  const pid = providerId || getActiveProviderId();
+  const m = modelObj || getActiveModelObj(pid);
+  if (pid === 'gemini') return 'multi';
+  if (pid === 'alibaba') return isModelEditSupported('alibaba', m) ? 'multi' : 'none';
+  if (pid === 'fal') return isModelEditSupported('fal', m) ? 'single' : 'none';
+  return 'none';
+}
+
+function updateDualRefFallbackNotice() {
+  const badge = document.getElementById('refDualFallbackBadge');
+  if (!badge) return;
+  const hasStyle = !!appState.styleRef?.dataUrl;
+  const hasChar = !!appState.charRef?.dataUrl;
+  if (!hasStyle && !hasChar) {
+    badge.textContent = '';
+    badge.classList.remove('visible');
+    return;
+  }
+
+  let pid = getActiveProviderId();
+  let modelObj = getActiveModelObj(pid);
+  if (appState.genMode === 'draft_grid' && typeof resolveWorkflowModelEntry === 'function') {
+    const draftEntry = resolveWorkflowModelEntry(appState.draftGrid?.draftModelKey);
+    if (draftEntry) {
+      pid = draftEntry.providerId;
+      modelObj = draftEntry.model;
+    }
+  }
+  const cap = getProviderRefCapabilities(pid, modelObj);
+  if (cap === 'single' && hasStyle && hasChar) {
+    badge.textContent = '※現在のモデルは単一画像参照のため自動補完モードで送信します（キャラ固定画像を主参照とし、画風要素をプロンプト補完）';
+    badge.classList.add('visible');
+  } else if (cap === 'none') {
+    badge.textContent = '※現在のモデルはテキスト生成専用のため、参照設定（画風／キャラ固定）をプロンプト自動補完モードで送信します';
+    badge.classList.add('visible');
+  } else {
+    badge.textContent = '';
+    badge.classList.remove('visible');
+  }
+}
+
+function _describeStyleStrength(weight) {
+  if (weight >= 0.85) return 'very strongly (high fidelity)';
+  if (weight >= 0.5) return 'moderately (balanced)';
+  return 'subtly (gentle influence)';
+}
+
+function _describeCharStrength(weight) {
+  if (weight >= 0.9) return 'strictly and faithfully';
+  if (weight >= 0.65) return 'consistently';
+  return 'loosely while allowing creative adaptation';
+}
+
+async function prepareDualRefRequest({ providerId, modelObj, isScenery = false, isGreenBg = false }) {
+  const s = appState.styleRef || {};
+  const c = appState.charRef || {};
+  const hasStyleRef = !!s.dataUrl;
+  const hasCharacterRef = !!c.dataUrl;
+
+  if (!hasStyleRef && !hasCharacterRef) {
+    return {
+      inputImageDataUrl: null,
+      inputImageDataUrls: null,
+      rolePromptPrefix: '',
+      isFallback: false,
+      hasStyleRef: false,
+      hasCharacterRef: false
+    };
+  }
+
+  const cap = getProviderRefCapabilities(providerId, modelObj);
+  const styleFlat = hasStyleRef ? await flattenDataUrlOnWhiteBg(s.dataUrl) : null;
+  const charFlat = hasCharacterRef ? await flattenDataUrlOnWhiteBg(c.dataUrl) : null;
+
+  const elems = s.elements || { line: true, shading: true, palette: true };
+  const elemList = [];
+  if (elems.line) elemList.push('line weight and brushwork');
+  if (elems.shading) elemList.push('coloring, shading, and texture');
+  if (elems.palette) elemList.push('overall color palette and tonal harmony');
+  const elemText = elemList.length ? elemList.join(', ') : 'overall artistic rendering style';
+  const styleW = Number(s.weight ?? 0.6).toFixed(2);
+  const styleDesc = _describeStyleStrength(Number(s.weight ?? 0.6));
+
+  const charW = Number(c.weight ?? 0.85).toFixed(2);
+  const charDesc = _describeCharStrength(Number(c.weight ?? 0.85));
+  const charScopeText = c.scope === 'full_character'
+    ? 'Keep the character face, hairstyle, species/ears, head-to-body proportions, AND exact outfit, accessories, and color scheme unified.'
+    : 'Keep the character face, hairstyle, species/ears, distinctive features, and chibi/SD proportions consistent, while allowing the outfit and props to adapt to the new prompt.';
+
+  const bgPriorityRule = isScenery
+    ? ''
+    : (isGreenBg
+      ? ' Always prioritize a clean 100% flat solid chroma-key green (#00FF00) background with crisp sticker edges regardless of the reference background.'
+      : ' Always prioritize a clean 100% flat solid pure white (#FFFFFF) background and crisp contrasting outer contour regardless of the reference background.');
+
+  let inputImageDataUrl = null;
+  let inputImageDataUrls = null;
+  let rolePromptPrefix = '';
+  let isFallback = false;
+
+  if (cap === 'multi') {
+    if (hasStyleRef && hasCharacterRef) {
+      inputImageDataUrls = [styleFlat, charFlat];
+      inputImageDataUrl = charFlat;
+      rolePromptPrefix =
+        `DUAL REFERENCE CONTROL (--sref + --cref): ` +
+        `Use Image 1 ONLY as the Style Reference (strength ${styleW}, ${styleDesc}): inherit strictly its ${elemText}; do NOT copy the character, subject, or pose from Image 1. ` +
+        `Use Image 2 as the Character Reference (consistency ${charW}, ${charDesc}): ${charScopeText} ` +
+        `Fuse Image 1's art style with Image 2's character identity to draw the newly requested expression and pose. Ignore any text, watermarks, or frames in the reference images.${bgPriorityRule}`;
+    } else if (hasStyleRef) {
+      inputImageDataUrls = [styleFlat];
+      inputImageDataUrl = styleFlat;
+      rolePromptPrefix =
+        `STYLE REFERENCE ONLY (--sref, strength ${styleW}, ${styleDesc}): ` +
+        `Extract and apply ONLY the ${elemText} from the provided reference image. ` +
+        `Do NOT copy the character, subject identity, or pose from the reference image; draw the newly requested subject in this art style. Ignore any text or frames.${bgPriorityRule}`;
+    } else {
+      inputImageDataUrls = [charFlat];
+      inputImageDataUrl = charFlat;
+      rolePromptPrefix =
+        `CHARACTER REFERENCE (--cref, consistency ${charW}, ${charDesc}): ` +
+        `${charScopeText} Draw this exact character performing the newly requested expression, pose, or action as a fresh sticker illustration. Ignore any text or frames in the reference image.${bgPriorityRule}`;
+    }
+  } else if (cap === 'single') {
+    if (hasStyleRef && hasCharacterRef) {
+      isFallback = true;
+      inputImageDataUrl = charFlat;
+      rolePromptPrefix =
+        `CHARACTER REFERENCE (--cref, consistency ${charW}, ${charDesc}): ${charScopeText} ` +
+        `Also harmonize the rendering style (${elemText}, strength ${styleW}) into a cohesive polished sticker illustration for the requested new pose.${bgPriorityRule}`;
+    } else if (hasStyleRef) {
+      inputImageDataUrl = styleFlat;
+      rolePromptPrefix =
+        `STYLE REFERENCE ONLY (--sref, strength ${styleW}, ${styleDesc}): ` +
+        `Transfer ONLY the ${elemText} from the reference image without copying its character or pose.${bgPriorityRule}`;
+    } else {
+      inputImageDataUrl = charFlat;
+      rolePromptPrefix =
+        `CHARACTER REFERENCE (--cref, consistency ${charW}, ${charDesc}): ${charScopeText} Draw this character in the requested new pose and expression.${bgPriorityRule}`;
+    }
+  } else {
+    isFallback = true;
+    const hints = [];
+    if (hasStyleRef) hints.push(`cohesive consistent illustration style focusing on ${elemText} (style strength ${styleW})`);
+    if (hasCharacterRef) {
+      hints.push(c.scope === 'full_character'
+        ? `consistent recurring mascot character design with unified face, proportions, and outfit (consistency ${charW})`
+        : `consistent recurring mascot character face, hairstyle, and proportions (consistency ${charW})`);
+    }
+    rolePromptPrefix = hints.join(', ');
+  }
+
+  return {
+    inputImageDataUrl,
+    inputImageDataUrls,
+    rolePromptPrefix,
+    isFallback,
+    hasStyleRef,
+    hasCharacterRef
+  };
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
