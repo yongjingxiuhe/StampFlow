@@ -4883,7 +4883,7 @@
 }
 
 #sfNb3Layer_modal {
-  z-index: 1260;
+  z-index: 245;
   align-items: center;
   justify-content: center;
   padding: 10px;
@@ -25420,14 +25420,6 @@ const img2PromptState = {
   isRunning: false
 };
 
-function blurActiveElementSafe() {
-  try {
-    if (document.activeElement && typeof document.activeElement.blur === 'function') {
-      document.activeElement.blur();
-    }
-  } catch (_) {}
-}
-
 function openImg2PromptModal(presetDataUrl = null, presetLabel = '') {
   const modal = document.getElementById('img2PromptModal');
   if (!modal) return;
@@ -25949,7 +25941,7 @@ async function autoSelectOptimalPresets() {
       selectedStyleIdx: appState.selectedStyleIdx,
       selectedCharIdx: appState.selectedCharIdx,
       selectedPoseIdx: appState.selectedPoseIdx,
-      activeRecommendedPresetId: appState.activeRecommendedPresetId || null
+      activeRecipePresetId: appState.activeRecipePresetId || null
     };
 
     const pickedNames = [];
@@ -25976,8 +25968,8 @@ async function autoSelectOptimalPresets() {
         const rid = id.slice(7);
         const rec = (RECOMMENDED_COMPOSITION_PRESETS || []).find(r => r.id === rid);
         if (rec) {
-          appState.activeRecommendedPresetId = rec.id;
-          if (typeof renderCompositionRecipePanel === 'function') renderCompositionRecipePanel();
+          appState.activeRecipePresetId = rec.id;
+          if (typeof renderCompositionPresets === 'function') renderCompositionPresets();
           pickedNames.push(rec.label);
         }
       }
@@ -26000,10 +25992,10 @@ function undoAutoSelectedPresets() {
   appState.selectedStyleIdx = autoPresetPrevSnapshot.selectedStyleIdx;
   appState.selectedCharIdx = autoPresetPrevSnapshot.selectedCharIdx;
   appState.selectedPoseIdx = autoPresetPrevSnapshot.selectedPoseIdx;
-  appState.activeRecommendedPresetId = autoPresetPrevSnapshot.activeRecommendedPresetId;
+  appState.activeRecipePresetId = autoPresetPrevSnapshot.activeRecipePresetId;
   autoPresetPrevSnapshot = null;
   initStudioChips();
-  if (typeof renderCompositionRecipePanel === 'function') renderCompositionRecipePanel();
+  if (typeof renderCompositionPresets === 'function') renderCompositionPresets();
   const undoBtn = document.getElementById('autoPresetUndoBtn');
   if (undoBtn) undoBtn.style.display = 'none';
   showToast('↩️ 自動選択前のプリセットに戻しました');
@@ -26107,12 +26099,17 @@ function initUniversalModalScrollLock() {
       return;
     }
     if (target.closest('canvas, input[type="range"], textarea, select')) return;
-    const scroller = target.closest('.modal-box, .p2-modal-card, .modal-card, .precision-modal');
-    if (!scroller) {
-      e.preventDefault();
-      return;
+    const scrollSelector = '.sfNb3Svg_partList, .sfNb3Layer_body, .modal-box, .p2-modal-card, .modal-card, .precision-modal';
+    let node = target.closest(scrollSelector);
+    let canScroll = false;
+    while (node) {
+      if (node.scrollHeight > node.clientHeight + 1) {
+        canScroll = true;
+        break;
+      }
+      node = node.parentElement ? node.parentElement.closest(scrollSelector) : null;
     }
-    if (scroller.scrollHeight <= scroller.clientHeight + 1) {
+    if (!canScroll) {
       e.preventDefault();
     }
   }, { passive: false });
@@ -26412,7 +26409,7 @@ async function runFineTuneGeneration() {
     }
     let ftInputImageUrls = null;
     if (activeMsFt && activeMsFt.sampleImageDataUrl && appState.myStyleAttachRef !== false) {
-      const ftModelObj = getActiveModelObject(pid);
+      const ftModelObj = getActiveModelObj(pid);
       if (getProviderRefCapabilities(pid, ftModelObj) === 'multi') {
         const msFlat = await flattenDataUrlOnWhiteBg(activeMsFt.sampleImageDataUrl);
         ftInputImageUrls = [inputDataUrl, msFlat || activeMsFt.sampleImageDataUrl];
@@ -27140,7 +27137,7 @@ function applyTemplateRecommendedSettings(tpl) {
     selectedStyleIdx: appState.selectedStyleIdx,
     selectedCharIdx: appState.selectedCharIdx,
     selectedPoseIdx: appState.selectedPoseIdx,
-    activeRecommendedPresetId: appState.activeRecommendedPresetId
+    activeRecipePresetId: appState.activeRecipePresetId
   };
 
   // Apply recommended subject
@@ -27172,9 +27169,9 @@ function applyTemplateRecommendedSettings(tpl) {
         ? RECOMMENDED_COMPOSITION_PRESETS.find(r => r.id === val)
         : null;
       if (rec) {
-        appState.activeRecommendedPresetId = rec.id;
+        appState.activeRecipePresetId = rec.id;
         chipChanged = true;
-        if (typeof renderCompositionRecipePanel === 'function') renderCompositionRecipePanel();
+        if (typeof renderCompositionPresets === 'function') renderCompositionPresets();
         appliedNotes.push(rec.label);
       }
     }
@@ -27846,7 +27843,10 @@ function sfNb3Layer_syncFromStudio(showFeedback = false) {
 function sfNb3Layer_openModal(initialTab = null) {
   const modal = document.getElementById('sfNb3Layer_modal');
   if (!modal) return;
+  if (typeof blurActiveElementSafe === 'function') blurActiveElementSafe();
   sfNb3Layer_syncFromStudio(false);
+  sfNb3Layer_updateGlobalButtons();
+  sfNb3Svg_updateExportButtons();
   if (initialTab === 'layer' || initialTab === 'svg') {
     sfNb3Layer_switchTab(initialTab);
   }
@@ -28017,7 +28017,11 @@ function sfNb3Layer_showError(msg) {
   const box = document.getElementById('sfNb3Layer_errorBox');
   const txt = document.getElementById('sfNb3Layer_errorText');
   if (txt) txt.textContent = msg;
-  if (box) box.classList.add('sfNb3Layer_show');
+  if (box) {
+    box.classList.add('sfNb3Layer_show');
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+  }
+  if (typeof showToast === 'function') showToast(msg, true);
 }
 
 function sfNb3Layer_clearError() {
@@ -28477,7 +28481,11 @@ function sfNb3Svg_showError(msg) {
   const box = document.getElementById('sfNb3Svg_errorBox');
   const txt = document.getElementById('sfNb3Svg_errorText');
   if (txt) txt.textContent = msg;
-  if (box) box.classList.add('sfNb3Layer_show');
+  if (box) {
+    box.classList.add('sfNb3Layer_show');
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+  }
+  if (typeof showToast === 'function') showToast(msg, true);
 }
 
 function sfNb3Svg_clearError() {
@@ -28766,6 +28774,8 @@ function sfNb3Svg_indexTextElements() {
       const hasYAttr = el.hasAttribute('y');
       const baseX = hasXAttr ? parseFloat(el.getAttribute('x') || '0') : 0;
       const baseY = hasYAttr ? parseFloat(el.getAttribute('y') || '0') : 0;
+      const baseDx = parseFloat(el.getAttribute('dx') || '0');
+      const baseDy = parseFloat(el.getAttribute('dy') || '0');
       const baseTransform = el.getAttribute('transform') || '';
 
       sfNb3Svg_state.textItems.push({
@@ -28782,6 +28792,8 @@ function sfNb3Svg_indexTextElements() {
         hasYAttr,
         baseX: Number.isFinite(baseX) ? baseX : 0,
         baseY: Number.isFinite(baseY) ? baseY : 0,
+        baseDx: Number.isFinite(baseDx) ? baseDx : 0,
+        baseDy: Number.isFinite(baseDy) ? baseDy : 0,
         posX: Number.isFinite(baseX) ? Math.round(baseX) : 0,
         posY: Number.isFinite(baseY) ? Math.round(baseY) : 0,
         baseTransform
@@ -28845,6 +28857,8 @@ function sfNb3Svg_updateTextProp(itemId, prop, value) {
     item.fill = String(value);
     el.setAttribute('fill', item.fill);
     el.style.fill = item.fill;
+    const fillVal = document.getElementById(`${item.id}_fillVal`);
+    if (fillVal) fillVal.textContent = item.fill;
   } else if (prop === 'strokeEnabled') {
     item.strokeEnabled = !!value;
     if (item.strokeEnabled) {
@@ -28869,6 +28883,8 @@ function sfNb3Svg_updateTextProp(itemId, prop, value) {
       item.strokeWidth = 4;
       el.setAttribute('stroke-width', '4');
       el.style.strokeWidth = '4';
+      const swInput = document.getElementById(`${item.id}_sw`);
+      if (swInput) swInput.value = '4';
     }
     el.setAttribute('paint-order', 'stroke fill');
     const cb = document.getElementById(`${item.id}_strokeOn`);
@@ -28885,12 +28901,19 @@ function sfNb3Svg_updateTextProp(itemId, prop, value) {
   } else if (prop === 'posX' || prop === 'posY') {
     const num = Number(value) || 0;
     item[prop] = num;
-    if (item.hasXAttr || item.hasYAttr) {
-      if (prop === 'posX') el.setAttribute('x', String(item.posX));
-      if (prop === 'posY') el.setAttribute('y', String(item.posY));
+    if (prop === 'posX' && item.hasXAttr) {
+      el.setAttribute('x', String(item.posX));
+    } else if (prop === 'posY' && item.hasYAttr) {
+      el.setAttribute('y', String(item.posY));
+    } else if (item.tagName === 'tspan') {
+      if (prop === 'posX') {
+        el.setAttribute('dx', String((item.baseDx || 0) + (item.posX - item.baseX)));
+      } else {
+        el.setAttribute('dy', String((item.baseDy || 0) + (item.posY - item.baseY)));
+      }
     } else {
-      const dx = item.posX - item.baseX;
-      const dy = item.posY - item.baseY;
+      const dx = item.hasXAttr ? 0 : (item.posX - item.baseX);
+      const dy = item.hasYAttr ? 0 : (item.posY - item.baseY);
       const tr = item.baseTransform ? `${item.baseTransform} translate(${dx}, ${dy})` : `translate(${dx}, ${dy})`;
       el.setAttribute('transform', tr);
     }
@@ -28923,7 +28946,7 @@ function sfNb3Svg_renderTextEditorList() {
           <label>文字色（塗り）</label>
           <div class="sfNb3Svg_colorRow">
             <input type="color" value="${item.fill}" oninput="sfNb3Svg_updateTextProp('${item.id}', 'fill', this.value)">
-            <span style="font-size:0.66rem; color:var(--text-muted);">${item.fill}</span>
+            <span id="${item.id}_fillVal" style="font-size:0.66rem; color:var(--text-muted);">${item.fill}</span>
           </div>
         </div>
         <div class="sfNb3Svg_miniField">
