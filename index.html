@@ -4841,6 +4841,643 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* ==========================================================================
+   Nano Banana 3: Raster Layer Decomposition & Editable SVG (SVG_LAYERING)
+   Prefix: sfNb3Layer_ / sfNb3Svg_
+   ========================================================================== */
+.sfNb3Layer_entryBar {
+  margin: -4px 0 10px;
+}
+.sfNb3Layer_entryBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(30, 58, 138, 0.42));
+  color: #e0f2fe;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.sfNb3Layer_entryBtn:hover {
+  border-color: rgba(56, 189, 248, 0.8);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(37, 99, 235, 0.55));
+}
+.sfNb3Layer_entryBtn:active {
+  transform: scale(0.99);
+}
+.sfNb3Layer_entryBadge {
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(6, 182, 212, 0.22);
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  color: #67e8f9;
+  letter-spacing: 0.02em;
+}
+
+#sfNb3Layer_modal {
+  z-index: 1260;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+.sfNb3Layer_modalCard {
+  width: min(1040px, 96vw);
+  max-height: 92vh;
+  max-height: 92dvh;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+}
+.sfNb3Layer_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 15, 25, 0.65);
+  flex-shrink: 0;
+}
+.sfNb3Layer_titleWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sfNb3Layer_title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sfNb3Layer_tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px 14px 8px;
+  background: rgba(11, 15, 25, 0.4);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sfNb3Layer_tabBtn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+.sfNb3Layer_tabBtn.sfNb3Layer_active {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(6, 182, 212, 0.22));
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #f8fafc;
+  box-shadow: 0 2px 10px rgba(6, 182, 212, 0.18);
+}
+.sfNb3Layer_body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px 18px;
+}
+.sfNb3Layer_panel {
+  display: none;
+}
+.sfNb3Layer_panel.sfNb3Layer_active {
+  display: block;
+}
+.sfNb3Layer_sourceBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.sfNb3Layer_sourceThumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background-image:
+    linear-gradient(45deg, #273244 25%, transparent 25%),
+    linear-gradient(-45deg, #273244 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #273244 75%),
+    linear-gradient(-45deg, transparent 75%, #273244 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+  background-color: #161e2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.sfNb3Layer_sourceThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.sfNb3Layer_sourceMeta {
+  flex: 1;
+  min-width: 160px;
+}
+.sfNb3Layer_sourceTitle {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.sfNb3Layer_sourceSub {
+  font-size: 0.69rem;
+  color: var(--text-muted);
+}
+.sfNb3Layer_sourceActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sfNb3Layer_field {
+  margin-bottom: 10px;
+}
+.sfNb3Layer_label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+.sfNb3Layer_textarea,
+.sfNb3Layer_input,
+.sfNb3Layer_select {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-family: inherit;
+}
+.sfNb3Layer_textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+.sfNb3Layer_actionBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.sfNb3Layer_tokenNotice {
+  font-size: 0.7rem;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 7px;
+  padding: 5px 9px;
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+.sfNb3Layer_statusBox {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  margin-bottom: 10px;
+  font-size: 0.76rem;
+  color: #dbeafe;
+  flex-wrap: wrap;
+}
+.sfNb3Layer_statusBox.sfNb3Layer_show {
+  display: flex;
+}
+.sfNb3Layer_spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(147, 197, 253, 0.3);
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  animation: sfNb3Layer_spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes sfNb3Layer_spin {
+  to { transform: rotate(360deg); }
+}
+.sfNb3Layer_errorBox {
+  display: none;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  margin-bottom: 10px;
+  color: #fecaca;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.sfNb3Layer_errorBox.sfNb3Layer_show {
+  display: block;
+}
+.sfNb3Layer_errorActions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sfNb3Layer_workspace {
+  display: grid;
+  grid-template-columns: minmax(260px, 390px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 10px;
+}
+.sfNb3Layer_previewCard {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+}
+.sfNb3Layer_checkerWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1e293b;
+  background-image:
+    linear-gradient(45deg, #334155 25%, transparent 25%),
+    linear-gradient(-45deg, #334155 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #334155 75%),
+    linear-gradient(-45deg, transparent 75%, #334155 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+.sfNb3Layer_previewCanvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.sfNb3Layer_emptyHint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  background: rgba(15, 23, 42, 0.55);
+  pointer-events: none;
+}
+.sfNb3Layer_hideBgBtn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #a7f3d0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sfNb3Layer_hideBgBtn.sfNb3Layer_bgHidden {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  border-color: #34d399;
+  color: #ffffff;
+}
+.sfNb3Layer_exportStack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+.sfNb3Layer_exportStack .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.sfNb3Layer_listCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.sfNb3Layer_sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  margin-bottom: 2px;
+}
+.sfNb3Layer_layerCard {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sfNb3Layer_layerCard.sfNb3Layer_hiddenCard {
+  opacity: 0.58;
+  border-style: dashed;
+}
+.sfNb3Layer_layerTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sfNb3Layer_layerThumb {
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  border: 1px solid var(--border-light);
+  background-color: #161e2e;
+  background-image:
+    linear-gradient(45deg, #273244 25%, transparent 25%),
+    linear-gradient(-45deg, #273244 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #273244 75%),
+    linear-gradient(-45deg, transparent 75%, #273244 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sfNb3Layer_layerThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.sfNb3Layer_layerTitle {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+  min-width: 100px;
+}
+.sfNb3Layer_bgBadge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+.sfNb3Layer_layerBtns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.sfNb3Layer_sliderGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+.sfNb3Layer_sliderItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sfNb3Layer_sliderHead {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.sfNb3Layer_sliderItem input[type="range"] {
+  width: 100%;
+  accent-color: var(--secondary);
+}
+
+/* Tab B: SVG_LAYERING specific */
+.sfNb3Svg_modeBar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.sfNb3Svg_modeBtn {
+  padding: 8px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sfNb3Svg_modeBtn.sfNb3Svg_active {
+  background: rgba(139, 92, 246, 0.22);
+  border-color: rgba(167, 139, 250, 0.8);
+  color: #f5f3ff;
+}
+.sfNb3Svg_configRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.sfNb3Svg_resWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+}
+.sfNb3Svg_resWrap select {
+  width: auto;
+  min-width: 96px;
+  padding: 6px 8px;
+}
+.sfNb3Svg_stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+.sfNb3Svg_stage svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sfNb3Svg_editorBox {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+}
+.sfNb3Svg_textCard {
+  background: rgba(11, 15, 25, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 9px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sfNb3Svg_textCard:last-child {
+  margin-bottom: 0;
+}
+.sfNb3Svg_textGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.sfNb3Svg_miniField {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.sfNb3Svg_miniField label {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+.sfNb3Svg_miniField input[type="number"],
+.sfNb3Svg_miniField input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  font-size: 0.74rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+}
+.sfNb3Svg_colorRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sfNb3Svg_colorRow input[type="color"] {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.sfNb3Svg_partList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.sfNb3Svg_partRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(11, 15, 25, 0.5);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+}
+.sfNb3Svg_partLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  #sfNb3Layer_modal {
+    padding: 6px;
+  }
+  .sfNb3Layer_modalCard {
+    width: 100%;
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 12px;
+  }
+  .sfNb3Layer_header {
+    padding: 10px 12px;
+  }
+  .sfNb3Layer_tabs {
+    padding: 8px 10px;
+  }
+  .sfNb3Layer_tabBtn {
+    font-size: 0.72rem;
+    padding: 8px 6px;
+  }
+  .sfNb3Layer_body {
+    padding: 10px 10px 20px;
+  }
+  .sfNb3Layer_workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sfNb3Layer_sliderGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sfNb3Svg_textGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 </style>
 </head>
 <body>
@@ -4921,6 +5558,12 @@
         <button type="button" class="btn btn-outline btn-xs" onclick="openHistoryModal()">🕒 履歴<span id="historyCountBadge">(0)</span></button>
         <button type="button" class="btn btn-outline btn-xs" onclick="openMyCharModal()">👤 マイキャラ</button>
         <button type="button" class="btn btn-outline btn-xs" onclick="useCurrentStudioAsRef()">📌 参照セット</button>
+      </div>
+      <div class="sfNb3Layer_entryBar">
+        <button type="button" id="sfNb3Layer_openBtn" class="sfNb3Layer_entryBtn" onclick="sfNb3Layer_openModal()">
+          <span>🧩 レイヤー分解 / SVG編集（NB3）</span>
+          <span class="sfNb3Layer_entryBadge">Nano Banana 3</span>
+        </button>
       </div>
       <div class="studio-grid">
         <!-- Source Panel (AI / Photo / Blend) -->
@@ -7557,6 +8200,229 @@
 
     <!-- Saved My Styles List -->
     <div id="myStyleCardList" class="mystyle-card-list"></div>
+  </div>
+</div>
+
+
+<!-- ==================== MODAL: NANO BANANA 3 LAYER DECOMPOSITION & SVG EDITING ==================== -->
+<div id="sfNb3Layer_modal" class="modal-backdrop" onclick="if(event.target===this) sfNb3Layer_closeModal()">
+  <div class="sfNb3Layer_modalCard" role="dialog" aria-modal="true" aria-labelledby="sfNb3Layer_modalTitle">
+    <div class="sfNb3Layer_header">
+      <div class="sfNb3Layer_titleWrap">
+        <h3 id="sfNb3Layer_modalTitle" class="sfNb3Layer_title">🧩 レイヤー分解 / SVG編集（NB3）</h3>
+        <span class="sfNb3Layer_entryBadge">gemini-nano-banana-3</span>
+      </div>
+      <button type="button" class="btn btn-outline btn-xs" onclick="sfNb3Layer_closeModal()">✕ 閉じる</button>
+    </div>
+
+    <div class="sfNb3Layer_tabs" role="tablist">
+      <button type="button" id="sfNb3Layer_tabBtn" class="sfNb3Layer_tabBtn sfNb3Layer_active" role="tab" aria-selected="true" onclick="sfNb3Layer_switchTab('layer')">
+        🎨 パーツ分解（ラスターレイヤー）
+      </button>
+      <button type="button" id="sfNb3Svg_tabBtn" class="sfNb3Layer_tabBtn" role="tab" aria-selected="false" onclick="sfNb3Layer_switchTab('svg')">
+        ✏️ 文字編集SVG（SVG_LAYERING）
+      </button>
+    </div>
+
+    <div class="sfNb3Layer_body">
+      <!-- ==================== TAB A: RASTER LAYER DECOMPOSITION ==================== -->
+      <div id="sfNb3Layer_panel" class="sfNb3Layer_panel sfNb3Layer_active" role="tabpanel">
+        <div class="sfNb3Layer_sourceBar">
+          <div id="sfNb3Layer_sourceThumb" class="sfNb3Layer_sourceThumb">未選択</div>
+          <div class="sfNb3Layer_sourceMeta">
+            <div class="sfNb3Layer_sourceTitle">対象スタンプ画像</div>
+            <div id="sfNb3Layer_sourceSub" class="sfNb3Layer_sourceSub">編集中のスタンプ画像を自動引き継ぎします</div>
+          </div>
+          <div class="sfNb3Layer_sourceActions">
+            <button type="button" class="btn btn-outline btn-xs" onclick="sfNb3Layer_syncFromStudio(true)">🔄 編集中画像を取得</button>
+            <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+              📁 画像を選択
+              <input type="file" id="sfNb3Layer_fileInput" accept="image/*" style="display:none;" onchange="sfNb3Layer_handleFileUpload(event)">
+            </label>
+          </div>
+        </div>
+
+        <div class="sfNb3Layer_field">
+          <label class="sfNb3Layer_label" for="sfNb3Layer_extraPrompt">分解プロンプトへの追加指示（任意）</label>
+          <textarea id="sfNb3Layer_extraPrompt" class="sfNb3Layer_textarea" rows="2" placeholder="例：吹き出しと擬音エフェクトを別々の前景レイヤーに分けてください（空欄でも標準プロンプトで実行されます）"></textarea>
+        </div>
+
+        <div class="sfNb3Layer_actionBar">
+          <button type="button" id="sfNb3Layer_runBtn" class="btn btn-primary btn-sm" onclick="sfNb3Layer_runDecomposition()">
+            ✨ ラスターレイヤー分解を実行
+          </button>
+          <button type="button" id="sfNb3Layer_cancelBtn" class="btn btn-danger btn-xs" style="display:none;" onclick="sfNb3Layer_cancelRequest()">
+            ⏹ キャンセル
+          </button>
+        </div>
+        <div class="sfNb3Layer_tokenNotice">※生成されたレイヤー枚数分の出力トークンが課金されます</div>
+
+        <div id="sfNb3Layer_statusBox" class="sfNb3Layer_statusBox" role="status" aria-live="polite">
+          <div class="sfNb3Layer_spinner"></div>
+          <span id="sfNb3Layer_statusText" style="flex:1;">Nano Banana 3 でレイヤー分解中…</span>
+          <button type="button" class="btn btn-danger btn-xs" onclick="sfNb3Layer_cancelRequest()">⏹ キャンセル</button>
+        </div>
+
+        <div id="sfNb3Layer_errorBox" class="sfNb3Layer_errorBox" role="alert">
+          <div id="sfNb3Layer_errorText"></div>
+          <div class="sfNb3Layer_errorActions">
+            <button type="button" class="btn btn-primary btn-xs" onclick="sfNb3Layer_runDecomposition()">🔁 再試行</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="sfNb3Layer_clearError()">閉じる</button>
+          </div>
+        </div>
+
+        <div class="sfNb3Layer_workspace">
+          <div class="sfNb3Layer_previewCard">
+            <div class="sfNb3Layer_sectionHeader">
+              <span>合成プレビュー（市松模様＝透過）</span>
+              <span id="sfNb3Layer_canvasInfo" style="font-size:0.68rem; color:var(--text-muted); font-weight:600;">—</span>
+            </div>
+            <div class="sfNb3Layer_checkerWrap">
+              <canvas id="sfNb3Layer_previewCanvas" class="sfNb3Layer_previewCanvas" width="512" height="512"></canvas>
+              <div id="sfNb3Layer_emptyHint" class="sfNb3Layer_emptyHint">
+                分解を実行すると、背景プレート＋透過前景パーツがここに合成表示されます
+              </div>
+            </div>
+            <button type="button" id="sfNb3Layer_hideBgBtn" class="sfNb3Layer_hideBgBtn" disabled onclick="sfNb3Layer_toggleHideBackground()">
+              🪄 背景（Layer 0）を非表示にして透過スタンプ化
+            </button>
+            <div class="sfNb3Layer_exportStack">
+              <button type="button" id="sfNb3Layer_downloadBtn" class="btn btn-outline btn-sm" disabled onclick="sfNb3Layer_downloadComposite()">
+                ⬇ 現在の合成結果を透過PNGとしてダウンロード
+              </button>
+              <button type="button" id="sfNb3Layer_applyBtn" class="btn btn-primary btn-sm" disabled onclick="sfNb3Layer_applyToStudio()">
+                ✅ 合成結果をスタンプ編集画面へ適用
+              </button>
+            </div>
+          </div>
+
+          <div class="sfNb3Layer_listCol">
+            <div class="sfNb3Layer_sectionHeader">
+              <span>レイヤー一覧（上が前面 / 下が背面）</span>
+              <span id="sfNb3Layer_countBadge" style="font-size:0.7rem; color:#67e8f9;">0 枚</span>
+            </div>
+            <div id="sfNb3Layer_layerList" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:0.75rem; color:var(--text-muted); padding:14px; text-align:center; background:var(--surface-2); border:1px dashed var(--border); border-radius:10px;">
+                分解されたレイヤーがここに表示されます
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB B: EDITABLE SVG (SVG_LAYERING) ==================== -->
+      <div id="sfNb3Svg_panel" class="sfNb3Layer_panel" role="tabpanel">
+        <div class="sfNb3Svg_modeBar">
+          <button type="button" id="sfNb3Svg_modeImgBtn" class="sfNb3Svg_modeBtn sfNb3Svg_active" onclick="sfNb3Svg_setMode('from_image')">
+            🖼 現在のスタンプ画像からSVG化
+          </button>
+          <button type="button" id="sfNb3Svg_modePromptBtn" class="sfNb3Svg_modeBtn" onclick="sfNb3Svg_setMode('from_prompt')">
+            ✨ プロンプトから新規SVGスタンプ生成
+          </button>
+        </div>
+
+        <div id="sfNb3Svg_sourceBar" class="sfNb3Layer_sourceBar">
+          <div id="sfNb3Svg_sourceThumb" class="sfNb3Layer_sourceThumb">未選択</div>
+          <div class="sfNb3Layer_sourceMeta">
+            <div class="sfNb3Layer_sourceTitle">SVG化するスタンプ画像</div>
+            <div id="sfNb3Svg_sourceSub" class="sfNb3Layer_sourceSub">編集中のスタンプ画像を自動引き継ぎします</div>
+          </div>
+          <div class="sfNb3Layer_sourceActions">
+            <button type="button" class="btn btn-outline btn-xs" onclick="sfNb3Layer_syncFromStudio(true)">🔄 編集中画像を取得</button>
+            <label class="btn btn-outline btn-xs" style="cursor:pointer;">
+              📁 画像を選択
+              <input type="file" id="sfNb3Svg_fileInput" accept="image/*" style="display:none;" onchange="sfNb3Svg_handleFileUpload(event)">
+            </label>
+          </div>
+        </div>
+
+        <div class="sfNb3Layer_field">
+          <label id="sfNb3Svg_promptLabel" class="sfNb3Layer_label" for="sfNb3Svg_promptInput">SVG化への追加指示（任意）</label>
+          <textarea id="sfNb3Svg_promptInput" class="sfNb3Layer_textarea" rows="2" placeholder="例：文字を編集しやすい<text>要素で出力し、背景とキャラと装飾をグループ分けしてください"></textarea>
+        </div>
+
+        <div class="sfNb3Svg_configRow">
+          <div class="sfNb3Svg_resWrap">
+            <label for="sfNb3Svg_resSelect" style="font-weight:700;">出力解像度（1K / 2Kのみ）:</label>
+            <select id="sfNb3Svg_resSelect" class="sfNb3Layer_select">
+              <option value="1K">1K（標準・高速）</option>
+              <option value="2K" selected>2K（高精細）</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1; justify-content:flex-end;">
+            <button type="button" id="sfNb3Svg_runBtn" class="btn btn-primary btn-sm" onclick="sfNb3Svg_runGeneration()">
+              ✨ 編集可能SVGを生成（SVG_LAYERING）
+            </button>
+            <button type="button" id="sfNb3Svg_cancelBtn" class="btn btn-danger btn-xs" style="display:none;" onclick="sfNb3Svg_cancelRequest()">
+              ⏹ キャンセル
+            </button>
+          </div>
+        </div>
+        <div class="sfNb3Layer_tokenNotice">※生成されたレイヤー枚数分の出力トークンが課金されます</div>
+
+        <div id="sfNb3Svg_statusBox" class="sfNb3Layer_statusBox" role="status" aria-live="polite">
+          <div class="sfNb3Layer_spinner"></div>
+          <span id="sfNb3Svg_statusText" style="flex:1;">Nano Banana 3 で編集可能SVGを生成中…</span>
+          <button type="button" class="btn btn-danger btn-xs" onclick="sfNb3Svg_cancelRequest()">⏹ キャンセル</button>
+        </div>
+
+        <div id="sfNb3Svg_errorBox" class="sfNb3Layer_errorBox" role="alert">
+          <div id="sfNb3Svg_errorText"></div>
+          <div class="sfNb3Layer_errorActions">
+            <button type="button" class="btn btn-primary btn-xs" onclick="sfNb3Svg_runGeneration()">🔁 再試行</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="sfNb3Svg_clearError()">閉じる</button>
+          </div>
+        </div>
+
+        <div class="sfNb3Layer_workspace">
+          <div class="sfNb3Layer_previewCard">
+            <div class="sfNb3Layer_sectionHeader">
+              <span>SVGプレビュー（市松模様＝透過）</span>
+              <span id="sfNb3Svg_dimInfo" style="font-size:0.68rem; color:var(--text-muted); font-weight:600;">—</span>
+            </div>
+            <div class="sfNb3Layer_checkerWrap">
+              <div id="sfNb3Svg_previewStage" class="sfNb3Svg_stage"></div>
+              <div id="sfNb3Svg_emptyHint" class="sfNb3Layer_emptyHint">
+                SVGを生成するとここに表示され、右側のパネルから文字やパーツをリアルタイム編集できます
+              </div>
+            </div>
+            <div class="sfNb3Layer_exportStack">
+              <button type="button" id="sfNb3Svg_dlSvgBtn" class="btn btn-outline btn-sm" disabled onclick="sfNb3Svg_downloadSvg()">
+                ⬇ 編集後SVG（.svg）をダウンロード
+              </button>
+              <button type="button" id="sfNb3Svg_dlPngBtn" class="btn btn-outline btn-sm" disabled onclick="sfNb3Svg_downloadPng()">
+                ⬇ 透過PNGにラスタライズしてダウンロード
+              </button>
+              <button type="button" id="sfNb3Svg_applyBtn" class="btn btn-primary btn-sm" disabled onclick="sfNb3Svg_applyToStudio()">
+                ✅ 透過PNG化してスタンプ編集画面へ適用
+              </button>
+            </div>
+          </div>
+
+          <div class="sfNb3Layer_listCol">
+            <div class="sfNb3Svg_editorBox">
+              <div class="sfNb3Layer_sectionHeader" style="margin-bottom:8px;">
+                <span>💬 セリフ・テキスト編集（&lt;text&gt; / &lt;tspan&gt;）</span>
+                <span id="sfNb3Svg_textCountBadge" style="font-size:0.7rem; color:#c4b5fd;">0 件</span>
+              </div>
+              <div id="sfNb3Svg_textList">
+                <div style="font-size:0.74rem; color:var(--text-muted); padding:8px 4px;">SVG内のテキスト要素が自動検出されます</div>
+              </div>
+            </div>
+
+            <div class="sfNb3Svg_editorBox">
+              <div class="sfNb3Layer_sectionHeader" style="margin-bottom:8px;">
+                <span>🗂 主要パーツ表示切替（背景透過化など）</span>
+                <button type="button" id="sfNb3Svg_hideBgCandidatesBtn" class="btn btn-outline btn-xs" disabled onclick="sfNb3Svg_hideBackgroundCandidates()">🪄 背景候補を非表示</button>
+              </div>
+              <div id="sfNb3Svg_partList" class="sfNb3Svg_partList">
+                <div style="font-size:0.74rem; color:var(--text-muted); padding:8px 4px;">トップレベルの &lt;g&gt; や &lt;rect&gt; などのパーツがここに並びます</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -18875,7 +19741,8 @@ window.addEventListener('keydown', (e) => {
     promptVaultModal: closePromptVaultModal,
     templateFillModal: closeTemplateFillModal,
     myStyleModal: closeMyStyleModal,
-    fineTuneModal: closeFineTuneModal
+    fineTuneModal: closeFineTuneModal,
+    sfNb3Layer_modal: sfNb3Layer_closeModal
   };
   if (closerMap[topModal.id]) closerMap[topModal.id]();
   else topModal.classList.remove('open');
@@ -26856,6 +27723,1397 @@ function renderMyStyleCardList() {
       </div>
     `;
   }).join('');
+}
+
+
+/* ==========================================================================
+   NANO BANANA 3: RASTER LAYER DECOMPOSITION & EDITABLE SVG (SVG_LAYERING)
+   Prefix: sfNb3Layer_ / sfNb3Svg_
+   ========================================================================== */
+const sfNb3Layer_MODEL_ID = 'gemini-nano-banana-3';
+const sfNb3Layer_TIMEOUT_MS = 330000; // 330 seconds (>= 300s required)
+const sfNb3Layer_DEFAULT_PROMPT = 'Decompose this sticker/stamp image into separate aligned layers ordered from back to front on the exact same canvas size. Output Layer 0 as an opaque background plate with all foreground subjects removed. Output Layer 1 and subsequent layers (3 to 6 layers total) as individual transparent RGBA PNG layers separating the main character, text/speech elements, and decorative effects.';
+const sfNb3Layer_FORBIDDEN_GEN_KEYS = ['temperature', 'top_p', 'top_k', 'seed', 'logprobs'];
+
+const sfNb3Layer_state = {
+  activeTab: 'layer',
+  sourceDataUrl: '',
+  sourceLabel: '',
+  layers: [],
+  canvasWidth: 512,
+  canvasHeight: 512,
+  abortController: null,
+  timerInterval: null,
+  isRunning: false
+};
+
+const sfNb3Svg_state = {
+  mode: 'from_image', // 'from_image' | 'from_prompt'
+  sourceDataUrl: '',
+  sourceLabel: '',
+  svgElement: null,
+  textItems: [],
+  partItems: [],
+  viewBoxW: 1024,
+  viewBoxH: 1024,
+  abortController: null,
+  timerInterval: null,
+  isRunning: false
+};
+
+function sfNb3Layer_getGeminiApiKey() {
+  if (typeof getActiveApiKey === 'function') {
+    return (getActiveApiKey('gemini') || '').trim();
+  }
+  return (typeof appState !== 'undefined' && appState && appState.apiKey) ? String(appState.apiKey).trim() : '';
+}
+
+function sfNb3Layer_escapeHtml(str) {
+  if (typeof escapeHtml === 'function') return escapeHtml(String(str ?? ''));
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sfNb3Layer_captureCurrentStudioImage() {
+  try {
+    const hasStudioImg = typeof appState !== 'undefined' && appState && (appState.rawStudioImage || (Array.isArray(appState.layers) && appState.layers.length > 0));
+    if (!hasStudioImg) return '';
+    if (typeof getStudioExportDataUrl === 'function') {
+      const url = getStudioExportDataUrl();
+      if (url && url.startsWith('data:image/')) return url;
+    }
+    if (typeof captureStudioBaseImageDataUrl === 'function') {
+      const url = captureStudioBaseImageDataUrl(1024);
+      if (url && url.startsWith('data:image/')) return url;
+    }
+  } catch (err) {
+    console.warn('sfNb3Layer_captureCurrentStudioImage error:', err);
+  }
+  return '';
+}
+
+function sfNb3Layer_updateSourcePreviewUI() {
+  const thumbA = document.getElementById('sfNb3Layer_sourceThumb');
+  const subA = document.getElementById('sfNb3Layer_sourceSub');
+  if (thumbA) {
+    thumbA.innerHTML = sfNb3Layer_state.sourceDataUrl
+      ? `<img src="${sfNb3Layer_state.sourceDataUrl}" alt="対象スタンプ">`
+      : '未選択';
+  }
+  if (subA) {
+    subA.textContent = sfNb3Layer_state.sourceDataUrl
+      ? (sfNb3Layer_state.sourceLabel || 'スタンプ画像セット済み')
+      : '編集中スタンプがありません。「画像を選択」またはスタジオで画像を読み込んでください';
+  }
+
+  const thumbB = document.getElementById('sfNb3Svg_sourceThumb');
+  const subB = document.getElementById('sfNb3Svg_sourceSub');
+  if (thumbB) {
+    thumbB.innerHTML = sfNb3Svg_state.sourceDataUrl
+      ? `<img src="${sfNb3Svg_state.sourceDataUrl}" alt="SVG化対象スタンプ">`
+      : '未選択';
+  }
+  if (subB) {
+    subB.textContent = sfNb3Svg_state.sourceDataUrl
+      ? (sfNb3Svg_state.sourceLabel || 'スタンプ画像セット済み')
+      : '編集中スタンプがありません。「画像を選択」またはプロンプト生成モードをご利用ください';
+  }
+}
+
+function sfNb3Layer_syncFromStudio(showFeedback = false) {
+  const dataUrl = sfNb3Layer_captureCurrentStudioImage();
+  if (dataUrl) {
+    sfNb3Layer_state.sourceDataUrl = dataUrl;
+    sfNb3Layer_state.sourceLabel = '現在のスタンプ編集画面から取得済み';
+    sfNb3Svg_state.sourceDataUrl = dataUrl;
+    sfNb3Svg_state.sourceLabel = '現在のスタンプ編集画面から取得済み';
+    sfNb3Layer_updateSourcePreviewUI();
+    if (showFeedback && typeof showToast === 'function') {
+      showToast('編集中のスタンプ画像を取り込みました');
+    }
+  } else {
+    sfNb3Layer_updateSourcePreviewUI();
+    if (showFeedback && typeof showToast === 'function') {
+      showToast('編集中のスタンプ画像が見つかりませんでした', true);
+    }
+  }
+}
+
+function sfNb3Layer_openModal(initialTab = null) {
+  const modal = document.getElementById('sfNb3Layer_modal');
+  if (!modal) return;
+  sfNb3Layer_syncFromStudio(false);
+  if (initialTab === 'layer' || initialTab === 'svg') {
+    sfNb3Layer_switchTab(initialTab);
+  }
+  modal.classList.add('open');
+}
+
+function sfNb3Layer_closeModal() {
+  const modal = document.getElementById('sfNb3Layer_modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+}
+
+function sfNb3Layer_switchTab(tab) {
+  sfNb3Layer_state.activeTab = tab === 'svg' ? 'svg' : 'layer';
+  const btnA = document.getElementById('sfNb3Layer_tabBtn');
+  const btnB = document.getElementById('sfNb3Svg_tabBtn');
+  const panelA = document.getElementById('sfNb3Layer_panel');
+  const panelB = document.getElementById('sfNb3Svg_panel');
+  const isLayer = sfNb3Layer_state.activeTab === 'layer';
+
+  if (btnA) {
+    btnA.classList.toggle('sfNb3Layer_active', isLayer);
+    btnA.setAttribute('aria-selected', isLayer ? 'true' : 'false');
+  }
+  if (btnB) {
+    btnB.classList.toggle('sfNb3Layer_active', !isLayer);
+    btnB.setAttribute('aria-selected', !isLayer ? 'true' : 'false');
+  }
+  if (panelA) panelA.classList.toggle('sfNb3Layer_active', isLayer);
+  if (panelB) panelB.classList.toggle('sfNb3Layer_active', !isLayer);
+}
+
+function sfNb3Layer_readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function sfNb3Layer_handleFileUpload(e) {
+  const file = e && e.target && e.target.files ? e.target.files[0] : null;
+  if (!file) return;
+  try {
+    const dataUrl = await sfNb3Layer_readFileAsDataUrl(file);
+    sfNb3Layer_state.sourceDataUrl = dataUrl;
+    sfNb3Layer_state.sourceLabel = `ローカル画像: ${file.name}`;
+    sfNb3Layer_updateSourcePreviewUI();
+    if (typeof showToast === 'function') showToast('対象画像を読み込みました');
+  } catch (err) {
+    if (typeof showToast === 'function') showToast(err.message || '画像読み込みエラー', true);
+  }
+  if (e && e.target) e.target.value = '';
+}
+
+async function sfNb3Svg_handleFileUpload(e) {
+  const file = e && e.target && e.target.files ? e.target.files[0] : null;
+  if (!file) return;
+  try {
+    const dataUrl = await sfNb3Layer_readFileAsDataUrl(file);
+    sfNb3Svg_state.sourceDataUrl = dataUrl;
+    sfNb3Svg_state.sourceLabel = `ローカル画像: ${file.name}`;
+    sfNb3Layer_updateSourcePreviewUI();
+    if (typeof showToast === 'function') showToast('SVG化対象画像を読み込みました');
+  } catch (err) {
+    if (typeof showToast === 'function') showToast(err.message || '画像読み込みエラー', true);
+  }
+  if (e && e.target) e.target.value = '';
+}
+
+function sfNb3Layer_parseDataUrl(dataUrl) {
+  const m = String(dataUrl || '').match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+  if (!m) return null;
+  return { mimeType: m[1], base64: m[2] };
+}
+
+function sfNb3Layer_sanitizeGenerationConfig(genConfig, mode) {
+  const clean = JSON.parse(JSON.stringify(genConfig || {}));
+  sfNb3Layer_FORBIDDEN_GEN_KEYS.forEach((key) => {
+    delete clean[key];
+  });
+  if (mode === 'decompose') {
+    if (!clean.imageConfig) clean.imageConfig = {};
+    // CRITICAL: Never send background: "TRANSPARENT" during raster layer decomposition
+    if (!clean.imageConfig.background || String(clean.imageConfig.background).toUpperCase() === 'TRANSPARENT') {
+      clean.imageConfig.background = 'AUTO';
+    }
+    clean.imageConfig.imageOutputOptions = { mimeType: 'image/png' };
+    delete clean.response_format;
+  } else if (mode === 'svg_layering') {
+    if (!clean.imageConfig) clean.imageConfig = {};
+    clean.imageConfig.task = 'SVG_LAYERING';
+    clean.imageConfig.imageSize = sfNb3Svg_clampResolution(clean.imageConfig.imageSize);
+    delete clean.response_format;
+  }
+  return clean;
+}
+
+function sfNb3Layer_extractApiBlockReason(data) {
+  const reasons = [];
+  if (data && data.promptFeedback && data.promptFeedback.blockReason) {
+    reasons.push(`プロンプトブロック: ${data.promptFeedback.blockReason}`);
+  }
+  const cand = data && Array.isArray(data.candidates) && data.candidates[0] ? data.candidates[0] : null;
+  if (cand && cand.finishReason && cand.finishReason !== 'STOP') {
+    reasons.push(`終了理由: ${cand.finishReason}`);
+  }
+  if (cand && cand.finishMessage) {
+    reasons.push(cand.finishMessage);
+  }
+  const textParts = [];
+  if (cand && cand.content && Array.isArray(cand.content.parts)) {
+    cand.content.parts.forEach((p) => {
+      if (p && typeof p.text === 'string' && p.text.trim()) {
+        textParts.push(p.text.trim());
+      }
+    });
+  }
+  if (textParts.length && !reasons.length) {
+    reasons.push(`モデル応答: ${textParts.join(' / ').slice(0, 220)}`);
+  }
+  return reasons.join(' / ');
+}
+
+function sfNb3Layer_buildDecompositionRequestBody(imageDataUrl, extraPrompt = '') {
+  const parsed = sfNb3Layer_parseDataUrl(imageDataUrl);
+  if (!parsed) throw new Error('対象画像のデータ形式が不正です');
+  const trimmedExtra = String(extraPrompt || '').trim();
+  const fullPrompt = trimmedExtra
+    ? `${sfNb3Layer_DEFAULT_PROMPT}\nAdditional instructions: ${trimmedExtra}`
+    : sfNb3Layer_DEFAULT_PROMPT;
+
+  const generationConfig = sfNb3Layer_sanitizeGenerationConfig({
+    responseModalities: ['TEXT', 'IMAGE'],
+    imageConfig: {
+      background: 'AUTO',
+      imageOutputOptions: {
+        mimeType: 'image/png'
+      }
+    }
+  }, 'decompose');
+
+  return {
+    contents: [{
+      parts: [
+        { inline_data: { mime_type: parsed.mimeType, data: parsed.base64 } },
+        { text: fullPrompt }
+      ]
+    }],
+    generationConfig
+  };
+}
+
+function sfNb3Layer_setRunningUI(running, text = '') {
+  sfNb3Layer_state.isRunning = running;
+  const runBtn = document.getElementById('sfNb3Layer_runBtn');
+  const cancelBtn = document.getElementById('sfNb3Layer_cancelBtn');
+  const statusBox = document.getElementById('sfNb3Layer_statusBox');
+  const statusText = document.getElementById('sfNb3Layer_statusText');
+  if (runBtn) runBtn.disabled = running;
+  if (cancelBtn) cancelBtn.style.display = running ? 'inline-flex' : 'none';
+  if (statusBox) statusBox.classList.toggle('sfNb3Layer_show', running);
+  if (statusText && text) statusText.textContent = text;
+}
+
+function sfNb3Layer_showError(msg) {
+  const box = document.getElementById('sfNb3Layer_errorBox');
+  const txt = document.getElementById('sfNb3Layer_errorText');
+  if (txt) txt.textContent = msg;
+  if (box) box.classList.add('sfNb3Layer_show');
+}
+
+function sfNb3Layer_clearError() {
+  const box = document.getElementById('sfNb3Layer_errorBox');
+  if (box) box.classList.remove('sfNb3Layer_show');
+}
+
+function sfNb3Layer_cancelRequest() {
+  if (sfNb3Layer_state.abortController) {
+    try { sfNb3Layer_state.abortController.abort(); } catch (_) {}
+  }
+}
+
+async function sfNb3Layer_runDecomposition() {
+  if (sfNb3Layer_state.isRunning) return;
+  sfNb3Layer_clearError();
+
+  const apiKey = sfNb3Layer_getGeminiApiKey();
+  if (!apiKey) {
+    sfNb3Layer_showError('Gemini APIキーが未設定です。右上の設定画面からGemini APIキーを登録してください。');
+    return;
+  }
+  if (!sfNb3Layer_state.sourceDataUrl) {
+    sfNb3Layer_syncFromStudio(false);
+  }
+  if (!sfNb3Layer_state.sourceDataUrl) {
+    sfNb3Layer_showError('分解対象の画像がありません。編集中のスタンプを用意するか、「画像を選択」から画像を読み込んでください。');
+    return;
+  }
+
+  const extraPromptEl = document.getElementById('sfNb3Layer_extraPrompt');
+  const extraPrompt = extraPromptEl ? extraPromptEl.value : '';
+  let reqBody;
+  try {
+    reqBody = sfNb3Layer_buildDecompositionRequestBody(sfNb3Layer_state.sourceDataUrl, extraPrompt);
+  } catch (err) {
+    sfNb3Layer_showError(err.message || 'リクエスト構築に失敗しました');
+    return;
+  }
+
+  const controller = new AbortController();
+  sfNb3Layer_state.abortController = controller;
+  let timedOut = false;
+  const startedAt = Date.now();
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    try { controller.abort(); } catch (_) {}
+  }, sfNb3Layer_TIMEOUT_MS);
+
+  sfNb3Layer_setRunningUI(true, 'Nano Banana 3 でラスターレイヤー分解を実行中… (0秒経過 / 最大330秒)');
+  if (sfNb3Layer_state.timerInterval) clearInterval(sfNb3Layer_state.timerInterval);
+  sfNb3Layer_state.timerInterval = setInterval(() => {
+    const sec = Math.floor((Date.now() - startedAt) / 1000);
+    const st = document.getElementById('sfNb3Layer_statusText');
+    if (st) st.textContent = `Nano Banana 3 でラスターレイヤー分解を実行中… (${sec}秒経過 / 最大330秒)`;
+  }, 1000);
+
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(sfNb3Layer_MODEL_ID)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reqBody),
+      signal: controller.signal
+    });
+
+    const rawText = await resp.text();
+    let data = null;
+    try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
+
+    if (!resp.ok) {
+      const apiMsg = (data && data.error && data.error.message) ? data.error.message : (rawText.slice(0, 240) || `HTTP ${resp.status}`);
+      throw new Error(`APIエラー (${resp.status}): ${apiMsg}`);
+    }
+
+    const cand = data && Array.isArray(data.candidates) && data.candidates[0] ? data.candidates[0] : null;
+    const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
+    const pngParts = [];
+    for (const part of parts) {
+      const inline = part && (part.inlineData || part.inline_data);
+      if (inline && inline.data) {
+        const mime = inline.mimeType || inline.mime_type || 'image/png';
+        if (mime.toLowerCase().includes('png') || mime.toLowerCase().startsWith('image/')) {
+          pngParts.push({ mime, data: inline.data });
+        }
+      }
+    }
+
+    if (!pngParts.length) {
+      const reason = sfNb3Layer_extractApiBlockReason(data);
+      throw new Error(reason
+        ? `レイヤー画像が返されませんでした（${reason}）。追加指示を調整して再試行してください。`
+        : 'レイヤー画像が返されませんでした。透過・分解処理はブロックが発生しやすいため、再試行をお試しください。');
+    }
+
+    const loadedLayers = [];
+    for (let i = 0; i < pngParts.length; i++) {
+      const dataUrl = `data:${pngParts[i].mime};base64,${pngParts[i].data}`;
+      const img = await loadImage(dataUrl);
+      loadedLayers.push({
+        id: `sfNb3Layer_item_${Date.now()}_${i}`,
+        origIndex: i,
+        name: i === 0 ? 'Layer 0（背景）' : `Layer ${i}`,
+        isBackground: i === 0,
+        dataUrl,
+        img,
+        visible: true,
+        opacity: 100,
+        offsetX: 0,
+        offsetY: 0,
+        scale: 100
+      });
+    }
+
+    sfNb3Layer_state.layers = loadedLayers;
+    sfNb3Layer_state.canvasWidth = loadedLayers[0].img.naturalWidth || 512;
+    sfNb3Layer_state.canvasHeight = loadedLayers[0].img.naturalHeight || 512;
+
+    sfNb3Layer_renderLayerList();
+    sfNb3Layer_renderPreview();
+    sfNb3Layer_updateGlobalButtons();
+
+    if (typeof showToast === 'function') {
+      showToast(`${loadedLayers.length}枚のレイヤーに分解しました`);
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      sfNb3Layer_showError(timedOut
+        ? 'タイムアウトしました（330秒超過）。時間をおいて再試行してください。'
+        : 'レイヤー分解をキャンセルしました。');
+    } else {
+      sfNb3Layer_showError(err && err.message ? err.message : 'レイヤー分解に失敗しました');
+    }
+  } finally {
+    clearTimeout(timeoutId);
+    if (sfNb3Layer_state.timerInterval) {
+      clearInterval(sfNb3Layer_state.timerInterval);
+      sfNb3Layer_state.timerInterval = null;
+    }
+    sfNb3Layer_state.abortController = null;
+    sfNb3Layer_setRunningUI(false);
+  }
+}
+
+function sfNb3Layer_getBackgroundLayer() {
+  return sfNb3Layer_state.layers.find((l) => l.isBackground) || null;
+}
+
+function sfNb3Layer_updateGlobalButtons() {
+  const hasLayers = sfNb3Layer_state.layers.length > 0;
+  const hideBgBtn = document.getElementById('sfNb3Layer_hideBgBtn');
+  const dlBtn = document.getElementById('sfNb3Layer_downloadBtn');
+  const applyBtn = document.getElementById('sfNb3Layer_applyBtn');
+  const emptyHint = document.getElementById('sfNb3Layer_emptyHint');
+  const countBadge = document.getElementById('sfNb3Layer_countBadge');
+  const canvasInfo = document.getElementById('sfNb3Layer_canvasInfo');
+
+  if (dlBtn) dlBtn.disabled = !hasLayers;
+  if (applyBtn) applyBtn.disabled = !hasLayers;
+  if (emptyHint) emptyHint.style.display = hasLayers ? 'none' : 'flex';
+  if (countBadge) countBadge.textContent = `${sfNb3Layer_state.layers.length} 枚`;
+  if (canvasInfo) {
+    canvasInfo.textContent = hasLayers
+      ? `${sfNb3Layer_state.canvasWidth} × ${sfNb3Layer_state.canvasHeight}px`
+      : '—';
+  }
+
+  if (hideBgBtn) {
+    const bgLayer = sfNb3Layer_getBackgroundLayer();
+    hideBgBtn.disabled = !bgLayer;
+    const isBgHidden = !!(bgLayer && !bgLayer.visible);
+    hideBgBtn.classList.toggle('sfNb3Layer_bgHidden', isBgHidden);
+    hideBgBtn.textContent = isBgHidden
+      ? '✅ 背景（Layer 0）非表示中（クリックで再表示）'
+      : '🪄 背景（Layer 0）を非表示にして透過スタンプ化';
+  }
+}
+
+function sfNb3Layer_toggleHideBackground() {
+  const bgLayer = sfNb3Layer_getBackgroundLayer();
+  if (!bgLayer) return;
+  bgLayer.visible = !bgLayer.visible;
+  sfNb3Layer_renderLayerList();
+  sfNb3Layer_renderPreview();
+  sfNb3Layer_updateGlobalButtons();
+}
+
+function sfNb3Layer_renderCompositeToCanvas(canvas, targetW = null, targetH = null) {
+  const w = targetW || sfNb3Layer_state.canvasWidth || 512;
+  const h = targetH || sfNb3Layer_state.canvasHeight || 512;
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  const scaleRatioX = w / (sfNb3Layer_state.canvasWidth || w);
+  const scaleRatioY = h / (sfNb3Layer_state.canvasHeight || h);
+
+  // Draw from index 0 (back-most) to length - 1 (front-most)
+  for (let i = 0; i < sfNb3Layer_state.layers.length; i++) {
+    const layer = sfNb3Layer_state.layers[i];
+    if (!layer || !layer.visible || !layer.img) continue;
+    const alpha = Math.max(0, Math.min(1, Number(layer.opacity) / 100));
+    if (alpha <= 0) continue;
+    const s = Math.max(0.05, Number(layer.scale) / 100);
+    const ox = Number(layer.offsetX || 0) * scaleRatioX;
+    const oy = Number(layer.offsetY || 0) * scaleRatioY;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(w / 2 + ox, h / 2 + oy);
+    ctx.scale(s, s);
+    ctx.drawImage(layer.img, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+}
+
+function sfNb3Layer_renderPreview() {
+  const canvas = document.getElementById('sfNb3Layer_previewCanvas');
+  if (!canvas) return;
+  if (!sfNb3Layer_state.layers.length) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    return;
+  }
+  sfNb3Layer_renderCompositeToCanvas(canvas, sfNb3Layer_state.canvasWidth, sfNb3Layer_state.canvasHeight);
+}
+
+function sfNb3Layer_updateLayerProp(layerId, prop, value) {
+  const layer = sfNb3Layer_state.layers.find((l) => l.id === layerId);
+  if (!layer) return;
+  if (prop === 'visible') {
+    layer.visible = !!value;
+    const card = document.querySelector(`[data-sfnb3-layer-id="${layerId}"]`);
+    if (card) card.classList.toggle('sfNb3Layer_hiddenCard', !layer.visible);
+    sfNb3Layer_updateGlobalButtons();
+  } else {
+    layer[prop] = Number(value);
+    const valEl = document.getElementById(`${layerId}_${prop}_val`);
+    if (valEl) {
+      if (prop === 'opacity' || prop === 'scale') valEl.textContent = `${layer[prop]}%`;
+      else valEl.textContent = `${layer[prop]}px`;
+    }
+  }
+  sfNb3Layer_renderPreview();
+}
+
+function sfNb3Layer_resetLayerTransform(layerId) {
+  const layer = sfNb3Layer_state.layers.find((l) => l.id === layerId);
+  if (!layer) return;
+  layer.opacity = 100;
+  layer.offsetX = 0;
+  layer.offsetY = 0;
+  layer.scale = 100;
+  sfNb3Layer_renderLayerList();
+  sfNb3Layer_renderPreview();
+}
+
+function sfNb3Layer_moveLayer(layerId, direction) {
+  const idx = sfNb3Layer_state.layers.findIndex((l) => l.id === layerId);
+  if (idx < 0) return;
+  // direction: 'front' => index + 1, 'back' => index - 1
+  const targetIdx = direction === 'front' ? idx + 1 : idx - 1;
+  if (targetIdx < 0 || targetIdx >= sfNb3Layer_state.layers.length) return;
+  const arr = sfNb3Layer_state.layers;
+  const tmp = arr[idx];
+  arr[idx] = arr[targetIdx];
+  arr[targetIdx] = tmp;
+  sfNb3Layer_renderLayerList();
+  sfNb3Layer_renderPreview();
+}
+
+function sfNb3Layer_downloadSingleLayer(layerId) {
+  const layer = sfNb3Layer_state.layers.find((l) => l.id === layerId);
+  if (!layer || !layer.dataUrl) return;
+  fetch(layer.dataUrl)
+    .then((r) => r.blob())
+    .then((blob) => {
+      const safeName = `stampflow_nb3_layer_${layer.origIndex}.png`;
+      if (typeof downloadBlob === 'function') downloadBlob(blob, safeName);
+    })
+    .catch((err) => {
+      if (typeof showToast === 'function') showToast('レイヤー保存に失敗しました: ' + (err.message || err), true);
+    });
+}
+
+function sfNb3Layer_renderLayerList() {
+  const container = document.getElementById('sfNb3Layer_layerList');
+  if (!container) return;
+  if (!sfNb3Layer_state.layers.length) {
+    container.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:14px; text-align:center; background:var(--surface-2); border:1px dashed var(--border); border-radius:10px;">分解されたレイヤーがここに表示されます</div>';
+    return;
+  }
+
+  const maxOffset = Math.max(256, Math.round(Math.max(sfNb3Layer_state.canvasWidth, sfNb3Layer_state.canvasHeight) * 0.5));
+  // Render top-most (front) first so it matches standard layer stack UX
+  const htmlParts = [];
+  for (let i = sfNb3Layer_state.layers.length - 1; i >= 0; i--) {
+    const l = sfNb3Layer_state.layers[i];
+    const isTop = i === sfNb3Layer_state.layers.length - 1;
+    const isBottom = i === 0;
+    htmlParts.push(`
+      <div class="sfNb3Layer_layerCard ${l.visible ? '' : 'sfNb3Layer_hiddenCard'}" data-sfnb3-layer-id="${l.id}">
+        <div class="sfNb3Layer_layerTop">
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:0.72rem;">
+            <input type="checkbox" ${l.visible ? 'checked' : ''} onchange="sfNb3Layer_updateLayerProp('${l.id}', 'visible', this.checked)">
+            表示
+          </label>
+          <div class="sfNb3Layer_layerThumb"><img src="${l.dataUrl}" alt="${sfNb3Layer_escapeHtml(l.name)}"></div>
+          <div class="sfNb3Layer_layerTitle">
+            ${sfNb3Layer_escapeHtml(l.name)}
+            ${l.isBackground ? '<span class="sfNb3Layer_bgBadge">背景</span>' : ''}
+          </div>
+          <div class="sfNb3Layer_layerBtns">
+            <button type="button" class="btn btn-outline btn-xs" ${isTop ? 'disabled' : ''} title="前面へ移動" onclick="sfNb3Layer_moveLayer('${l.id}', 'front')">▲ 前面</button>
+            <button type="button" class="btn btn-outline btn-xs" ${isBottom ? 'disabled' : ''} title="背面へ移動" onclick="sfNb3Layer_moveLayer('${l.id}', 'back')">▼ 背面</button>
+            <button type="button" class="btn btn-outline btn-xs" title="位置・拡大率リセット" onclick="sfNb3Layer_resetLayerTransform('${l.id}')">↺</button>
+            <button type="button" class="btn btn-outline btn-xs" title="個別透過PNG保存" onclick="sfNb3Layer_downloadSingleLayer('${l.id}')">⬇ PNG</button>
+          </div>
+        </div>
+        <div class="sfNb3Layer_sliderGrid">
+          <div class="sfNb3Layer_sliderItem">
+            <div class="sfNb3Layer_sliderHead"><span>不透明度</span><span id="${l.id}_opacity_val">${l.opacity}%</span></div>
+            <input type="range" min="0" max="100" step="1" value="${l.opacity}" oninput="sfNb3Layer_updateLayerProp('${l.id}', 'opacity', this.value)">
+          </div>
+          <div class="sfNb3Layer_sliderItem">
+            <div class="sfNb3Layer_sliderHead"><span>拡大縮小</span><span id="${l.id}_scale_val">${l.scale}%</span></div>
+            <input type="range" min="10" max="250" step="1" value="${l.scale}" oninput="sfNb3Layer_updateLayerProp('${l.id}', 'scale', this.value)">
+          </div>
+          <div class="sfNb3Layer_sliderItem">
+            <div class="sfNb3Layer_sliderHead"><span>位置 X</span><span id="${l.id}_offsetX_val">${l.offsetX}px</span></div>
+            <input type="range" min="${-maxOffset}" max="${maxOffset}" step="1" value="${l.offsetX}" oninput="sfNb3Layer_updateLayerProp('${l.id}', 'offsetX', this.value)">
+          </div>
+          <div class="sfNb3Layer_sliderItem">
+            <div class="sfNb3Layer_sliderHead"><span>位置 Y</span><span id="${l.id}_offsetY_val">${l.offsetY}px</span></div>
+            <input type="range" min="${-maxOffset}" max="${maxOffset}" step="1" value="${l.offsetY}" oninput="sfNb3Layer_updateLayerProp('${l.id}', 'offsetY', this.value)">
+          </div>
+        </div>
+      </div>
+    `);
+  }
+  container.innerHTML = htmlParts.join('');
+}
+
+function sfNb3Layer_downloadComposite() {
+  if (!sfNb3Layer_state.layers.length) return;
+  const off = document.createElement('canvas');
+  sfNb3Layer_renderCompositeToCanvas(off, sfNb3Layer_state.canvasWidth, sfNb3Layer_state.canvasHeight);
+  off.toBlob((blob) => {
+    if (!blob) {
+      if (typeof showToast === 'function') showToast('PNG生成に失敗しました', true);
+      return;
+    }
+    if (typeof downloadBlob === 'function') downloadBlob(blob, 'stampflow_nb3_layers.png');
+  }, 'image/png');
+}
+
+async function sfNb3Layer_applyToStudio() {
+  if (!sfNb3Layer_state.layers.length) return;
+  try {
+    const off = document.createElement('canvas');
+    sfNb3Layer_renderCompositeToCanvas(off, sfNb3Layer_state.canvasWidth, sfNb3Layer_state.canvasHeight);
+    const dataUrl = off.toDataURL('image/png');
+    const img = await loadImage(dataUrl);
+    if (typeof pushStudioHistory === 'function') pushStudioHistory();
+    if (typeof loadImageObjIntoStudio === 'function') {
+      await loadImageObjIntoStudio(img, false, { nativeTransparent: true });
+    }
+    if (typeof switchStudioSource === 'function') switchStudioSource('edit', true);
+    sfNb3Layer_closeModal();
+    if (typeof showToast === 'function') showToast('レイヤー合成結果をスタンプ編集画面へ適用しました');
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('スタンプ編集画面への適用に失敗しました: ' + (err.message || err), true);
+  }
+}
+
+/* ==========================================================================
+   TAB B: EDITABLE SVG (SVG_LAYERING)
+   ========================================================================== */
+function sfNb3Svg_clampResolution(res) {
+  const norm = String(res || '').trim().toUpperCase();
+  if (norm === '1K') return '1K';
+  if (norm === '2K') return '2K';
+  // Automatically fall back to 2K for 4K/8K or any unsupported value to prevent HTTP 400
+  return '2K';
+}
+
+function sfNb3Svg_setMode(mode) {
+  sfNb3Svg_state.mode = mode === 'from_prompt' ? 'from_prompt' : 'from_image';
+  const isImg = sfNb3Svg_state.mode === 'from_image';
+  const btnImg = document.getElementById('sfNb3Svg_modeImgBtn');
+  const btnPrompt = document.getElementById('sfNb3Svg_modePromptBtn');
+  const sourceBar = document.getElementById('sfNb3Svg_sourceBar');
+  const promptLabel = document.getElementById('sfNb3Svg_promptLabel');
+  const promptInput = document.getElementById('sfNb3Svg_promptInput');
+
+  if (btnImg) btnImg.classList.toggle('sfNb3Svg_active', isImg);
+  if (btnPrompt) btnPrompt.classList.toggle('sfNb3Svg_active', !isImg);
+  if (sourceBar) sourceBar.style.display = isImg ? 'flex' : 'none';
+  if (promptLabel) {
+    promptLabel.textContent = isImg
+      ? 'SVG化への追加指示（任意）'
+      : '新規SVGスタンプ生成プロンプト（必須）';
+  }
+  if (promptInput) {
+    promptInput.placeholder = isImg
+      ? '例：文字を編集しやすい<text>要素で出力し、背景とキャラと装飾をグループ分けしてください'
+      : '例：かわいい柴犬が「おつかれ！」と笑顔で手を振るLINEスタンプ風ベクターイラスト。太い縁取り文字、背景透過しやすい構成';
+  }
+}
+
+function sfNb3Svg_buildRequestBody({ mode, imageDataUrl, promptText, resolution }) {
+  const safeRes = sfNb3Svg_clampResolution(resolution);
+  const parts = [];
+  if (mode === 'from_image') {
+    const parsed = sfNb3Layer_parseDataUrl(imageDataUrl);
+    if (!parsed) throw new Error('SVG化する対象画像がありません');
+    parts.push({ inline_data: { mime_type: parsed.mimeType, data: parsed.base64 } });
+    const baseInstruction = 'Convert this sticker/stamp image into a clean, well-structured layered editable SVG. Separate background, character/subject, decorative elements, and speech/caption text into clear top-level <g> groups, and keep all text as real editable <text> / <tspan> elements.';
+    const extra = String(promptText || '').trim();
+    parts.push({ text: extra ? `${baseInstruction}\nAdditional instructions: ${extra}` : baseInstruction });
+  } else {
+    const trimmed = String(promptText || '').trim();
+    if (!trimmed) throw new Error('新規SVG生成のプロンプトを入力してください');
+    parts.push({
+      text: `Create a sticker/stamp illustration as a clean, layered editable SVG with separated top-level <g> groups (background, character, decorations, text) and real editable <text> / <tspan> elements.\nRequest: ${trimmed}`
+    });
+  }
+
+  const generationConfig = sfNb3Layer_sanitizeGenerationConfig({
+    responseModalities: ['TEXT', 'IMAGE'],
+    imageConfig: {
+      task: 'SVG_LAYERING',
+      imageSize: safeRes
+    }
+  }, 'svg_layering');
+
+  return {
+    contents: [{ parts }],
+    generationConfig
+  };
+}
+
+function sfNb3Svg_setRunningUI(running, text = '') {
+  sfNb3Svg_state.isRunning = running;
+  const runBtn = document.getElementById('sfNb3Svg_runBtn');
+  const cancelBtn = document.getElementById('sfNb3Svg_cancelBtn');
+  const statusBox = document.getElementById('sfNb3Svg_statusBox');
+  const statusText = document.getElementById('sfNb3Svg_statusText');
+  if (runBtn) runBtn.disabled = running;
+  if (cancelBtn) cancelBtn.style.display = running ? 'inline-flex' : 'none';
+  if (statusBox) statusBox.classList.toggle('sfNb3Layer_show', running);
+  if (statusText && text) statusText.textContent = text;
+}
+
+function sfNb3Svg_showError(msg) {
+  const box = document.getElementById('sfNb3Svg_errorBox');
+  const txt = document.getElementById('sfNb3Svg_errorText');
+  if (txt) txt.textContent = msg;
+  if (box) box.classList.add('sfNb3Layer_show');
+}
+
+function sfNb3Svg_clearError() {
+  const box = document.getElementById('sfNb3Svg_errorBox');
+  if (box) box.classList.remove('sfNb3Layer_show');
+}
+
+function sfNb3Svg_cancelRequest() {
+  if (sfNb3Svg_state.abortController) {
+    try { sfNb3Svg_state.abortController.abort(); } catch (_) {}
+  }
+}
+
+function sfNb3Svg_decodeBase64Utf8(b64) {
+  const cleanB64 = String(b64 || '').replace(/\s+/g, '');
+  const binStr = atob(cleanB64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) {
+    bytes[i] = binStr.charCodeAt(i);
+  }
+  if (typeof TextDecoder !== 'undefined') {
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  return decodeURIComponent(escape(binStr));
+}
+
+function sfNb3Svg_extractSvgFromResponse(data) {
+  const candidates = (data && Array.isArray(data.candidates)) ? data.candidates : [];
+  for (const cand of candidates) {
+    const parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
+    for (const part of parts) {
+      const inline = part && (part.inlineData || part.inline_data);
+      if (inline && inline.data) {
+        const mime = String(inline.mimeType || inline.mime_type || '').toLowerCase();
+        if (mime.includes('svg')) {
+          return sfNb3Svg_decodeBase64Utf8(inline.data);
+        }
+        // Check if base64 payload is raw SVG even if mimeType was generic
+        try {
+          const decoded = sfNb3Svg_decodeBase64Utf8(inline.data);
+          if (/<svg[\s>]/i.test(decoded)) return decoded;
+        } catch (_) {}
+      }
+      if (part && typeof part.text === 'string' && /<svg[\s>]/i.test(part.text)) {
+        const match = part.text.match(/<svg[\s\S]*?<\/svg>/i);
+        if (match) return match[0];
+      }
+    }
+  }
+  return '';
+}
+
+function sfNb3Svg_sanitizeAndParse(rawSvg) {
+  const stripped = String(rawSvg || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<script\b[^>]*\/>/gi, '');
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(stripped, 'image/svg+xml');
+  const parseErr = doc.querySelector('parsererror');
+  if (parseErr) {
+    throw new Error('SVGのパースに失敗しました: ' + (parseErr.textContent || '').slice(0, 140));
+  }
+  const svgEl = doc.documentElement;
+  if (!svgEl || svgEl.tagName.toLowerCase() !== 'svg') {
+    throw new Error('有効な <svg> ルート要素が見つかりませんでした');
+  }
+
+  // Remove dangerous elements
+  const forbiddenTags = ['script', 'iframe', 'object', 'embed', 'foreignObject', 'foreignobject'];
+  forbiddenTags.forEach((tag) => {
+    const els = Array.from(svgEl.getElementsByTagName(tag));
+    els.forEach((el) => el.remove());
+  });
+
+  // Remove all on* attributes and javascript: URLs
+  const allEls = [svgEl, ...Array.from(svgEl.querySelectorAll('*'))];
+  allEls.forEach((el) => {
+    const attrs = Array.from(el.attributes || []);
+    attrs.forEach((attr) => {
+      const nameLower = attr.name.toLowerCase();
+      const valTrim = String(attr.value || '').trim().toLowerCase();
+      if (nameLower.startsWith('on')) {
+        el.removeAttribute(attr.name);
+        return;
+      }
+      if ((nameLower === 'href' || nameLower === 'xlink:href' || nameLower === 'src') &&
+          (valTrim.startsWith('javascript:') || valTrim.startsWith('vbscript:') || valTrim.startsWith('data:text/html'))) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+
+  if (!svgEl.getAttribute('xmlns')) {
+    svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  }
+
+  // Normalize viewBox dimensions
+  let vbW = 1024;
+  let vbH = 1024;
+  const vb = svgEl.getAttribute('viewBox');
+  if (vb) {
+    const nums = vb.trim().split(/[\s,]+/).map(Number);
+    if (nums.length === 4 && nums[2] > 0 && nums[3] > 0) {
+      vbW = nums[2];
+      vbH = nums[3];
+    }
+  } else {
+    const wAttr = parseFloat(svgEl.getAttribute('width') || '');
+    const hAttr = parseFloat(svgEl.getAttribute('height') || '');
+    if (wAttr > 0 && hAttr > 0) {
+      vbW = wAttr;
+      vbH = hAttr;
+      svgEl.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+    } else {
+      svgEl.setAttribute('viewBox', '0 0 1024 1024');
+    }
+  }
+
+  svgEl.removeAttribute('width');
+  svgEl.removeAttribute('height');
+  svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+  return { svgEl: document.importNode(svgEl, true), viewBoxW: vbW, viewBoxH: vbH };
+}
+
+async function sfNb3Svg_runGeneration() {
+  if (sfNb3Svg_state.isRunning) return;
+  sfNb3Svg_clearError();
+
+  const apiKey = sfNb3Layer_getGeminiApiKey();
+  if (!apiKey) {
+    sfNb3Svg_showError('Gemini APIキーが未設定です。右上の設定画面からGemini APIキーを登録してください。');
+    return;
+  }
+
+  if (sfNb3Svg_state.mode === 'from_image' && !sfNb3Svg_state.sourceDataUrl) {
+    sfNb3Layer_syncFromStudio(false);
+  }
+
+  const promptEl = document.getElementById('sfNb3Svg_promptInput');
+  const resEl = document.getElementById('sfNb3Svg_resSelect');
+  const rawRes = resEl ? resEl.value : '2K';
+  const safeRes = sfNb3Svg_clampResolution(rawRes);
+  if (resEl && resEl.value !== safeRes) resEl.value = safeRes;
+
+  let reqBody;
+  try {
+    reqBody = sfNb3Svg_buildRequestBody({
+      mode: sfNb3Svg_state.mode,
+      imageDataUrl: sfNb3Svg_state.sourceDataUrl,
+      promptText: promptEl ? promptEl.value : '',
+      resolution: safeRes
+    });
+  } catch (err) {
+    sfNb3Svg_showError(err.message || 'リクエスト構築に失敗しました');
+    return;
+  }
+
+  const controller = new AbortController();
+  sfNb3Svg_state.abortController = controller;
+  let timedOut = false;
+  const startedAt = Date.now();
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    try { controller.abort(); } catch (_) {}
+  }, sfNb3Layer_TIMEOUT_MS);
+
+  sfNb3Svg_setRunningUI(true, `Nano Banana 3 で編集可能SVGを生成中（${safeRes}）… (0秒経過 / 最大330秒)`);
+  if (sfNb3Svg_state.timerInterval) clearInterval(sfNb3Svg_state.timerInterval);
+  sfNb3Svg_state.timerInterval = setInterval(() => {
+    const sec = Math.floor((Date.now() - startedAt) / 1000);
+    const st = document.getElementById('sfNb3Svg_statusText');
+    if (st) st.textContent = `Nano Banana 3 で編集可能SVGを生成中（${safeRes}）… (${sec}秒経過 / 最大330秒)`;
+  }, 1000);
+
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(sfNb3Layer_MODEL_ID)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reqBody),
+      signal: controller.signal
+    });
+
+    const rawText = await resp.text();
+    let data = null;
+    try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
+
+    if (!resp.ok) {
+      const apiMsg = (data && data.error && data.error.message) ? data.error.message : (rawText.slice(0, 240) || `HTTP ${resp.status}`);
+      throw new Error(`APIエラー (${resp.status}): ${apiMsg}`);
+    }
+
+    const svgStr = sfNb3Svg_extractSvgFromResponse(data);
+    if (!svgStr) {
+      const reason = sfNb3Layer_extractApiBlockReason(data);
+      throw new Error(reason
+        ? `SVGデータ（image/svg+xml）が返されませんでした（${reason}）。`
+        : 'SVGデータ（image/svg+xml）が返されませんでした。プロンプトや指示を調整して再試行してください。');
+    }
+
+    sfNb3Svg_loadSvgString(svgStr);
+    if (typeof showToast === 'function') {
+      showToast('編集可能SVGを生成しました');
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      sfNb3Svg_showError(timedOut
+        ? 'タイムアウトしました（330秒超過）。時間をおいて再試行してください。'
+        : 'SVG生成をキャンセルしました。');
+    } else {
+      sfNb3Svg_showError(err && err.message ? err.message : 'SVG生成に失敗しました');
+    }
+  } finally {
+    clearTimeout(timeoutId);
+    if (sfNb3Svg_state.timerInterval) {
+      clearInterval(sfNb3Svg_state.timerInterval);
+      sfNb3Svg_state.timerInterval = null;
+    }
+    sfNb3Svg_state.abortController = null;
+    sfNb3Svg_setRunningUI(false);
+  }
+}
+
+function sfNb3Svg_normalizeColorToHex(colorVal, fallback = '#000000') {
+  const c = String(colorVal || '').trim();
+  if (!c || c === 'none' || c === 'transparent') return fallback;
+  if (/^#[0-9a-fA-F]{6}$/.test(c)) return c;
+  if (/^#[0-9a-fA-F]{3}$/.test(c)) {
+    return '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+  }
+  const rgbMatch = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (rgbMatch) {
+    const toHex = (n) => Math.max(0, Math.min(255, parseInt(n, 10))).toString(16).padStart(2, '0');
+    return `#${toHex(rgbMatch[1])}${toHex(rgbMatch[2])}${toHex(rgbMatch[3])}`;
+  }
+  try {
+    const tmp = document.createElement('canvas').getContext('2d');
+    tmp.fillStyle = fallback;
+    tmp.fillStyle = c;
+    if (/^#[0-9a-fA-F]{6}$/.test(tmp.fillStyle)) return tmp.fillStyle;
+  } catch (_) {}
+  return fallback;
+}
+
+function sfNb3Svg_loadSvgString(rawSvg) {
+  const { svgEl, viewBoxW, viewBoxH } = sfNb3Svg_sanitizeAndParse(rawSvg);
+  sfNb3Svg_state.svgElement = svgEl;
+  sfNb3Svg_state.viewBoxW = viewBoxW;
+  sfNb3Svg_state.viewBoxH = viewBoxH;
+
+  const stage = document.getElementById('sfNb3Svg_previewStage');
+  if (stage) {
+    stage.innerHTML = '';
+    stage.appendChild(svgEl);
+  }
+
+  sfNb3Svg_indexTextElements();
+  sfNb3Svg_indexTopParts();
+  sfNb3Svg_renderTextEditorList();
+  sfNb3Svg_renderPartList();
+  sfNb3Svg_updateExportButtons();
+}
+
+function sfNb3Svg_indexTextElements() {
+  const svgEl = sfNb3Svg_state.svgElement;
+  sfNb3Svg_state.textItems = [];
+  if (!svgEl) return;
+
+  const textNodes = Array.from(svgEl.querySelectorAll('text'));
+  let seq = 0;
+  textNodes.forEach((textEl) => {
+    const tspans = Array.from(textEl.querySelectorAll('tspan')).filter((ts) => ts.textContent && ts.textContent.trim().length > 0);
+    const targets = tspans.length ? tspans : [textEl];
+    targets.forEach((el) => {
+      const rawText = (el.textContent || '').trim();
+      if (!rawText) return;
+      seq += 1;
+      const computed = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      const rawFontSize = parseFloat(el.getAttribute('font-size') || el.style.fontSize || (computed ? computed.fontSize : '') || '36');
+      const fillAttr = el.getAttribute('fill') || el.style.fill || (computed ? computed.fill : '') || '#111111';
+      const strokeAttr = el.getAttribute('stroke') || el.style.stroke || (computed ? computed.stroke : '') || 'none';
+      const strokeWidthRaw = parseFloat(el.getAttribute('stroke-width') || el.style.strokeWidth || (computed ? computed.strokeWidth : '') || '0');
+      const hasXAttr = el.hasAttribute('x');
+      const hasYAttr = el.hasAttribute('y');
+      const baseX = hasXAttr ? parseFloat(el.getAttribute('x') || '0') : 0;
+      const baseY = hasYAttr ? parseFloat(el.getAttribute('y') || '0') : 0;
+      const baseTransform = el.getAttribute('transform') || '';
+
+      sfNb3Svg_state.textItems.push({
+        id: `sfNb3Svg_txt_${seq}`,
+        el,
+        tagName: el.tagName.toLowerCase(),
+        text: rawText,
+        fontSize: Number.isFinite(rawFontSize) && rawFontSize > 0 ? Math.round(rawFontSize) : 36,
+        fill: sfNb3Svg_normalizeColorToHex(fillAttr, '#111111'),
+        strokeEnabled: strokeAttr !== 'none' && strokeAttr !== '' && strokeAttr !== 'transparent',
+        stroke: sfNb3Svg_normalizeColorToHex(strokeAttr, '#ffffff'),
+        strokeWidth: Number.isFinite(strokeWidthRaw) && strokeWidthRaw >= 0 ? strokeWidthRaw : 0,
+        hasXAttr,
+        hasYAttr,
+        baseX: Number.isFinite(baseX) ? baseX : 0,
+        baseY: Number.isFinite(baseY) ? baseY : 0,
+        posX: Number.isFinite(baseX) ? Math.round(baseX) : 0,
+        posY: Number.isFinite(baseY) ? Math.round(baseY) : 0,
+        baseTransform
+      });
+    });
+  });
+}
+
+function sfNb3Svg_indexTopParts() {
+  const svgEl = sfNb3Svg_state.svgElement;
+  sfNb3Svg_state.partItems = [];
+  if (!svgEl) return;
+
+  const skipTags = new Set(['defs', 'style', 'metadata', 'title', 'desc']);
+  const children = Array.from(svgEl.children || []);
+  let idx = 0;
+  children.forEach((child) => {
+    const tag = child.tagName.toLowerCase();
+    if (skipTags.has(tag)) return;
+    idx += 1;
+    const idAttr = child.getAttribute('id') || '';
+    const classAttr = child.getAttribute('class') || '';
+    let isBgCandidate = false;
+    if (/bg|background|backdrop|plate/i.test(`${idAttr} ${classAttr}`)) {
+      isBgCandidate = true;
+    } else if (tag === 'rect') {
+      const rw = parseFloat(child.getAttribute('width') || '0');
+      const rh = parseFloat(child.getAttribute('height') || '0');
+      const wStr = String(child.getAttribute('width') || '');
+      const hStr = String(child.getAttribute('height') || '');
+      if (wStr.includes('100%') || hStr.includes('100%') || (rw >= sfNb3Svg_state.viewBoxW * 0.8 && rh >= sfNb3Svg_state.viewBoxH * 0.8) || idx === 1) {
+        isBgCandidate = true;
+      }
+    }
+    const label = idAttr ? `<${tag}> #${idAttr}` : `<${tag}> パーツ ${idx}`;
+    const hidden = child.style.display === 'none' || child.getAttribute('display') === 'none';
+    sfNb3Svg_state.partItems.push({
+      id: `sfNb3Svg_part_${idx}`,
+      el: child,
+      label,
+      isBgCandidate,
+      visible: !hidden
+    });
+  });
+}
+
+function sfNb3Svg_updateTextProp(itemId, prop, value) {
+  const item = sfNb3Svg_state.textItems.find((t) => t.id === itemId);
+  if (!item || !item.el) return;
+  const el = item.el;
+
+  if (prop === 'text') {
+    item.text = String(value);
+    el.textContent = item.text;
+  } else if (prop === 'fontSize') {
+    const size = Math.max(4, Number(value) || 12);
+    item.fontSize = size;
+    el.setAttribute('font-size', String(size));
+    el.style.fontSize = `${size}px`;
+  } else if (prop === 'fill') {
+    item.fill = String(value);
+    el.setAttribute('fill', item.fill);
+    el.style.fill = item.fill;
+  } else if (prop === 'strokeEnabled') {
+    item.strokeEnabled = !!value;
+    if (item.strokeEnabled) {
+      if (item.strokeWidth <= 0) item.strokeWidth = 4;
+      el.setAttribute('stroke', item.stroke);
+      el.style.stroke = item.stroke;
+      el.setAttribute('stroke-width', String(item.strokeWidth));
+      el.style.strokeWidth = String(item.strokeWidth);
+      el.setAttribute('paint-order', 'stroke fill');
+      const swInput = document.getElementById(`${item.id}_sw`);
+      if (swInput) swInput.value = String(item.strokeWidth);
+    } else {
+      el.setAttribute('stroke', 'none');
+      el.style.stroke = 'none';
+    }
+  } else if (prop === 'stroke') {
+    item.stroke = String(value);
+    item.strokeEnabled = true;
+    el.setAttribute('stroke', item.stroke);
+    el.style.stroke = item.stroke;
+    if (item.strokeWidth <= 0) {
+      item.strokeWidth = 4;
+      el.setAttribute('stroke-width', '4');
+      el.style.strokeWidth = '4';
+    }
+    el.setAttribute('paint-order', 'stroke fill');
+    const cb = document.getElementById(`${item.id}_strokeOn`);
+    if (cb) cb.checked = true;
+  } else if (prop === 'strokeWidth') {
+    const sw = Math.max(0, Number(value) || 0);
+    item.strokeWidth = sw;
+    el.setAttribute('stroke-width', String(sw));
+    el.style.strokeWidth = String(sw);
+    if (sw > 0 && item.strokeEnabled) {
+      el.setAttribute('stroke', item.stroke);
+      el.setAttribute('paint-order', 'stroke fill');
+    }
+  } else if (prop === 'posX' || prop === 'posY') {
+    const num = Number(value) || 0;
+    item[prop] = num;
+    if (item.hasXAttr || item.hasYAttr) {
+      if (prop === 'posX') el.setAttribute('x', String(item.posX));
+      if (prop === 'posY') el.setAttribute('y', String(item.posY));
+    } else {
+      const dx = item.posX - item.baseX;
+      const dy = item.posY - item.baseY;
+      const tr = item.baseTransform ? `${item.baseTransform} translate(${dx}, ${dy})` : `translate(${dx}, ${dy})`;
+      el.setAttribute('transform', tr);
+    }
+  }
+}
+
+function sfNb3Svg_renderTextEditorList() {
+  const container = document.getElementById('sfNb3Svg_textList');
+  const badge = document.getElementById('sfNb3Svg_textCountBadge');
+  if (badge) badge.textContent = `${sfNb3Svg_state.textItems.length} 件`;
+  if (!container) return;
+
+  if (!sfNb3Svg_state.textItems.length) {
+    container.innerHTML = '<div style="font-size:0.74rem; color:var(--text-muted); padding:8px 4px;">このSVG内に編集可能な &lt;text&gt; / &lt;tspan&gt; 要素は見つかりませんでした</div>';
+    return;
+  }
+
+  container.innerHTML = sfNb3Svg_state.textItems.map((item, idx) => `
+    <div class="sfNb3Svg_textCard">
+      <div class="sfNb3Svg_miniField">
+        <label>テキスト #${idx + 1}（&lt;${item.tagName}&gt;）</label>
+        <input type="text" value="${sfNb3Layer_escapeHtml(item.text)}" oninput="sfNb3Svg_updateTextProp('${item.id}', 'text', this.value)">
+      </div>
+      <div class="sfNb3Svg_textGrid">
+        <div class="sfNb3Svg_miniField">
+          <label>文字サイズ</label>
+          <input type="number" min="4" max="400" step="1" value="${item.fontSize}" oninput="sfNb3Svg_updateTextProp('${item.id}', 'fontSize', this.value)">
+        </div>
+        <div class="sfNb3Svg_miniField">
+          <label>文字色（塗り）</label>
+          <div class="sfNb3Svg_colorRow">
+            <input type="color" value="${item.fill}" oninput="sfNb3Svg_updateTextProp('${item.id}', 'fill', this.value)">
+            <span style="font-size:0.66rem; color:var(--text-muted);">${item.fill}</span>
+          </div>
+        </div>
+        <div class="sfNb3Svg_miniField">
+          <label>縁取り色</label>
+          <div class="sfNb3Svg_colorRow">
+            <input type="checkbox" id="${item.id}_strokeOn" ${item.strokeEnabled ? 'checked' : ''} title="縁取りON/OFF" onchange="sfNb3Svg_updateTextProp('${item.id}', 'strokeEnabled', this.checked)">
+            <input type="color" value="${item.stroke}" oninput="sfNb3Svg_updateTextProp('${item.id}', 'stroke', this.value)">
+          </div>
+        </div>
+        <div class="sfNb3Svg_miniField">
+          <label>縁取り幅</label>
+          <input type="number" id="${item.id}_sw" min="0" max="60" step="0.5" value="${item.strokeWidth}" oninput="sfNb3Svg_updateTextProp('${item.id}', 'strokeWidth', this.value)">
+        </div>
+        <div class="sfNb3Svg_miniField">
+          <label>位置 X</label>
+          <input type="number" step="2" value="${item.posX}" oninput="sfNb3Svg_updateTextProp('${item.id}', 'posX', this.value)">
+        </div>
+        <div class="sfNb3Svg_miniField">
+          <label>位置 Y</label>
+          <input type="number" step="2" value="${item.posY}" oninput="sfNb3Svg_updateTextProp('${item.id}', 'posY', this.value)">
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function sfNb3Svg_togglePart(partId, visible) {
+  const part = sfNb3Svg_state.partItems.find((p) => p.id === partId);
+  if (!part || !part.el) return;
+  part.visible = !!visible;
+  if (part.visible) {
+    part.el.style.display = '';
+    if (part.el.getAttribute('display') === 'none') part.el.removeAttribute('display');
+  } else {
+    part.el.style.display = 'none';
+  }
+}
+
+function sfNb3Svg_hideBackgroundCandidates() {
+  let changed = 0;
+  sfNb3Svg_state.partItems.forEach((p) => {
+    if (p.isBgCandidate && p.visible) {
+      sfNb3Svg_togglePart(p.id, false);
+      changed += 1;
+    }
+  });
+  sfNb3Svg_renderPartList();
+  if (typeof showToast === 'function') {
+    showToast(changed ? `背景候補パーツ ${changed}件 を非表示にしました` : '非表示にできる背景候補はありません');
+  }
+}
+
+function sfNb3Svg_renderPartList() {
+  const container = document.getElementById('sfNb3Svg_partList');
+  const hideBgBtn = document.getElementById('sfNb3Svg_hideBgCandidatesBtn');
+  if (hideBgBtn) {
+    hideBgBtn.disabled = !sfNb3Svg_state.partItems.some((p) => p.isBgCandidate);
+  }
+  if (!container) return;
+
+  if (!sfNb3Svg_state.partItems.length) {
+    container.innerHTML = '<div style="font-size:0.74rem; color:var(--text-muted); padding:8px 4px;">表示切替可能なパーツはありません</div>';
+    return;
+  }
+
+  container.innerHTML = sfNb3Svg_state.partItems.map((p) => `
+    <label class="sfNb3Svg_partRow" style="cursor:pointer;">
+      <span class="sfNb3Svg_partLabel">
+        <input type="checkbox" ${p.visible ? 'checked' : ''} onchange="sfNb3Svg_togglePart('${p.id}', this.checked)">
+        <span>${sfNb3Layer_escapeHtml(p.label)}</span>
+        ${p.isBgCandidate ? '<span class="sfNb3Layer_bgBadge">背景候補</span>' : ''}
+      </span>
+    </label>
+  `).join('');
+}
+
+function sfNb3Svg_updateExportButtons() {
+  const hasSvg = !!sfNb3Svg_state.svgElement;
+  const dlSvgBtn = document.getElementById('sfNb3Svg_dlSvgBtn');
+  const dlPngBtn = document.getElementById('sfNb3Svg_dlPngBtn');
+  const applyBtn = document.getElementById('sfNb3Svg_applyBtn');
+  const emptyHint = document.getElementById('sfNb3Svg_emptyHint');
+  const dimInfo = document.getElementById('sfNb3Svg_dimInfo');
+
+  if (dlSvgBtn) dlSvgBtn.disabled = !hasSvg;
+  if (dlPngBtn) dlPngBtn.disabled = !hasSvg;
+  if (applyBtn) applyBtn.disabled = !hasSvg;
+  if (emptyHint) emptyHint.style.display = hasSvg ? 'none' : 'flex';
+  if (dimInfo) {
+    dimInfo.textContent = hasSvg ? `viewBox ${Math.round(sfNb3Svg_state.viewBoxW)} × ${Math.round(sfNb3Svg_state.viewBoxH)}` : '—';
+  }
+}
+
+function sfNb3Svg_serializeEditedSvg(explicitWidth = null, explicitHeight = null) {
+  if (!sfNb3Svg_state.svgElement) throw new Error('SVGが読み込まれていません');
+  const clone = sfNb3Svg_state.svgElement.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  if (explicitWidth && explicitHeight) {
+    clone.setAttribute('width', String(explicitWidth));
+    clone.setAttribute('height', String(explicitHeight));
+  } else {
+    clone.setAttribute('width', String(Math.round(sfNb3Svg_state.viewBoxW || 1024)));
+    clone.setAttribute('height', String(Math.round(sfNb3Svg_state.viewBoxH || 1024)));
+  }
+  const serializer = new XMLSerializer();
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+}
+
+function sfNb3Svg_downloadSvg() {
+  if (!sfNb3Svg_state.svgElement) return;
+  try {
+    const svgText = sfNb3Svg_serializeEditedSvg();
+    const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+    if (typeof downloadBlob === 'function') downloadBlob(blob, 'stampflow_nb3_edited.svg');
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('SVG保存に失敗しました: ' + (err.message || err), true);
+  }
+}
+
+function sfNb3Svg_rasterizeToCanvas(maxSide = 1024) {
+  return new Promise((resolve, reject) => {
+    try {
+      const vbW = sfNb3Svg_state.viewBoxW || 1024;
+      const vbH = sfNb3Svg_state.viewBoxH || 1024;
+      const ratio = vbW / vbH;
+      const outW = ratio >= 1 ? maxSide : Math.max(1, Math.round(maxSide * ratio));
+      const outH = ratio >= 1 ? Math.max(1, Math.round(maxSide / ratio)) : maxSide;
+
+      const svgText = sfNb3Svg_serializeEditedSvg(outW, outH);
+      const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, outW, outH);
+          ctx.drawImage(img, 0, 0, outW, outH);
+          URL.revokeObjectURL(url);
+          resolve(canvas);
+        } catch (drawErr) {
+          URL.revokeObjectURL(url);
+          reject(drawErr);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('SVGの透過PNGラスタライズに失敗しました'));
+      };
+      img.src = url;
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+async function sfNb3Svg_downloadPng() {
+  if (!sfNb3Svg_state.svgElement) return;
+  try {
+    const canvas = await sfNb3Svg_rasterizeToCanvas(1024);
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        if (typeof showToast === 'function') showToast('透過PNG書き出しに失敗しました', true);
+        return;
+      }
+      if (typeof downloadBlob === 'function') downloadBlob(blob, 'stampflow_nb3_svg.png');
+    }, 'image/png');
+  } catch (err) {
+    if (typeof showToast === 'function') showToast(err.message || 'PNG変換エラー', true);
+  }
+}
+
+async function sfNb3Svg_applyToStudio() {
+  if (!sfNb3Svg_state.svgElement) return;
+  try {
+    const canvas = await sfNb3Svg_rasterizeToCanvas(1024);
+    const dataUrl = canvas.toDataURL('image/png');
+    const img = await loadImage(dataUrl);
+    if (typeof pushStudioHistory === 'function') pushStudioHistory();
+    if (typeof loadImageObjIntoStudio === 'function') {
+      await loadImageObjIntoStudio(img, false, { nativeTransparent: true });
+    }
+    if (typeof switchStudioSource === 'function') switchStudioSource('edit', true);
+    sfNb3Layer_closeModal();
+    if (typeof showToast === 'function') showToast('編集後SVGを透過PNG化してスタンプ編集画面へ適用しました');
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('スタンプ編集画面への適用に失敗しました: ' + (err.message || err), true);
+  }
 }
 
 initUniversalModalScrollLock();
