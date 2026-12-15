@@ -4039,6 +4039,21 @@
       border-color: rgba(56,189,248,0.45);
       color: #bae6fd;
     }
+    .runpod-url-preview {
+      margin-top: 5px;
+      font-size: 0.7rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      word-break: break-all;
+      min-height: 1em;
+    }
+    .runpod-url-preview.is-valid {
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .runpod-url-preview.is-invalid {
+      color: #fca5a5;
+    }
     .inpaint-denoise-row {
       display: none;
       align-items: center;
@@ -6995,11 +7010,12 @@
             SceneFlowと同じダイレクトPod接続方式で、起動中の <strong>RunPod（ComfyUI / FLUX.1 [dev]）</strong> へ直接画像生成・部分修正を送信します。<span class="runpod-badge-free">従量課金なし / 無料</span><br>
             ※ ブラウザから直接接続するため、ComfyUI起動時に <code>--enable-cors-header "*"</code> が有効になっている必要があります。
           </p>
-          <label for="runpodBaseUrlInput" style="display:block; font-size:0.74rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">RunPod ComfyUI ベースURL</label>
+          <label for="runpodBaseUrlInput" style="display:block; font-size:0.74rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">RunPod Pod ID（またはベースURL）</label>
           <div class="api-key-row">
-            <input type="text" id="runpodBaseUrlInput" class="form-input" placeholder="https://&lt;pod-id&gt;-8188.proxy.runpod.net">
+            <input type="text" id="runpodBaseUrlInput" class="form-input" placeholder="例: myv3yzhq8vgfr8" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="updateRunpodUrlPreview()">
             <button type="button" class="btn btn-secondary btn-sm" onclick="testRunpodConnection()">接続テスト</button>
           </div>
+          <div id="runpodUrlPreview" class="runpod-url-preview" aria-live="polite"></div>
           <div id="runpodConnStatus" class="runpod-status-line" role="status" aria-live="polite"></div>
 
           <div class="settings-sub-box" style="margin-top:12px;">
@@ -10890,7 +10906,7 @@ function loadSettings() {
     appState.corsProxyUrl = localStorage.getItem('sf_corsProxyUrl') || '';
     appState.sceneFlowUrl = localStorage.getItem('sf_sceneFlowUrl') || '';
     appState.lingoFlowUrl = localStorage.getItem('sf_lingoFlowUrl') || '';
-    appState.runpodBaseUrl = normalizeRunpodBaseUrl(localStorage.getItem('sf_runpodBaseUrl') || '');
+    appState.runpodBaseUrl = sanitizeRunPodInputForStorage(localStorage.getItem('sf_runpodBaseUrl') || '');
     appState.runpodModel = (localStorage.getItem('sf_runpodModel') || DEFAULT_RUNPOD_WORKFLOW.model).trim() || DEFAULT_RUNPOD_WORKFLOW.model;
     appState.runpodSteps = Math.max(4, Math.min(60, parseInt(localStorage.getItem('sf_runpodSteps') || String(DEFAULT_RUNPOD_WORKFLOW.steps), 10) || DEFAULT_RUNPOD_WORKFLOW.steps));
     appState.runpodGuidance = Math.max(1.0, Math.min(15.0, parseFloat(localStorage.getItem('sf_runpodGuidance') || String(DEFAULT_RUNPOD_WORKFLOW.guidance)) || DEFAULT_RUNPOD_WORKFLOW.guidance));
@@ -11046,7 +11062,7 @@ function getActiveProviderMeta(providerId = getActiveProviderId()) {
 function getActiveApiKey(providerId = getActiveProviderId()) {
   if (providerId === 'alibaba') return (appState.alibabaApiKey || '').trim();
   if (providerId === 'fal') return (appState.falApiKey || '').trim();
-  if (providerId === 'runpod') return normalizeRunpodBaseUrl(appState.runpodBaseUrl || '');
+  if (providerId === 'runpod') return normalizeRunPodBaseUrl(appState.runpodBaseUrl || '');
   return (appState.apiKey || '').trim();
 }
 
@@ -11710,7 +11726,7 @@ async function requestAiImageGeneration({ prompt, negativePrompt = '', inputImag
   const modelId = modelObj.id;
   if (!apiKey) {
     const missingMsg = providerId === 'runpod'
-      ? 'RunPod（ComfyUI）のベースURLが未設定です。設定画面から登録してください。'
+      ? 'RunPod（ComfyUI）のPod IDまたはベースURLが未設定です。設定画面から登録してください。'
       : `${getActiveProviderMeta(providerId).fullName} のAPIキーが未設定です。設定画面から登録してください。`;
     throw new Error(missingMsg);
   }
@@ -18042,7 +18058,7 @@ function updateProviderStudioUI() {
   const hasKey = !!getActiveApiKey(pid);
   const apiWarn = document.getElementById('apiKeyWarn');
   if (apiWarn) {
-    const keyLabel = pid === 'runpod' ? 'PodベースURL' : 'APIキー';
+    const keyLabel = pid === 'runpod' ? 'Pod ID / ベースURL' : 'APIキー';
     apiWarn.innerHTML = `${escapeHtml(meta.fullName)} の${keyLabel}が未設定です。<a href="#" onclick="switchView('settings'); return false;" style="color:#38bdf8; font-weight:700;">設定画面</a>から登録してください。`;
     apiWarn.style.display = (!hasKey && appState.studioTab === 'ai') ? 'block' : 'none';
   }
@@ -18591,7 +18607,7 @@ async function importBackupJson(event) {
       const lfEl = document.getElementById('lingoFlowUrlInput');
       if (lfEl) lfEl.value = appState.lingoFlowUrl;
     }
-    if (typeof data.runpodBaseUrl === 'string') appState.runpodBaseUrl = normalizeRunpodBaseUrl(data.runpodBaseUrl);
+    if (typeof data.runpodBaseUrl === 'string') appState.runpodBaseUrl = sanitizeRunPodInputForStorage(data.runpodBaseUrl);
     if (typeof data.runpodModel === 'string' && data.runpodModel.trim()) appState.runpodModel = data.runpodModel.trim();
     if (typeof data.runpodSteps === 'number' && Number.isFinite(data.runpodSteps)) appState.runpodSteps = Math.max(4, Math.min(60, Math.round(data.runpodSteps)));
     if (typeof data.runpodGuidance === 'number' && Number.isFinite(data.runpodGuidance)) appState.runpodGuidance = Math.max(1.0, Math.min(15.0, data.runpodGuidance));
@@ -24966,11 +24982,72 @@ function parseJsonFromAiText(raw) {
 }
 
 /* ---------- 1. RunPod (ComfyUI / FLUX.1 [dev]) Direct Pod Provider ---------- */
-function normalizeRunpodBaseUrl(raw) {
-  let s = String(raw || '').trim();
+function sanitizeRunPodInputForStorage(rawInput) {
+  return String(rawInput == null ? '' : rawInput).trim().replace(/\/+$/, '');
+}
+
+function normalizeRunPodBaseUrl(rawInput) {
+  const s = sanitizeRunPodInputForStorage(rawInput);
   if (!s) return '';
-  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
-  return s.replace(/\/+$/, '');
+  if (/\s/.test(s)) return '';
+
+  // 1) Full URL starting with http:// or https://
+  if (/^https?:\/\//i.test(s)) {
+    try {
+      const u = new URL(s);
+      if ((u.protocol !== 'http:' && u.protocol !== 'https:') || !u.hostname) return '';
+      return s;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  // Reject other explicit schemes (e.g. ftp://, javascript:)
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) return '';
+
+  // 2) Protocol-less domain containing '.' (e.g. myv3yzhq8vgfr8-8188.proxy.runpod.net)
+  if (s.includes('.')) {
+    const candidate = `https://${s}`;
+    try {
+      const u = new URL(candidate);
+      if (!u.hostname || !u.hostname.includes('.') || /^\.|\.$|\.\./.test(u.hostname)) return '';
+      return candidate.replace(/\/+$/, '');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  // 3) Pod ID only (alphanumeric, hyphen, underscore — no '/' and no '.')
+  if (/^[a-zA-Z0-9_-]+$/.test(s)) {
+    return `https://${s}-8188.proxy.runpod.net`;
+  }
+
+  return '';
+}
+
+function normalizeRunpodBaseUrl(raw) {
+  return normalizeRunPodBaseUrl(raw);
+}
+
+function updateRunpodUrlPreview() {
+  const previewEl = document.getElementById('runpodUrlPreview');
+  const urlEl = document.getElementById('runpodBaseUrlInput');
+  if (!previewEl) return;
+  const raw = urlEl ? urlEl.value : (appState.runpodBaseUrl || '');
+  const trimmed = sanitizeRunPodInputForStorage(raw);
+  if (!trimmed) {
+    previewEl.className = 'runpod-url-preview';
+    previewEl.textContent = 'Pod ID のみ入力すると https://<pod-id>-8188.proxy.runpod.net に自動補完されます（フルURL入力も可）';
+    return;
+  }
+  const normalized = normalizeRunPodBaseUrl(trimmed);
+  if (normalized) {
+    previewEl.className = 'runpod-url-preview is-valid';
+    previewEl.textContent = `接続先: ${normalized}`;
+  } else {
+    previewEl.className = 'runpod-url-preview is-invalid';
+    previewEl.textContent = '⚠️ 有効な Pod ID（英数字・ハイフン）または http(s):// URL を入力してください';
+  }
 }
 
 function hydrateRunpodSettingsInputs() {
@@ -24986,6 +25063,7 @@ function hydrateRunpodSettingsInputs() {
   if (guiEl) guiEl.value = String(appState.runpodGuidance || DEFAULT_RUNPOD_WORKFLOW.guidance);
   if (loraEl) loraEl.value = appState.runpodLoraName || '';
   if (loraStrEl) loraStrEl.value = String(typeof appState.runpodLoraStrength === 'number' ? appState.runpodLoraStrength : DEFAULT_RUNPOD_WORKFLOW.loraStrength);
+  updateRunpodUrlPreview();
 }
 
 function renderRunpodModelList() {
@@ -25010,7 +25088,17 @@ function renderRunpodModelList() {
 }
 
 function saveRunpodSettings() {
-  const baseUrl = normalizeRunpodBaseUrl(document.getElementById('runpodBaseUrlInput')?.value || '');
+  const rawInput = sanitizeRunPodInputForStorage(document.getElementById('runpodBaseUrlInput')?.value || '');
+  if (rawInput && !normalizeRunPodBaseUrl(rawInput)) {
+    const statusEl = document.getElementById('runpodConnStatus');
+    if (statusEl) {
+      statusEl.className = 'runpod-status-line err';
+      statusEl.textContent = '❌ 入力形式が正しくありません。Pod ID（例: myv3yzhq8vgfr8）または http(s):// URL を入力してください。';
+    }
+    updateRunpodUrlPreview();
+    showToast('有効な Pod ID またはベースURLを入力してください', true);
+    return;
+  }
   const model = (document.getElementById('runpodModelInput')?.value || '').trim() || DEFAULT_RUNPOD_WORKFLOW.model;
   const steps = Math.max(4, Math.min(60, parseInt(document.getElementById('runpodStepsInput')?.value || '25', 10) || 25));
   const guidance = Math.max(1.0, Math.min(15.0, parseFloat(document.getElementById('runpodGuidanceInput')?.value || '3.5') || 3.5));
@@ -25018,7 +25106,7 @@ function saveRunpodSettings() {
   const loraStrRaw = parseFloat(document.getElementById('runpodLoraStrengthInput')?.value);
   const loraStrength = Number.isFinite(loraStrRaw) ? Math.max(0, Math.min(2, loraStrRaw)) : DEFAULT_RUNPOD_WORKFLOW.loraStrength;
 
-  appState.runpodBaseUrl = baseUrl;
+  appState.runpodBaseUrl = rawInput;
   appState.runpodModel = model;
   appState.runpodSteps = steps;
   appState.runpodGuidance = guidance;
@@ -25028,6 +25116,7 @@ function saveRunpodSettings() {
   rebuildProviderModels('runpod');
   saveMeta();
   hydrateRunpodSettingsInputs();
+  updateProviderStudioUI();
   renderAllProviderModelLists();
   showToast('RunPod（ComfyUI）設定を保存しました');
 }
@@ -25047,18 +25136,27 @@ function resetRunpodWorkflowDefaults() {
 
 async function testRunpodConnection() {
   const statusEl = document.getElementById('runpodConnStatus');
-  const rawUrl = document.getElementById('runpodBaseUrlInput')?.value || appState.runpodBaseUrl || '';
-  const baseUrl = normalizeRunpodBaseUrl(rawUrl);
+  const inputEl = document.getElementById('runpodBaseUrlInput');
+  const rawInput = sanitizeRunPodInputForStorage(inputEl ? inputEl.value : (appState.runpodBaseUrl || ''));
+  updateRunpodUrlPreview();
+  if (!rawInput) {
+    if (statusEl) {
+      statusEl.className = 'runpod-status-line err';
+      statusEl.textContent = '❌ Pod ID またはベースURLを入力してください（例: myv3yzhq8vgfr8）';
+    }
+    return;
+  }
+  const baseUrl = normalizeRunPodBaseUrl(rawInput);
   if (!baseUrl) {
     if (statusEl) {
       statusEl.className = 'runpod-status-line err';
-      statusEl.textContent = '❌ PodのベースURLを入力してください（例: https://<pod-id>-8188.proxy.runpod.net）';
+      statusEl.textContent = '❌ 入力形式が正しくありません。Pod ID（例: myv3yzhq8vgfr8）または http(s):// URL を入力してください。';
     }
     return;
   }
   if (statusEl) {
     statusEl.className = 'runpod-status-line info';
-    statusEl.textContent = '🔄 RunPod（ComfyUI）へ接続テスト中…';
+    statusEl.textContent = `🔄 ${baseUrl} へ接続テスト中…`;
   }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 12000);
@@ -25070,8 +25168,9 @@ async function testRunpodConnection() {
     const gpuName = dev?.name || 'GPU検出済み';
     const vramGb = dev?.vram_total ? `${(dev.vram_total / (1024 ** 3)).toFixed(1)} GB VRAM` : '';
     const ver = stats?.system?.comfyui_version ? `ComfyUI ${stats.system.comfyui_version}` : 'ComfyUI接続OK';
-    appState.runpodBaseUrl = baseUrl;
+    appState.runpodBaseUrl = rawInput;
     saveMeta();
+    updateRunpodUrlPreview();
     updateProviderStudioUI();
     if (statusEl) {
       statusEl.className = 'runpod-status-line ok';
@@ -25080,7 +25179,7 @@ async function testRunpodConnection() {
     showToast('RunPod（ComfyUI）への接続を確認しました！');
   } catch (err) {
     const msg = err?.name === 'AbortError'
-      ? 'タイムアウト（12秒）: Podが起動中かURLを確認してください。'
+      ? 'タイムアウト（12秒）: Podが起動中かPod ID / URLを確認してください。'
       : `${err?.message || err}（Pod起動状態と --enable-cors-header "*" を確認してください）`;
     if (statusEl) {
       statusEl.className = 'runpod-status-line err';
@@ -25093,7 +25192,7 @@ async function testRunpodConnection() {
 }
 
 function sendRunpodInterrupt(baseUrl) {
-  const url = normalizeRunpodBaseUrl(baseUrl || appState.runpodBaseUrl);
+  const url = normalizeRunPodBaseUrl(baseUrl || appState.runpodBaseUrl);
   if (!url) return;
   try {
     fetch(`${url}/interrupt`, { method: 'POST', keepalive: true }).catch(() => {});
@@ -25137,11 +25236,15 @@ async function dataUrlToPngBlob(dataUrl) {
 }
 
 async function uploadImageToComfyUi(baseUrl, dataUrl, filename, signal = null) {
+  const normUrl = normalizeRunPodBaseUrl(baseUrl || appState.runpodBaseUrl);
+  if (!normUrl) {
+    throw new Error('RunPod（ComfyUI）のPod IDまたはベースURLが未設定です。設定画面から登録してください。');
+  }
   const blob = await dataUrlToPngBlob(dataUrl);
   const form = new FormData();
   form.append('image', blob, filename);
   form.append('overwrite', 'true');
-  const res = await fetch(`${baseUrl}/upload/image`, {
+  const res = await fetch(`${normUrl}/upload/image`, {
     method: 'POST',
     body: form,
     signal: signal || undefined
@@ -25280,9 +25383,9 @@ async function blobToDataUrl(blob) {
 }
 
 async function callRunpodImageApi({ modelId, baseUrl, prompt, inputImageDataUrl = null, inputImageDataUrls = null, maskImageDataUrl = null, denoise = null, seed = null, onStatus = null, signal = null }) {
-  const normUrl = normalizeRunpodBaseUrl(baseUrl || appState.runpodBaseUrl);
+  const normUrl = normalizeRunPodBaseUrl(baseUrl || appState.runpodBaseUrl);
   if (!normUrl) {
-    throw new Error('RunPod（ComfyUI）のベースURLが未設定です。設定画面から登録してください。');
+    throw new Error('RunPod（ComfyUI）のPod IDまたはベースURLが未設定です。設定画面から登録してください。');
   }
 
   const onAbortHandler = () => sendRunpodInterrupt(normUrl);
